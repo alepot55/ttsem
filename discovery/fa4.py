@@ -47,8 +47,22 @@ N = 4096
 BLOCKS = (128, 256)
 TAUS = (0.0, 0.5, 1.0, 2.0, 4.0, 8 * math.log(2.0), 8.0, 16.0, math.inf)
 F32 = np.float32
-# the bound of N1 for the fold's tree (a left comb: depth = blocks − 1) plus 2u·τ (the conjecture)
+# N1's bound for the fold's tree (a left comb: depth = blocks − 1) plus 2u·τ (the conjecture), with
+# its underflow terms replaced by 2(d + 1)·u under n·e^τ·(η + ηe) ≤ u, hence (D + 4d + 3)·u
 B_FA4 = "u*G + 2*u*tau + n*u^2 + (D + 4*d + 3)*u + (17/16)*(d+1)*ue"
+
+
+def numpy_sum_depth(n: int) -> int:
+    """The depth of numpy's float32 sum of ``n`` contiguous values (its pairwise summation: below
+    8 a chain; up to 128, 8 chains of n/8 then 3 levels; above, two halves and one level more):
+    18 for 128 and 19 for 256, not log2 n (the review of the gap plan, 28 Nov 2026; a test)."""
+    if n < 8:
+        return max(n - 1, 0)
+    if n <= 128:
+        return n // 8 - 1 + 3 + n % 8
+    half = n // 2
+    half -= half % 8
+    return max(numpy_sum_depth(half), numpy_sum_depth(n - half)) + 1
 
 
 def run(x: np.ndarray, block: int, tau: float) -> dict:
@@ -83,7 +97,7 @@ def run(x: np.ndarray, block: int, tau: float) -> dict:
             **fpbound.ENV32,
             **basis.logit_atoms(x64),
             "n": float(xs.size),
-            "D": float(math.ceil(math.log2(block))),
+            "D": float(numpy_sum_depth(block)),
             "d": float(blocks - 1),
             "tau": tau if math.isfinite(tau) else lag,
         },
@@ -126,13 +140,19 @@ def measure(steps: int = 200, seeds=(0, 1)) -> dict:
     rows = []
     for tau in TAUS:
         best = {"ratio": -1.0}
-        largest_error = 0.0
+        largest_error, by_start = 0.0, {}
         for seed in seeds:
             rng = np.random.default_rng(500 + seed)
             for name, x in starts(tau, rng).items():
                 q, info = _ratio(b, x, tau)
                 if info:
                     largest_error = max(largest_error, info["error"])
+                    prev = by_start.get(name, {"error_u": -1.0})
+                    if info["error"] / fpbound.U32 > prev["error_u"]:
+                        by_start[name] = {
+                            "error_u": info["error"] / fpbound.U32,
+                            "lag": info["lag"],
+                        }
                 if q > best["ratio"]:
                     best = {"ratio": q, "start": name, "seed": seed, "x": x, **info}
         x, cur = best["x"], best["ratio"]
@@ -160,6 +180,7 @@ def measure(steps: int = 200, seeds=(0, 1)) -> dict:
                 "G": best["env"]["G"],
                 "start": best["start"],
                 "block": best["block"],
+                "by_start_before_the_climb": by_start,
             }
         )
         print(

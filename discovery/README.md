@@ -83,6 +83,8 @@ $ python -m discovery.certsearch --arm f1                                 # F1 o
 $ python -m discovery.spend                                              # the session's recorded spend, a lower bound
 $ python -m discovery.tightr                                             # tightness by logit range R = 4, 30, 100, 1000
 $ python -m discovery.splitkv                                            # the largest safe τ per format, n and right depth
+$ python -m discovery.gaprun --kind attack                               # the gap plan: B_GAP against float32 (also prove, lnn, corollary, lower, table, formats, attention)
+$ python -m discovery.fa4                                                # FlashAttention-4's loop against τ (--prove error|sum: its statements)
 ```
 
 Run output of `loop` and `experiments` goes under `discovery/runs/` (not versioned); the
@@ -126,4 +128,7 @@ lemma about a known form would put that form in every prompt.
 | `policies.py`, `policyrun.py` | rescaling policies (a tree-merge model of conditional rescaling, after FlashAttention-4's threshold; not its kernel's left fold): exactness, overflow, bound, worst cases |
 | `tightr.py` | every proved bound with a logit range, measured at R = 4, 30, 100, 1000 (`results/m6/tightness-by-R.json`) |
 | `splitkv.py` | the overflow rule n·e^(τρ) in closed form: the largest safe τ per accumulator format, n and right depth (`results/n5/splitkv.json`) |
+| `basis.py` | the fixed basis of data functionals, the same for every program (n, R, M, G and ln n for logits; S2, Q, S, V kept): G and ln n of a row, G's Lean definition |
+| `gaprun.py` | the gap plan (`conjecture.md`): B_GAP attacked and proved, G ≤ ln n and the corollary (`results/n1/`); the lower face and the float32 table by n and R (`results/n2/`); version 5 for bfloat16 and float16, proved and checked (`results/n4/`); the attention's gap form (`results/n6/`) |
+| `fa4.py` | FlashAttention-4's loop: measured in float32 against τ (`results/n3/fa4-tau.json`); its statements, a left fold whose blocks read the state, generated and proved (`results/n3/`) |
 | `certsearch.py` | the search with a certified bound as the fitness, and its two baselines |

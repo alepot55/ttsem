@@ -290,3 +290,28 @@ def test_the_fa4_loop_rescales_past_the_threshold_and_its_sum_stays_below_n_e_ta
     assert got["error"] < 50 * fpbound.U32
     never = fa4.run(x, 128, math.inf)
     assert never["rescales"] == 0 and never["lag"] > 25
+
+
+def test_numpy_float32_sum_has_the_depth_fa4_assumes():
+    from discovery import fa4
+
+    def chained(a):  # numpy's pairwise sum, written out; its result must match numpy's bit for bit
+        n = a.size
+        if n <= 128:
+            r = [a[j] for j in range(8)]
+            for i in range(8, n - n % 8, 8):
+                r = [np.float32(r[j] + a[i + j]) for j in range(8)]
+            s = np.float32(np.float32(r[0] + r[1]) + np.float32(r[2] + r[3]))
+            s = np.float32(s + np.float32(np.float32(r[4] + r[5]) + np.float32(r[6] + r[7])))
+            for i in range(n - n % 8, n):
+                s = np.float32(s + a[i])
+            return s
+        h = n // 2 - (n // 2) % 8
+        return np.float32(chained(a[:h]) + chained(a[h:]))
+
+    rng = np.random.default_rng(3)
+    for n in (128, 256):
+        for _ in range(20):
+            a = (rng.random(n) * np.exp(rng.normal(0, 3, n))).astype(np.float32)
+            assert chained(a) == a.sum(dtype=np.float32)
+    assert (fa4.numpy_sum_depth(128), fa4.numpy_sum_depth(256)) == (18, 19)

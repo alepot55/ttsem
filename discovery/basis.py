@@ -4,7 +4,9 @@ A bound B is a sum of products of nonnegative numbers, the rounding constants (u
 the depths (D, d, and for a policy τ and the right depth ρ) and the functionals of the data
 below (the grammar of :mod:`discovery.bound`). Since the plan of 28 Nov 2026 (the review of PR 13
 by the person who set the task) no functional is chosen by hand for one program: a statement may
-use any functional of this list whose data its problem has.
+use the functionals of this list that `bound.EXTRA` gives its problem: n, R and M to every problem;
+G and ln n to the softmax and the policy; G of the scores, S and V to the attention; S2 and Q to
+the variance.
 
 =========  ============================================  ======================================
 atom       meaning                                       origin

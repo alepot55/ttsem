@@ -16,12 +16,14 @@
     {
      "title": "Accurately computing the log-sum-exp and softmax functions, IMA J. Numer. Anal. 41(4):2311-2330, 2021 (journal version of the same paper)",
      "url": "https://academic.oup.com/imajna/article/41/4/2311/5893596",
-     "weighted": false
+     "weighted": false,
+     "form": "Same R-based bounds. Thm 4.2 (4.10): |(y-y^)/y| <= |(y+n-x_min)/y|u + O(u^2). (4.8): |y-y^| <= log(1+s)u + s/(1+s)(n+x_max-x_min)u + O(u^2). Thm 4.3 (4.11): (n+2+2(x_max-x_min))u. The weighted form appears only in the intermediate (4.5), u sum_{i=1}^{n-1}(1+a-x_i+n-i)w_i, and is then bounded by n + x_max - x_min."
     },
     {
      "title": "MIMS EPrint 2019.16 (revised preprint of the same paper, deposited May 2020)",
      "url": "https://eprints.maths.manchester.ac.uk/2765/",
-     "weighted": false
+     "weighted": false,
+     "form": "Identical to the journal version, except that Thm 4.2 (4.10) is still printed with '=' instead of '<='."
     }
    ]
   },
@@ -39,22 +41,26 @@
     {
      "title": "Bonnot et al., Inria Research Report RR-9531 'Formally Verified Bounds on Rounding Errors in Concrete Implementations of Logarithm-Sum-Exponential Functions' (v2, March 2024; long version of the FMCAD",
      "url": "https://inria.hal.science/hal-04343157",
-     "weighted": false
+     "weighted": false,
+     "form": "Theorem 3.4: the same bound for the unshifted, left-associated LSE, |LSE^(a) - LSE(a)| <= E_log|LSE(a)| - log(1-(E_exp+(n-1)eps(1+E_exp)))(1+E_log), under |a_i| <= M_exp and eq. (6). Lemma 3.3 is a more general log-propagation lemma: if |x^-x| <= Ax+B with B < x(1-A), then |log x^ - log x| <= -log(1-(A+B/x)). SLSE Theorem 4.10 is on paper only and has terms in |SLSE|(a) and log2(1-(G+(n-1)eps(1+G))). No p-weighted, entropy or shifted form. Read through search excerpts, not the full PDF."
     },
     {
      "title": "Toccata gallery 'Accuracy of Log-Sum-Exp-based computations' (2025 Why3 artifact; supplementary material of the 2026 FMSD article 'Formally verified roundoff error bounds on LogSumExp-based computatio",
      "url": "https://toccata.gitlabpages.inria.fr/toccata/gallery/log_sum_exp_computations.en.html",
-     "weighted": false
+     "weighted": false,
+     "form": "Module LSE `let ghost lse_accuracy (a) (n) (a_max)`. Requires 1<=n, (n-1)eps <= 0x1p-2, -exp_max_value <= a_i <= a_max <= exp_max_value (<=708), and exp a_max (1+exp_error) n (1+eps(n-1)) <= log_max_value. Ensures |u_lse - lse_exact| <= log_error|lse_exact| - log(1-err)(1+log_error), with err = exp_error + eps(n-1)(1+exp_error). Unshifted, left-to-right u_sum; also slse_accuracy. No shifted LSE, softmax or online variant. Provers: Alt-Ergo 2.6.2, CVC4 1.8, CVC5 1.2.0, Z3 4.12.2, Coq 8.20.1."
     },
     {
      "title": "Bonnot et al., 'Formally verified roundoff error bounds on LogSumExp-based computations', Formal Methods in System Design 68(3), 2026 (HAL preprint hal-04991131)",
      "url": "https://doi.org/10.1007/s10703-026-00497-6",
-     "weighted": false
+     "weighted": false,
+     "form": "Full text not read (HAL bot-blocked, Springer paywall). The abstract covers LSE and a mutual-information-like function, with bounds parameterized by the exp/log error bounds, proved in Why3 and J3. Its supplementary artifact contains only the unshifted LSE bound shown above."
     },
     {
      "title": "Blanchard, Higham & Higham 2021, 'Accurately computing the log-sum-exp and softmax functions', IMA J. Numer. Anal. 41(4) — described only as Bonnot et al. characterize it, not read here",
      "url": "https://doi.org/10.1093/imanum/draa038",
-     "weighted": null
+     "weighted": null,
+     "form": "According to Bonnot et al. Section IV, for the unshifted LSE with correctly rounded exp/log the relative term is identical (eps|LSE|) and the constant is about (n+1)eps + O(u^2). Section V says the shifted version (alpha = max) is analyzed on paper with Taylor expansions of log(1+x). Whether it has a weighted term cannot be judged from this source."
     }
    ]
   },
@@ -72,17 +78,20 @@
     {
      "title": "Hsu, Ma, Liao, Lee: ELSA: Exact Linear-Scan Attention for Fast and Memory-Light Vision Transformers (arXiv:2604.23798, 26 Apr 2026)",
      "url": "https://arxiv.org/abs/2604.23798",
-     "weighted": false
+     "weighted": false,
+     "form": "The abstract claims 'a provable O(u log n) FP32 relative error bound'. Per Yang Section 6, [7, Theorem 1] states that fp32 online-softmax attention has relative error ≤ u(2⌈log2 n⌉ + 3) + O(u²). That is a bound in the depth only, with no data term. Yang reports it false as stated: it is missing a cancellation factor S_abs/|y| and a logit-magnitude term. I read only the abstract, not the theorem."
     },
     {
      "title": "Chen et al.: Broken symmetry in BF16 attention: why FlashAttention gradients blow up late in training (arXiv:2609.34272)",
      "url": "https://arxiv.org/abs/2609.34272",
-     "weighted": false
+     "weighted": false,
+     "form": "Not read. Per Yang, it traces a bf16 FlashAttention-3 gradient blow-up partly to the rounding of scale-minus-max in the forward softmax. That is the absolute-logit term u|m_b|, not a weighted term."
     },
     {
      "title": "Dong et al.: HiFA4: training-free 4-bit FlashAttention on Ascend HIF4 NPUs for LLM inference (arXiv:2607.04302)",
      "url": "https://arxiv.org/abs/2607.04302",
-     "weighted": false
+     "weighted": false,
+     "form": "Not read. Per Yang (Remark 2), it bounds a softmax with a consistent normalizer by the spread of the values, written u_in·S_cen with S_cen = Σp_j|v_j − y|. That is p-weighted over the values of the attention output, not a logit or LSE data term."
     }
    ]
   },
@@ -109,32 +118,38 @@
     {
      "title": "TorchLean guide page 'Rounding Error In Attention' (same content as AttentionRoundoff.lean)",
      "url": "https://lean-dojo.github.io/TorchLean/blueprint/Verification-and-Certificates/Rounding-Error-In-Attention/",
-     "weighted": true
+     "weighted": true,
+     "form": "Per-key relative allowance exp(u(M−s)+u(B+3T−1)) − 1, summed with the key weights e^{s−M}. Closed form: normalizer relative error ≤ (e^c − 1) + 2u·e^c·log N plus an underflow residual (Gibbs), valid when u(M−s) ≤ 1."
     },
     {
      "title": "TorchLean: Formalizing Neural Networks in Lean (arXiv:2602.22631v2, 24 May 2026)",
      "url": "https://arxiv.org/abs/2602.22631",
-     "weighted": false
+     "weighted": false,
+     "form": "No floating-point error bound for softmax, log-sum-exp or online softmax. App. C.2 relates FlashAttention to SDPA by exact equality (eq. 2): onlineSoftmaxTiledAttention(cfg, ctx) = scaledDotProductAttention(ctx). App. D gives only generic per-operator NF composition."
     },
     {
      "title": "TorchLean generated coverage theorem Tensor.logsumexp.value_mixedError (Coverage/TensorComposites/Softmax.lean; scripts/checks/roundoff_baseline.jsonl L3479)",
      "url": "https://github.com/lean-dojo/TorchLean/blob/f9dff853577cdd3cf45576089a4b72c29cdae823/TorchLean/Verify/Coverage/TensorComposites/Softmax.lean",
-     "weighted": false
+     "weighted": false,
+     "form": "Conditional mixed bound produced by the roundoff tactic: relative budget u plus an absolute budget written as a term in computed values. No closed-form data term in the inputs."
     },
     {
      "title": "TorchLean log_softmax_error / softmax_error (Roundoff/Softmax.lean L119-197)",
      "url": "https://github.com/lean-dojo/TorchLean/blob/f9dff853577cdd3cf45576089a4b72c29cdae823/TorchLean/Verify/RuntimeApprox/Roundoff/Softmax.lean",
-     "weighted": false
+     "weighted": false,
+     "form": "'roundoff mixed theorem': the statement is inferred by the tactic, not written in the source. The docstring describes the relative part as weighing the shift's rounding and the log error by their magnitudes. Instantiated only at two zero logits."
     },
     {
      "title": "TensorLean blog 'From Math to Machine, in Minutes' (tensorlean.ai, 2026-11-20)",
      "url": "https://tensorlean.ai/",
-     "weighted": false
+     "weighted": false,
+     "form": "No explicit bound. Proves |kernel_Float − kernel_Real| ≤ ε for a spec-given tolerance by propagating each operation's rounding through the computation tree. Online-softmax closed forms are proved only over the reals."
     },
     {
      "title": "TensorLean GitHub repository",
      "url": "https://github.com/TensorLean/TensorLean",
-     "weighted": false
+     "weighted": false,
+     "form": "Not found: README and banner images only. Code, PTX semantics, specifications and proofs are unreleased. The README lists softmax_lse bugs, not bounds."
     }
    ]
   },
@@ -157,27 +172,32 @@
     {
      "title": "Blanchard, D. J. Higham, N. J. Higham, 'Accurately computing the log-sum-exp and softmax functions', IMA J. Numer. Anal. 41(4):2311–2330 (2021); MIMS EPrint 2019.16 (version of 15 May 2020); arXiv:190",
      "url": "https://eprints.maths.manchester.ac.uk/2765/3/paper_nomarks.pdf",
-     "weighted": false
+     "weighted": false,
+     "form": "On paper. Analyses shifted Algorithm 4.1: global max a computed first, sequential sum of w_i = e^{x_i−a} for i≠k, result a + log1p(s). Model: standard model with exp and log1p accurate to relative u; first order only; no underflow or overflow. Intermediate (4.5) (eq. (26) in arXiv v1): |s − ŝ| ≤ u Σ_{i=1}^{n−1}(1 + a − x_i + n − i)w_i + O(u²). This is weighted by the unnormalized w_i, but is then collapsed to (4.6) |ŝ−s|/s ≤ (n + x_max − x_min)u. Stated bound (4.8): |y − ŷ| ≤ log(1+s)u + (s/(1+s"
     },
     {
      "title": "Bonnot, Boyer, Faissole, Marché, Rieu-Helft: 'Formally Verified Rounding Errors of the Logarithm-Sum-Exponential Function' (FMCAD 2024, Thm II.5); Inria RR-9531 (Thm 3.4); 'Formally verified roundoff ",
      "url": "https://inria.hal.science/hal-04343157",
-     "weighted": false
+     "weighted": false,
+     "form": "Covers the unshifted, sequential log-sum-exp: s += exp(a_i), then log(s), for any exp and log with relative errors E_exp and E_log. Bound: |LSE_hat(a) − LSE(a)| ≤ E_log·|LSE(a)| − log(1 − (E_exp + (n−1)ε(1+E_exp)))·(1+E_log). Hypotheses: |a_i| ≤ M_a, exp(M_a)(1+E_exp)·n·(1+ε(n−1)) ≤ M_log, n ≤ 2^51. So the data terms are proportional to |LSE| and n; nothing is weighted. Machine-verified in Why3 (Alt-Ergo, CVC4/cvc5, Alt-Ergo FPA) on unbounded floats; the C code is verified with J3 (TIS-kernel). "
     },
     {
      "title": "Hanyu Yang, 'Rounding error in FlashAttention: centered, uncentered, and radial' (Zenodo 10.5281/zenodo.23179058, Oct 2026; disclosed as AI-assisted)",
      "url": "https://zenodo.org/records/23179190/files/note.pdf",
-     "weighted": false
+     "weighted": false,
+     "form": "On paper, checked on 10^5 random inputs against a 50-digit reference. Model: fp32 round-to-nearest, exp2 with error κ_e·u, hypothesis H_ν. FlashAttention-2 output (Theorem 1): B_exp = Σ_{j∉Z} p_j·β̂_j·|v_j − y|/(1 − β), with β̂_j = (1+κ_e u)^{1+N_sw(b(j))}·2^{Δ_j} − 1 and Δ_j = c*γ_{d−1}σ_j + c̄[(θ_c+u)(m_b − ŝ_j) + (θ_c+γ_2)(m − m_b) + u(1+u)|m_b|]. This is weighted by p, but for the attention output (times |v_j − y|) and with an absolute-logit term u|m_b|. Split-KV merge (Theorem 2, App. A): |"
     },
     {
      "title": "Hsu, Ma, Liao, Lee, 'ELSA: Exact Linear-Scan Attention for Fast and Memory-Light Vision Transformers', arXiv:2604.23798 (2026)",
      "url": "https://arxiv.org/abs/2604.23798",
-     "weighted": false
+     "weighted": false,
+     "form": "On paper. Covers online softmax as a prefix scan of (m,S,W) merges (tree depth). Theorem 1 (§4.3): ‖ŷ − y‖₂/‖y‖₂ ≤ u·L(n,B) + O(u²) ≤ u(2⌈log₂ n⌉ + 3) + O(u²), with L(n,B) = ⌈log₂B⌉ + 2⌈log₂(n/B)⌉ + 3. App. A.3, eq. (18): |ε_k| ≤ |ε_{k−1}| + c·u per merge. Assumption 1: |fl(exp x) − exp x| ≤ κ·u·exp x for x ≤ 0. The bound has no data term: the subtraction m − m' is charged a relative c·u, so the u|m − m'| term is missing. Yang §6 shows the theorem is false as stated (missing cancellation and log"
     },
     {
      "title": "Budzinskiy, Fang, Zeng, Petersen, 'Numerical stability analysis of large language models', arXiv:2503.10251 v2 (June 2026)",
      "url": "https://arxiv.org/abs/2503.10251",
-     "weighted": false
+     "weighted": false,
+     "form": "On paper. Assumes correctly rounded exp. Shifted softmax (§5.2, after Blanchard et al.): |fl(S(x)) − S(x)| ≤ ((n + 2 + 2 max_i x_i − 2 min_j x_j)u_w + O(u_w²))·S(x). Theorem 5.3 (unshifted, recursive summation, x_1 = max): |fl(s) − s| ≤ ((n − |Ω| + 2)u_w + Σ_{i∈Ω} s_i + O(u_w²))·s, with Ω = {i : exp(x_i − x_1) < (u_w/2)(1−u_w)/(1+u_w)}. Shifted analogue: (n − |Ω| + x_1 − x_min)u_w + Σ_{i∈Ω} s_i. These are range or gap terms plus absorbed mass; nothing is weighted by p_i(a − x_i), and there is no"
     }
    ]
   }

@@ -12,6 +12,7 @@
 
     python -m discovery.audit                  # writes results/m6/audit.json
     python -m discovery.audit --final-review   # writes results/m6/final-review.json
+    python -m discovery.audit --gap-review     # writes results/n6/text-review.json
 """
 
 from __future__ import annotations
@@ -176,10 +177,17 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="record only the last review of the docs (results/m6/final-review.json)",
     )
+    ap.add_argument(
+        "--gap-review",
+        action="store_true",
+        help="record only the review of the gap plan's text (results/n6/text-review.json)",
+    )
     args = ap.parse_args(argv)
-    if args.final_review:
-        rec = numbers_review(HERE / "runs" / "m6_final_review.json")
-        FINAL.write_text(json.dumps(rec, indent=1, ensure_ascii=False), encoding="utf-8")
+    if args.final_review or args.gap_review:
+        source = "gap_review.json" if args.gap_review else "m6_final_review.json"
+        rec = numbers_review(HERE / "runs" / source)
+        out = HERE / "results" / "n6" / "text-review.json" if args.gap_review else FINAL
+        out.write_text(json.dumps(rec, indent=1, ensure_ascii=False), encoding="utf-8")
         print(json.dumps(rec["counts"]))
         return 0
     rec = {

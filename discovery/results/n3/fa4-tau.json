@@ -9,138 +9,300 @@
  "rows": [
   {
    "tau": 0.0,
-   "worst_ratio": 0.04530645274925894,
-   "tightness": 22.071911158755565,
+   "worst_ratio": 0.043532942899108605,
+   "tightness": 22.97110954151635,
    "error_u_at_worst_ratio": 12.233118087053299,
    "largest_error_u": 12.233118087053299,
-   "B_u": 270.00829561200624,
+   "B_u": 281.00829561200624,
    "lag": 0.0,
    "largest_sum": 4.712524890899658,
    "sum_bound_n_e_tau": 4096.0,
    "rescales": 1,
    "G": 0.00805147138123383,
    "start": "large G, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
-   "block": 128
+   "block": 128,
+   "by_start_before_the_climb": {
+    "lag": {
+     "error_u": 0.6123934984207153,
+     "lag": 0.0
+    },
+    "large G": {
+     "error_u": 5.397091090679169,
+     "lag": 0.0
+    },
+    "normal 1": {
+     "error_u": 1.5913012623786926,
+     "lag": 0.0
+    },
+    "normal 10": {
+     "error_u": 2.40191912651062,
+     "lag": 0.0
+    }
+   }
   },
   {
    "tau": 0.5,
-   "worst_ratio": 0.04515145792666745,
-   "tightness": 22.1476790765903,
+   "worst_ratio": 0.04186237678930223,
+   "tightness": 23.887797987035132,
    "error_u_at_worst_ratio": 6.321407079696655,
    "largest_error_u": 10.774464935064316,
-   "B_u": 140.0044953136074,
+   "B_u": 151.0044953136074,
    "lag": 0.0003910064697265625,
    "largest_sum": 3.702021360397339,
    "sum_bound_n_e_tau": 6753.162324787725,
    "rescales": 1,
    "G": 0.004251172982416766,
    "start": "large G, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
-   "block": 256
+   "block": 256,
+   "by_start_before_the_climb": {
+    "lag": {
+     "error_u": 2.130022406578064,
+     "lag": 0.47754335403442383
+    },
+    "large G": {
+     "error_u": 5.397091090679169,
+     "lag": 0.0
+    },
+    "normal 1": {
+     "error_u": 3.525731474161148,
+     "lag": 0.4480166435241699
+    },
+    "normal 10": {
+     "error_u": 2.40191912651062,
+     "lag": 0.0
+    }
+   }
   },
   {
    "tau": 1.0,
-   "worst_ratio": 0.044831245029722244,
-   "tightness": 22.305871704812557,
+   "worst_ratio": 0.04158697456055278,
+   "tightness": 24.04599061525739,
    "error_u_at_worst_ratio": 6.321407079696655,
    "largest_error_u": 10.774464935064316,
-   "B_u": 141.0044953136074,
+   "B_u": 152.0044953136074,
    "lag": 0.0003910064697265625,
    "largest_sum": 3.702021360397339,
    "sum_bound_n_e_tau": 11134.082369368249,
    "rescales": 1,
    "G": 0.004251172982416766,
    "start": "large G, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
-   "block": 256
+   "block": 256,
+   "by_start_before_the_climb": {
+    "lag": {
+     "error_u": 0.5077455043792725,
+     "lag": 0.0
+    },
+    "large G": {
+     "error_u": 5.397091090679169,
+     "lag": 0.0
+    },
+    "normal 1": {
+     "error_u": 2.92050838470459,
+     "lag": 0.9256107807159424
+    },
+    "normal 10": {
+     "error_u": 2.40191912651062,
+     "lag": 0.0
+    }
+   }
   },
   {
    "tau": 2.0,
-   "worst_ratio": 0.044204254319655294,
-   "tightness": 22.622256961257072,
+   "worst_ratio": 0.041046899746816114,
+   "tightness": 24.362375871701907,
    "error_u_at_worst_ratio": 6.321407079696655,
    "largest_error_u": 10.774464935064316,
-   "B_u": 143.0044953136074,
+   "B_u": 154.0044953136074,
    "lag": 0.0003910064697265625,
    "largest_sum": 3.702021360397339,
    "sum_bound_n_e_tau": 30265.573781219944,
    "rescales": 1,
    "G": 0.004251172982416766,
    "start": "large G, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
-   "block": 256
+   "block": 256,
+   "by_start_before_the_climb": {
+    "lag": {
+     "error_u": 1.5004422664642334,
+     "lag": 0.0
+    },
+    "large G": {
+     "error_u": 5.397091090679169,
+     "lag": 0.0
+    },
+    "normal 1": {
+     "error_u": 2.92050838470459,
+     "lag": 0.9256107807159424
+    },
+    "normal 10": {
+     "error_u": 2.40191912651062,
+     "lag": 0.0
+    }
+   }
   },
   {
    "tau": 4.0,
-   "worst_ratio": 0.04300145424948455,
-   "tightness": 23.255027474146104,
+   "worst_ratio": 0.04000776729263255,
+   "tightness": 24.995146384590935,
    "error_u_at_worst_ratio": 6.321407079696655,
    "largest_error_u": 10.774464935064316,
-   "B_u": 147.0044953136074,
+   "B_u": 158.0044953136074,
    "lag": 0.0003910064697265625,
    "largest_sum": 3.702021360397339,
    "sum_bound_n_e_tau": 223634.0225357588,
    "rescales": 1,
    "G": 0.004251172982416766,
    "start": "large G, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
-   "block": 256
+   "block": 256,
+   "by_start_before_the_climb": {
+    "lag": {
+     "error_u": 0.39721202850341797,
+     "lag": 0.0
+    },
+    "large G": {
+     "error_u": 5.397091090679169,
+     "lag": 0.0
+    },
+    "normal 1": {
+     "error_u": 2.92050838470459,
+     "lag": 0.9256107807159424
+    },
+    "normal 10": {
+     "error_u": 2.3355066776275635,
+     "lag": 3.257404327392578
+    }
+   }
   },
   {
    "tau": 5.545177444479562,
-   "worst_ratio": 0.042116082404994884,
-   "tightness": 23.74389883617005,
-   "error_u_at_worst_ratio": 6.321407079696655,
-   "largest_error_u": 10.774464935064316,
-   "B_u": 150.09485020256653,
-   "lag": 0.0003910064697265625,
-   "largest_sum": 3.702021360397339,
+   "worst_ratio": 0.041880091079068066,
+   "tightness": 23.87769401246136,
+   "error_u_at_worst_ratio": 12.233118087053299,
+   "largest_error_u": 12.233118087053299,
+   "B_u": 292.09865050096533,
+   "lag": 0.0,
+   "largest_sum": 4.712524890899658,
    "sum_bound_n_e_tau": 1048575.9999999998,
    "rescales": 1,
-   "G": 0.004251172982416766,
-   "start": "large G, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
-   "block": 256
+   "G": 0.00805147138123793,
+   "start": "large G, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
+   "block": 128,
+   "by_start_before_the_climb": {
+    "lag": {
+     "error_u": 2.0342650413513184,
+     "lag": 0.0
+    },
+    "large G": {
+     "error_u": 5.397091090679169,
+     "lag": 0.0
+    },
+    "normal 1": {
+     "error_u": 2.92050838470459,
+     "lag": 0.9256107807159424
+    },
+    "normal 10": {
+     "error_u": 2.40191912651062,
+     "lag": 5.51753044128418
+    }
+   }
   },
   {
    "tau": 8.0,
-   "worst_ratio": 0.040782088718827735,
-   "tightness": 24.520568499924167,
-   "error_u_at_worst_ratio": 6.321407079696655,
-   "largest_error_u": 10.774464935064316,
-   "B_u": 155.0044953136074,
-   "lag": 0.0003910064697265625,
-   "largest_sum": 3.702021360397339,
+   "worst_ratio": 0.041187799357072195,
+   "tightness": 24.279034461895666,
+   "error_u_at_worst_ratio": 12.233118087053299,
+   "largest_error_u": 12.233118087053299,
+   "B_u": 297.00829561200624,
+   "lag": 0.0,
+   "largest_sum": 4.712524890899658,
    "sum_bound_n_e_tau": 12210003.91492292,
    "rescales": 1,
-   "G": 0.004251172982416766,
-   "start": "large G, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
-   "block": 256
+   "G": 0.00805147138123383,
+   "start": "large G, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
+   "block": 128,
+   "by_start_before_the_climb": {
+    "lag": {
+     "error_u": 0.7403888702392578,
+     "lag": 0.0
+    },
+    "large G": {
+     "error_u": 5.397091090679169,
+     "lag": 0.0
+    },
+    "normal 1": {
+     "error_u": 2.92050838470459,
+     "lag": 0.9256107807159424
+    },
+    "normal 10": {
+     "error_u": 2.40191912651062,
+     "lag": 5.51753044128418
+    }
+   }
   },
   {
    "tau": 16.0,
-   "worst_ratio": 0.06043533616989937,
-   "tightness": 16.546611028831563,
-   "error_u_at_worst_ratio": 10.33505454659462,
-   "largest_error_u": 10.33505454659462,
-   "B_u": 171.01012754425832,
+   "worst_ratio": 0.05678285933816213,
+   "tightness": 17.610948297700972,
+   "error_u_at_worst_ratio": 10.335055470466614,
+   "largest_error_u": 10.335055470466614,
+   "B_u": 182.01012754425912,
    "lag": 9.358494006097317,
    "largest_sum": 11604.6845703125,
    "sum_bound_n_e_tau": 36397508692.000244,
    "rescales": 0,
-   "G": 0.009883403633337414,
-   "start": "large G, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
-   "block": 256
+   "G": 0.009883403634114643,
+   "start": "large G, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
+   "block": 256,
+   "by_start_before_the_climb": {
+    "lag": {
+     "error_u": 2.360797882080078,
+     "lag": 15.768966674804688
+    },
+    "large G": {
+     "error_u": 5.397091090679169,
+     "lag": 0.0
+    },
+    "normal 1": {
+     "error_u": 2.92050838470459,
+     "lag": 0.9256107807159424
+    },
+    "normal 10": {
+     "error_u": 2.0766247510910034,
+     "lag": 12.889839172363281
+    }
+   }
   },
   {
    "tau": "never",
-   "worst_ratio": 0.1369139561237456,
-   "tightness": 7.303857315292094,
+   "worst_ratio": 0.13004019963168179,
+   "tightness": 7.689929751202637,
    "error_u_at_worst_ratio": 28.49206256866455,
    "largest_error_u": 28.69319200515747,
-   "B_u": 208.1019596199006,
+   "B_u": 219.10195961990058,
    "lag": 34.27646106481552,
    "largest_sum": 1.7116295078084608e+17,
    "sum_bound_n_e_tau": null,
    "rescales": 0,
-   "G": 0.5487933496445617,
-   "start": "lag, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
-   "block": 256
+   "G": 0.5487933496445542,
+   "start": "lag, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed, climbed",
+   "block": 256,
+   "by_start_before_the_climb": {
+    "lag": {
+     "error_u": 10.989266514778137,
+     "lag": 30.02179205417633
+    },
+    "large G": {
+     "error_u": 5.397091090679169,
+     "lag": 0.0
+    },
+    "normal 1": {
+     "error_u": 2.92050838470459,
+     "lag": 0.9256107807159424
+    },
+    "normal 10": {
+     "error_u": 2.0766247510910034,
+     "lag": 12.889839172363281
+    }
+   }
   }
  ]
 }

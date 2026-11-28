@@ -2,11 +2,15 @@
 
 The theorem proved in Lean for the tree-merge model of conditional rescaling (`policies.py`;
 `results/m6/m4/SoftmaxConditional-overflow-*`): the sum field is at most n·e^(τρ), ρ the merge
-tree's right depth. A left fold (the loop of a kernel) has ρ = 1, so its sum is at most n·e^τ;
-a merge that rescales to the larger maximum starts ρ again. An accumulator of a format whose
-largest finite value is Fmax is therefore safe while
+tree's right depth. A left fold (the loop of a kernel) has ρ = 1, so its sum is at most n·e^τ.
+A merge that always rescales (to the larger of the two references) adds no right step; its lag
+is at most the larger of its children's, so left-fold splits combined by such merges keep the
+sums at most n·e^τ (an argument, not proved in Lean). The exact sum fits a format whose largest
+finite value is Fmax while
 
-    ln n + τ·ρ ≤ ln Fmax,   that is   τ ≤ τ_max(n, ρ) = (ln Fmax − ln n) / ρ.
+    ln n + τ·ρ ≤ ln Fmax,   that is   τ ≤ τ_max(n, ρ) = (ln Fmax − ln n) / ρ;
+
+with the rounding, only the left fold is proved (2·n·e^τ, `results/n3/FA4Loop-sum-v2-*`).
 
 No model is involved: the table is the formula, evaluated. τ is in natural units (the exponent
 of exp); FlashAttention-4's threshold is 8 in base 2, 8·ln 2 ≈ 5.545 in natural units.

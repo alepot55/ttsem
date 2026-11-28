@@ -1082,14 +1082,15 @@ file IO, and the judge's fresh directory (`results/m6/m4/`, prompts included):
 
 The person who set the task reviewed the branch at commit 2257fa4 and asked for four corrections
 to the text before any other work, with no proof run again. The fourth (the spend against a cap
-of $30) was then withdrawn by the same person: there is no cap, and the spend is recorded at
+of $30†) was then withdrawn by the same person: there is no cap, and the spend is recorded at
 every checkpoint as before.
 
 - **Tightness had been measured only at small ranges (negative).** The F1 attack's worst runs
   have R from 0.7 to 27 (the F1 files), and the bounds carry an R·u term. `tightr.py` measures
   every proved bound with a logit range on rows that span exactly R = 4, 30, 100 and 1000, the
   largest logit at 0, with a climb that keeps the range (`results/m6/tightness-by-R.json`). The
-  error stays at a few u (2.69 to 4.58 u at the online softmax's worst runs), while the bounds
+  error stays at a few u (2.69 to 4.58 u at the worst runs against M3's online bound, 2.27 to 5.03 u
+  against M5's), while the bounds
   grow. M3's online bound goes from 40.4 to 3,355 times the error, M5's from 19.6 to 494. The
   one-field bounds are 5,681 to 35,734 times above it at every R once the largest logit is 0,
   because of their n·u and M·u terms. The docs now give tightness by R.
@@ -1106,12 +1107,12 @@ every checkpoint as before.
 - **A saved statement's comment is wrong.** `results/m4/v4/SoftmaxConditional-fp-statements.lean`
   says that float16 satisfies `small F`; with η ≤ 2⁻¹⁰⁰ it does not (float16's η is 2⁻²⁵). The
   later statements say it right. The file stays as the prover saw it.
-- Spend: none since 15:35 UTC, $87.63 (`results/m6/spend.json`). Tests: 271† passed, 2 skipped;
+- Spend: none since 15:35 UTC, $87.63 (`results/m6/spend.json` at commit 544eef9). Tests: 271† passed, 2 skipped;
   ruff clean.
 
 ## 28 Nov 2026, 20:20 UTC: the gap plan: literature, G in the basis, the conjecture attacked, three proofs
 
-The same person's plan (8 hours; no spend cap; the strongest prover available, with parallel
+The same person's plan (8 hours†; no spend cap; the strongest prover available, with parallel
 attempts where needed) replaces the canonical certificate by a theorem. The conjecture is theirs
 and is recorded as given from outside (`conjecture.md`, verbatim, the only text of this kind in
 the prover's prompts): for the online softmax, every blocking and every merge tree,
@@ -1124,11 +1125,12 @@ G = Σ p_i (max − x_i) = H(p) − (log Z − max) ≤ ln n. The prover is Clau
   TorchLean (Lean 4, proofs by hand) already proves the p-weighted form for the online softmax as
   a left fold of blocks, FlashAttention-2's schedule: `onlineAverage_error` gives each key the
   allowance u(M − s_j) weighted by exp(s_j − M), plus a depth constant, and its guide gives the
-  closed form with 2u·e^c·log N. It covers neither every merge tree nor a reference that lags (its
+  closed form with 2u·e^c·log N (the record's `others`). It covers neither every merge tree nor a reference that lags (its
   running maximum always rescales). Blanchard, Higham and Higham have the weighted form only in an
   intermediate step, (4.5), whose stated bounds keep R. Bonnot et al. (Why3) cover the unshifted
   log-sum-exp. Yang (Zenodo, on paper) bounds the split-KV merge with range terms. What is left to
-  this plan: every merge tree, a lagging reference, the lower face, proofs by a model.
+  this plan: every merge tree, a lagging reference, proofs by a model (the search asked about
+  upper bounds; a lower face was not looked for).
 - **The fixed basis** (`basis.py`): n, R, M, G and ln n for logits, the same for every program;
   S2, Q (variance) and S, V (attention) are declared as offered by the earlier sessions. G's Lean
   definition `gapG` enters a statement only when its B uses G, so every earlier statement stays
@@ -1146,8 +1148,10 @@ G = Σ p_i (max − x_i) = H(p) − (log Z − max) ≤ ln n. The prover is Clau
 - **N2, the lower face, is proved in Lean**: for every rounding F and every row of at most 2^D
   elements there is an admissible evaluation of one block whose error is at least u·G (every
   subtraction rounded by −u, then Jensen); Fable 5.2, 9 turns, 116 s, $0.69
-  (`results/n2/SoftmaxOnline-gap-lower-*`). The constant 1 in front of u·G cannot be lowered in
-  the model.
+  (`results/n2/SoftmaxOnline-gap-lower-*`). The error does reach u·G, so no bound below u·G
+  holds; that does not show that B_GAP's constant 1 cannot be lowered, since on one block of at
+  most 2^D elements u·G ≤ u·ln n < (D + 1)·u, a term B_GAP already has. [Corrected at 21:45 UTC,
+  the review of the gap plan's text: this line first said the constant could not be lowered.]
 - **N2 in float32** (`results/n2/gap-table.json`): rows that make G large and whose subtractions
   round (the maximum's low bits drawn, then a climb that keeps R), against B_GAP: tightness 3.6 to
   4.7 at n = 256, 5.2 to 6.7 at 1,024, 7.2 to 11.3 at 4,096 and 8.6 to 11.9 at 16,384. The plan's
@@ -1155,10 +1159,15 @@ G = Σ p_i (max − x_i) = H(p) − (log Z − max) ≤ ln n. The prover is Clau
   folds: their error, 43 to 47 u, comes from the depth terms, not from G.
 - **N3, FlashAttention-4's loop, measured** (`fa4.py`, `results/n3/fa4-tau.json`): a float32
   simulation of the kernel's left fold, each block reading the reference. For τ from 0 to 16 the
-  worst error found is 10 to 12 u, flat; rows built to make the reference lag reach lags of about
-  τ with an error below 1 u; with no rescale at all (a lag of 34) the error is 28.7 u. The plan's
-  F4 (more than linear in τ) is not observed. The bound B_FA4 = B_GAP's form with 2u·τ and
-  d = blocks − 1, under n·e^τ(η + ηe) ≤ u, holds on every run (tightness 7.3 to 24.5).
+  worst error found is 10 to 12 u, flat; rows built to make the reference lag (up to 15.8 at
+  τ = 16) have errors of 0.4 to 2.4 u before the climb (the record's `by_start_before_the_climb`);
+  with no rescale at all (a lag of 34) the error is 28.7 u. The plan's F4 (more than linear in τ)
+  is not observed. The bound B_FA4 = u·G + 2u·τ + n·u² + (D + 4d + 3)·u + (17/16)(d + 1)·ue
+  (B_GAP's form with 2u·τ, d = blocks − 1 and, under n·e^τ(η + ηe) ≤ u, the underflow terms folded
+  into 2(d + 1)·u) holds on every run (tightness 7.7 to 25.0). [Corrected at 21:45 UTC: the
+  measurement first took D = log₂ of the block for the depth of numpy's float32 sum, which is 18
+  for 128 elements and 19 for 256 (`fa4.numpy_sum_depth`, a test); with the right depth the
+  tightness rose from 7.3–24.5 and no error changed.]
 - **N3 in Lean: a statement refuted by the prover (negative).** The loop's statements are
   generated by `fa4.py` (`FFold`, a left fold whose blocks read the state; not yet a construct of
   the IR). Version 1's sum bound, d ≤ 2·n·e^τ, is false: Fable 5.2 gave a counterexample in 8
@@ -1169,7 +1178,7 @@ G = Σ p_i (max − x_i) = H(p) − (log Z − max) ≤ ln n. The prover is Clau
   |log Ẑ − log Z| ≤ u·G + n·u² + (D + 2d + 1)·u + (17/16)(d + 1)·ue + 4n(d + 2)(η + ηe): no R,
   and no factor of the depth in front of the data term. Three Fable 5.2 agents in parallel; the
   first was accepted by the judge (three standard axioms) after 5 turns, 13.5 minutes and $5.53,
-  881 lines with 28 lemmas of its own, and the other two were stopped then
+  881 lines with 25 lemmas of its own, and the other two were stopped then
   (`results/n1/SoftmaxOnline-gap-*`). **The corollary** u·ln n in place of u·G holds: the two
   accepted proofs as helper theorems and three lines that combine them, judged by the same judge
   (`results/n1/SoftmaxOnline-gap-lnn*`). Where TorchLean's bound is a left fold, this one holds
@@ -1177,7 +1186,7 @@ G = Σ p_i (max − x_i) = H(p) − (log Z − max) ≤ ln n. The prover is Clau
 - **N5** (`SPLITKV.md`, `results/n5/splitkv.json`): the overflow rule in closed form per format,
   n and right depth; a float16 accumulator overflows at FlashAttention-4's τ already in a left
   fold.
-- Spend: $94.64 at list price, a lower bound (`results/m6/spend.json`: N1 $5.83, N2 $0.69, N3
+- Spend: $94.64 at list price, a lower bound (`results/m6/spend.json` at commit 976cdd9: N1 $5.83, N2 $0.69, N3
   $0.48 so far; two attempts stopped when a parallel one was accepted report no cost, and the
   running agents report when they end). Tests: 274† passed, 2 skipped; ruff clean.
 
@@ -1186,9 +1195,9 @@ G = Σ p_i (max − x_i) = H(p) − (log Z − max) ≤ ln n. The prover is Clau
 - **N4: the statements were empty for the low formats, and version 5 is proved.** `small F`
   asked η ≤ 2⁻¹⁰⁰, which float16 (η = 2⁻²⁵) does not meet, and the depth hypothesis
   (d + D + 1)(u + ue + ul) ≤ 1/16 left bfloat16 only trees of a few levels. Version 5
-  (`gaprun.py`, `formats_file`) asks u, ue, ul ≤ 1/16 and no bound on η, and depth times rounding
-  at most 1/4; the second-order constants grow from 17/16 to 9/8, since −log(1 − x) ≤ (16/15)·x for
-  x ≤ 1/16. Its B, u·G + n·u² + (9/8)(D + 2d + 1)·u + (9/8)(d + 1)·ue + 4n(d + 2)(η + ηe), is proved
+  (`gaprun.py`, `formats_file`) asks u, ue, ul ≤ 1/16 and no bound on η in `small F` (n(η + ηe) ≤ u
+  stays), and depth times rounding at most 1/4; the constants grow from 1 on (D + 2d + 1)·u and
+  17/16 on (d + 1)·ue to 9/8 on both, since −log(1 − x) ≤ (16/15)·x for x ≤ 1/16. Its B, u·G + n·u² + (9/8)(D + 2d + 1)·u + (9/8)(d + 1)·ue + 4n(d + 2)(η + ηe), is proved
   for every blocking and every merge tree: two Fable 5.2 agents, the first accepted after 8 turns,
   17.7 minutes and $6.63 (`results/n4/SoftmaxOnline-gap-v5-*`). With exp and log rounded to the
   format (ue, ul ≤ 2u), float16 now meets it whenever n(η + ηe) ≤ u, up to n = 8,192, and
@@ -1200,7 +1209,8 @@ G = Σ p_i (max − x_i) = H(p) − (log Z − max) ≤ ln n. The prover is Clau
   largest error / B is 0.104). In bfloat16 every run at n = 4,096 and blocks of 64 or 256 falls
   outside them (the depth hypothesis), and 8 of 32 at n = 1,024.
 - **N3: FlashAttention-4's sum bound is proved** (version 2, with u·τ ≤ 1/16): for every schedule
-  of the loop, every rounding, the running sum is at most 2·n·e^τ; Fable 5.2, 9 turns, 4.5 minutes,
+  of the loop and every rounding with version 4's `small F` (not float16), n·e^τ(η + ηe) ≤ u and
+  (blocks + D)(u + ue + ul) ≤ 1/16, the running sum is at most 2·n·e^τ; Fable 5.2, 9 turns, 4.5 minutes,
   $1.70 (`results/n3/FA4Loop-sum-v2-*`). The loop's error bound (version 1 and version 2) is still
   with the agents.
 - **N6 prepared, not started** (the plan: only once N1 to N3 are closed). For the attention,
@@ -1213,8 +1223,8 @@ G = Σ p_i (max − x_i) = H(p) − (log Z − max) ≤ ln n. The prover is Clau
 
 - **The loop's error bound is proved** (version 2, `results/n3/FA4Loop-error-v2-*`): for every
   schedule of FlashAttention-4's loop (a left fold whose blocks read the reference, rescaling only
-  when a block's maximum exceeds it by more than τ), every rounding with u·τ ≤ 1/16 and
-  n·e^τ(η + ηe) ≤ u, |log Ẑ − log Z| ≤ u·G + 2u·τ + n·u² + (D + 4d + 3)·u + (17/16)(d + 1)·ue, d
+  when a block's maximum exceeds it by more than τ), every rounding with version 4's `small F` (not
+  float16), u·τ ≤ 1/16, n·e^τ(η + ηe) ≤ u and (blocks + D)(u + ue + ul) ≤ 1/16, |log Ẑ − log Z| ≤ u·G + 2u·τ + n·u² + (D + 4d + 3)·u + (17/16)(d + 1)·ue, d
   the number of blocks less one. The conjecture's lag term is a theorem: the threshold costs 2u·τ,
   additively, about 11 u at FlashAttention-4's τ. Fable 5.2, 34 turns, 25 minutes, $10.16.
   [20:56 UTC: version 1, without u·τ ≤ 1/16, is proved too (42 turns, 48 minutes, $15.23,
@@ -1245,3 +1255,31 @@ G = Σ p_i (max − x_i) = H(p) − (log Z − max) ≤ ln n. The prover is Clau
   N1 $5.83, N2 $0.69, N3 $43.01 (with the runs that went on after the first proof), N4 $6.63,
   N6 $14.65, $70.81 in all; four attempts stopped when a parallel one was accepted report no cost.
   Tests: 274† passed, 2 skipped; ruff clean.
+
+## 28 Nov 2026, 21:50 UTC: the review of the gap plan's text; what it corrected
+
+A workflow checked the new text (EVALUATION's gap section, the entries from 19:50 UTC, SPLITKV.md,
+the README and DESIGN changes, the PR's text, the drivers' docstrings) against the files, each
+finding attacked by two more agents†: 52 findings, 49 held, several of them one fault found
+twice (`results/n6/text-review.json`, from `audit.py --gap-review`). All are fixed. The ones that
+change a claim:
+
+- **The lower face does not show that the constant 1 cannot be lowered (negative).** It proves that
+  the error reaches u·G on one block of at most 2^D logits; there u·G ≤ u·ln n < (D + 1)·u, a term
+  B_GAP already has, so a bound with a smaller constant in front of u·G is not ruled out. The text
+  now says the data term is reached and that the constant's minimality is open.
+- **bfloat16's coverage is small**: version 5's depth hypothesis holds for bfloat16 only while
+  d + D + 1 ≤ 12, so on rows of at most 2,048 logits (n ≤ 2^(d + D)); "the low formats meet it"
+  became the limits for each.
+- **FlashAttention-4's theorems keep version 4's hypotheses**: `small F` (not float16) and the depth
+  hypothesis, which the text had left out when stating them.
+- **A merge that always rescales lands on the larger reference, not on the maximum**: that split-KV
+  designs with such combines keep ρ = 1 is an argument, not a theorem; SPLITKV.md and `splitkv.py`
+  say so, and that the rule leaves the rounding out.
+- **A bug in `fa4.py`**: the depth of numpy's float32 sum, 18 for 128 elements and 19 for 256, not
+  log₂ of the block (see the 20:20 UTC entry; a test). Also: TorchLean's closed form now has its
+  source in `results/n0/literature.json`; N1's proof has 25 lemmas of its own, not 28; the
+  literature search was for upper bounds, so it says nothing about lower faces; the spend lines
+  of earlier entries now name the commit whose `spend.json` they quote.
+- Spend unchanged since 21:25 UTC: $158.45 at list price, a lower bound (`results/m6/spend.json`);
+  the review's agents are not counted. Tests: 275† passed, 2 skipped; ruff clean.

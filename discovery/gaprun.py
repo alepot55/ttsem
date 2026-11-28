@@ -1,7 +1,9 @@
-"""N1–N2 of the gap plan: the conjecture's bound on the online softmax, attacked, then proved.
+"""N1, N2, N4 and N6 of the gap plan: the conjecture's bound, attacked, then given to provers.
 
-The conjecture is given from outside (`conjecture.md`, the plan of 28 Nov 2026); the model does
-not propose it. Its form in the grammar of `bound.py`, ``B_GAP`` below, is my instantiation:
+N1–N2 on the online softmax in float32 (B_GAP); N4, its version 5 for bfloat16 and float16
+(B_FORMATS); N6, its form for the attention (B_ATT). The conjecture is given from outside
+(`conjecture.md`, the plan of 28 Nov 2026); the model does not propose it. Its form in the
+grammar of `bound.py`, ``B_GAP`` below, is my instantiation:
 
 * "(1 + piccolo)" in front of u·G becomes an additive n·u². A factor alone does not hold for every
   rounding the model allows (u may be as large as 1/256 there), while the second-order term of
@@ -16,6 +18,10 @@ not propose it. Its form in the grammar of `bound.py`, ``B_GAP`` below, is my in
     python -m discovery.gaprun --kind corollary   # u·ln n in place of u·G, from the two proofs
     python -m discovery.gaprun --kind lower       # N2: an admissible evaluation with error ≥ u·G
     python -m discovery.gaprun --kind table       # N2: float32 rows that maximise G, by R and n
+    python -m discovery.gaprun --kind formats     # N4: agents prove B_FORMATS (version 5)
+    python -m discovery.gaprun --kind formats-check  # N4: bfloat16 and float16 runs against it
+    python -m discovery.gaprun --kind attention-attack  # N6: float32 runs against B_ATT
+    python -m discovery.gaprun --kind attention   # N6: agents prove B_ATT
 """
 
 from __future__ import annotations
