@@ -1,0 +1,43 @@
+{
+ "program": "AttentionOnline-gap",
+ "B": "3*(V*u*G + S*u*G + V*n*u^2 + S*((d+1)*ue + (2*d+D+2)*u)) + 5*n*eta + 3*(d+1)*n*etae*V + 3*S*n*(eta+(d+1)*etae)",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox2\\AttentionOnline-gap-0-e406085a4b9548a4-1795898235",
+   "seconds": 2703.9,
+   "cost_usd": 14.647287400000003,
+   "turns": 67,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox2\\AttentionOnline-gap-1-e406085a4b9548a4-1795898237",
+   "seconds": 2837.5,
+   "cost_usd": 0.0,
+   "turns": null,
+   "result": "",
+   "subtype": null,
+   "error": "stopped: another attempt was accepted"
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "3*(V*u*G + S*u*G + V*n*u^2 + S*((d+1)*ue + (2*d+D+2)*u)) + 5*n*eta + 3*(d+1)*n*etae*V + 3*S*n*(eta+(d+1)*etae)"
+ },
+ "cost_usd": 14.6473
+}

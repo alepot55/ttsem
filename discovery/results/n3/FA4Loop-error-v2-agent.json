@@ -1,0 +1,32 @@
+{
+ "program": "FA4Loop-error-v2",
+ "B": "u*G + 2*u*tau + n*u^2 + (D + 4*d + 3)*u + (17/16)*(d+1)*ue",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox2\\FA4Loop-error-v2-0-6b779e1eb3dcd37f-1795896586",
+   "seconds": 1494.5,
+   "cost_usd": 10.156021000000003,
+   "turns": 34,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "u*G + 2*u*tau + n*u^2 + (D + 4*d + 3)*u + (17/16)*(d+1)*ue"
+ },
+ "cost_usd": 10.156
+}

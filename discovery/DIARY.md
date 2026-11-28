@@ -1208,3 +1208,40 @@ G = Σ p_i (max − x_i) = H(p) − (log Z − max) ≤ ln n. The prover is Clau
   3(V·u·G + S·u·G + V·n·u² + S((d + 1)·ue + (2d + D + 2)·u)) + the version-4 underflow terms; no
   float32 run exceeds it (`results/n6/attention-attack.json`: tightness 13.2 on M1's families, 20.7
   to 49.4 at R = 30 to 1000, where version 4's is 1,348 at R = 1000).
+
+## 28 Nov 2026, 20:40 UTC: N3 closed: FlashAttention-4's loop costs 2u·τ, a theorem
+
+- **The loop's error bound is proved** (version 2, `results/n3/FA4Loop-error-v2-*`): for every
+  schedule of FlashAttention-4's loop (a left fold whose blocks read the reference, rescaling only
+  when a block's maximum exceeds it by more than τ), every rounding with u·τ ≤ 1/16 and
+  n·e^τ(η + ηe) ≤ u, |log Ẑ − log Z| ≤ u·G + 2u·τ + n·u² + (D + 4d + 3)·u + (17/16)(d + 1)·ue, d
+  the number of blocks less one. The conjecture's lag term is a theorem: the threshold costs 2u·τ,
+  additively, about 11 u at FlashAttention-4's τ. Fable 5.2, 34 turns, 25 minutes, $10.16.
+  [20:56 UTC: version 1, without u·τ ≤ 1/16, is proved too (42 turns, 48 minutes, $15.23,
+  `results/n3/FA4Loop-error-*`): the error bound does not need that hypothesis; only the sum bound
+  does. 21:04 UTC: the second batch on version 2 ended with both of its attempts accepted too
+  (28 and 37 turns, $15.44, `results/n3/FA4Loop-error-v2b-agent.json`): three of three attempts
+  on that statement were proved.]
+- With the sum bound of 20:35 UTC, N3 is closed: both of the loop's statements are proved, and
+  the float32 measurement does not show F4. Still running, after the fact: version 1's error bound
+  (without u·τ ≤ 1/16) and a second batch of two attempts on version 2, started before the first
+  was accepted; they are left to end, since stopping them from outside would leave agents running
+  with no record of their cost.
+- **N6 started**: N1 to N3 being closed, two Fable 5.2 agents on the attention's gap form.
+
+## 28 Nov 2026, 21:25 UTC: N6, the attention in the gap form, proved; every step of the plan done
+
+- **The attention's bound in the gap form is proved** for every blocking and every merge tree
+  (`results/n6/AttentionOnline-gap-*`): |w − attn X| ≤ 3(V·u·G + S·u·G + V·n·u² + S((d + 1)·ue +
+  (2d + D + 2)·u)) + 5n·η + 3(d + 1)·n·ηe·V + 3S·n(η + (d + 1)·ηe), G of the scores. Fable 5.2,
+  the first of two attempts, 67 turns, 45 minutes, $14.65; the second was stopped. The data term
+  is not S·u·G alone: an element's weight in the output carries |v_i|, so Σ p_i·|v_i|·(max − s_i)
+  enters, which V·G bounds; it replaces version 4's 3S·R·u, and its tightness at R = 1000 is 49.4
+  where version 4's is 1,348 (`results/n6/attention-attack.json`).
+- With N6 every step of the plan is done: N0 (the literature), N1 (the theorem and its corollary),
+  N2 (the lower face, the tightness by R and n), N3 (FlashAttention-4's loop: both statements),
+  N4 (bfloat16 and float16), N5 (the closed-form page), N6 (the attention).
+- Spend: $158.45 at list price, a lower bound (`results/m6/spend.json`); the gap plan's share is
+  N1 $5.83, N2 $0.69, N3 $43.01 (with the runs that went on after the first proof), N4 $6.63,
+  N6 $14.65, $70.81 in all; four attempts stopped when a parallel one was accepted report no cost.
+  Tests: 274† passed, 2 skipped; ruff clean.

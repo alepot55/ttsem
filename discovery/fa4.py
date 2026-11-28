@@ -263,7 +263,7 @@ def statement_file(template: str) -> fp_export.FPFile:
     )
 
 
-def prove(kind: str, attempts: int, max_turns: int, timeout: float) -> dict:
+def prove(kind: str, attempts: int, max_turns: int, timeout: float, tag: str = "") -> dict:
     from discovery import gaprun
 
     if kind == "error":
@@ -273,7 +273,7 @@ def prove(kind: str, attempts: int, max_turns: int, timeout: float) -> dict:
     return agentprove.prove_parallel(
         fp,
         b,
-        f"FA4Loop-{kind}-v2",
+        f"FA4Loop-{kind}-v2{tag}",
         OUT3,
         MODEL,
         attempts,
@@ -292,9 +292,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--attempts", type=int, default=1)
     ap.add_argument("--max-turns", type=int, default=400)
     ap.add_argument("--timeout", type=float, default=10800.0)
+    ap.add_argument("--tag", default="", help="a suffix for a second batch of attempts")
     args = ap.parse_args(argv)
     if args.prove:
-        rec = prove(args.prove, args.attempts, args.max_turns, args.timeout)
+        rec = prove(args.prove, args.attempts, args.max_turns, args.timeout, args.tag)
         print(json.dumps({"proved": rec["proved"], "cost_usd": rec["cost_usd"]}))
         return 0
     rec = measure(args.steps)
