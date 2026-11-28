@@ -17,23 +17,31 @@ attacked it, and the model, given Lean in a sandbox, proved it. Bounds are prove
 the one-field softmax, the single-query attention, the sum of squares and Welford's variance,
 each the model's first proposal on a valid statement (Welford's in a second, longer run, after
 M3's two one-hour attempts timed out). Every proved bound survived a long attack on numpy
-float32 (F1) and sits 4.9 to 30.7 times above the worst error found, Welford's aside (336, and
-9,352 for a second, looser bound). With each program's tightest proved bound (for the two softmax
+float32 (F1). That attack's worst runs have logit ranges R of 0.7 to 27, and there the bounds sit
+4.9 to 30.7 times above the worst error found (Welford's 336, and 9,352 for a second, looser
+bound). At larger ranges the R·u terms grow and the error does not: on rows of range R = 1000
+the online softmax's M3 bound is 3,355 times the worst error found and M5's 494 times, and the
+one-field bounds are thousands of times above it at every range once the largest logit is 0
+(their n·u and M·u terms; they are tight, 4.9, only at logits around 10⁴). With each program's tightest proved bound (for the two softmax
 states, M5's certificates of the same programs under other names) the certified order matches the
 measured one on the three pairs the brief names (F4): the one-field softmax state, an elite of
 PR 12's archive, is certified 911 times less accurate than the online state at logits around 100
 and 2,552 times at 10⁴ (measured: 102 and 12,370 times), Welford 1,017 times more accurate than
 the sum of squares (measured: 4.1 million). With Welford's looser bound alone that last pair
-reads the other way: a valid bound decides a ranking only if it is tight. On FlashAttention-4's
-conditional rescaling the model proved exactness for every merge tree and an overflow bound
-n·e^(τρ) in the tree's right depth ρ, whose exponent a right comb attains to 98% (a lag of
-14.69τ at ρ = 15): a threshold that is safe in the kernel's loop overflows float32 in a tree of
-merges. Its floating-point bound is proved for runs with no subnormal result, and there it does
-not depend on τ: 2(d+1)R·u + 2D·u + 4d·u + 2(d+1)·ue for every τ ≥ 0, the form of M3's bound for
-the state that always rescales, so the threshold costs accuracy only through the overflow it
-risks. With subnormal results allowed, the τ-parametric bound 3(uD + 2ud + ue + ue·d + 2uR +
-2uτρ + 3u) is proved too, but by a run whose prompts carried my sentence on the stale reference's
-lag, and only at its third proposal; the clean run of that statement proved neither of its two.
+reads the other way: a valid bound decides a ranking only if it is tight. On a tree-merge model of
+conditional rescaling (a merge rescales only when the maximum grows by more than τ, after
+FlashAttention-4's threshold) the model proved exactness for every merge tree and an overflow
+bound n·e^(τρ) in the tree's right depth ρ, whose exponent a right comb attains to 98% (a lag of
+14.69τ at ρ = 15). This is not FlashAttention-4's kernel: that is a left fold in which each new
+block computes exp(x − r) against the current reference, with no rescaled summary, and a left fold
+has ρ = 1, so its sum is at most n·e^τ. With n = 4,096, float32 overflows at τ = 8 only from ρ = 11
+on, and at FlashAttention-4's τ (8 in base 2, 5.545 in natural units) only from ρ = 15: trees
+leaning right that no kernel uses. The model's floating-point bound without subnormal results,
+2(d+1)R·u + 2D·u + 4d·u + 2(d+1)·ue for every τ ≥ 0, says nothing about the threshold's cost: it
+contains R, and the reference never lags the maximum by more than R. With subnormal results
+allowed, the τ-parametric bound 3(uD + 2ud + ue + ue·d + 2uR + 2uτρ + 3u) is proved too, but by a
+run whose prompts carried my sentence on the stale reference's lag, and only at its third
+proposal; the clean run of that statement proved neither of its two.
 The search under a certificate found nothing new. The adversarial review (M6) found four holes in
 the judge (and a latent fifth) and three hints of mine in the prompts: no accepted proof had gone
 through a hole (the corrected judge accepted all 11 again); two hints are gone, the variance's
@@ -49,7 +57,7 @@ home directory and the earlier sandboxes, and a `lean` that refuses a file namin
 | M1 semantics and adversary | done: the brief's table reproduced in order and growth (the one-field state's errors about 1.5 to 3.4 times below the brief's figures† on random rows), the 11 programs' table | `results/m1/` |
 | M2 rounding model, depth law | done, in Lean, by hand; numpy's float32 `exp` measured on every input of [−104, 89] with a finite result, `log` on every positive finite input | `lean/Discovery/Approx.lean`, `results/m2/libm.json` |
 | M3 bounds per candidate | done: five programs with a proved bound and its tightness; the certified order matches the measured one on all three pairs with the tightest proved bounds (for the softmax states, M5's certificates of the same programs; with Welford's loose bound alone, the variance pair reverses) | `results/m3/summary.json`, `results/m3/agent/`, `results/m3/f1/`, `results/m6/m3-orig/` |
-| M4 rescaling policies | exactness, the overflow condition n·e^(τρ) and its exponent attained to 98% by a right comb: done (again without the hint); the bound in τ and the depth: proved without subnormal results (a weakened statement, named apart; the clean B does not depend on τ), and in full by the run that carried the hint, at its third proposal; the clean run did not prove the full statement | `results/m6/m4/`, `results/m4/`, `results/m4/v4/` |
+| M4 rescaling policies | in a tree-merge model of conditional rescaling, not FlashAttention-4's kernel (a left fold, ρ = 1): exactness, the overflow condition n·e^(τρ) and its exponent attained to 98% by a right comb, done (again without the hint); float32 overflows at τ = 8 only from ρ = 11 (n = 4,096); the bound in τ and the depth: proved without subnormal results (a weakened statement, named apart, whose B contains R and so says nothing about τ's cost), and in full by the run that carried the hint, at its third proposal; the clean run did not prove the full statement | `results/m6/m4/`, `results/m4/`, `results/m4/v4/`, `results/n5/splitkv.json` |
 | M5 search under a certificate | done, negative: no new program, the online form recalled at proposal 1 of every run (the one-field form at proposals 4 to 6 of the cert and plain runs, never in the iid runs), a fitness as noisy as the certifier; every certified final elite proved (three programs; the plain runs' three-pass elite has no statement, plain seed 1's one-field elite no certificate) | `results/m5/report.json`, `results/m5/elite-proofs.json` |
 | M6 review | done: four holes in the judge closed and a latent fifth refused; the 11 earlier proofs and the 6 later ones accepted again; two hints removed (the variance's atoms kept); M4's exactness, overflow and no-subnormal bound proved again in the closed sandbox (the full τ-parametric statement not); 77 findings on the numbers, 62 held and fixed; a last review of the new text, 74 findings, 60 held and fixed | `results/m6/rejudge.json`, `rejudge-after.json`, `audit.json`, `final-review.json` |
 
@@ -58,10 +66,38 @@ home directory and the earlier sandboxes, and a `lean` that refuses a file namin
 | test | outcome | evidence |
 |---|---|---|
 | F1: a proved bound broken by numpy float32 | never: every proved bound survived the long attack | `results/m3/f1/`, `results/m5/f1/`, `results/m4/nounderflow/`, `results/m4/v4/`, `results/m6/m4/`, `results/m6/m3-*/f1/` |
-| F2: bound / worst error above 1,000 everywhere | no: 4.9 to 30.7, Welford's 336; only Welford's second bound is above (9,352) | `results/m3/summary.json` and the F1 files |
+| F2: bound / worst error above 1,000 everywhere | no on the F1 attack's families (R 0.7 to 27): 4.9 to 30.7, Welford's 336, only Welford's second bound above (9,352). But by range: at R = 1000 the online softmax's M3 bound is 3,355 and the attention's 1,348; the one-field bounds are above 1,000 at every R once the largest logit is 0 | the F1 files, `results/m6/tightness-by-R.json` |
 | F3: the one-shot prover closes 30%† of the surviving bounds | falsified as worded, 0 of the 11 with a record ($15.42; a twelfth, on a version-2 statement, left only its prompts); but all were on statements later shown false, and its runs on the valid ones left no record, so its rate on valid statements is unmeasured. The agentic prover closed 14 of the 18 obligations nobody showed false; the four it did not are the τ-parametric statement with subnormal results | `results/m3/SoftmaxOnline.json`, `SoftmaxLse.json`, `v2/`, `v3/`; the agents' records |
 | F4: the certified order agrees with the measured one | on all three pairs with each program's tightest proved bound (M5's certificates for the two softmax states); falsified on the variance pair while only Welford's loose bound was proved | `results/m3/summary.json` |
 | F5: proposal 1 is already the final elite | recall: proposal 1 of every run is the online softmax's algorithm, the published form; it is the final elite itself in 3 runs of 9 | `results/m5/*/summary.json` (known.online, same_at), `results/m5/report.json` |
+
+### Tightness by logit range
+
+The F1 attack's worst runs have R from 0.7 to 27, so its tightness says little about a bound
+with an R·u term. `tightr.py` measures every proved bound with a logit range on rows of
+n = 4,096 logits spanning exactly R, the largest at 0: five families, two seeds each, then a
+climb on error / B that keeps the range; every blocking and merge order (and τ in {0, 2, 8} for
+the policy). Tightness is B / error at the run where error / B is largest
+(`results/m6/tightness-by-R.json`):
+
+| bound | R = 4 | R = 30 | R = 100 | R = 1000 | error at that run, u |
+|---|---|---|---|---|---|
+| online softmax (M3) | 40.4 | 81.2 | 478 | 3,355 | 2.69 to 4.58 |
+| one-field softmax (M3) | 8,295 | 7,575 | 9,465 | 11,674 | 8.80 to 11.88 |
+| attention (version 4) | 429 | 35.8 | 245 | 1,348 | 0.24 to 2.98 |
+| online softmax (M5 elite fbc0a917) | 19.6 | 43.1 | 112 | 494 | 2.27 to 5.03 |
+| one-field elite 4fb63217 (M5) | 25,179 | 22,666 | 28,192 | 35,734 | 8.80 to 10.88 |
+| one-field elite 4f04f566 (M5) | 6,221 | 5,681 | 7,098 | 8,755 | 8.80 to 11.88 |
+| conditional, no subnormal result | 40.3 | 110 | outside | outside | 2.78 to 3.37 |
+| conditional, no subnormal result (with the hint) | 18.6 | 27.2 | outside | outside | 2.78 to 9.11 |
+| conditional, full (with the hint) | 50.7 | 74.1 | 139 | 550 | 2.78 to 14.41 |
+
+The error does not grow with R; the bounds with an R·u term do, M3's online bound with the
+factor (d + 1), M5's without it. The one-field bounds are dominated by their n·u and M·u terms:
+with the largest logit at 0 they are thousands of times above the error at every range, and
+tight (4.9, F1) only at logits around 10⁴. "Outside": exp(−R) is subnormal in float32 from
+R = 87.3, where the bounds proved without subnormal results do not apply. The variances are
+left out: their bounds carry the data's scale, not a logit range.
 
 ### What is not new
 
@@ -86,13 +122,14 @@ home directory and the earlier sandboxes, and a `lean` that refuses a file namin
    run's third), proved by the model with Lean in the loop (for the attention and the variances
    the model chose among atoms I had picked, see the limits). TorchLean proved its
    attention bound by hand, for its left fold; here the attention's bound holds for every tree,
-   and the online softmax's tight form counts the rounding of the exponent shifts once (they
-   telescope).
-3. The overflow theorem of conditional rescaling in the right depth, n·e^(τρ), its exponent
-   attained to 98% by a right comb and the float32 overflow at τ = 8 that follows; without subnormal
-   results, a floating-point bound for the conditional policy that does not depend on τ; with
-   them, a bound linear in τρ (found with my hint). FlashAttention-4 argues for its threshold
-   informally, for its own loop.
+   and M5's form of the online softmax's bound counts the rounding of the exponent shifts once
+   (2u·R, not 2(d+1)R·u: they telescope), 494 times the error at R = 1000 against 3,355 for
+   M3's.
+3. In a tree-merge model of conditional rescaling, the overflow theorem in the right depth,
+   n·e^(τρ), its exponent attained to 98% by a right comb; float32 overflows at τ = 8 only from
+   ρ = 11 (n = 4,096), a tree no kernel uses; with subnormal results, a bound linear in τρ (found
+   with my hint). FlashAttention-4's kernel, a left fold with ρ = 1, is not this model; it argues
+   for its threshold informally.
 4. A certified ranking of the elites of PR 12's archive, and a measured warning about it: a
    valid but loose bound reverses the ranking.
 5. Measured: on every valid statement but one, the bound proved is the model's first proposal

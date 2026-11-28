@@ -81,6 +81,8 @@ $ python -m discovery.rejudge                                            # the 1
 $ python -m discovery.policyrun --kind f1 --bound "..."                    # F1 on a policy's proved bound
 $ python -m discovery.certsearch --arm f1                                 # F1 on the certified elites
 $ python -m discovery.spend                                              # the session's recorded spend, a lower bound
+$ python -m discovery.tightr                                             # tightness by logit range R = 4, 30, 100, 1000
+$ python -m discovery.splitkv                                            # the largest safe τ per format, n and right depth
 ```
 
 Run output of `loop` and `experiments` goes under `discovery/runs/` (not versioned); the
@@ -121,5 +123,7 @@ lemma about a known form would put that form in every prompt.
 | `audit.py` | the review's facts from their sources: findings, the toolchain's files, the sandboxes, the deny rules (`results/m6/audit.json`); with `--final-review`, the last review of the docs (`results/m6/final-review.json`) |
 | `spend.py` | the spend of every model call recorded under `results/`, each call once |
 | `fpcheck.py`, `fpreport.py` | F1 (a long attack on a proved bound) and F2 (tightness); the summary and the certified order (F4) |
-| `policies.py`, `policyrun.py` | rescaling policies (FlashAttention-4's conditional rescaling): exactness, overflow, bound, worst cases |
+| `policies.py`, `policyrun.py` | rescaling policies (a tree-merge model of conditional rescaling, after FlashAttention-4's threshold; not its kernel's left fold): exactness, overflow, bound, worst cases |
+| `tightr.py` | every proved bound with a logit range, measured at R = 4, 30, 100, 1000 (`results/m6/tightness-by-R.json`) |
+| `splitkv.py` | the overflow rule n·e^(τρ) in closed form: the largest safe τ per accumulator format, n and right depth (`results/n5/splitkv.json`) |
 | `certsearch.py` | the search with a certified bound as the fitness, and its two baselines |

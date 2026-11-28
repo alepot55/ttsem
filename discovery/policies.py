@@ -1,15 +1,18 @@
 """Rescaling policies of the online softmax (M4 of the floating-point session).
 
 The online softmax rescales its running sum at every merge, to the larger of the two maxima.
-FlashAttention-4 rescales only when the maximum has grown by more than a threshold τ, keeping a
-stale reference otherwise: the sum then holds terms up to e^τ relative to the reference, and a
-rescale is skipped. Over the reals both are exact, but only up to the value the state encodes:
-the conditional state's reference is not the maximum, so its merge is right up to the relation
-"same normalizer d·e^m", not equal to the summary of the merged block (`Tree.eval_rel_block`).
+The conditional policy here is a tree-merge model of FlashAttention-4's threshold: a merge
+rescales only when the maximum has grown by more than τ, keeping a stale reference otherwise, so
+the sum holds terms up to e^τ relative to the reference. Over the reals both are exact, but only
+up to the value the state encodes: the conditional state's reference is not the maximum, so its
+merge is right up to the relation "same normalizer d·e^m", not equal to the summary of the merged
+block (`Tree.eval_rel_block`).
 
-In the kernel's loop (a left fold) the reference lags the maximum by at most τ; along a merge
-tree it can lag by τ for every right step (the tree's right depth ρ), so the sum is bounded by
-n·e^(τρ), not n·e^τ: `results/m4/` holds a right comb of depth 15 where τ = 8 overflows float32.
+This is not FlashAttention-4's kernel, a left fold in which each new block computes exp(x − r)
+against the current reference (no rescaled block summary). Along a merge tree the reference can
+lag by τ for every right step (the tree's right depth ρ), so the sum is bounded by n·e^(τρ); a
+left fold has ρ = 1. `results/m4/` holds a right comb of depth 15 where τ = 8 overflows float32;
+with n = 4,096 that takes ρ ≥ 11 (`results/n5/splitkv.json`).
 """
 
 from __future__ import annotations

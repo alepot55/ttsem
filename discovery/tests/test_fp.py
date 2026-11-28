@@ -237,3 +237,19 @@ def test_the_review_records_hold_no_path_of_the_home_directory():
             )
         )
         assert home.name not in text and "AppData" not in text, name
+
+
+def test_a_row_of_range_r_spans_exactly_r_with_its_largest_logit_at_0():
+    from discovery import tightr
+
+    x = tightr.pin(np.random.default_rng(0).uniform(-50, 10, 4096), 30.0)
+    assert x.max() == 0.0 and x.min() == -30.0
+
+
+def test_the_overflow_rule_in_closed_form():
+    from discovery import splitkv
+
+    # n = 4,096 in float32: tau = 8 overflows from rho = 11, FlashAttention-4's tau from 15
+    assert splitkv.first_overflowing_rho("float32", 4096, 8.0) == 11
+    assert splitkv.first_overflowing_rho("float32", 4096, 8 * math.log(2.0)) == 15
+    assert 4096 * math.exp(8.0 * 10) < splitkv.FMAX["float32"] < 4096 * math.exp(8.0 * 11)

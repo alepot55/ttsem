@@ -223,9 +223,11 @@ the GPU's time does not see and the model cannot recall.
   and process IO, and the judge compiles the statements afresh in a directory with a random name
   (before, an agent could read the diary or write where the judge looked; DIARY.md, 12:35 UTC). F1 repeats the attack at length on a proved
   bound; tightness is B over the worst error found.
-- **Rescaling policies** (`policies.py`, `policyrun.py`): FlashAttention-4's conditional
-  rescaling in the IR (`param`, `ifgt`); exact over ℝ for every tree, and its sum is at most
-  n·e^(τρ), ρ the tree's right depth.
+- **Rescaling policies** (`policies.py`, `policyrun.py`): a tree-merge model of conditional
+  rescaling in the IR (`param`, `ifgt`), after FlashAttention-4's threshold but not its kernel
+  (a left fold where each block computes exp(x − r) against the current reference); exact over
+  ℝ for every tree, and its sum is at most n·e^(τρ), ρ the tree's right depth (ρ = 1 in a left
+  fold).
 - **Search under a certificate** (`certsearch.py`): the certificate's value is the archive's
   fitness, uncertified programs are never elites, and the final elites go to the prover.
 

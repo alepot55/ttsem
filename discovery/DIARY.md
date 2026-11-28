@@ -1077,3 +1077,34 @@ file IO, and the judge's fresh directory (`results/m6/m4/`, prompts included):
   spend.
 - Tests: 269† passed, 2 skipped (268† at commit 7788443); ruff clean. Spend unchanged since 15:35 UTC: $87.63 at list price, a lower bound
   (`results/m6/spend.json`); the reviewing agents are not counted.
+
+## 28 Nov 2026, 19:50 UTC: a review of PR 13 from outside; four corrections to the text
+
+The person who set the task reviewed the branch at commit 2257fa4 and asked for four corrections
+to the text before any other work, with no proof run again. The fourth (the spend against a cap
+of $30) was then withdrawn by the same person: there is no cap, and the spend is recorded at
+every checkpoint as before.
+
+- **Tightness had been measured only at small ranges (negative).** The F1 attack's worst runs
+  have R from 0.7 to 27 (the F1 files), and the bounds carry an R·u term. `tightr.py` measures
+  every proved bound with a logit range on rows that span exactly R = 4, 30, 100 and 1000, the
+  largest logit at 0, with a climb that keeps the range (`results/m6/tightness-by-R.json`). The
+  error stays at a few u (2.69 to 4.58 u at the online softmax's worst runs), while the bounds
+  grow. M3's online bound goes from 40.4 to 3,355 times the error, M5's from 19.6 to 494. The
+  one-field bounds are 5,681 to 35,734 times above it at every R once the largest logit is 0,
+  because of their n·u and M·u terms. The docs now give tightness by R.
+- **"Does not depend on τ" said nothing.** The policy's bound without subnormal results contains
+  R, and the reference never lags the maximum by more than R, so it says nothing about what the
+  threshold costs. Withdrawn in EVALUATION.md and the PR.
+- **Not FlashAttention-4's policy.** `policies.py` is a tree-merge model of conditional
+  rescaling. FlashAttention-4's kernel is a left fold in which each new block computes exp(x − r)
+  against the current reference, with no rescaled summary; there ρ = 1 and the sum is at most
+  n·e^τ. With n = 4,096, float32 overflows at τ = 8 only from ρ = 11 on, and at
+  FlashAttention-4's τ (8 in base 2, 5.545 in natural units) only from ρ = 15
+  (`results/n5/splitkv.json`, from `splitkv.py`: overflow when ln n + τρ > ln Fmax). Renamed in
+  EVALUATION.md, README, DESIGN, `policies.py` and the PR.
+- **A saved statement's comment is wrong.** `results/m4/v4/SoftmaxConditional-fp-statements.lean`
+  says that float16 satisfies `small F`; with η ≤ 2⁻¹⁰⁰ it does not (float16's η is 2⁻²⁵). The
+  later statements say it right. The file stays as the prover saw it.
+- Spend: none since 15:35 UTC, $87.63 (`results/m6/spend.json`). Tests: 271† passed, 2 skipped;
+  ruff clean.
