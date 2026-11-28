@@ -158,7 +158,11 @@ def extract(text: str) -> tuple[str, str]:
     return helpers or "-- none", text[body_start:end].strip("\n")
 
 
-def run_agent(prompt: str, root: Path, model: str, max_turns: int, timeout: float) -> dict:
+def run_agent(
+    prompt: str, root: Path, model: str, max_turns: int, timeout: float, stop=None
+) -> dict:
+    """One agent in ``root``; ``stop`` (a threading.Event) ends it early, when another attempt
+    of the same statement has already been accepted."""
     exe = shutil.which("claude") or "claude"
     cmd = [
         exe,
@@ -185,22 +189,38 @@ def run_agent(prompt: str, root: Path, model: str, max_turns: int, timeout: floa
         SYSTEM,
     ]
     t0 = time.time()
-    try:
-        proc = subprocess.run(
-            cmd,
-            input=prompt,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-            cwd=root,
-            env=_env(root),
-        )
-        out = json.loads(proc.stdout) if proc.stdout.strip().startswith("{") else {}
-        error = "" if out else (proc.stderr[-500:] or proc.stdout[-500:])
-    except subprocess.TimeoutExpired:
-        out, error = {}, f"timeout after {timeout:.0f} s"
+    proc = subprocess.Popen(
+        cmd,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=root,
+        env=_env(root),
+    )
+    error, first, stdout, stderr = "", True, "", ""
+    while True:
+        try:
+            stdout, stderr = proc.communicate(input=prompt if first else None, timeout=15)
+            break
+        except subprocess.TimeoutExpired:
+            first = False
+            stopped = stop is not None and stop.is_set()
+            if stopped or time.time() - t0 > timeout:
+                proc.kill()
+                stdout, stderr = proc.communicate()
+                error = (
+                    "stopped: another attempt was accepted"
+                    if stopped
+                    else (f"timeout after {timeout:.0f} s")
+                )
+                break
+    out = {}
+    if not error:
+        out = json.loads(stdout) if stdout.strip().startswith("{") else {}
+        error = "" if out else (stderr[-500:] or stdout[-500:])
     return {
         "seconds": round(time.time() - t0, 1),
         "cost_usd": float(out.get("total_cost_usd") or 0.0),
@@ -236,10 +256,12 @@ def prove_file(
     max_turns: int = 150,
     timeout: float = 3600.0,
     library_text: bool = True,
+    context: str = "",
 ) -> dict:
-    """Run the agent on the statement ``fp`` (with ``b`` when it has a bound); judge the result."""
+    """Run the agent on the statement ``fp`` (with ``b`` when it has a bound); judge the result.
+    ``context`` is a text given from outside, put before the task (the gap plan's conjecture)."""
     out.mkdir(parents=True, exist_ok=True)
-    prompt = fpbound.proof_prompt(fp, b, library_text) + "\n\n" + RULES
+    prompt = _prompt(fp, b, library_text, context)
     (out / "prompts").mkdir(exist_ok=True)
     (out / "prompts" / f"{module}-agent.txt").write_text(prompt, encoding="utf-8")
     record: dict = {"program": module, "B": b.text, "attempts": [], "proved": None}
@@ -361,3 +383,78 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def _prompt(fp: fp_export.FPFile, b: bound.Bound, library_text: bool, context: str) -> str:
+    head = ""
+    if context:
+        head = (
+            "The bound below is a conjecture given from outside by the person who set the task, "
+            "not a proposal of yours; their text, verbatim, is the only guidance besides the "
+            f"statement:\n\n{context.strip()}\n\n---\n\n"
+        )
+    return head + fpbound.proof_prompt(fp, b, library_text) + "\n\n" + RULES
+
+
+def prove_parallel(
+    fp: fp_export.FPFile,
+    b: bound.Bound,
+    module: str,
+    out: Path,
+    model: str,
+    attempts: int = 3,
+    max_turns: int = 400,
+    timeout: float = 10800.0,
+    library_text: bool = True,
+    context: str = "",
+) -> dict:
+    """``attempts`` agents at once on the same statement, each in its own sandbox; the first
+    proof the judge accepts stops the others. Every attempt is recorded."""
+    import threading
+
+    out.mkdir(parents=True, exist_ok=True)
+    prompt = _prompt(fp, b, library_text, context)
+    (out / "prompts").mkdir(exist_ok=True)
+    (out / "prompts" / f"{module}-agent.txt").write_text(prompt, encoding="utf-8")
+    record: dict = {"program": module, "B": b.text, "model": model, "attempts": [], "proved": None}
+    stop, lock = threading.Event(), threading.Lock()
+
+    def save() -> None:
+        record["cost_usd"] = round(sum(a["cost_usd"] for a in record["attempts"]), 4)
+        path = out / f"{module}-agent.json"
+        path.write_text(json.dumps(record, indent=1), encoding="utf-8")
+
+    def one(i: int) -> None:
+        root = sandbox(fp, b, f"{module}-{i}")
+        run = run_agent(prompt, root, model, max_turns, timeout, stop)
+        text = (root / f"{fpbound.PROOFS}.lean").read_text(encoding="utf-8")
+        attempt = {"model": model, "index": i, "sandbox": str(root), **run}
+        v = None
+        if not stop.is_set():
+            try:
+                helpers, proof = extract(text)
+                work = prove.WORKDIR / "fp-agent" / f"{module}-{i}"
+                v = fpbound.judge(fp, b, helpers, proof, work)
+                attempt.update({"stage": v.stage, "ok": v.ok, "errors": v.errors[:3]})
+            except (ValueError, fp_export.FPExportError) as e:
+                attempt.update({"stage": "extract", "ok": False, "errors": [str(e)]})
+        with lock:
+            record["attempts"].append(attempt)
+            if v is not None and v.ok and record["proved"] is None:
+                record["proved"] = {"model": model, "index": i, "axioms": v.axioms, "B": b.text}
+                (out / f"{module}-proof.lean").write_text(
+                    fp.proofs(b, helpers, proof, fpbound.STATEMENTS), encoding="utf-8"
+                )
+                (out / f"{module}-statements.lean").write_text(fp.statements(b), encoding="utf-8")
+                stop.set()
+            save()
+
+    threads = [threading.Thread(target=one, args=(i,)) for i in range(attempts)]
+    for t in threads:
+        t.start()
+        time.sleep(2)  # distinct sandbox names
+    for t in threads:
+        t.join()
+    with lock:
+        save()
+    return record

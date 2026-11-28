@@ -32,7 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
-from discovery import adversary, bound, fp_export, fptable, fsem, ir, llm, problems, prove
+from discovery import adversary, basis, bound, fp_export, fptable, fsem, ir, llm, problems, prove
 
 U32 = 2.0**-24
 # the rounding of numpy's float32 on this machine (discovery/results/m2/libm.json), rounded up
@@ -66,6 +66,7 @@ def measure(problem: str, prog: ir.Program, el64: dict, block: int, order: str, 
         }
     )
     if problem == "softmax":
+        env.update(basis.logit_atoms(xs))
         m = float(xs.max())
         zhat = fsem._normalizer(prog, r, m)
         D_ref = math.fsum(np.exp(xs - m).tolist())
@@ -226,7 +227,13 @@ _ATOM_DOC = {
     "M": "max |lo| |hi|",
 }
 
+_LOGIT_DOC = {
+    "G": "Σ p_i (max − x_i) over the row, p = softmax of the row (gapG X)",
+    "lnn": "ln n, the natural log of the number of elements",
+}
+
 _EXTRA_DOC = {
+    "softmax": _LOGIT_DOC,
     "variance": {
         "S2": "the exact variance of the row (vr X)",
         "Q": "the exact mean of the squares of the row (msq X)",
@@ -238,6 +245,7 @@ _EXTRA_DOC = {
     "policy": {
         "tau": "the program's parameter tau",
         "rd": "the right depth of the merge tree t (rdepth t)",
+        **_LOGIT_DOC,
     },
 }
 

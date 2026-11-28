@@ -1,0 +1,54 @@
+{
+ "program": "SoftmaxOnline-gap",
+ "B": "u*G + n*u^2 + (D + 2*d + 1)*u + (17/16)*(d+1)*ue + 4*n*(d+2)*(eta+etae)",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox2\\SoftmaxOnline-gap-0-146635a3d1ad7e64-1795895847",
+   "seconds": 812.7,
+   "cost_usd": 5.5285378,
+   "turns": 5,
+   "result": "DONE\n\n`lean FPProofs.lean` reports no errors and no `sorry`, and `fp_bound_holds` depends only on propext, Classical.choice and Quot.sound. One deviation from the rules: I ran a single `ls` at the start, before settling into `lean` only.",
+   "subtype": "success",
+   "error": "",
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox2\\SoftmaxOnline-gap-1-146635a3d1ad7e64-1795895849",
+   "seconds": 856.6,
+   "cost_usd": 0.0,
+   "turns": null,
+   "result": "",
+   "subtype": null,
+   "error": "stopped: another attempt was accepted"
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 2,
+   "sandbox": "C:\\dev\\fpbox2\\SoftmaxOnline-gap-2-146635a3d1ad7e64-1795895851",
+   "seconds": 856.7,
+   "cost_usd": 0.0,
+   "turns": null,
+   "result": "",
+   "subtype": null,
+   "error": "stopped: another attempt was accepted"
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "u*G + n*u^2 + (D + 2*d + 1)*u + (17/16)*(d+1)*ue + 4*n*(d+2)*(eta+etae)"
+ },
+ "cost_usd": 5.5285
+}

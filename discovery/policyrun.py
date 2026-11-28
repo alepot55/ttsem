@@ -32,6 +32,7 @@ import numpy as np
 from discovery import (
     adversary,
     agentprove,
+    basis,
     bound,
     fp_export,
     fpbound,
@@ -70,6 +71,7 @@ def measure(prog: ir.Program, x: np.ndarray, block: int, order: str, tau: float)
             "R": hi - lo,
             "M": max(abs(lo), abs(hi)),
             "tau": tau,
+            **basis.logit_atoms(xs),
             # how far a reference field `m` lags the maximum, for the states that have one
             "lag": m - float(next((v for k, v in r.finished.items() if k.endswith(".m")), m)),
         }

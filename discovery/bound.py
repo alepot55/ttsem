@@ -20,6 +20,8 @@ S2       the row's exact variance (variance only)                ``(vr X)``
 Q        the row's exact mean of squares (variance only)         ``(msq X)``
 S        the attention's scale Σ p|v| / Σ p (attention only)    ``(attnScale X)``
 V        the bound on |v| (attention only)                       ``Vmax``
+G        Σ p_i (max − x_i), p = softmax (logits, basis.py)       ``(gapG X)``
+lnn      ln n (logits, basis.py)                                 ``Real.log (X.length : ℝ)``
 =======  =====================================================  ===========================
 
 Numbers are written as integers, decimals or ``p/q`` with integer ``p`` and ``q``; a decimal is
@@ -47,10 +49,14 @@ ATOMS = {
 }
 
 # Atoms of one problem only: the variance's bound may use the exact variance and mean square.
+# The fixed basis's functionals of logits (basis.py): G and ln n, since the plan of 28 Nov 2026.
+LOGITS = {"G": "(gapG X)", "lnn": "(Real.log (X.length : ℝ))"}
+
 EXTRA = {
+    "softmax": LOGITS,
     "variance": {"S2": "(vr X)", "Q": "(msq X)"},
     "attention": {"S": "(attnScale X)", "V": "Vmax"},
-    "policy": {"tau": "tau", "rd": "(rdepth t : ℝ)"},
+    "policy": {"tau": "tau", "rd": "(rdepth t : ℝ)", **LOGITS},
 }
 
 MAX_LENGTH = 400

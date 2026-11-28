@@ -1,0 +1,32 @@
+{
+ "program": "GapLog",
+ "B": "lnn",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox2\\GapLog-0-f7f56e52c6f9504d-1795895855",
+   "seconds": 50.7,
+   "cost_usd": 0.30446700000000004,
+   "turns": 3,
+   "result": "DONE\n\n```lean helpers\ntheorem gap_aux (M c : \u211d) (X : List \u211d) :\n    (X.map fun x => Real.exp x * (M - x)).sum \u2264\n      c * (X.map Real.exp).sum + (X.length : \u211d) * Real.exp (M - c) - (X.map Real.exp).sum := by\n  induction X with\n  | nil => simp\n  | cons a l ih =>\n    simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.cast_add, Nat.cast_one]\n    have h1 : (M - a - c) + 1 \u2264 Real.exp (M - a - c) := Real.add_one_le_exp _\n    have h2 : Real.exp a * Real.exp (M - a - c) = Real.exp (M - c) := by\n      rw [\u2190 Real.exp_add]; congr 1; ring\n    have h3 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos a).le\n    nlinarith\n\ntheorem gap_exp_le (X : List \u211d) (hX : X \u2260 []) :\n    Real.exp (lmax X) \u2264 (X.map Real.exp).sum := by\n  apply List.single_le_sum\n  \u00b7 intro x hx\n    obtain \u27e8y, -, rfl\u27e9 := List.mem_map.1 hx\n    exact (Real.exp_pos y).le\n  \u00b7 exact List.mem_map.2 \u27e8_, lmax_mem hX, rfl\u27e9\n```\n\n```lean fp_bound\n  intro X hX\n  have hn : (0 : \u211d) < (X.length : \u211d) := by\n    have := List.length_pos_iff.2 hX\n    exact_mod_cast this\n  have hZ : 0 < (X.map Real.exp).sum :=\n    lt_of_lt_of_le (Real.exp_pos _) (gap_exp_le X hX)\n  have h := gap_aux (lmax X) (Real.log (X.length : \u211d)) X\n  have h2 : (X.length : \u211d) * Real.exp (lmax X - Real.log (X.length : \u211d)) = Real.exp (lmax X) := by\n    rw [Real.exp_sub, Real.exp_log hn]; field_simp\n  rw [h2] at h\n  have h3 := gap_exp_le X hX\n  unfold gapG\n  rw [div_le_iff\u2080 hZ]\n  linarith\n```",
+   "subtype": "success",
+   "error": "",
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "lnn"
+ },
+ "cost_usd": 0.3045
+}

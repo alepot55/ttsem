@@ -253,3 +253,40 @@ def test_the_overflow_rule_in_closed_form():
     assert splitkv.first_overflowing_rho("float32", 4096, 8.0) == 11
     assert splitkv.first_overflowing_rho("float32", 4096, 8 * math.log(2.0)) == 15
     assert 4096 * math.exp(8.0 * 10) < splitkv.FMAX["float32"] < 4096 * math.exp(8.0 * 11)
+
+
+# --------------------------------------------------------------------------- the gap plan
+
+
+def test_g_is_the_softmax_weighted_distance_to_the_maximum():
+    from discovery import basis
+
+    t = 3.0
+    expected = t * math.exp(-t) / (1 + math.exp(-t))
+    assert basis.gap([0.0, -t]) == pytest.approx(expected, rel=1e-12)
+    assert basis.gap([1.0, 1.0, 1.0]) == 0.0
+    x = np.random.default_rng(0).normal(0, 3, 500)
+    assert 0 <= basis.gap(x) <= math.log(x.size)
+
+
+def test_a_statement_defines_g_only_when_its_bound_uses_it():
+    old = bound.parse("2*(d+1)*R*u + 2*(d+1)*ue + 2*(2*d + D)*u + 4*n*(eta + etae)", "softmax")
+    gap = bound.parse("u*G + (D + 2*d + 1)*u", "softmax")
+    fp = fp_export.export(_lib("SoftmaxOnline"), problems.SOFTMAX, "SoftmaxOnline")
+    assert "gapG" not in fp.statements(old)
+    assert "noncomputable def gapG" in fp.statements(gap)
+    assert "(F.u * (gapG X))" in gap.lean()
+
+
+def test_the_fa4_loop_rescales_past_the_threshold_and_its_sum_stays_below_n_e_tau():
+    from discovery import fa4
+
+    rng = np.random.default_rng(1)
+    x = np.asarray(np.asarray(rng.normal(0, 1, 1024), dtype=np.float32), dtype=np.float64)
+    x[512:] += 30.0  # the maximum jumps by more than tau halfway
+    got = fa4.run(x, 128, 5.0)
+    assert got["rescales"] >= 1 and got["lag"] <= 5.0
+    assert got["largest_sum"] <= x.size * math.exp(5.0)
+    assert got["error"] < 50 * fpbound.U32
+    never = fa4.run(x, 128, math.inf)
+    assert never["rescales"] == 0 and never["lag"] > 25

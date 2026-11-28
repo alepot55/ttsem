@@ -57,6 +57,8 @@ def collect(results: Path = RESULTS) -> dict:
                         "file": rel,
                         "model": d.get("model"),
                         "timed_out": "timeout" in str(d.get("error", "")),
+                        # stopped because a parallel attempt of the same statement was accepted
+                        "stopped": str(d.get("error", "")).startswith("stopped:"),
                     },
                 )
         if not isinstance(data, dict):
@@ -85,6 +87,7 @@ def collect(results: Path = RESULTS) -> dict:
         "agentic_attempts": len(attempts),
         "agentic_usd": round(sum(a["cost"] for a in attempts.values()), 2),
         "timed_out_attempts_without_cost": sum(1 for a in attempts.values() if a["timed_out"]),
+        "stopped_attempts_without_cost": sum(1 for a in attempts.values() if a["stopped"]),
         "oneshot_usd": round(sum(oneshot.values()), 2),
         "proposers_usd": round(sum(proposers.values()), 2),
         "certified_search_usd": round(sum(search.values()), 2),

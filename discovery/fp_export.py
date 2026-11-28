@@ -32,7 +32,7 @@ import hashlib
 import re
 import textwrap
 
-from discovery import bound, ir
+from discovery import basis, bound, ir
 from discovery.problems import Problem
 
 IMPORTS = ("Discovery.Approx",)
@@ -127,8 +127,11 @@ class FPFile:
     def statements(self, b: bound.Bound) -> str:
         """The statements module: definitions and `fp_bound_statement` for this ``B``."""
         prop = self.statement_template.replace("{B}", b.lean())
+        # the functionals of the fixed basis that B uses and that need a definition (basis.py);
+        # a B without them leaves the module exactly as before
+        defs = "".join(basis.LEAN_DEFS[a] + "\n" for a in sorted(b.atoms()) if a in basis.LEAN_DEFS)
         return (
-            f"{self.definitions}\n/-! ## The statement, fixed before any proof text -/\n\n"
+            f"{self.definitions}\n{defs}/-! ## The statement, fixed before any proof text -/\n\n"
             f"def fp_bound_statement : Prop :=\n{prop}\n\nend {self.namespace}\n"
         )
 
