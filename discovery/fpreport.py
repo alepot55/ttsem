@@ -56,6 +56,11 @@ def _in_u(module: str, value: float, point: dict) -> float:
     return value / U
 
 
+def _attempts(rec: dict) -> list[dict]:
+    keys = ("model", "stage", "ok", "turns", "seconds", "cost_usd")
+    return [{k: a.get(k) for k in keys} for a in rec.get("attempts", [])]
+
+
 def same_program_in_m5(prog: ir.Program) -> list[dict]:
     """M5's proved certificates of an elite that is ``prog`` up to every name it chooses (the same
     canonical digest), with the long attack on each (``results/m5/f1/``)."""
@@ -140,22 +145,25 @@ def main() -> int:
             "B": rec.get("B"),
             "proved": bool(rec.get("proved")),
             "by": (rec.get("proved") or {}).get("model"),
-            "attempts": [
-                {k: a.get(k) for k in ("model", "stage", "ok", "turns", "seconds", "cost_usd")}
-                for a in rec.get("attempts", [])
-            ],
+            "attempts": _attempts(rec),
             "cost_usd": rec.get("cost_usd"),
         }
+        # when a later record proves the bound, its attempts and cost replace the first record's
+        earlier = {"attempts": item["attempts"], "cost_usd": item["cost_usd"]}
         if rejudged.exists():  # a proof refused by the old deny list, judged again after its fix
             again = json.loads(rejudged.read_text(encoding="utf-8"))
             if again.get("ok"):
                 item.update(B=again["B"], proved=True, by=again["model"], rejudged=again["note"])
-        # a later statement version (the attention's v4) has its own record
+        # a later statement version (the attention's v4) has its own records
         for later in sorted(agent.glob(f"{module}-v*.json")):
             again = json.loads(later.read_text(encoding="utf-8"))
             if again.get("proved"):
                 item.update(B=again["proved"]["B"], proved=True, by=again["proved"].get("model"))
-                item["version"] = later.stem.split("-v")[-1]
+                if "attempts" in again:  # the agent's record of the proof
+                    item.update(attempts=_attempts(again), cost_usd=again.get("cost_usd"))
+                    item["first_record"] = earlier
+                else:  # the version's record of proposals
+                    item["version"] = later.stem.split("-v")[-1]
         # later proofs of the same program, in the closed sandbox of M6, other bounds included
         extra = []
         for later in sorted((RESULTS / "m6").glob(f"m3-*/{module}*-agent.json")):
@@ -186,6 +194,9 @@ def main() -> int:
                 for k in ("F1_violated", "tightness", "worst_ratio"):
                     if k in first:
                         item[k] = first[k]
+                proof = json.loads((RESULTS / first["record"]).read_text(encoding="utf-8"))
+                item.update(attempts=_attempts(proof), cost_usd=proof.get("cost_usd"))
+                item["first_record"] = earlier
         check = f1 / f"{module}.json"
         if check.exists():
             c = json.loads(check.read_text(encoding="utf-8"))

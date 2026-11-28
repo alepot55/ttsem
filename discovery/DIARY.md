@@ -780,7 +780,7 @@ Welford is with opus.
   3u), which survived the adversary (τ in {0, 2, 8}, right combs included). It counts the
   rounding of the exponent shifts once, R + τρ: a reference can go down, to a stale left
   reference, by at most τ per right step, and the ups telescope. Not proved
-  (`results/m4/v4/SoftmaxConditional-fp-agent.json`): sonnet reasoned for 31 minutes in 3 turns,
+  (`results/m4/v4/SoftmaxConditional-fp.json`, proposal 1): sonnet reasoned for 31 minutes in 3 turns,
   never ran Lean, and stopped, saying the statement is not false (its stress cases stay a factor
   of 2 under B) but that the absolute errors η, ηe of a stale sum must be weighed element by
   element against the surviving weights, and that no closeness relation per subtree closes under
@@ -895,7 +895,8 @@ found, and what changed:
   5345262, from `spend.py`; later runs add to it): M3 $35.11, M4 $6.63, M5 $10.89, M4's runs
   again $0.30. The agentic prover's 25 attempts, 3 of which timed out with no cost reported,
   cost $36.15; the one-shot rounds $15.42.
-  Not counted: the session's reviewing agents, and M5's certificates computed before its bug.
+  Not counted: the session's reviewing agents, M5's certificates computed before its bug, and
+  the one-shot runs that ended without a record (above).
 - Tests: 263† passed, 2 skipped; ruff clean.
 
 ## 28 Nov 2026, 13:10 UTC: M4 again, in the closed sandbox and without the hint
@@ -1017,8 +1018,8 @@ file IO, and the judge's fresh directory (`results/m6/m4/`, prompts included):
   $15.41, M5 $10.89, the runs again in the closed sandbox $24.43; 35 agentic attempts, $68.65, 5
   of them timed out with no cost reported. [15:35 UTC: the file now holds the 15:35 figures
   below; these are those less the clean run's second proposal: one attempt of $1.72, one more
-  timeout (`results/m6/m4/SoftmaxConditional-fp-agent.json`), and its proposer's $0.08, recorded
-  when the run ended (`results/m6/m4/SoftmaxConditional-fp.json`).]
+  timeout (`results/m6/m4/SoftmaxConditional-fp-agent.json`), and the run's proposer, $0.08 for
+  both proposals, recorded only when the run ended (`results/m6/m4/SoftmaxConditional-fp.json`).]
 
 ## 28 Nov 2026, 15:35 UTC: the clean run of the full statement ends unproved; the spend
 
@@ -1035,7 +1036,8 @@ file IO, and the judge's fresh directory (`results/m6/m4/`, prompts included):
 - **Spend: $87.63 at list price, a lower bound** (`results/m6/spend.json`): M3 $35.11, M4 $15.41,
   M5 $10.89, the runs again in the closed sandbox $26.22; 37 agentic attempts, $70.36, 6 of them
   timed out with no cost reported; the one-shot rounds $15.42. Not counted: the session's
-  reviewing agents (two workflows of the review), and M5's certificates computed before its bug.
+  reviewing agents (two workflows of the review), M5's certificates computed before its bug, and
+  the one-shot runs that ended without a record.
 
 ## 28 Nov 2026, 17:30 UTC: the last review of the text; F4 with M5's certificates (M6 closed)
 
@@ -1059,5 +1061,19 @@ file IO, and the judge's fresh directory (`results/m6/m4/`, prompts included):
   at logits around 100 and 2,552 at 10⁴ (they were 382 and 1,071; measured, 102 and 12,370), in
   the same order; the variance pair is unchanged. F4 agrees on all three pairs
   (`results/m3/summary.json`).
-- Tests: 268† passed, 2 skipped; ruff clean. Spend unchanged since 15:35 UTC: $87.63 at list price, a lower bound
+- **A check of the fixes, after commit 7788443** (a workflow of 62 agents†: one per document on
+  whether each held finding was fixed, five on the text changed since, two skeptics on each new
+  finding; its record is not versioned). 24 new findings held† and 10 fixes were incomplete†;
+  all corrected. The main one is negative: **no accepted proof calls the depth law.** The
+  agent's proofs use it only through `fsum_bounds`, for the sums inside a block (9 of the 20
+  proof files under `results/`), and prove their own induction over the merge tree. In Lean the
+  law is instantiated only for sums (`sum_tree_bound`, `fsum_bounds`). EVALUATION.md said it
+  "turns" each program's inequalities into its bounds, and "instantiated for softmax states, the
+  attention and a variance merge"; both now say what happened. The bounds are still linear in
+  the depth, as the thesis predicts. Others: the variances reach d + D + 1 ≈ 10⁶ (they call
+  neither `exp` nor `log`); `summary.json` now gives the attempts and cost of the record that
+  proved a bound, not of the first record (the attention, Welford); `lean` refuses a file that
+  names IO, a check of the text, not every IO; the one-shot runs with no record are not in the
+  spend.
+- Tests: 269† passed, 2 skipped (268† at commit 7788443); ruff clean. Spend unchanged since 15:35 UTC: $87.63 at list price, a lower bound
   (`results/m6/spend.json`); the reviewing agents are not counted.

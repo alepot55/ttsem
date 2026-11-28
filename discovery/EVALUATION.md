@@ -8,10 +8,12 @@ prototype of PR 12 it builds on (below, unchanged).
 ### In one paragraph
 
 The brief's thesis, that numerical stability is an approximate homomorphism, held where it was
-tested. One theorem proved once in Lean (the depth law) turns a block and a merge inequality per
-program into bounds valid for every blocking and every merge tree, and the pipeline produced
-such bounds with no proof written by hand: the model proposed B, a float32 adversary attacked
-it, and the model, given Lean in a sandbox, proved it. Bounds are proved for the online softmax,
+tested. One theorem proved once in Lean (the depth law) turns a block and a merge inequality into
+a bound for every blocking and every merge tree; the agent's proofs used it only for the sums
+inside a block (`fsum_bounds`) and did their own induction over the merge tree, to bounds linear
+in the depth as the thesis predicts. The pipeline produced bounds valid for every blocking and
+every merge tree with no proof written by hand: the model proposed B, a float32 adversary
+attacked it, and the model, given Lean in a sandbox, proved it. Bounds are proved for the online softmax,
 the one-field softmax, the single-query attention, the sum of squares and Welford's variance,
 each the model's first proposal on a valid statement (Welford's in a second, longer run, after
 M3's two one-hour attempts timed out). Every proved bound survived a long attack on numpy
@@ -37,18 +39,18 @@ the judge (and a latent fifth) and three hints of mine in the prompts: no accept
 through a hole (the corrected judge accepted all 11 again); two hints are gone, the variance's
 atoms are still offered; and exactness, the overflow condition and the bound without subnormal
 results were proved again without the hint, with the agent's file tools denied the projects, the
-home directory and the earlier sandboxes, and a `lean` that refuses file IO.
+home directory and the earlier sandboxes, and a `lean` that refuses a file naming file IO.
 
 ### The milestones
 
 | milestone | outcome | evidence |
 |---|---|---|
 | M0 base and sources | done: suite green†, the 11 stored proofs judged again and accepted†; TorchLean's rounding chapter and FloatLib reread; FloatLib compiled in 30.3 minutes†, past the brief's 30†, and takes `exp` as correctly rounded, which numpy's is not: own model | DIARY.md 09:35 and 10:00 UTC |
-| M1 semantics and adversary | done: the brief's table reproduced in order and growth (about 1.5 to 3.4 times below the brief's figures† on random rows), the 11 programs' table | `results/m1/` |
-| M2 rounding model, depth law | done, in Lean, by hand; numpy's float32 `exp` measured on every input of [−104, 89] with a finite result, `log` on every positive input | `lean/Discovery/Approx.lean`, `results/m2/libm.json` |
+| M1 semantics and adversary | done: the brief's table reproduced in order and growth (the one-field state's errors about 1.5 to 3.4 times below the brief's figures† on random rows), the 11 programs' table | `results/m1/` |
+| M2 rounding model, depth law | done, in Lean, by hand; numpy's float32 `exp` measured on every input of [−104, 89] with a finite result, `log` on every positive finite input | `lean/Discovery/Approx.lean`, `results/m2/libm.json` |
 | M3 bounds per candidate | done: five programs with a proved bound and its tightness; the certified order matches the measured one on all three pairs with the tightest proved bounds (for the softmax states, M5's certificates of the same programs; with Welford's loose bound alone, the variance pair reverses) | `results/m3/summary.json`, `results/m3/agent/`, `results/m3/f1/`, `results/m6/m3-orig/` |
 | M4 rescaling policies | exactness, the overflow condition n·e^(τρ) and its exponent attained to 98% by a right comb: done (again without the hint); the bound in τ and the depth: proved without subnormal results (a weakened statement, named apart; the clean B does not depend on τ), and in full by the run that carried the hint, at its third proposal; the clean run did not prove the full statement | `results/m6/m4/`, `results/m4/`, `results/m4/v4/` |
-| M5 search under a certificate | done, negative: no new program, the published forms recalled at once, a fitness as noisy as the certifier; every certified final elite proved (three programs; the plain runs' three-pass elite has no statement, plain seed 1's one-field elite no certificate) | `results/m5/report.json`, `results/m5/elite-proofs.json` |
+| M5 search under a certificate | done, negative: no new program, the online form recalled at proposal 1 of every run (the one-field form at proposals 4 to 6 of the cert and plain runs, never in the iid runs), a fitness as noisy as the certifier; every certified final elite proved (three programs; the plain runs' three-pass elite has no statement, plain seed 1's one-field elite no certificate) | `results/m5/report.json`, `results/m5/elite-proofs.json` |
 | M6 review | done: four holes in the judge closed and a latent fifth refused; the 11 earlier proofs and the 6 later ones accepted again; two hints removed (the variance's atoms kept); M4's exactness, overflow and no-subnormal bound proved again in the closed sandbox (the full τ-parametric statement not); 77 findings on the numbers, 62 held and fixed; a last review of the new text, 74 findings, 60 held and fixed | `results/m6/rejudge.json`, `rejudge-after.json`, `audit.json`, `final-review.json` |
 
 ### Against the brief's falsification table
@@ -75,8 +77,10 @@ home directory and the earlier sandboxes, and a `lean` that refuses file IO.
 ### What is, at most, new (most sure first)
 
 1. A depth law mechanized for arbitrary merges, not only sums: one theorem, any closeness
-   relation, instantiated for softmax states, the attention and a variance merge. FloatLib's
-   needs nodes that approximate an addition; TorchLean's online bound covers the sequential fold.
+   relation. In Lean it is instantiated only for sums (`sum_tree_bound`, `fsum_bounds`): the
+   agent's proofs for the softmax states, the attention and the variances did their own
+   inductions over the tree instead of calling it. FloatLib's needs nodes that approximate an
+   addition; TorchLean's online bound covers the sequential fold.
 2. Bounds produced with no proof by hand, for every merge tree: the model's first proposal on
    each valid statement but one (on the τ-parametric statement with subnormal results, the hinted
    run's third), proved by the model with Lean in the loop (for the attention and the variances
@@ -102,8 +106,8 @@ home directory and the earlier sandboxes, and a `lean` that refuses file IO.
 - float32 only: `small F` excludes float16 (η = 2⁻²⁵ > 2⁻¹⁰⁰), and bfloat16 meets the depth
   hypothesis only for trees a few levels deep. In float32 the depth hypothesis holds while
   d + D + 1 ≤ 104,857 for the forms that call `log` (the one-field softmax and M5's one-field
-  elites), about 2·10⁵ for the others (ul = 0): a left fold over more blocks is outside the
-  bounds.
+  elites), about 2·10⁵ for the others that call `exp` (ul = 0) and about 10⁶ for the variances,
+  which call neither (ue = ul = 0): a left fold over more blocks is outside the bounds.
 - The hypotheses are restrictions: depth times rounding at most 1/16, n times the absolute errors
   at most u (n(η + ηe) ≤ u), a logit range below 1/(16u) for the attention, n·e^(τρ)(η + ηe) ≤ u for a policy, and no
   subnormal result for the policy's proved bound.
@@ -118,8 +122,10 @@ home directory and the earlier sandboxes, and a `lean` that refuses file IO.
 - **The agents could read the disk until the review**: their file tools had no path rule and
   `lean` could run `#eval` with IO. No sandbox shows a trace of it, but the transcripts were not
   kept. Since the review the tools are denied the projects, the home directory and the earlier
-  sandboxes, and `lean` refuses file IO.
-- The one-shot prover of PR 12 proved nothing; the agentic prover is slower and costlier: from a
+  sandboxes, and `lean` refuses a file that names file or process IO (a check of the text,
+  `agentprove.py`).
+- The one-shot prover of PR 12 proved no floating-point bound (0 of the 11 with a record, F3);
+  the agentic prover is slower and costlier: from a
   minute ($0.09) to 96 minutes ($14.83) per proof.
 - The τ-parametric bound with subnormal results was proved only by the run that carried the hint,
   in the old sandbox (judged again by the corrected judge); the clean run did not prove it.
@@ -129,7 +135,8 @@ home directory and the earlier sandboxes, and a `lean` that refuses file IO.
 - M5 is small: softmax only, 3 seeds of 6 proposals per arm, no GPU time.
 - Not done: the power-of-two and every-k policies of M4.
 - Spend: $87.63 at list price as the CLI reports it, a lower bound (`results/m6/spend.json`:
-  timed-out attempts report no cost, and the session's reviewing agents are not counted).
+  timed-out attempts report no cost, and neither the session's reviewing agents nor the one-shot
+  runs that left no record are counted).
 
 ### The next step
 

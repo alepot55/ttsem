@@ -223,3 +223,17 @@ def test_the_record_of_a_review_names_no_path_under_the_home_directory():
     assert audit._doc_label(draft) == "PR 13 body"
     assert audit._doc_label("PR text: live body of PR #13") == "PR 13 body"
     assert audit._doc_label("discovery/DIARY.md") == "discovery/DIARY.md"
+
+
+def test_the_review_records_hold_no_path_of_the_home_directory():
+    import json
+    from pathlib import Path
+
+    home = Path.home()
+    for name in ("audit.json", "final-review.json"):
+        text = json.dumps(
+            json.loads(
+                (Path(__file__).parents[1] / "results" / "m6" / name).read_text(encoding="utf-8")
+            )
+        )
+        assert home.name not in text and "AppData" not in text, name

@@ -74,22 +74,35 @@
    "attempts": [
     {
      "model": "sonnet",
-     "stage": "deny",
-     "ok": false,
-     "turns": 2,
-     "seconds": 49.3,
-     "cost_usd": 0.09724840000000001
-    },
-    {
-     "model": "opus",
-     "stage": "deny",
-     "ok": false,
-     "turns": 7,
-     "seconds": 212.6,
-     "cost_usd": 0.6532306
+     "stage": "ok",
+     "ok": true,
+     "turns": 166,
+     "seconds": 3571.4,
+     "cost_usd": 6.769836899999998
     }
    ],
-   "cost_usd": 0.7505,
+   "cost_usd": 6.7698,
+   "first_record": {
+    "attempts": [
+     {
+      "model": "sonnet",
+      "stage": "deny",
+      "ok": false,
+      "turns": 2,
+      "seconds": 49.3,
+      "cost_usd": 0.09724840000000001
+     },
+     {
+      "model": "opus",
+      "stage": "deny",
+      "ok": false,
+      "turns": 7,
+      "seconds": 212.6,
+      "cost_usd": 0.6532306
+     }
+    ],
+    "cost_usd": 0.7505
+   },
    "version": "4",
    "F1_violated": false,
    "tightness": 14.91538453639637,
@@ -102,22 +115,14 @@
    "attempts": [
     {
      "model": "sonnet",
-     "stage": "deny",
-     "ok": false,
-     "turns": null,
-     "seconds": 3601.2,
-     "cost_usd": 0.0
-    },
-    {
-     "model": "opus",
-     "stage": "deny",
-     "ok": false,
-     "turns": null,
-     "seconds": 3601.0,
-     "cost_usd": 0.0
+     "stage": "ok",
+     "ok": true,
+     "turns": 222,
+     "seconds": 5761.3,
+     "cost_usd": 14.826800699999996
     }
    ],
-   "cost_usd": 0.0,
+   "cost_usd": 14.8268,
    "also_proved": [
     {
      "B": "2*(D + 7*d + 6)*u*S2 + 3*(d+1)*(D + 3*d + 2)^2*u^2*M^2 + 2*R*M*u*d*(D + 2*d + 1) + 6*eta*(d+1)^2*(1+R)^2",
@@ -138,7 +143,28 @@
    ],
    "F1_violated": false,
    "tightness": 335.8896719718254,
-   "worst_ratio": 0.0029771680508350984
+   "worst_ratio": 0.0029771680508350984,
+   "first_record": {
+    "attempts": [
+     {
+      "model": "sonnet",
+      "stage": "deny",
+      "ok": false,
+      "turns": null,
+      "seconds": 3601.2,
+      "cost_usd": 0.0
+     },
+     {
+      "model": "opus",
+      "stage": "deny",
+      "ok": false,
+      "turns": null,
+      "seconds": 3601.0,
+      "cost_usd": 0.0
+     }
+    ],
+    "cost_usd": 0.0
+   }
   },
   "VarianceSumsq": {
    "B": "4*(D + d + 3)*u*Q + 6*eta",

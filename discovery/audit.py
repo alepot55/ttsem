@@ -69,7 +69,7 @@ def _doc_label(doc: str | None) -> str | None:
 
 def numbers_review(path: Path = HERE / "runs" / "m6_numbers_review.json") -> dict:
     """A review of the docs' numbers against the files (DIARY.md 15:05 UTC; the last one,
-    ``--final-review``, 17:20 UTC): each finding and whether it held."""
+    ``--final-review``, DIARY.md 17:30 UTC): each finding and whether it held."""
     data = json.loads(path.read_text(encoding="utf-8"))
 
     def cut(f: dict, held: bool) -> dict:

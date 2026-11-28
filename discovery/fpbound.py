@@ -362,7 +362,7 @@ Reply with exactly two fenced blocks:
 
 # --------------------------------------------------------------------------- the judge
 
-# A proof's tactics can search without bound: one model proof took 15 GB of memory on this
+# A proof's tactics can search without bound: one model proof took 17.5 GB of memory on this
 # 32 GB machine (diary, 10:15 UTC). Lean's own limit stops it with an error instead.
 LEAN_MEMORY_MB = 6000
 

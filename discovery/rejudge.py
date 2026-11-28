@@ -1,12 +1,13 @@
 """M6: every proof the session accepted, judged again by the fixed judge.
 
-The review of the judge (diary, 12:35 UTC) found two holes: the deny list read Unicode
-identifiers unlike Lean (`λdef` passed as one word), and the statements module sat at a path an
-agent could predict while its Lean could write files. Both are fixed in `fpbound.judge` and
-`prove.banned`. This module takes every accepted proof under `results/`, reads the program and
-the namespace from the saved statements, generates the statements again with the current
-exporter, checks that they say what the saved ones said once comments are removed (the review
-also changed two docstrings), and judges the saved proof again, in a fresh directory.
+The review of the judge (diary, 12:35 UTC) found four holes and a latent fifth. Two of them are
+the judge's own: the deny list read Unicode identifiers unlike Lean (`λdef` passed as one word),
+and the statements module sat at a path an agent could predict while its Lean could write files;
+both are fixed in `fpbound.judge` and `prove.banned`. This module takes every accepted proof
+under `results/`, reads the program and the namespace from the saved statements, generates the
+statements again with the current exporter, checks that they say what the saved ones said once
+comments are removed (the review also changed two docstrings), and judges the saved proof
+again, in a fresh directory.
 
     python -m discovery.rejudge          # writes results/m6/rejudge.json
 """

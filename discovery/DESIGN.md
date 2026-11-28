@@ -194,14 +194,16 @@ the GPU's time does not see and the model cannot recall.
 - **Measured** (`fsem.py`, `adversary.py`): one rounding per operation in the kernel's order (a
   block's sum along an explicit tree, merges along any tree), an exact reference (mpmath,
   rationals), and inputs climbed by ulp moves, block shifts and ties. `libm.py` measures numpy's
-  float32 `exp` on every input of [-104, 89] with a finite result and `log` on every positive
+  float32 `exp` on every input of [-104, 89] with a finite result and `log` on every positive finite
   input (`results/m2/libm.json`): the model's parameters for numpy.
 - **The model and the depth law** (`lean/Discovery/Approx.lean`, written once): an operation
   returns `x(1 + δ) + η`, `|δ| ≤ u`, `|η| ≤ η_min` (no η for a sum; `exp`, `log` with their own
   errors; `max` exact; products keep their sign, `exp` is never negative); evaluation is a
   relation; `Tree.depth_law`: if a block is `ε₀`-close and a merge takes `εa`, `εb`-close inputs
   to a `max εa εb + c`-close output, any tree of depth `d` gives `ε₀ + c·d`. Up to a relation
-  (`eval_rel_block`) for states whose reference is stale.
+  (`eval_rel_block`) for states whose reference is stale. In Lean it is instantiated for sums
+  (`sum_tree_bound`, `fsum_bounds`); the agent's proofs use it for the sums inside a block and
+  prove their own induction over the merge tree.
 - **The statement is generated, the bound proposed** (`fp_export.py`, `bound.py`): from the IR,
   the relations `fblock`, `fmerge` (and `fout`) op by op, and the statement `∀ x ∈ dom, ∀ T, ∀ v,
   FEval P x T v → |v − spec x| ≤ B`; the model gives only `B`, an expression in u, ue, ul, η, ηe,
