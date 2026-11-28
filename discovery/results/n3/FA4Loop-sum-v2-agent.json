@@ -1,0 +1,32 @@
+{
+ "program": "FA4Loop-sum-v2",
+ "B": "n",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox2\\FA4Loop-sum-v2-0-496a988e7ff6d362-1795896576",
+   "seconds": 271.2,
+   "cost_usd": 1.6969600000000002,
+   "turns": 9,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "n"
+ },
+ "cost_usd": 1.697
+}

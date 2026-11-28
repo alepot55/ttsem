@@ -1180,3 +1180,31 @@ G = Σ p_i (max − x_i) = H(p) − (log Z − max) ≤ ln n. The prover is Clau
 - Spend: $94.64 at list price, a lower bound (`results/m6/spend.json`: N1 $5.83, N2 $0.69, N3
   $0.48 so far; two attempts stopped when a parallel one was accepted report no cost, and the
   running agents report when they end). Tests: 274† passed, 2 skipped; ruff clean.
+
+## 28 Nov 2026, 20:35 UTC: N4, the gap theorem for bfloat16 and float16; FlashAttention-4's sum bound
+
+- **N4: the statements were empty for the low formats, and version 5 is proved.** `small F`
+  asked η ≤ 2⁻¹⁰⁰, which float16 (η = 2⁻²⁵) does not meet, and the depth hypothesis
+  (d + D + 1)(u + ue + ul) ≤ 1/16 left bfloat16 only trees of a few levels. Version 5
+  (`gaprun.py`, `formats_file`) asks u, ue, ul ≤ 1/16 and no bound on η, and depth times rounding
+  at most 1/4; the second-order constants grow from 17/16 to 9/8, since −log(1 − x) ≤ (16/15)·x for
+  x ≤ 1/16. Its B, u·G + n·u² + (9/8)(D + 2d + 1)·u + (9/8)(d + 1)·ue + 4n(d + 2)(η + ηe), is proved
+  for every blocking and every merge tree: two Fable 5.2 agents, the first accepted after 8 turns,
+  17.7 minutes and $6.63 (`results/n4/SoftmaxOnline-gap-v5-*`). With exp and log rounded to the
+  format (ue, ul ≤ 2u), float16 now meets it whenever n(η + ηe) ≤ u, up to n = 8,192, and
+  d + D + 1 ≤ 102; bfloat16 whenever d + D + 1 ≤ 12. The version-4 theorem stays
+  the one for float32.
+- **N4 in floats** (`results/n4/formats-check.json`): `fsem`'s bfloat16 and float16 runs of the
+  online softmax, every operation rounded to the format, rows of range 4 and 30, n from 256 to
+  4,096, left and balanced trees: no run inside version 5's hypotheses comes above its B (the
+  largest error / B is 0.104). In bfloat16 every run at n = 4,096 and blocks of 64 or 256 falls
+  outside them (the depth hypothesis), and 8 of 32 at n = 1,024.
+- **N3: FlashAttention-4's sum bound is proved** (version 2, with u·τ ≤ 1/16): for every schedule
+  of the loop, every rounding, the running sum is at most 2·n·e^τ; Fable 5.2, 9 turns, 4.5 minutes,
+  $1.70 (`results/n3/FA4Loop-sum-v2-*`). The loop's error bound (version 1 and version 2) is still
+  with the agents.
+- **N6 prepared, not started** (the plan: only once N1 to N3 are closed). For the attention,
+  Σ p_i·|v_i|·(max − s_i) ≤ V·G and the normalizer adds S·u·G, so the gap form of its bound is
+  3(V·u·G + S·u·G + V·n·u² + S((d + 1)·ue + (2d + D + 2)·u)) + the version-4 underflow terms; no
+  float32 run exceeds it (`results/n6/attention-attack.json`: tightness 13.2 on M1's families, 20.7
+  to 49.4 at R = 30 to 1000, where version 4's is 1,348 at R = 1000).

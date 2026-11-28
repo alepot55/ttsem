@@ -207,6 +207,142 @@ def prove_formats(out: Path, attempts: int, max_turns: int, timeout: float) -> d
     )
 
 
+def formats_check(out: Path) -> dict:
+    """N4 in floats: the version-5 bound against bfloat16 and float16 runs of the online softmax
+    (`fsem`: every operation rounded to the format), on rows of range R; runs outside the version-5
+    hypotheses (depth times rounding above 1/4, n(η + ηe) above u) are counted, not measured."""
+    prog = _program()
+    b = bound.parse(B_FORMATS, "softmax")
+    families = {
+        "uniform": lambda rng, n, R: rng.uniform(-R, 0.0, n),
+        "top-heavy": lambda rng, n, R: -R * rng.beta(0.5, 4.0, n),
+        "two-level": lambda rng, n, R: np.where(rng.random(n) < 0.5, 0.0, -R),
+        "large G": lambda rng, n, R: (
+            np.full(n, -min(math.log((n - 1) / 7.0), 0.9 * R)) + 1e-3 * rng.standard_normal(n)
+        ),
+    }
+    cells = []
+    for fmt in ("bfloat16", "float16"):
+        F = fsem.FORMATS[fmt]
+        # exp and log rounded to the format after a float64 evaluation: ue, ul ≤ u; taken as 2u
+        base = {"u": F.u, "ue": 2 * F.u, "ul": 2 * F.u, "eta": F.eta, "etae": F.eta}
+        for n in (256, 1024, 4096):
+            for R in (4.0, 30.0):
+                worst, info, outside, runs = -1.0, {}, 0, 0
+                for name, make in families.items():
+                    for seed in (0, 1):
+                        rng = np.random.default_rng(seed + n)
+                        x = make(rng, n, R)
+                        x[0], x[1] = 0.3, 0.3 - R
+                        x = np.asarray(F.value(x + 0.0), dtype=np.float64)
+                        for block in (64, 256):
+                            for order in ("left", "balanced"):
+                                r = fsem.run(prog, {"x": x[:, None]}, fmt, block=block, order=order)
+                                env = {
+                                    **base,
+                                    **basis.logit_atoms(x),
+                                    "D": float(math.ceil(math.log2(min(block, n)))),
+                                    "d": float(r.depth),
+                                    "n": float(n),
+                                    "R": float(x.max() - x.min()),
+                                    "M": float(np.abs(x).max()),
+                                }
+                                deep = (env["d"] + env["D"] + 1) * (F.u + 4 * F.u)
+                                tiny = n * 2 * F.eta
+                                if deep > 0.25 or tiny > F.u:
+                                    outside += 1
+                                    continue
+                                m = float(x.max())
+                                zhat = fsem._normalizer(prog, r, m)
+                                if not (zhat > 0 and math.isfinite(zhat)):
+                                    continue
+                                ref = math.log(math.fsum(np.exp(x - m).tolist()))
+                                err = abs(math.log(zhat) - ref)
+                                runs += 1
+                                q = err / b.value(env)
+                                if q > worst:
+                                    worst = q
+                                    info = {
+                                        "family": name,
+                                        "block": block,
+                                        "order": order,
+                                        "error_u": err / F.u,
+                                        "B_u": b.value(env) / F.u,
+                                        "d": env["d"],
+                                    }
+                cells.append(
+                    {
+                        "format": fmt,
+                        "n": n,
+                        "R": R,
+                        "worst_ratio": worst,
+                        "runs": runs,
+                        "outside_hypotheses": outside,
+                        **info,
+                    }
+                )
+                print(fmt, n, R, round(worst, 3), runs, outside, flush=True)
+    rec = {
+        "B": B_FORMATS,
+        "hypotheses": {"small": SMALL5, "deep": DEEP5},
+        "cells": cells,
+        "violated": any(c["worst_ratio"] > 1 for c in cells),
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "formats-check.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    return rec
+
+
+# N6: the attention (weighted values). Σ p_i·|v_i|·(max − s_i) ≤ V·G, and the normalizer adds
+# S·u·G; the factor 3 and the other terms are those of the attention's version-4 bound, the
+# second-order term n·u²·V as in B_GAP.
+B_ATT = (
+    "3*(V*u*G + S*u*G + V*n*u^2 + S*((d+1)*ue + (2*d+D+2)*u)) + 5*n*eta"
+    " + 3*(d+1)*n*etae*V + 3*S*n*(eta+(d+1)*etae)"
+)
+
+
+def attention_file() -> fp_export.FPFile:
+    lib = {m: (p, prog) for m, p, prog in fptable.library()}
+    return fp_export.export(lib["AttentionOnline"][1], problems.ATTENTION, "AttentionOnline")
+
+
+def attention_attack(out: Path, steps: int = 150) -> dict:
+    lib = {m: (p, prog) for m, p, prog in fptable.library()}
+    prog = lib["AttentionOnline"][1]
+    b = bound.parse(B_ATT, "attention")
+    found = fpbound.attack(prog, b, steps=steps, seeds=(0, 1), problem="attention")
+    item = {"label": "attention gap", "problem": "attention", "program": prog, "B": B_ATT}
+    cells = [tightr.at_range(item, R) for R in tightr.RANGES]
+    worst = max([found["ratio"], *(1 / c["tightness"] for c in cells)])
+    rec = {
+        "B": B_ATT,
+        "attack": {k: v for k, v in found.items() if k != "x"},
+        "by_R": cells,
+        "worst_ratio": worst,
+        "F1_violated": worst > 1.0,
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "attention-attack.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    return rec
+
+
+def prove_attention(out: Path, attempts: int, max_turns: int, timeout: float) -> dict:
+    b = bound.parse(B_ATT, "attention")
+    return agentprove.prove_parallel(
+        attention_file(),
+        b,
+        "AttentionOnline-gap",
+        out,
+        MODEL,
+        attempts,
+        max_turns,
+        timeout,
+        True,
+        context(),
+    )
+
+
 NS = (256, 1024, 4096, 16384)
 
 
@@ -282,7 +418,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--kind",
         required=True,
-        choices=["attack", "prove", "lnn", "corollary", "lower", "table", "formats"],
+        choices=[
+            "attack",
+            "prove",
+            "lnn",
+            "corollary",
+            "lower",
+            "table",
+            "formats",
+            "formats-check",
+            "attention-attack",
+            "attention",
+        ],
     )
     ap.add_argument("--attempts", type=int, default=3)
     ap.add_argument("--max-turns", type=int, default=400)
@@ -304,6 +451,15 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"proved": rec["proved"], "cost_usd": rec["cost_usd"]}))
     elif args.kind == "corollary":
         print(json.dumps(corollary(OUT1)))
+    elif args.kind == "attention-attack":
+        rec = attention_attack(HERE / "results" / "n6", args.steps)
+        print(json.dumps({k: rec[k] for k in ("worst_ratio", "F1_violated")}))
+    elif args.kind == "attention":
+        rec = prove_attention(HERE / "results" / "n6", args.attempts, args.max_turns, args.timeout)
+        print(json.dumps({"proved": rec["proved"], "cost_usd": rec["cost_usd"]}))
+    elif args.kind == "formats-check":
+        rec = formats_check(HERE / "results" / "n4")
+        print(json.dumps({"violated": rec["violated"]}))
     elif args.kind == "formats":
         rec = prove_formats(HERE / "results" / "n4", args.attempts, args.max_turns, args.timeout)
         print(json.dumps({"proved": rec["proved"], "cost_usd": rec["cost_usd"]}))

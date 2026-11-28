@@ -55,7 +55,7 @@ LOGITS = {"G": "(gapG X)", "lnn": "(Real.log (X.length : ℝ))"}
 EXTRA = {
     "softmax": LOGITS,
     "variance": {"S2": "(vr X)", "Q": "(msq X)"},
-    "attention": {"S": "(attnScale X)", "V": "Vmax"},
+    "attention": {"S": "(attnScale X)", "V": "Vmax", "G": "(gapG (X.map Prod.fst))"},
     "policy": {"tau": "tau", "rd": "(rdepth t : ℝ)", **LOGITS},
 }
 

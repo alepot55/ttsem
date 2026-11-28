@@ -76,6 +76,7 @@ def measure(problem: str, prog: ir.Program, el64: dict, block: int, order: str, 
         ref = fsem.reference("attention", el, exact=False)
         o = np.asarray(r.outputs["o"], dtype=np.float64).reshape(-1)
         env["V"] = float(np.max(np.abs(el["v"])))
+        env["G"] = basis.gap(xs)  # G of the scores (the fixed basis)
         if not np.all(np.isfinite(o)):
             return math.inf, {**env, "S": float(np.max(ref["scale"]))}
         # the statement is about one component: one run per component, with its own scale
