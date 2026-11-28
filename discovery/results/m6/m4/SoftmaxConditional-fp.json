@@ -1,0 +1,136 @@
+{
+ "policy": "conditional",
+ "proposals": [
+  {
+   "k": 1,
+   "B": "2*D*u + 2*ue + 2*u*R + 4*d*ue + 2*d*u*tau + 8*d*u + 4*u",
+   "attack": {
+    "ratio": 0.034394799587088874,
+    "family": "normal100",
+    "seed": 0,
+    "block": 256,
+    "order": "balanced",
+    "error": 3.4880293619854496e-07,
+    "B": 1.014115332509391e-05,
+    "u": 5.960464477539063e-08,
+    "ue": 2.384185791015625e-07,
+    "ul": 2.980232238769531e-07,
+    "eta": 7.006492321624085e-46,
+    "etae": 2.802596928649634e-45,
+    "D": 8.0,
+    "d": 4.0,
+    "rd": 4.0,
+    "n": 4096.0,
+    "R": 23.070159912109375,
+    "M": 119.00802612304688,
+    "tau": 0.0,
+    "lag": 0.0
+   },
+   "tightness": 29.07416272241866,
+   "proof": {
+    "program": "SoftmaxConditional-fp",
+    "B": "2*D*u + 2*ue + 2*u*R + 4*d*ue + 2*d*u*tau + 8*d*u + 4*u",
+    "attempts": [
+     {
+      "model": "sonnet",
+      "sandbox": "C:\\dev\\fpbox2\\SoftmaxConditional-fp-ee7ae8704e130e74-1795870177",
+      "seconds": 1190.5,
+      "cost_usd": 1.5773121999999997,
+      "turns": 4,
+      "result": "API Error: Sonnet 5.5's safeguards flagged this message (https://www.anthropic.com/legal/aup). This sometimes happens with safe, normal conversations. Claude Code can't respond to this message with Sonnet 5.5.\n\nTry rephrasing the request in a new session or change your model.\n\nLearn more: https://support.claude.com/en/articles/8106465\n\nDetails: `[reasoning_extraction]`\n\nRequest ID: req_011ChVP2Lz38rMhdYinn18JZ\n\nMessage ID: msg_011ChVP2MHADJ7m3xass1z8z",
+      "subtype": "success",
+      "error": "",
+      "stage": "deny",
+      "ok": false,
+      "errors": [
+       "not allowed in your text: sorry"
+      ]
+     },
+     {
+      "model": "opus",
+      "sandbox": "C:\\dev\\fpbox2\\SoftmaxConditional-fp-ee7ae8704e130e74-1795871390",
+      "seconds": 3601.2,
+      "cost_usd": 0.0,
+      "turns": null,
+      "result": "",
+      "subtype": null,
+      "error": "timeout after 3600 s",
+      "stage": "deny",
+      "ok": false,
+      "errors": [
+       "not allowed in your text: sorry"
+      ]
+     }
+    ],
+    "proved": null,
+    "cost_usd": 1.5773
+   }
+  },
+  {
+   "k": 2,
+   "B": "3*D*u + 3*ue + 3*u*R + 6*d*ue + 3*d*u*tau + 12*d*u + 6*u",
+   "attack": {
+    "ratio": 0.02292986639139258,
+    "family": "normal100",
+    "seed": 0,
+    "block": 256,
+    "order": "balanced",
+    "error": 3.4880293619854496e-07,
+    "B": 1.5211729987640865e-05,
+    "u": 5.960464477539063e-08,
+    "ue": 2.384185791015625e-07,
+    "ul": 2.980232238769531e-07,
+    "eta": 7.006492321624085e-46,
+    "etae": 2.802596928649634e-45,
+    "D": 8.0,
+    "d": 4.0,
+    "rd": 4.0,
+    "n": 4096.0,
+    "R": 23.070159912109375,
+    "M": 119.00802612304688,
+    "tau": 0.0,
+    "lag": 0.0
+   },
+   "tightness": 43.61124408362799,
+   "proof": {
+    "program": "SoftmaxConditional-fp",
+    "B": "3*D*u + 3*ue + 3*u*R + 6*d*ue + 3*d*u*tau + 12*d*u + 6*u",
+    "attempts": [
+     {
+      "model": "sonnet",
+      "sandbox": "C:\\dev\\fpbox2\\SoftmaxConditional-fp-558681cd30073948-1795875112",
+      "seconds": 1268.8,
+      "cost_usd": 1.7151793,
+      "turns": 4,
+      "result": "API Error: Sonnet 5.5's safeguards flagged this message (https://www.anthropic.com/legal/aup). This sometimes happens with safe, normal conversations. Claude Code can't respond to this message with Sonnet 5.5.\n\nTry rephrasing the request in a new session or change your model.\n\nLearn more: https://support.claude.com/en/articles/8106465\n\nDetails: `[reasoning_extraction]`\n\nRequest ID: req_011ChVVNaFmFBLeZky8B1xtS\n\nMessage ID: msg_011ChVVNaSRaJ365qk24xLXa",
+      "subtype": "success",
+      "error": "",
+      "stage": "deny",
+      "ok": false,
+      "errors": [
+       "not allowed in your text: sorry"
+      ]
+     },
+     {
+      "model": "opus",
+      "sandbox": "C:\\dev\\fpbox2\\SoftmaxConditional-fp-558681cd30073948-1795876395",
+      "seconds": 3601.3,
+      "cost_usd": 0.0,
+      "turns": null,
+      "result": "",
+      "subtype": null,
+      "error": "timeout after 3600 s",
+      "stage": "deny",
+      "ok": false,
+      "errors": [
+       "not allowed in your text: sorry"
+      ]
+     }
+    ],
+    "proved": null,
+    "cost_usd": 1.7152
+   }
+  }
+ ],
+ "cost_usd_proposer": 0.0778
+}

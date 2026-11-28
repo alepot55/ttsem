@@ -401,11 +401,15 @@ over the reals have no kernel check).
 
 ## 28 Nov 2026, 09:35 UTC: floating point, measured (M1 of the long session)
 
+[15:10 UTC, after the review of the numbers: a number marked † is an observation that no
+versioned file records (a log not kept, a timing of my own work, a figure of the brief); every
+other number of the entries below points to a file under `discovery/results/` or to a test.]
+
 A long session on branch `discovery-fp` (from `discovery`, PR 12) started at 08:59 UTC; its
 brief: certified floating-point bounds through an approximate homomorphism, then a search under
-them. At 09:00 the user lifted the brief's spend cap of $30; spend is still written down at every
-checkpoint. Spend so far: $0, no model call. M0's base: on the new branch the suite passes (199,
-2 skipped) and `prove --recheck-library` judges the 11 stored proofs again, all accepted.
+them. At 09:00† the user lifted the brief's spend cap of $30†; spend is still written down at every
+checkpoint. Spend so far: $0, no model call. M0's base: on the new branch the suite passes (199†,
+2 skipped) and `prove --recheck-library` judges the 11 stored proofs again, all accepted†.
 
 - `fsem.py` runs a program with one rounding per operation in float32, float16 or bfloat16
   (bfloat16 rounded from float64 once, so no double rounding), a block's `sum` added along an
@@ -413,8 +417,8 @@ checkpoint. Spend so far: $0, no model call. M0's base: on the new branch the su
   `sequential`), the blocks merged along any tree (`left` is the kernel's loop), `+` and `*` of
   three or more arguments folded left to right as the kernel does. Its reference is exact:
   mpmath at 160 bits for the exponentials, rationals for the variance (a float64 sum of squares
-  is off by 1e-9 at a mean of 1e4, a test shows); the float64 reference used inside the
-  adversary's loop agrees with the exact one to 1e-13. A hand-written float32 online softmax
+  is off by more than 1e-9 at a mean of 1e4, a test shows); the float64 reference used inside the
+  adversary's loop agrees with the exact one to 1e-13 (1e-12 for the variance; a test). A hand-written float32 online softmax
   gives the same bits as `fsem` (test).
 - `adversary.py` climbs from six families of rows (logits around 0, 100 and 10⁴, a wide spread,
   a staircase of block maxima that forces a rescale at every merge, two levels of values) with
@@ -422,18 +426,19 @@ checkpoint. Spend so far: $0, no model call. M0's base: on the new branch the su
   measured again with the exact reference and saved.
 - **The brief's table** (N = 4,096, blocks of 256, pairwise in-block trees, left merges, depth
   15; median and maximum of 10 random rows per family; unit u = 2⁻²⁴;
-  `results/m1/library.csv`):
+  `results/m1/library.csv`; the brief's column is the brief's own figures†):
 
   | state | logits | brief | here: median / max | adversary |
   |---|---|---|---|---|
-  | `(m, d)` online | around 0 | 1.2-2.2 (adversary 3.8-11.7) | 0.62 / 2.48 | 14.4 |
+  | `(m, d)` online | around 0 | 1.2-2.2 (adversary 3.8-11.7) | 0.62 / 2.48 | 14.4 (from all six families; found around 100) |
   | one field, log-sum-exp | around 0 | 9-55 | 5.98 / 19.7 | |
   | one field | around 100 | 190-340 | 96.5 / 189 | |
   | one field | around 10⁴ | 25,000-69,000 | 9,600 / 20,500 | 47,500 |
 
   The order and the growth of the one-field error with the logits' magnitude reproduce; the
-  one-field numbers here are 2 to 3 times below the brief's on random rows. A hand-written
-  float32 run of the one-field program matches `fsem` bit for bit, so the gap is in the rows or
+  one-field numbers here are about 1.5 to 3.4 times below the brief's on random rows. A hand-written
+  float32 run of the one-field program matches `fsem` bit for bit (a test, at logits around 0,
+  100 and 10⁴), so the gap is in the rows or
   the statistics the brief used (its families are not given in detail), not in the arithmetic.
   Not pursued further.
 - **The 11 programs of the library** (float32; `results/m1/library.csv` has float16 and
@@ -448,15 +453,17 @@ checkpoint. Spend so far: $0, no model call. M0's base: on the new branch the su
     log-sum-exp state with a normalised output 541 / 1,020 u at 10⁴ (55,000 adversarial).
   - Variance at a mean of 10⁴ and a spread of 0.1: Welford 3,810 / 9,810 u (237,000
     adversarial), the sum of squares 1.7·10⁷ / 4.0·10¹⁰ u (7.6·10¹⁰ adversarial).
-  - float16: Welford overflows on every family, because `L.n * R.n` is 2048² > 65,504; the two
-    `-lean` variants, which compute `d * f * L.n`, stay finite on normal rows. A program can be
+  - float16: Welford overflows on every family, because `L.n * R.n` is already 256² = 65,536 > 65,504
+    at the first merge; the two `-lean` variants, which compute `d * f * L.n` and
+    `d * d * L.n * w` (never `L.n * R.n`), stay finite on normal rows. A program can be
     exact over ℝ, the best of its cell in float32, and unusable in float16.
-  - bfloat16 rounds the rows at a mean of 10⁴ to a single value (spacing 64): variance 0, error 0.
+  - bfloat16 rounds the rows at a mean of 10⁴ to a single value (spacing 64): variance 0; error 0
+    for the three Welford programs, infinite for the sum of squares.
 
 ## 28 Nov 2026, 09:50 UTC: the rounding model and the depth law in Lean (M2)
 
 `lean/Discovery/Approx.lean`, written once and by hand, as the brief asks; it took about 15
-minutes, so the brief's fallback at 3 hours (a closeness relation specialised to relative and
+minutes†, so the brief's fallback at 3 hours† (a closeness relation specialised to relative and
 exact fields) was not needed.
 
 - **The model.** `Rounding` holds `u`, `η`, `ue`, `ηe`, `ul`. An operation with exact result `x`
@@ -480,7 +487,7 @@ exact fields) was not needed.
   `fsum_bounds`; one lemma per operation (`add_err`, `mul_err`, `exp_bounds`, `log_err`).
 - **Checks.** It compiles; every theorem's axioms are among propext, Classical.choice and
   Quot.sound (`eval_rel_block` uses propext only); the judge's checker replays every declaration
-  of the module in the kernel with no error.
+  of the module in the kernel with no error†.
 - **The model's parameters for numpy's float32, measured on every input** (`libm.py`,
   `results/m2/libm.json`): `exp` on the 2,239,853,081 floats of [−104, 89] with a finite result
   (36,329 that overflow are outside the model): largest relative error 3.57 u (at −62.03); below
@@ -495,7 +502,7 @@ Spend: $0.
 ## 28 Nov 2026, 10:00 UTC: the two sources, reopened (M0)
 
 - **TorchLean** (blueprint chapter on rounding error in attention; the theorems are in
-  `TorchLean/Verify/RuntimeApprox/OnlineSoftmax.lean` at commit f9dff85 of 22 Nov, Lean and
+  `TorchLean/Verify/RuntimeApprox/OnlineSoftmax.lean` at commit f9dff85 of 22 Nov†, Lean and
   Mathlib v4.36.0, FloatLib v4.1.0; the arXiv paper 2602.22631 has none of them).
   `onlineAverage_error` bounds the online softmax average of its own Lean schedule, one query and
   one value coordinate: |out − O/S| ≤ (1+u)(Eo + |O/S|·El)/(S − El) + u|O/S| + η, where El and
@@ -508,11 +515,11 @@ Spend: $0.
   summation order. The invariant was written by hand ("a closed form needs an invariant over all
   the keys seen, which a generated recurrence doesn't supply").
 - **FloatLib** (arXiv 2609.19352, MIT, lean-dojo/FloatLib at 7835e85): it pins exactly our Lean
-  and Mathlib; all 821 modules compiled against our build with no error, in 30.3 minutes, just
-  over the brief's 30. Its model is ours except for `exp`, which it takes as correctly rounded;
+  and Mathlib; all 821† modules compiled against our build with no error, in 30.3 minutes†,
+  just over the brief's 30†. Its model is ours except for `exp`, which it takes as correctly rounded;
   numpy's is not (3.57 u, M2). Decision, as the brief says past 30 minutes: our own model, which
   has the errors of `exp` and `log` as parameters.
-- **Prior mechanized work** (a sweep of 12 sources) changes one claim of the plan. FloatLib
+- **Prior mechanized work** (a sweep of 12 sources†) changes one claim of the plan. FloatLib
   already proves a depth law for sums over every association order (sums, sums of absolute
   values, dot products), stated once over all trees; `sum_tree_bound` is an instance of known
   mechanized work, not a new result. FloatLib's nodes must approximate an addition, so softmax and
@@ -527,7 +534,8 @@ Spend: $0.
 ## 28 Nov 2026, 10:05 UTC: the prover refutes the statement's form twice (M3, negative for the form)
 
 The model proposes B in the brief's grammar (sonnet), the float32 adversary attacks it (climbs on
-error/B over families, blocks of 64 and 256, left, balanced and random trees), and a surviving B
+error/B over families, blocks of 64 and 256, left, balanced and random trees; the grid is in
+`results/m3/summary.json`, settings), and a surviving B
 goes to the prover with the generated statement. The first two forms of the statement were wrong,
 and the prover said so instead of trying:
 
@@ -537,7 +545,8 @@ and the prover said so instead of trying:
   with a counterexample in the model: u = 1/256, which `small F` allows, 2001 copies of 10⁶, a
   caterpillar tree of depth 2000: the rounding of the state compounds as (1 + u)^depth, and no
   bound linear in the depth covers that. Correct. Version 2 adds the classical hypothesis of the
-  γ_k bounds, (d + D + 1)(u + ue + ul) ≤ 1/16; float32 runs satisfy it by a factor of 1,000.
+  γ_k bounds, (d + D + 1)(u + ue + ul) ≤ 1/16; float32 runs satisfy it by a factor of at least 1,498 (the deepest
+  attacked tree, d = 63 with blocks of 64).
 - **Version 2** had no hypothesis on the absolute errors. Asked for the online proof, it refuted
   again: u = ue = ul = 0, η = ηe = 2⁻¹⁰⁰, a comb of about 2¹⁰⁰ leaves: the absolute errors of
   the products bring d̂ to 0, and the readout to Lean's 1/0 = 0. Correct. Version 3 adds
@@ -546,7 +555,8 @@ and the prover said so instead of trying:
   attention's B has the scale S = Σ p|v| / Σ p and the bound V on |v| among its atoms, and so an
   absolute term.
 
-The float32 adversary cannot see either flaw: it only reaches u = 2⁻²⁴ and depths up to 63. The
+The float32 adversary cannot see either flaw: it only reaches u = 2⁻²⁴ and depths up to 63 (blocks
+of 64; `results/m3/summary.json`, settings). The
 model's two refutations are kept (`results/m3/v1/`, `results/m3/v2/`). The version 1 and 2 runs
 could not be stopped (the process kill was refused by the session's safety check) and finish on
 their own, their outputs in `results/m3/` and `results/m3/v2/`; version 3 runs in `results/m3/v3/`.
@@ -572,7 +582,7 @@ their own, their outputs in `results/m3/` and `results/m3/v2/`; version 3 runs i
   cancellation), the attention is relative to S = Σ p|v| with an absolute term.
 - **The prover, as specified, does not write the proofs.** With the one-shot prover of
   `fpbound.py` (whole proof in one reply, Lean's errors back, 3 rounds of sonnet then 3 of opus)
-  the replies were refutations of versions 1 and 2, `sorry`, or an outline marked "INCOMPLETE:
+  the replies were refutations of versions 1 and 2, `sorry`, or an outline (in no versioned file†) marked "INCOMPLETE:
   a full proof needs a closeness relation, the block case from fsum_bounds, the merge case, the
   depth law, the final algebra". The protocol does not let a long proof grow: the deny list
   refuses `sorry`, so a partial proof never reaches Lean. Decision: keep these runs as the F3
@@ -582,8 +592,8 @@ their own, their outputs in `results/m3/` and `results/m3/v2/`; version 3 runs i
   review: the three tools had no path rule, and Lean could read files]), `sorry` allowed while it works;
   at the end the helpers and the proof are cut out of its file and judged by the same judge,
   which rebuilds the module around the generated statement.
-- **A runaway proof.** At 10:07 UTC one model proof judged by `fpbound` took 17.5 GB of memory in
-  Lean (a tactic searching without bound) and left 0.2 GB free on the machine; the session's
+- **A runaway proof.** At 10:07 UTC† one model proof judged by `fpbound` took 17.5 GB† of memory in
+  Lean (a tactic searching without bound) and left 0.2 GB† free on the machine; the session's
   safety check refused to stop the process, and the judge's 900 s timeout ends it. From now on
   every Lean run of the judge and of the agents has `--memory=6000`.
 
@@ -614,18 +624,20 @@ M3: the agentic prover closed the sum of squares, |v̂ − var| ≤ 4(D + d + 3)
 
 ## 28 Nov 2026, 10:40 UTC: the one-field bound proved, a judge bug, the attention refuted (M3)
 
-- **A bug of PR 12's judge (negative for the judge).** Sonnet's agent left a 785-line proof of
+- **A bug of PR 12's judge (negative for the judge).** Sonnet's agent left a 783-line proof of
   the one-field softmax bound with no `sorry`; the judge refused it before Lean ran: "not
   allowed: def". The proof has the identifier `hφdef`; the deny list split words with an
   ASCII-only pattern, read `h`, then `def`. Lean identifiers take Greek letters and subscripts.
-  The pattern now reads words as Lean does (any letter, digits, subscripts, primes, `!`, `?`);
+  The pattern now reads words as Lean does (any letter, digits, subscripts, primes, `!`, `?`)
+  [12:35 UTC: not so; it took every non-ASCII letter as a word character and let `λdef`
+  pass, see the review];
   real `def`, `#eval` and `sorry` are still refused (test). Judged again, the proof is accepted:
   **SoftmaxLse, |log Ẑ − log Z| ≤ 2(u(D + R + M + n + 2) + ue + ul(n + 1)) + 2d(u(M + n + 2) +
   ue + ul)**, sonnet, the three standard axioms (`results/m3/agent/SoftmaxLse-rejudged.json`).
 - **The attention's version-3 statement is false; both models said why.** Sonnet (2 turns) and
-  opus (7 turns) each gave a counterexample instead of a proof: u = 1/256, R·u = 8, one block of
-  two elements, every rounding exact but the subtraction s − m: the weight is off by a factor
-  e^(Ru) ≈ 2,981, while B grows as Ru. In the softmax statements the quantity is a logarithm and
+  opus (7 turns) each gave a counterexample instead of a proof: u = 1/256, one block of two
+  elements, every rounding exact but the subtraction s − m: the weight is off by a factor
+  e^(Ru) (opus: R·u = 8, about 2,981; sonnet: R·u = 10, about 22,026), while B grows as Ru. In the softmax statements the quantity is a logarithm and
   the same error adds Ru; in the attention's |ô − o| it multiplies. Version 4 adds (hi − lo)·u ≤
   1/16 to the attention's statement only (float32: logits within a range of 10⁶), and the whole
   path (proposal, adversary, agent) runs again on it.
@@ -639,15 +651,22 @@ seeds per arm (`results/m5/report.json`):
 
 - **cert**: the archive search, where a correct candidate enters the archive only with a
   certificate (the model proposes B for its policy-form statement, the adversary of `policyrun`
-  attacks it for τ in {0, 2, 8} and left, right, balanced and random trees), and the
+  attacks it for τ in {0, 2, 8} and left, right, balanced and random trees;
+  `results/m3/summary.json`, settings), and the
   certificate's value at a reference point (n = 4,096, blocks of 256, left fold, R = 10, M = 100,
   float32) is the fitness; **iid**: independent samples certified the same way; **plain**: PR 12's
-  search with no certificate, its elites certified afterwards.
-- **No new program.** In all 9 runs the elite of the two-field cell is `softmax-online`, byte for
-  byte the library's (digest fbc0a917); in the one-field cell a one-field log-sum-exp variant. To
+  search with no certificate, its elites given afterwards the certificates the other arms
+  computed for the same programs (plain seed 1's one-field elite got none, and the three-pass
+  elite of every plain run has no statement).
+- **No new program.** In all 9 runs the elite of the two-field cell is the library's
+  `softmax-online` up to its name and layout (digest fbc0a917; plain seeds 0 and 2 named it
+  `softmax-2pass`); in the one-field cell of
+  the cert and plain runs a one-field log-sum-exp variant (the iid runs proposed none). To
   the brief's question (a program whose certified bound beats every published form of its cell
   at equal time) the answer here is no.
-- **F5.** Proposal 1 is the final elite in 2 of 3 `cert` runs, 0 of 3 `iid` and 1 of 3 `plain`;
+- **F5.** The final elite's program is the first one proposed in 3 of 3 `cert` runs, 1 of 3
+  `iid` and 2 of 3 `plain` (each run's `archive.json`; `report.json`'s 2, 0 and 1 count the
+  stored entry, which in three runs is a copy from the same batch that arrived first);
   the published form is in the first batch of three proposals (submitted together) in every run.
   It is recall, as in PR 12.
 - **A negative result for the method: the certificate measures the certifier.** Four
@@ -659,10 +678,11 @@ seeds per arm (`results/m5/report.json`):
 - The first try of the `cert` arm stopped on a bug of mine (the adversary read a field `a.d` that
   only the online state has); fixed, the three runs were made again. Cost of the runs: $1.14 at
   list price, not counting the certificates computed before the bug, which are cached and reused.
-- The two distinct final elites (the online form, a one-field form) go to the agentic prover with
+- The three distinct certified final elites (the online form and two one-field forms, 4fb63217
+  and 4f04f566) go to the agentic prover with
   their certificates' B: an elite counts as certified only when that proof is accepted.
 
-## 28 Nov 2026, 11:00 UTC: three bounds proved; the certified order flips PR 12's choice (M3 closed)
+## 28 Nov 2026, 11:00 UTC: three bounds proved; the certified order ranks PR 12's one-field elite below the online state (M3: three of five)
 
 `results/m3/summary.json` (from `fpreport.py`), `results/m3/agent/` (records, proofs, statements),
 `results/m3/f1/` (the long attacks):
@@ -681,18 +701,25 @@ rows (sum of squares, an absolute error of 64 on a variance of 0.014).
 - **F4, the brief's first test bench, passes.** At the logits of M1's families (n = 4,096,
   blocks of 256, left fold): around 100 the certified bounds put the online state 382 times
   below the one-field state, the measured errors 102 times; around 10⁴, 1,071 times certified,
-  12,370 times measured. The order agrees on both pairs. PR 12 elected the one-field state the
-  elite of its cell because it was smaller at the same time; the certified bound reverses that
-  choice, as the brief asked.
+  12,370 times measured. The order agrees on both pairs. PR 12's archive keeps the one-field
+  state as the elite of its own cell, at the same estimated time as the online state
+  (`results/m5/plain-s*/summary.json`); the certified bounds rank it 382 to 1,071 times
+  below the online state, as the measured errors do. [17:20 UTC: these ratios are M3's bounds
+  alone (`results/m3/summary.json` at commit 5fbdff4); with M5's certificates of the same two
+  programs under other names, which are tighter, the file now gives 911 and 2,552, the same
+  order.]
 - **The first bound proposed was the one proved, three times out of three** (on statement
   version 3; the earlier versions' first bounds were right for float32 but their statements were
   false). The bounds are 5 to 20 times above the worst error found.
 - **F3 is falsified.** With the one-shot prover (3 rounds of sonnet, then 3 of opus) no surviving
-  bound was proved: 0 of 11 so far (results/m3/*.json, v2/, v3/). Some of those statements were
-  false; on the valid ones the replies were outlines or `sorry`. The brief's fallback is a
+  bound was proved: 0 of 11 so far (results/m3/*.json, v2/, v3/). All 11 were on statements
+  later shown false (versions 1 and 2, the attention's version 3); the 66 rounds failed to
+  compile (38) or were refused by the deny list (28); the one-shot runs on the valid
+  version-3 statements left no record. The brief's fallback is a
   mechanical procedure for the positive-sum fragment; I took a different one, the agentic prover
-  (the model with Lean in a sandbox), which keeps the model writing the whole proof. It closed 3
-  of the 3 valid statements it was given so far, at 18 to 49 minutes each.
+  (the model with Lean in a sandbox), which keeps the model writing the whole proof. It closed the 3
+  valid statements whose runs had ended (Welford's and the attention's version 4 were still
+  running), at 18 to 49 minutes each.
 - Open: Welford (with the agent), the attention at version 4 (the path runs again).
 
 ## 28 Nov 2026, 11:15 UTC: two of M6's extras, while the agents work
@@ -727,14 +754,14 @@ sonnet, 117 turns, 41 min, $4.06): |log Ẑ − log Z| ≤ 2uR + (5/4)(Du + 2du 
 merge. The rounding of the subtraction in exp(L.m − m) moves an element's exponent by u times the
 shift of its maximum, and along a merge tree the shifts of one element's maximum add up to at
 most R, the final maximum minus the element's first: the errors telescope. The certifier
-proposed it and the agent proved it; at the reference point it is 149 u against about 400 u for
+proposed it and the agent proved it; at the reference point it is 149 u against 524 u for
 M3's. F1 holds, tightness 12.2 (`results/m5/f1/SoftmaxOnline.json`). The one-field elites are
 with the agent.
 
 ## 28 Nov 2026, 11:40 UTC: the attention's bound proved at version 4 (M3)
 
 With version 4 (the logit range bounded, (hi − lo)·u ≤ 1/16) sonnet's first proposal survived the
-adversary and the agent proved it (`results/m3/agent/AttentionOnline-v4.json`, 166 turns, 60 min,
+adversary and the agent proved it (`results/m3/agent/AttentionOnline-v4-1-agent.json`, 166 turns, 60 min,
 $6.77): |ô − o| ≤ 3S(R·u + (d+1)·ue + (2d + D + 2)·u) + 5n·η + 3(d+1)·n·ηe·V + 3S·n(η + (d+1)·ηe),
 with S = Σ p|v| / Σ p. F1 holds, tightness 14.9 (`results/m3/f1/AttentionOnline.json`). This is
 the bound TorchLean proved by hand, for its left fold; here the model proposed it with no hint
@@ -760,21 +787,25 @@ Welford is with opus.
   the merge; opus timed out after an hour with no output. The run goes on with the next proposal.
 - **A weakened statement, named apart** (`fp-nounderflow`, the brief's rule for weakened proofs):
   the same statement with F.η = 0 and F.ηe = 0, no subnormal result, which removes the obstacle
-  the provers named. In float32 it covers the rows whose logits span less than about 80 (no `exp`
-  result below the normal range). Same B, to the agent (`results/m4/nounderflow/`).
+  the provers named. In float32 it covers the rows whose logits span less than about 87 (ln 2¹²⁶,
+  arithmetic: no `exp` result below the normal range). Same B, to the agent (`results/m4/nounderflow/`).
 - 12:20 UTC: the third elite (4f04f566, one field) is certified too: |log Ẑ − log Z| ≤
   (3/2)(uR + ue + Du + ul·n + uM + un + n·ηe + d(3u + ue + ul + ηe + uM + un)), sonnet, 61 turns,
-  24 min, $2.63. Every final elite of M5 has a proved bound (`results/m5/elite-proofs.json`):
+  24 min, $2.63. Every certified final elite of M5 has a proved bound (`results/m5/elite-proofs.json`;
+  the plain runs' three-pass elite has no statement, and plain seed 1's one-field elite,
+  4f04f566 up to renaming, no certificate of its own):
   the elites the search under a certificate kept are certified, as the brief asks, and they are
   the published forms.
 
 ## 28 Nov 2026, 12:35 UTC: the adversarial review (M6): holes in the judge, hints in the prompts
 
 A workflow of reviewing agents, one per area (the rounding model, the judge, the contamination of
-the prompts), each finding attacked by a second agent: 17 findings held, 5 refuted. What they
+the prompts), each finding attacked by a second agent: 17 findings held, 5 refuted (`results/m6/audit.json`,
+review). What they
 found, and what changed:
 
-- **The judge had four holes; all are closed.**
+- **The judge had four holes; all are closed** (a latent fifth, a parameter shadowed by the
+  statement's binders, is under the measurements below).
   - The deny list read every non-ASCII letter as part of an identifier (my fix of 10:40 UTC went
     too far): `λdef` passed, though Lean reads `λ`, then `def`. It now uses Lean's own classes of
     identifier characters (`prove._WORD`; tests).
@@ -789,14 +820,17 @@ found, and what changed:
     ran any `#eval`. Now Claude Code's deny rules keep the three tools out of the projects, the
     home directory and the earlier sandboxes (checked: an agent asked to read the diary, read the
     session's notes and write into the repository was refused three times), and the sandbox's
-    `lean` refuses a file that names file or process IO (checked: refused).
+    `lean` refuses a file that names file or process IO (checked: refused; the four refusals
+    again in `results/m6/audit.json`, deny).
 - **Did a hole let a proof through? No.** The 11 accepted proofs (M3: 5, M4: 3, M5: 3) were
   judged again by the fixed judge, each in a fresh directory, against statements generated again
   by the current exporter: 11 of 11 accepted, the statements unchanged once comments are removed,
   the three standard axioms, 7 minutes in all (`results/m6/rejudge.json`, from `rejudge.py`). No
   file of the Lean toolchain or of Mathlib changed during the session, and the files of the
-  `Discovery` build last changed at 09:35 UTC, before any agent ran. In the 25 sandboxes `#eval`
-  appears only in scratch files that print numbers; no file reads a file or names the repository.
+  `Discovery` build last changed at 09:35 UTC, before any agent ran (`results/m6/audit.json`,
+  integrity). In the agents' sandboxes (26 in the old root, 11 in the new one, when the audit ran)
+  `#eval` appears only in 10 scratch files that print numbers; no file reads a file or names
+  the repository (same file, sandboxes).
   The agents' transcripts were not kept, so it cannot be shown that no agent read the diary with
   its Read tool: the prompts held no bound, but the disk did.
 - **Three hints of mine were in the prompts (negative; claims withdrawn).**
@@ -819,7 +853,7 @@ found, and what changed:
   attention's path; such runs are now skipped. The 'random' merge order of the attacks was the
   same tree every time; it is now drawn from the climb's generator. The statements read the
   normalizer at the element 0, the adversary at the row's maximum: the two agree for outputs
-  exp(x − c)·g with c and g free of x, which all 11 library programs and both policies are; other
+  exp(x − c)·g with c and g free of x, which the library's four softmax programs and both policies are; other
   outputs now get no statement. The policy runner assumed the parameter is named `tau`, and a
   parameter named like a binder of the statement (`lo`, `hi`, …) would have been shadowed; the
   first is fixed, the second refused. The cert arm of M5 showed the parent's certified bound to
@@ -827,16 +861,18 @@ found, and what changed:
   float16 checks of `libm.json` were inline scripts; they are now in `libm.py`, which reproduces
   the file byte for byte.
 - **A comment of mine was wrong (negative).** The depth hypothesis (d + D + 1)(u + ue + ul) ≤
-  1/16 holds in float32 only while d + D + 1 ≤ 104,857, not for "every float32 run": a left fold
-  over more than about 10⁵ blocks is outside the proved bounds. Every run of the session is far
-  inside (depths up to 63).
+  1/16 holds in float32 only while d + D + 1 ≤ 104,857, not for "every float32 run": for the forms
+  that call both `exp` and `log` (the one-field softmax and M5's one-field elites) a left fold
+  over more than about 10⁵ blocks is outside the proved bound; the forms without `log` may take
+  ul = 0 and reach about 2·10⁵. Every run of the session is far inside (depths up to 63 with
+  blocks of 64; `results/m3/summary.json`, settings).
 - **Refuted by the second agents**, among others: that the policy adversary compares B with runs
   that break the statement's hypotheses (with float32's η they do, but with no subnormal result
   each such run is a run of the model with η = ηe = 0, which the theorem covers), and that the
   lemmas cut from the prompt (`sum_tree_error`) leak through the prover's Lean environment (they
   are there, but a search finds them only from a goal already written in their form).
 - **A side effect of the review.** One reviewing agent ran Lean's package manager without the
-  session's settings and installed a 3.2 GB copy of the toolchain in the home directory; removed.
+  session's settings and installed a 3.2 GB† copy of the toolchain in the home directory; removed.
 
 ## 28 Nov 2026, 13:05 UTC: checkpoint: F3 and F4 counted again; the spend
 
@@ -844,20 +880,23 @@ found, and what changed:
   a pair with an unproved bound: Welford's record arrived (both agents timed out after an hour,
   `results/m3/agent/VarianceWelford-agent.json`), its proposed B entered the comparison, and the
   variance pair read "agrees". A B that is not proved certifies nothing: the pair is now
-  "unresolved" (`results/m3/summary.json`). F4 agrees on 2 pairs of 3; the third is open.
-- **F3, read again.** The one-shot prover received 11 bounds that survived the adversary and
-  proved none ($15.42; `results/m3/SoftmaxOnline.json`, `SoftmaxLse.json`, `v2/`, `v3/`). All 11
-  were on statements later shown false (versions 1 and 2, and the attention's version 3). Its
-  runs on the valid version-3 statements of the two softmax forms and the two variances left
-  their prompts (`results/m3/v3/prompts/`) but no record: the processes ended without writing
-  one, and the "INCOMPLETE" outline quoted at 10:15 UTC is in no versioned file. So F3 is
+  "unresolved" (`results/m3/summary.json` at commit 5345262). F4 agrees on 2 pairs of 3; the
+  third is open.
+- **F3, read again.** The one-shot prover's records hold 11 bounds that survived the adversary;
+  it proved none ($15.42; `results/m3/SoftmaxOnline.json`, `SoftmaxLse.json`, `v2/`, `v3/`). All
+  11 were on statements later shown false (versions 1 and 2, and the attention's version 3). Its
+  run on the one-field softmax's version-2 statement and its runs on the valid version-3
+  statements of the two softmax forms and the two variances left their prompts
+  (`results/m3/v2/prompts/SoftmaxLse-*.txt`, `results/m3/v3/prompts/`) but no record: the
+  processes ended without writing one, and the "INCOMPLETE" outline quoted at 10:15 UTC is in no versioned file. So F3 is
   falsified as worded, 0 of 11, but the one-shot prover's rate on valid statements was never
   measured.
-- **Spend so far: $52.93 at list price, a lower bound** (`results/m6/spend.json`, from
-  `spend.py`): M3 $35.11, M4 $6.63, M5 $10.89, M4's runs again $0.30. The agentic prover's 25
-  attempts cost $36.15, and 3 more timed out with no cost reported; the one-shot rounds $15.42.
+- **Spend so far: $52.93 at list price, a lower bound** (`results/m6/spend.json` at commit
+  5345262, from `spend.py`; later runs add to it): M3 $35.11, M4 $6.63, M5 $10.89, M4's runs
+  again $0.30. The agentic prover's 25 attempts, 3 of which timed out with no cost reported,
+  cost $36.15; the one-shot rounds $15.42.
   Not counted: the session's reviewing agents, and M5's certificates computed before its bug.
-- Tests: 263 passed, 2 skipped; ruff clean.
+- Tests: 263† passed, 2 skipped; ruff clean.
 
 ## 28 Nov 2026, 13:10 UTC: M4 again, in the closed sandbox and without the hint
 
@@ -870,7 +909,8 @@ file IO, and the judge's fresh directory (`results/m6/m4/`, prompts included):
 - **The floating-point bound without subnormal results** (`fp-nounderflow`, the weakened statement
   named apart: F.η = 0 and F.ηe = 0), with a new proposal. Without the sentence the model did not
   propose a τρ term: its B, 2(d+1)R·u + 2D·u + 4d·u + 2(d+1)·ue, does not depend on τ at all. It
-  survived the adversary (τ in {0, 2, 8}, right combs included; tightness 28.2 on that attack)
+  survived the adversary (τ in {0, 2, 8}, right combs included, `results/m3/summary.json`,
+  settings; tightness 28.2 on that attack)
   and sonnet proved it in 44 turns, 11 minutes, $1.09. It is M3's bound for the state that always
   rescales, term for term once η = ηe = 0: a stale reference is some element's value, so it lags
   the maximum by at most R, and relative roundings do not care how large the stale sum grows. So
@@ -879,19 +919,20 @@ file IO, and the judge's fresh directory (`results/m6/m4/`, prompts included):
   below d·R, and it was proved too; both stand, the first with the caveat of the hint.
 - **The full statement** (subnormal results allowed, version 4's stale hypothesis): the model's
   new proposal, 2D·u + 2ue + 2R·u + 4d·ue + 2d·τ·u + 8d·u + 4u, has a τ term with the depth in
-  place of the right depth; it survived the adversary and is with the agent. The run of 10:35 UTC
+  place of the right depth; it survived the adversary and is with the agent. The run of 10:35 UTC†
   (with the hint, in the old sandbox) is still on its second proposal.
-- **Welford**, M3's open program, runs again in the closed sandbox with two hours per attempt:
+- **Welford**, M3's open program, runs again in the closed sandbox with two hours per attempt†:
   two new proposals (sonnet's and opus's runs), and M3's own B again. The new proposals, 32(d +
   D + 2)·u·Q + 8(d + D + 2)·η and 3(d + D + 6)·u·S2 + 30(d + 1)(d + D + 6)·u·M² + 20(d + 1)²·η·(1 +
   R)², are valid for the adversary but loose: at a mean of 10⁴ either would certify Welford as
   worse than the sum of squares, the reverse of the measured order. `fpreport` now takes, for
   each program, the tightest of its proved bounds at each point.
 
-## 28 Nov 2026, 13:25 UTC: F1 on every proved bound; Welford's new proposals refuted by the prover
+## 28 Nov 2026, 13:25 UTC: F1 on every proved bound; opus, as prover, refutes the two Welford proposals of its run
 
-- **F1 now covers every proved error bound.** The bounds of M5's elites and of M4 had only had
-  the short attack of their proposal; each now had the long one (the policy adversary, 4 seeds,
+- **F1 now covers every proved error bound.** The bounds of M5's one-field elites and of M4 had
+  only had the short attack of their proposal (the online elite had `fpcheck`'s long one); each
+  now had the policy adversary's long one (the policy adversary, 4 seeds,
   400 steps; `certsearch.py --arm f1`, `policyrun.py --kind f1`). None broke: M5's online elite
   12.1 (as with `fpcheck`, 12.2), its one-field elites 11.0 and 5.8 (`results/m5/f1/`); M4's
   hinted no-underflow B 11.2 (`results/m4/nounderflow/`), the clean one 18.4 (`results/m6/m4/`;
@@ -902,7 +943,121 @@ file IO, and the judge's fresh directory (`results/m6/m4/`, prompts included):
   turns: a rounding of the mean in one merge, amplified by the next merge's squared difference,
   gives twice the bound. The second proposal, 256(d + D + 2)·u·Q + 64(d + D + 2)·n·η, fell the
   same way in 9 turns: with one element A = 2¹⁵ among 2³¹ the error is about u·A/2 while the
-  bound stays near 8,704·u, and the ratio grows like √m: no bound of the form c·depth·u·Q holds
+  bound stays near 8,704·u, the error grows like √m and the ratio like √m/(512(log₂ m + 4)): no bound of
+  the form c·depth·u·Q holds
   (`results/m6/m3-opus/`, $1.20 with the proposals). Neither counterexample is in float32's
   reach of n ≤ 4,096: the prover is the stronger judge, as at 10:05 UTC. Sonnet's run (a B with
   u·M²) and M3's own B are with the agents.
+
+## 28 Nov 2026, 14:10 UTC: Welford proved, loosely, and F4 falls on the variance pair (negative)
+
+- **Welford has a proved bound** (sonnet's run in the closed sandbox, its first proposal; 150
+  turns, 51 minutes, $5.29, 1,158 lines with 33 lemmas of its own; the three standard axioms;
+  `results/m6/m3-sonnet/`): |v̂ − var| ≤ 3(d + D + 6)·u·S2 + 30(d + 1)(d + D + 6)·u·M² + 20(d +
+  1)²·η·(1 + R)². F1 holds, but the bound is loose: 9,352 times the worst error the long attack
+  found (`results/m6/m3-sonnet/f1/VarianceWelford.json`), against 4.9 to 20.3 for every other
+  proved bound. The u·M² term is the size of the data squared, where Welford's real error is
+  relative to the spread.
+- **F4 is falsified on the variance pair** (`results/m3/summary.json`). At a mean of 10⁴ and a
+  spread of 0.1 this bound certifies Welford as 134 times worse than the sum of squares
+  (certified ratio 0.0075), while the measured errors put Welford 4.1 million times better. The
+  brief's test asks the certified order to match the measured one on every pair whose errors
+  differ by more than 10 times (`results/m3/summary.json`, settings, F4_far_ratio); with the bounds proved so far it does not on this pair. A valid
+  bound decides nothing about a ranking unless it is tight: the same lesson as M5's certified
+  search, now on a theorem. M3's own Welford bound, which would rank the pair right (certified
+  ratio 1,017), is still with the agent.
+- **The full τ-parametric statement, again not proved.** The clean run's first proposal
+  (2D·u + 2ue + 2R·u + 4d·ue + 2d·τ·u + 8d·u + 4u): sonnet stopped after 20 minutes and 4 turns
+  on an error of the model's API (its safeguards flagged the reasoning, a false positive), and
+  opus timed out after an hour with no output (`results/m6/m4/SoftmaxConditional-fp.json`,
+  proposal 1).
+  The hinted run's second proposal failed the same way: sonnet gave up after 31 minutes, naming
+  the absolute errors η and ηe of a stale sum as the obstacle ("several hundred lines of delicate
+  real analysis"), and opus timed out (`results/m4/v4/`). Both runs go on with their next
+  proposal.
+
+## 28 Nov 2026, 15:05 UTC: the τ-parametric bound proved (with the hint); Welford's tight bound proved; F4 holds again
+
+- **The full τ-parametric statement is proved**, in the form of version 4 (subnormal results
+  allowed; the stale hypothesis n·e^(τρ)(η + ηe) ≤ u): |log Ẑ − log Z| ≤ 3(uD + 2ud + ue + ue·d
+  + 2uR + 2uτρ + 3u) for every τ ≥ 0 and every merge tree, ρ its right depth. It came from the
+  run started at 10:35 UTC†, before the review (its first proof attempt began at 10:37 UTC, the
+  time its sandbox's name records in `results/m4/v4/SoftmaxConditional-fp.json`): its third proposal, the first two with the
+  constant 11/10 and 2, which neither model proved; sonnet, 139 turns, 59 minutes, $6.17, 1,494
+  lines (`results/m4/v4/`). That run had the sentence on the stale reference's lag in its
+  prompts and the old sandbox, and its judge was the old one. So: the corrected judge accepted
+  the proof again against statements generated again (below), F1 holds (tightness 30.7,
+  `results/m4/v4/SoftmaxConditional-f1-fp.json`), and the theorem stands; that the model found
+  the τρ term with no hint of mine does not. The clean run of the same statement, with a B whose
+  τ term has the depth in place of the right depth, was not proved in its first proposal (13:10
+  UTC) and is on the last attempt of its second.
+- **Welford's own M3 bound is proved**, in the closed sandbox: |v̂ − var| ≤ 2(D + 7d + 6)·u·S2 +
+  3(d + 1)(D + 3d + 2)²·u²·M² + 2RM·u·d(D + 2d + 1) + 6η(d + 1)²(1 + R)², sonnet, 222 turns, 96
+  minutes, $14.83, 1,854 lines with 67 lemmas (`results/m6/m3-orig/`). F1 holds, tightness 336
+  (`results/m6/m3-orig/f1/VarianceWelford.json`). With it, the tightest proved bound of each
+  program ranks the variance pair as the measured errors do (certified ratio 1,017, measured 4.1
+  million): F4 agrees on all three pairs (`results/m3/summary.json`), and M3's criterion is met.
+  The falsification of 14:10 UTC stands as a fact about loose bounds: with only sonnet's proved
+  bound (9,352) the same pair reads the other way.
+- **The six proofs accepted since the review, judged again** by the corrected judge in fresh
+  directories (the clean M4 three, the two Welford proofs, the τ-parametric one): 6 of 6, the
+  statements unchanged once comments are removed (`results/m6/rejudge-after.json`).
+- **The review of the numbers.** A workflow checked every number and claim of the entries from
+  09:35 UTC on, of the README and of DESIGN against the versioned files: 77 findings, each
+  checked by two more agents†; 62 held (`results/m6/audit.json`, numbers_review). They are fixed above: wrong figures corrected in place
+  (2048² was 256² at the first merge; 785 lines were 783; 400 u was 524 u; the attention's two
+  counterexamples had R·u = 8 and 10; one-shot F3's statements were all false; M5's elites were
+  three, not two, and two of the plain runs' elites lack a certificate: the three-pass elite,
+  kept by all three plain runs, has no statement, and plain seed 1's one-field elite got none), observations that no file records
+  marked †, and the facts of the review recorded from their sources by `audit.py`
+  (`results/m6/audit.json`: the review's 17 and 5, the integrity of the toolchain, the
+  sandboxes, the deny rules). A claim of 09:35 UTC is a test now: the one-field softmax rounds as
+  a hand-written float32 kernel, bit for bit.
+- **Spend so far: $85.84 at list price, a lower bound** (`results/m6/spend.json`): M3 $35.11, M4
+  $15.41, M5 $10.89, the runs again in the closed sandbox $24.43; 35 agentic attempts, $68.65, 5
+  of them timed out with no cost reported. [15:35 UTC: the file now holds the 15:35 figures
+  below; these are those less the clean run's second proposal: one attempt of $1.72, one more
+  timeout (`results/m6/m4/SoftmaxConditional-fp-agent.json`), and its proposer's $0.08, recorded
+  when the run ended (`results/m6/m4/SoftmaxConditional-fp.json`).]
+
+## 28 Nov 2026, 15:35 UTC: the clean run of the full statement ends unproved; the spend
+
+- **The τ-parametric statement with subnormal results, in the closed sandbox without the hint:
+  not proved** (`results/m6/m4/SoftmaxConditional-fp.json`). Both proposals, 2D·u + 2ue + 2R·u +
+  4d·ue + 2d·τ·u + 8d·u + 4u and the same times 3/2, survived the adversary (tightness 29.1 and
+  43.6 on its attack). In both, sonnet's attempt was stopped after about 20 minutes and 4 turns
+  by the model API's safeguards (a false positive on its reasoning), and opus timed out after an
+  hour with nothing written. So the full statement is proved only by the run that carried the
+  hint (15:05 UTC); whether a clean run would get there is open, and two of its four attempts
+  were cut by the API, not by the mathematics.
+- **The agentic prover over the session**: 14 of the 18 obligations nobody showed false were
+  proved; the four that were not are all this statement.
+- **Spend: $87.63 at list price, a lower bound** (`results/m6/spend.json`): M3 $35.11, M4 $15.41,
+  M5 $10.89, the runs again in the closed sandbox $26.22; 37 agentic attempts, $70.36, 6 of them
+  timed out with no cost reported; the one-shot rounds $15.42. Not counted: the session's
+  reviewing agents (two workflows of the review), and M5's certificates computed before its bug.
+
+## 28 Nov 2026, 17:30 UTC: the last review of the text; F4 with M5's certificates (M6 closed)
+
+- **A last review of the new text** (EVALUATION's summary, the entries from 12:35 UTC on, the
+  corrections since 15:05 UTC, the README, DESIGN and the PR's text, each finding checked by two
+  more agents†): 74 findings, 60 held, several of them one fault found twice
+  (`results/m6/final-review.json`, from `audit.py --final-review`). All are fixed in place. The
+  overclaims: "the policy theorems were proved again" without the hint, when the full
+  τ-parametric statement was not; "a sandbox the agent can no longer leave", where the facts are
+  the deny rules and a `lean` that refuses IO; "three hints removed", when the variance's atoms
+  are still offered; a right comb attains 98% of the exponent τρ, not of n·e^(τρ); "the model's
+  first proposal on every valid statement", when the τ-parametric statement with subnormal
+  results was proved at the hinted run's third. Also wrong pointers, and observations no file
+  records, now marked †.
+- **F4 had counted M3's bounds only (negative).** M5 certified and proved the library's online
+  softmax (digest fbc0a917) and a copy of the one-field state with its temporaries renamed
+  (4f04f566, the same canonical digest), with bounds tighter than M3's at the reference points,
+  on the same hypotheses. `fpreport` did not read them, so the "tightest proved bound of each
+  program" of the docs was not what it used. It now counts M5's proofs of a program with the
+  same canonical digest (`fpreport.same_program_in_m5`, a test). The certified ratios become 911
+  at logits around 100 and 2,552 at 10⁴ (they were 382 and 1,071; measured, 102 and 12,370), in
+  the same order; the variance pair is unchanged. F4 agrees on all three pairs
+  (`results/m3/summary.json`).
+- Tests: 268† passed, 2 skipped; ruff clean. Spend unchanged since 15:35 UTC: $87.63 at list price, a lower bound
+  (`results/m6/spend.json`); the reviewing agents are not counted.

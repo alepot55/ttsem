@@ -146,9 +146,10 @@ and `Real.sqrt` are defined everywhere. A program that divides by zero on some i
 therefore not refuted by its theorem; the float64 tests reject it on the inputs they try, and
 definedness obligations are left for later.
 
-Floating point is not proved in this first version. It is measured (stage 3), and the design
-leaves room for a bound proved over an abstract rounding model (FloatLib's, which TorchLean
-uses) as a third label.
+In PR 12's version floating point is measured (stage 3), not proved. The branch `discovery-fp`
+proves bounds over a rounding model of its own (`Approx.lean`; FloatLib's, which TorchLean uses,
+takes `exp` as correctly rounded, which numpy's is not): see "Floating point: certified bounds"
+below.
 
 ## The search tier
 
@@ -193,7 +194,8 @@ the GPU's time does not see and the model cannot recall.
 - **Measured** (`fsem.py`, `adversary.py`): one rounding per operation in the kernel's order (a
   block's sum along an explicit tree, merges along any tree), an exact reference (mpmath,
   rationals), and inputs climbed by ulp moves, block shifts and ties. `libm.py` measures numpy's
-  float32 `exp` and `log` on every input: the model's parameters for numpy.
+  float32 `exp` on every input of [-104, 89] with a finite result and `log` on every positive
+  input (`results/m2/libm.json`): the model's parameters for numpy.
 - **The model and the depth law** (`lean/Discovery/Approx.lean`, written once): an operation
   returns `x(1 + δ) + η`, `|δ| ≤ u`, `|η| ≤ η_min` (no η for a sum; `exp`, `log` with their own
   errors; `max` exact; products keep their sign, `exp` is never negative); evaluation is a
@@ -205,7 +207,8 @@ the GPU's time does not see and the model cannot recall.
   FEval P x T v → |v − spec x| ≤ B`; the model gives only `B`, an expression in u, ue, ul, η, ηe,
   depths, n and named functionals of the data (R, M; S2, Q for the variance; S, V for the
   attention; τ, ρ for a policy). The statement's hypotheses grew over four versions, each forced
-  by a refutation from the prover (DIARY.md, 10:05 to 10:45 UTC): depth times rounding small,
+  by a refutation from the prover (`results/m3/v1/`, `results/m3/v2/`,
+  `results/m3/agent/AttentionOnline-agent.json`, `results/m4/SoftmaxConditional-fp.json`): depth times rounding small,
   absolute errors small, a bounded logit range for the attention, the stale sum times the
   absolute errors for a policy.
 - **Two judges for a bound** (`fpbound.py`, `agentprove.py`, `fpcheck.py`): the adversary on
@@ -253,5 +256,7 @@ candidate about 10 s. Neither is the bottleneck.
   single-pass form test discovery. Finding them is part of the next step.
 - A theorem certifies its statement, not that the specification is the right one: the
   specifications are written by hand, short, and reviewed.
-- Floating-point behaviour is measured, not proved, in this version.
+- Floating-point error bounds are proved over the rounding model of `Approx.lean` (float32 in
+  practice), for the programs and policies `EVALUATION.md` lists; every other program's
+  floating-point behaviour is measured only.
 - The cost model ranks algorithms by memory passes and exps; only the GPU decides speed.

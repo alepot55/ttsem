@@ -145,7 +145,8 @@ def worst(prog: ir.Program) -> dict:
                     "error_u": err / fpbound.U32 if math.isfinite(err) else None,
                 }
             )
-    return {"lag": rows}
+    family = {"n": 4096, "block": 256, "step": "0.98 tau per block", "noise": 0.1, "seed": 0}
+    return {"family": family, "lag": rows}
 
 
 def main(argv: list[str] | None = None) -> int:

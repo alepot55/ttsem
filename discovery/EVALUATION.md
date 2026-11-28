@@ -1,9 +1,155 @@
 # An honest evaluation
 
+Two evaluations: the floating-point session of the branch `discovery-fp` (first), and the
+prototype of PR 12 it builds on (below, unchanged).
+
+## The floating-point session (branch `discovery-fp`, 28 Nov 2026)
+
+### In one paragraph
+
+The brief's thesis, that numerical stability is an approximate homomorphism, held where it was
+tested. One theorem proved once in Lean (the depth law) turns a block and a merge inequality per
+program into bounds valid for every blocking and every merge tree, and the pipeline produced
+such bounds with no proof written by hand: the model proposed B, a float32 adversary attacked
+it, and the model, given Lean in a sandbox, proved it. Bounds are proved for the online softmax,
+the one-field softmax, the single-query attention, the sum of squares and Welford's variance,
+each the model's first proposal on a valid statement (Welford's in a second, longer run, after
+M3's two one-hour attempts timed out). Every proved bound survived a long attack on numpy
+float32 (F1) and sits 4.9 to 30.7 times above the worst error found, Welford's aside (336, and
+9,352 for a second, looser bound). With each program's tightest proved bound (for the two softmax
+states, M5's certificates of the same programs under other names) the certified order matches the
+measured one on the three pairs the brief names (F4): the one-field softmax state, an elite of
+PR 12's archive, is certified 911 times less accurate than the online state at logits around 100
+and 2,552 times at 10⁴ (measured: 102 and 12,370 times), Welford 1,017 times more accurate than
+the sum of squares (measured: 4.1 million). With Welford's looser bound alone that last pair
+reads the other way: a valid bound decides a ranking only if it is tight. On FlashAttention-4's
+conditional rescaling the model proved exactness for every merge tree and an overflow bound
+n·e^(τρ) in the tree's right depth ρ, whose exponent a right comb attains to 98% (a lag of
+14.69τ at ρ = 15): a threshold that is safe in the kernel's loop overflows float32 in a tree of
+merges. Its floating-point bound is proved for runs with no subnormal result, and there it does
+not depend on τ: 2(d+1)R·u + 2D·u + 4d·u + 2(d+1)·ue for every τ ≥ 0, the form of M3's bound for
+the state that always rescales, so the threshold costs accuracy only through the overflow it
+risks. With subnormal results allowed, the τ-parametric bound 3(uD + 2ud + ue + ue·d + 2uR +
+2uτρ + 3u) is proved too, but by a run whose prompts carried my sentence on the stale reference's
+lag, and only at its third proposal; the clean run of that statement proved neither of its two.
+The search under a certificate found nothing new. The adversarial review (M6) found four holes in
+the judge (and a latent fifth) and three hints of mine in the prompts: no accepted proof had gone
+through a hole (the corrected judge accepted all 11 again); two hints are gone, the variance's
+atoms are still offered; and exactness, the overflow condition and the bound without subnormal
+results were proved again without the hint, with the agent's file tools denied the projects, the
+home directory and the earlier sandboxes, and a `lean` that refuses file IO.
+
+### The milestones
+
+| milestone | outcome | evidence |
+|---|---|---|
+| M0 base and sources | done: suite green†, the 11 stored proofs judged again and accepted†; TorchLean's rounding chapter and FloatLib reread; FloatLib compiled in 30.3 minutes†, past the brief's 30†, and takes `exp` as correctly rounded, which numpy's is not: own model | DIARY.md 09:35 and 10:00 UTC |
+| M1 semantics and adversary | done: the brief's table reproduced in order and growth (about 1.5 to 3.4 times below the brief's figures† on random rows), the 11 programs' table | `results/m1/` |
+| M2 rounding model, depth law | done, in Lean, by hand; numpy's float32 `exp` measured on every input of [−104, 89] with a finite result, `log` on every positive input | `lean/Discovery/Approx.lean`, `results/m2/libm.json` |
+| M3 bounds per candidate | done: five programs with a proved bound and its tightness; the certified order matches the measured one on all three pairs with the tightest proved bounds (for the softmax states, M5's certificates of the same programs; with Welford's loose bound alone, the variance pair reverses) | `results/m3/summary.json`, `results/m3/agent/`, `results/m3/f1/`, `results/m6/m3-orig/` |
+| M4 rescaling policies | exactness, the overflow condition n·e^(τρ) and its exponent attained to 98% by a right comb: done (again without the hint); the bound in τ and the depth: proved without subnormal results (a weakened statement, named apart; the clean B does not depend on τ), and in full by the run that carried the hint, at its third proposal; the clean run did not prove the full statement | `results/m6/m4/`, `results/m4/`, `results/m4/v4/` |
+| M5 search under a certificate | done, negative: no new program, the published forms recalled at once, a fitness as noisy as the certifier; every certified final elite proved (three programs; the plain runs' three-pass elite has no statement, plain seed 1's one-field elite no certificate) | `results/m5/report.json`, `results/m5/elite-proofs.json` |
+| M6 review | done: four holes in the judge closed and a latent fifth refused; the 11 earlier proofs and the 6 later ones accepted again; two hints removed (the variance's atoms kept); M4's exactness, overflow and no-subnormal bound proved again in the closed sandbox (the full τ-parametric statement not); 77 findings on the numbers, 62 held and fixed; a last review of the new text, 74 findings, 60 held and fixed | `results/m6/rejudge.json`, `rejudge-after.json`, `audit.json`, `final-review.json` |
+
+### Against the brief's falsification table
+
+| test | outcome | evidence |
+|---|---|---|
+| F1: a proved bound broken by numpy float32 | never: every proved bound survived the long attack | `results/m3/f1/`, `results/m5/f1/`, `results/m4/nounderflow/`, `results/m4/v4/`, `results/m6/m4/`, `results/m6/m3-*/f1/` |
+| F2: bound / worst error above 1,000 everywhere | no: 4.9 to 30.7, Welford's 336; only Welford's second bound is above (9,352) | `results/m3/summary.json` and the F1 files |
+| F3: the one-shot prover closes 30%† of the surviving bounds | falsified as worded, 0 of the 11 with a record ($15.42; a twelfth, on a version-2 statement, left only its prompts); but all were on statements later shown false, and its runs on the valid ones left no record, so its rate on valid statements is unmeasured. The agentic prover closed 14 of the 18 obligations nobody showed false; the four it did not are the τ-parametric statement with subnormal results | `results/m3/SoftmaxOnline.json`, `SoftmaxLse.json`, `v2/`, `v3/`; the agents' records |
+| F4: the certified order agrees with the measured one | on all three pairs with each program's tightest proved bound (M5's certificates for the two softmax states); falsified on the variance pair while only Welford's loose bound was proved | `results/m3/summary.json` |
+| F5: proposal 1 is already the final elite | recall: proposal 1 of every run is the online softmax's algorithm, the published form; it is the final elite itself in 3 runs of 9 | `results/m5/*/summary.json` (known.online, same_at), `results/m5/report.json` |
+
+### What is not new
+
+- The depth law for sums over every association order: FloatLib (Lean 4) has it, and
+  `sum_tree_bound` is an instance of known mechanized work; Higham's bound by tree height is
+  textbook.
+- The shape of the bounds: the R·u term (the rounding inside exp(L.m − m)) and the M·u term (the
+  logits' magnitude) are the effects TorchLean's per-key allowance u(M − s) and the log-sum-exp
+  analysis of "Accurately computing the log-sum-exp and softmax functions" describe; the
+  variance's u·Q is the textbook cancellation of the sum of squares (Chan, Golub, LeVeque).
+- The programs: every program certified or found here is published.
+
+### What is, at most, new (most sure first)
+
+1. A depth law mechanized for arbitrary merges, not only sums: one theorem, any closeness
+   relation, instantiated for softmax states, the attention and a variance merge. FloatLib's
+   needs nodes that approximate an addition; TorchLean's online bound covers the sequential fold.
+2. Bounds produced with no proof by hand, for every merge tree: the model's first proposal on
+   each valid statement but one (on the τ-parametric statement with subnormal results, the hinted
+   run's third), proved by the model with Lean in the loop (for the attention and the variances
+   the model chose among atoms I had picked, see the limits). TorchLean proved its
+   attention bound by hand, for its left fold; here the attention's bound holds for every tree,
+   and the online softmax's tight form counts the rounding of the exponent shifts once (they
+   telescope).
+3. The overflow theorem of conditional rescaling in the right depth, n·e^(τρ), its exponent
+   attained to 98% by a right comb and the float32 overflow at τ = 8 that follows; without subnormal
+   results, a floating-point bound for the conditional policy that does not depend on τ; with
+   them, a bound linear in τρ (found with my hint). FlashAttention-4 argues for its threshold
+   informally, for its own loop.
+4. A certified ranking of the elites of PR 12's archive, and a measured warning about it: a
+   valid but loose bound reverses the ranking.
+5. Measured: on every valid statement but one, the bound proved is the model's first proposal
+   (on the τ-parametric statement with subnormal results the hinted run proved its third, the
+   clean run neither of its two), and the prover refuted the statement's own form four times, each time with a hypothesis the float32
+   adversary could not have tested (depth times rounding, absolute errors, the logit range, the
+   stale sum times the absolute errors).
+
+### Limits
+
+- float32 only: `small F` excludes float16 (η = 2⁻²⁵ > 2⁻¹⁰⁰), and bfloat16 meets the depth
+  hypothesis only for trees a few levels deep. In float32 the depth hypothesis holds while
+  d + D + 1 ≤ 104,857 for the forms that call `log` (the one-field softmax and M5's one-field
+  elites), about 2·10⁵ for the others (ul = 0): a left fold over more blocks is outside the
+  bounds.
+- The hypotheses are restrictions: depth times rounding at most 1/16, n times the absolute errors
+  at most u (n(η + ηe) ≤ u), a logit range below 1/(16u) for the attention, n·e^(τρ)(η + ηe) ≤ u for a policy, and no
+  subnormal result for the policy's proved bound.
+- **Hints of mine reached the prompts until the review (the variance's atoms still do).** The
+  docstring of the attention's scale S called it "the scale of the output's error"; the
+  variance's atoms Q (the mean of the squares) and S2 are my choice, and Q is the textbook scale
+  of the cancellation; the docstring of the right depth said "a stale reference can lag the
+  maximum by τ at each right step". They touch the attention's and both variances' proposals
+  (Welford's proved bounds use S2), M4's first proofs and every τ-parametric B of the hinted run
+  (the proved one included), and M5's certificates. M4 was done again without them (the full
+  τ-parametric statement unproved); the attention, the variances and M5 were not.
+- **The agents could read the disk until the review**: their file tools had no path rule and
+  `lean` could run `#eval` with IO. No sandbox shows a trace of it, but the transcripts were not
+  kept. Since the review the tools are denied the projects, the home directory and the earlier
+  sandboxes, and `lean` refuses file IO.
+- The one-shot prover of PR 12 proved nothing; the agentic prover is slower and costlier: from a
+  minute ($0.09) to 96 minutes ($14.83) per proof.
+- The τ-parametric bound with subnormal results was proved only by the run that carried the hint,
+  in the old sandbox (judged again by the corrected judge); the clean run did not prove it.
+- The certificate is the first bound the model proposes, so the search's fitness is noisy: 149 to
+  526 u for one program written four ways. A canonical certificate per program (the tightest bound
+  a fixed procedure proves) is needed before a search under it can mean anything.
+- M5 is small: softmax only, 3 seeds of 6 proposals per arm, no GPU time.
+- Not done: the power-of-two and every-k policies of M4.
+- Spend: $87.63 at list price as the CLI reports it, a lower bound (`results/m6/spend.json`:
+  timed-out attempts report no cost, and the session's reviewing agents are not counted).
+
+### The next step
+
+A canonical certificate per program, then the search where recall cannot answer. M5's fitness
+measured the certifier as much as the program (149 to 526 u for one program written four ways),
+so the fitness should be the tightest B a fixed procedure proves (the model's proposal, the
+adversary, the agentic proof, then rounds that ask for a smaller B until the adversary or the
+prover refuses), computed once per canonical digest. With it, search the merge policies of
+split-KV and tree reductions (when to rescale, the threshold, the shape of the combine tree)
+under two certified objectives, the error bound and the overflow margin n·e^(τρ): a space where
+the published answer is a rule of thumb, not a program the model can recall.
+
+---
+
+## The prototype of PR 12
+
 Written on 28 Nov 2026, after the runs in [DIARY.md](DIARY.md) and a review of the whole
 prototype (DIARY.md, "the review"), against the prior work in [RESEARCH.md](RESEARCH.md).
 
-## In one paragraph
+### In one paragraph
 
 The pipeline works end to end on one laptop GPU: an LLM proposes a program, the checks keep the
 correct ones and label their floating-point behaviour, the GPU times their kernels, and Lean
@@ -18,7 +164,7 @@ attacks its review found: a tool, not a result. The step most likely to give a s
 not more search on known operators but **certified floating-point bounds produced
 automatically**, used as the constraint of a search whose answers the model cannot recall.
 
-## What was asked, and what was delivered
+### What was asked, and what was delivered
 
 | asked | delivered | where |
 |---|---|---|
@@ -30,7 +176,7 @@ automatically**, used as the constraint of a search whose answers the model cann
 | a research pass first | 5 topic searches, 3 searches for prior work; 18 sources opened again to check them, 15 of them cited | RESEARCH.md |
 | a diary with the negative results | the contaminated control, the judge that was fooled, the weaker tests, the timing errors, each with what changed | DIARY.md |
 
-## What is not new
+### What is not new
 
 - **The forms**: online softmax (2018), its blocked combine (FlashAttention, 2022), the
   log-sum-exp state, FlashDecoding's normalised combine, Welford (1962) and its parallel merge.
@@ -46,7 +192,7 @@ automatically**, used as the constraint of a search whose answers the model cann
   proposes the proof and contract tiers for GPU kernels. (AutoAssumption, also an LLM search over
   Lean proofs, finds ML-systems algorithms, not kernels.)
 
-## What is, at most, new
+### What is, at most, new
 
 None of these is a paper on its own.
 
@@ -71,7 +217,7 @@ None of these is a paper on its own.
   but is 3-140 times less accurate than two passes. Known to numerical analysts; rarely shown by
   a pipeline.
 
-## What the numbers say
+### What the numbers say
 
 - **Search**, the clean control: 108 calls, $1.88. Proposal 1 is the published algorithm in 16
   of 18 runs and proposal 2 in the other two, both from the seed's prompt, before the archive
@@ -98,7 +244,7 @@ None of these is a paper on its own.
 - **Within a cell the GPU cannot rank**: every kernel of a cell took the same time within its
   range, so the elite is the smallest program among ties; the measured time separates cells.
 
-## Limits that matter
+### Limits that matter
 
 - ttsem's own checks (out of bounds, races, undefined values) do not run on this Windows
   laptop; the kernels were checked against float64 on the GPU only.
@@ -124,7 +270,7 @@ None of these is a paper on its own.
   variants of forms it had, and two of those are the same program up to a temporary's name. It
   grows; it does not yet merge what is the same algorithm.
 
-## The next step
+### The next step
 
 **Make the floating-point bound a theorem the pipeline produces automatically, then search
 under it.** Concretely:

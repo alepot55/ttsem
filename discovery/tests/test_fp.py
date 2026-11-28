@@ -199,3 +199,27 @@ def test_the_random_merge_tree_is_drawn_from_the_climb():
     rng = np.random.default_rng(5)
     depths = {fpbound.measure("softmax", prog, el, 64, "random", rng)[1]["d"] for _ in range(6)}
     assert len(depths) > 1
+
+
+# --------------------------------------------------------------------------- the report
+
+
+def test_f4_counts_m5_certificates_of_the_same_program_under_another_name():
+    from discovery import fpreport
+
+    online = fpreport.same_program_in_m5(_lib("SoftmaxOnline"))
+    assert [e["record"] for e in online] == ["m5/proofs/Candfbc0a9179c-agent.json"]
+    assert online[0]["F1_violated"] is False
+    # the renamed copy of the one-field state counts, the other one-field elite does not
+    lse = fpreport.same_program_in_m5(_lib("SoftmaxLse"))
+    assert [e["record"] for e in lse] == ["m5/proofs/Cand4f04f56628-agent.json"]
+    assert fpreport.same_program_in_m5(_lib("VarianceSumsq")) == []
+
+
+def test_the_record_of_a_review_names_no_path_under_the_home_directory():
+    from discovery import audit
+
+    draft = r"C:\Users\someone\AppData\Temp\scratchpad\pr_fp_body.md"
+    assert audit._doc_label(draft) == "PR 13 body"
+    assert audit._doc_label("PR text: live body of PR #13") == "PR 13 body"
+    assert audit._doc_label("discovery/DIARY.md") == "discovery/DIARY.md"

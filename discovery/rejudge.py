@@ -60,6 +60,48 @@ PROOFS = [
     ("m5/proofs/Candfbc0a9179c-proof.lean", "m5/proofs/Candfbc0a9179c-agent.json", "policy", "fp"),
 ]
 
+# The proofs accepted after the review: the runs again in the closed sandbox (results/m6/), and
+# the τ-parametric proof of the run started before the review (old sandbox, old judge, the hint).
+AFTER = [
+    (
+        "m6/m4/SoftmaxConditional-exact-proof.lean",
+        "m6/m4/SoftmaxConditional-exact-agent.json",
+        "policy",
+        "exact",
+    ),
+    (
+        "m6/m4/SoftmaxConditional-overflow-proof.lean",
+        "m6/m4/SoftmaxConditional-overflow-agent.json",
+        "policy",
+        "overflow",
+    ),
+    (
+        "m6/m4/SoftmaxConditional-fp-nounderflow-proof.lean",
+        "m6/m4/SoftmaxConditional-fp-nounderflow-agent.json",
+        "policy",
+        "fp-nounderflow",
+    ),
+    (
+        "m6/m3-sonnet/VarianceWelford-v4-1-proof.lean",
+        "m6/m3-sonnet/VarianceWelford-v4-1-agent.json",
+        "variance",
+        None,
+    ),
+    (
+        "m6/m3-orig/VarianceWelford-proof.lean",
+        "m6/m3-orig/VarianceWelford-agent.json",
+        "variance",
+        None,
+    ),
+    (
+        "m4/v4/SoftmaxConditional-fp-proof.lean",
+        "m4/v4/SoftmaxConditional-fp-agent.json",
+        "policy",
+        "fp",
+    ),
+]
+SETS = {"review": (PROOFS, OUT), "after": (AFTER, RESULTS / "m6" / "rejudge-after.json")}
+
 
 def strip_comments(text: str) -> str:
     """Lean source without its comments (block comments nest), whitespace collapsed."""
@@ -142,13 +184,15 @@ def rejudge_one(proof_path: str, record_path: str, problem: str, kind: str | Non
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--set", choices=sorted(SETS), default="review")
+    ap.add_argument("--out", help="default: rejudge.json for the review's set")
     ap.add_argument("--only", nargs="*", help="substrings of the proofs to judge")
     args = ap.parse_args(argv)
-    out = Path(args.out)
+    entries, default_out = SETS[args.set]
+    out = Path(args.out) if args.out else default_out
     out.parent.mkdir(parents=True, exist_ok=True)
     rows = []
-    for entry in PROOFS:
+    for entry in entries:
         if args.only and not any(s in entry[0] for s in args.only):
             continue
         try:

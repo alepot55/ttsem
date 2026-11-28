@@ -1,0 +1,38 @@
+{
+ "program": "SoftmaxConditional-fp",
+ "B": "3*D*u + 3*ue + 3*u*R + 6*d*ue + 3*d*u*tau + 12*d*u + 6*u",
+ "attempts": [
+  {
+   "model": "sonnet",
+   "sandbox": "C:\\dev\\fpbox2\\SoftmaxConditional-fp-558681cd30073948-1795875112",
+   "seconds": 1268.8,
+   "cost_usd": 1.7151793,
+   "turns": 4,
+   "result": "API Error: Sonnet 5.5's safeguards flagged this message (https://www.anthropic.com/legal/aup). This sometimes happens with safe, normal conversations. Claude Code can't respond to this message with Sonnet 5.5.\n\nTry rephrasing the request in a new session or change your model.\n\nLearn more: https://support.claude.com/en/articles/8106465\n\nDetails: `[reasoning_extraction]`\n\nRequest ID: req_011ChVVNaFmFBLeZky8B1xtS\n\nMessage ID: msg_011ChVVNaSRaJ365qk24xLXa",
+   "subtype": "success",
+   "error": "",
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "opus",
+   "sandbox": "C:\\dev\\fpbox2\\SoftmaxConditional-fp-558681cd30073948-1795876395",
+   "seconds": 3601.3,
+   "cost_usd": 0.0,
+   "turns": null,
+   "result": "",
+   "subtype": null,
+   "error": "timeout after 3600 s",
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 1.7152
+}

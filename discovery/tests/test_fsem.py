@@ -45,6 +45,29 @@ def test_online_softmax_rounds_like_a_hand_written_float32_kernel():
     assert r.depth == 7 and r.blocks == 8
 
 
+def test_the_one_field_softmax_rounds_like_a_hand_written_float32_kernel():
+    """The diary's claim of 09:35 UTC, as a test: the one-field state, bit for bit."""
+    prog = {m: q for m, _, q in fptable.library()}["SoftmaxLse"]
+    for seed, loc in ((5, 0.0), (6, 100.0), (7, 1e4)):
+        x = (loc + np.random.default_rng(seed).standard_normal(1000)).astype(f32)
+
+        def block(b):
+            m = b.max()
+            return f32(m + f32(np.log(_tree(np.exp(b - m)))))
+
+        def merge(a, b):
+            m = max(a, b)
+            e = f32(f32(np.exp(f32(a - m))) + f32(np.exp(f32(b - m))))
+            return f32(m + f32(np.log(e)))
+
+        acc = block(x[:128])
+        for i in range(128, 1000, 128):
+            acc = merge(acc, block(x[i : i + 128]))
+        r = fsem.run(prog, {"x": x[:, None]}, "float32", block=128)
+        got = np.asarray(r.finished["a.s"], dtype=f32)
+        assert got.view(np.uint32) == np.asarray(acc, dtype=f32).view(np.uint32)
+
+
 @pytest.mark.parametrize("problem", ["softmax", "attention", "variance"])
 def test_the_float64_reference_agrees_with_the_exact_one(problem):
     rng = np.random.default_rng(1)

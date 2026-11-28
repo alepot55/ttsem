@@ -1,0 +1,600 @@
+{
+ "counts": {
+  "findings": 74,
+  "held": 60
+ },
+ "findings": [
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 20,
+   "kind": "disagrees",
+   "quote": "is certified 382 times less accurate than the online state at logits around 100 and 1,071 times at 10⁴",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 47,
+   "kind": "disagrees",
+   "quote": "every final elite certified",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 89,
+   "kind": "disagrees",
+   "quote": "the model's first bound is the one proved on every valid statement",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 76,
+   "kind": "disagrees",
+   "quote": "the model's first proposal on each valid statement, proved by the model with Lean in the loop",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 35,
+   "kind": "disagrees",
+   "quote": "the policy theorems were proved again without the hint",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 36,
+   "kind": "unsupported_claim",
+   "quote": "in a sandbox the agent can no longer leave",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 48,
+   "kind": "disagrees",
+   "quote": "M4 proved again in a closed sandbox",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 48,
+   "kind": "disagrees",
+   "quote": "three hints removed",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 102,
+   "kind": "disagrees",
+   "quote": "Hints of mine reached the prompts until the review.",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 106,
+   "kind": "disagrees",
+   "quote": "They touch the attention's and the sum of squares' proposals, M4's first proofs and its first τ-parametric B, and M5's certificates.",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 44,
+   "kind": "disagrees",
+   "quote": "numpy's `exp` and `log` measured on every float32 input",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 42,
+   "kind": "no_versioned_source",
+   "quote": "suite green, the 11 stored proofs judged again; TorchLean's rounding chapter and FloatLib reread; FloatLib compiled in 30.3 minutes, past the brief's 30",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 43,
+   "kind": "no_versioned_source",
+   "quote": "(2 to 3 times below on random rows)",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 26,
+   "kind": "disagrees",
+   "quote": "an overflow bound n·e^(τρ) in the tree's right depth ρ, which a right comb attains to 98%",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 34,
+   "kind": "disagrees",
+   "quote": "found four holes in the judge",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 58,
+   "kind": "wrong_pointer",
+   "quote": "`results/m5/report.json`",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 99,
+   "kind": "disagrees",
+   "quote": "absolute errors below u",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 98,
+   "kind": "inconsistent_across_docs",
+   "quote": "a left fold over more than about 10⁵ blocks is outside the bounds",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 16,
+   "kind": "disagrees",
+   "quote": "(Welford's on a second, longer attempt)",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 56,
+   "kind": "no_versioned_source",
+   "quote": "the one-shot prover closes 30% of the surviving bounds",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 9,
+   "kind": "inconsistent_across_docs",
+   "quote": "M3 and later: in progress.",
+   "held": true,
+   "slice": "evaluation"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 923,
+   "kind": "disagrees",
+   "quote": "opus's two Welford proposals refuted by the prover",
+   "held": true,
+   "slice": "diary-review"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 878,
+   "kind": "disagrees",
+   "quote": "The one-shot prover received 11 bounds that survived the adversary and",
+   "held": true,
+   "slice": "diary-review"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 877,
+   "kind": "wrong_pointer",
+   "quote": "the pair is now \"unresolved\" (`results/m3/summary.json`). F4 agrees on 2 pairs of 3; the third is open.",
+   "held": true,
+   "slice": "diary-review"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 802,
+   "kind": "disagrees",
+   "quote": "The judge had four holes; all are closed.",
+   "held": true,
+   "slice": "diary-review"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 48,
+   "kind": "inconsistent_across_docs",
+   "quote": "three hints removed",
+   "held": true,
+   "slice": "diary-review"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 38,
+   "kind": "inconsistent_across_docs",
+   "quote": "All closed or removed",
+   "held": true,
+   "slice": "diary-review"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 36,
+   "kind": "inconsistent_across_docs",
+   "quote": "in a sandbox the agent can no longer leave",
+   "held": true,
+   "slice": "diary-review"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 98,
+   "kind": "inconsistent_across_docs",
+   "quote": "a left fold over more than about 10⁵ blocks is outside the bounds",
+   "held": true,
+   "slice": "diary-review"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 9,
+   "kind": "inconsistent_across_docs",
+   "quote": "M3 and later: in progress.",
+   "held": true,
+   "slice": "diary-review"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1005,
+   "kind": "disagrees",
+   "quote": "Spend so far: $85.84 at list price, a lower bound** (`results/m6/spend.json`): M3 $35.11, M4 $15.41, M5 $10.89, the runs again in the closed sandbox $24.43; 35 agentic attempts, $68.65, 5 of them time",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 964,
+   "kind": "wrong_pointer",
+   "quote": "opus timed out after an hour with no output (`results/m6/m4/SoftmaxConditional-fp-agent.json`)",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 89,
+   "kind": "inconsistent_across_docs",
+   "quote": "Measured: the model's first bound is the one proved on every valid statement",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 76,
+   "kind": "inconsistent_across_docs",
+   "quote": "the model's first proposal on each valid statement, proved by the model with Lean in the loop",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 35,
+   "kind": "inconsistent_across_docs",
+   "quote": "and the policy theorems were proved again without the hint, in a sandbox the agent can no longer leave",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 38,
+   "kind": "inconsistent_across_docs",
+   "quote": "the policy theorems were proved again without the hint in a sandbox the agent cannot leave",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 38,
+   "kind": "inconsistent_across_docs",
+   "quote": "A second review checked every number of the docs against the files",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 997,
+   "kind": "no_versioned_source",
+   "quote": "each checked by two more agents",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1000,
+   "kind": "disagrees",
+   "quote": "two runs' elites lack a certificate",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 975,
+   "kind": "no_versioned_source",
+   "quote": "run started at 10:35 UTC",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 957,
+   "kind": "no_versioned_source",
+   "quote": "every pair whose errors differ by more than 10 times",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 9,
+   "kind": "inconsistent_across_docs",
+   "quote": "M3 and later: in progress.",
+   "held": true,
+   "slice": "diary-late"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 683,
+   "kind": "unsupported_claim",
+   "quote": "the certified order flips PR 12's choice",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 661,
+   "kind": "disagrees",
+   "quote": "byte the library's (digest fbc0a917)",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 659,
+   "kind": "disagrees",
+   "quote": "computed for the same programs (plain seed 1's one-field elite got none)",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 410,
+   "kind": "no_versioned_source",
+   "quote": "At 09:00 the user lifted the brief's spend cap of $30†",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 595,
+   "kind": "no_versioned_source",
+   "quote": "At 10:07 UTC one model proof judged by `fpbound` took 17.5 GB†",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "discovery/README.md",
+   "line": 87,
+   "kind": "disagrees",
+   "quote": "floating-point commands write their records under `discovery/results/` (versioned)",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "discovery/README.md",
+   "line": 113,
+   "kind": "disagrees",
+   "quote": "`exp` on every input of [-104, 89]",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "discovery/DESIGN.md",
+   "line": 149,
+   "kind": "inconsistent_across_docs",
+   "quote": "Floating point is not proved in this first version.",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 38,
+   "kind": "disagrees",
+   "quote": "the policy theorems were proved again without the hint",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 38,
+   "kind": "disagrees",
+   "quote": "All closed or removed",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 38,
+   "kind": "unsupported_claim",
+   "quote": "in a sandbox the agent cannot leave",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 38,
+   "kind": "inconsistent_across_docs",
+   "quote": "A second review checked every number of the docs against the files: 62 of 77 findings held and are fixed",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 15,
+   "kind": "unsupported_claim",
+   "quote": "overflow n·e^(τρ) (98% attained)",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 3,
+   "kind": "unsupported_claim",
+   "quote": "floating-point bounds for the programs of the proof library",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 3,
+   "kind": "unsupported_claim",
+   "quote": "every number a versioned file under `discovery/results/` (or a † where no file records it)",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 47,
+   "kind": "inconsistent_across_docs",
+   "quote": "every final elite certified",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 98,
+   "kind": "inconsistent_across_docs",
+   "quote": "a left fold over more than about 10⁵ blocks is outside the bounds",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 89,
+   "kind": "inconsistent_across_docs",
+   "quote": "the model's first bound is the one proved on every valid statement",
+   "held": true,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": null,
+   "line": 100,
+   "kind": null,
+   "quote": "and no subnormal result for the policy's proved bound",
+   "held": false,
+   "slice": "evaluation"
+  },
+  {
+   "doc": null,
+   "line": 113,
+   "kind": null,
+   "quote": "The one-shot prover of PR 12 proved nothing",
+   "held": false,
+   "slice": "evaluation"
+  },
+  {
+   "doc": null,
+   "line": 844,
+   "kind": null,
+   "quote": "The docstrings are neutral now (tests)",
+   "held": false,
+   "slice": "diary-review"
+  },
+  {
+   "doc": null,
+   "line": 891,
+   "kind": null,
+   "quote": "2 skipped",
+   "held": false,
+   "slice": "diary-review"
+  },
+  {
+   "doc": null,
+   "line": 931,
+   "kind": null,
+   "quote": "Over every proved bound of the session, B is 4.9 to 20.3 times the",
+   "held": false,
+   "slice": "diary-review"
+  },
+  {
+   "doc": null,
+   "line": 953,
+   "kind": null,
+   "quote": "**F4 is falsified on the variance pair** (`results/m3/summary.json`)",
+   "held": false,
+   "slice": "diary-late"
+  },
+  {
+   "doc": null,
+   "line": 947,
+   "kind": null,
+   "quote": "1,158 lines with 33 lemmas of its own",
+   "held": false,
+   "slice": "diary-late"
+  },
+  {
+   "doc": null,
+   "line": 982,
+   "kind": null,
+   "quote": "was not proved in its first proposal (13:10 UTC)",
+   "held": false,
+   "slice": "diary-late"
+  },
+  {
+   "doc": null,
+   "line": 965,
+   "kind": null,
+   "quote": "The hinted run's second proposal failed the same way",
+   "held": false,
+   "slice": "diary-late"
+  },
+  {
+   "doc": null,
+   "line": 966,
+   "kind": null,
+   "quote": "several hundred lines of delicate real analysis",
+   "held": false,
+   "slice": "diary-late"
+  },
+  {
+   "doc": null,
+   "line": 970,
+   "kind": null,
+   "quote": "Welford's tight bound proved",
+   "held": false,
+   "slice": "diary-late"
+  },
+  {
+   "doc": null,
+   "line": 412,
+   "kind": null,
+   "quote": "2 skipped",
+   "held": false,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": null,
+   "line": 585,
+   "kind": null,
+   "quote": "the replies were refutations of versions 1 and 2, `sorry`, or an outline",
+   "held": false,
+   "slice": "corrections-readme-design-pr"
+  },
+  {
+   "doc": null,
+   "line": 632,
+   "kind": null,
+   "quote": "it took every non-ASCII letter as a word character and let `λdef`",
+   "held": false,
+   "slice": "corrections-readme-design-pr"
+  }
+ ]
+}

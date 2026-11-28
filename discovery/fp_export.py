@@ -632,7 +632,7 @@ def export_policy(prog: ir.Program, problem: Problem, module: str, kind: str) ->
             # A weakened statement, named apart (the brief's rule): no subnormal result, so no
             # absolute error. Both provers named the absolute errors of a stale sum as the
             # obstacle to the full statement (diary, 12:10 UTC). In float32 it covers the rows
-            # whose logits span less than 80: no exp result is then below the normal range.
+            # whose logits span less than about 87 (ln 2^126): no exp result is then subnormal.
             stale += "\n    F.η = 0 → F.ηe = 0 →"
         template = f"""{lead}∀ (lo hi : ℝ) (X : List ℝ),
     X ≠ [] → (∀ x ∈ X, lo ≤ x ∧ x ≤ hi) → small F → {TINY} →

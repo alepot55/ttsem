@@ -7,7 +7,9 @@ the measured errors of M1 (``results/m1/library.json``), and writes ``results/m3
   attack found) and whether that attack broke it (F1);
 * F4: for each pair the brief names, the certified bounds at reference points against the errors
   measured there; the certified order must match the measured one on every pair whose measured
-  errors differ by more than 10 times.
+  errors differ by more than ``FAR`` times. Every proved bound of a program counts, the tightest
+  at the point decides: M3's, the later ones of M6, and M5's proofs of an elite that is the same
+  program up to the names it chooses (its canonical digest).
 
     python -m discovery.fpreport
 """
@@ -17,11 +19,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from discovery import bound, fpbound
+from discovery import bound, fpbound, fptable, ir
 
 RESULTS = Path(__file__).parent / "results"
 U = fpbound.U32
 BASE = {**fpbound.ENV32, "D": 8.0, "d": 15.0, "n": 4096.0}
+FAR = 10.0  # the brief's threshold: pairs whose measured errors differ by more must agree
 
 # reference points: the families of M1 (n = 4096, blocks of 256, left fold)
 POINTS = {
@@ -53,6 +56,70 @@ def _in_u(module: str, value: float, point: dict) -> float:
     return value / U
 
 
+def same_program_in_m5(prog: ir.Program) -> list[dict]:
+    """M5's proved certificates of an elite that is ``prog`` up to every name it chooses (the same
+    canonical digest), with the long attack on each (``results/m5/f1/``)."""
+    proofs, certs = RESULTS / "m5" / "elite-proofs.json", RESULTS / "m5" / "certificates.json"
+    if not proofs.exists() or not certs.exists():
+        return []
+    texts = json.loads(certs.read_text(encoding="utf-8"))
+    want, out = prog.canonical_digest(), []
+    for key, rec in json.loads(proofs.read_text(encoding="utf-8")).items():
+        if not rec.get("proved") or "text" not in texts.get(key, {}):
+            continue
+        if ir.parse(texts[key]["text"]).canonical_digest() != want:
+            continue
+        stem = f"Cand{key[:10]}"
+        record = RESULTS / "m5" / "proofs" / f"{stem}-agent.json"
+        proved = json.loads(record.read_text(encoding="utf-8")).get("proved") or {}
+        if proved.get("B") != rec["B"]:
+            continue
+        entry = {
+            "B": rec["B"],
+            "by": proved.get("model"),
+            "record": record.relative_to(RESULTS).as_posix(),
+        }
+        check = RESULTS / "m5" / "f1" / f"{stem}.json"
+        if check.exists():
+            c = json.loads(check.read_text(encoding="utf-8"))
+            if c.get("B") == rec["B"]:
+                entry.update({k: c[k] for k in ("F1_violated", "tightness", "worst_ratio")})
+        out.append(entry)
+    return out
+
+
+def settings() -> dict:
+    """The grids the adversaries climb over, as the code sets them, for the docs to cite."""
+    from discovery import adversary, policyrun
+
+    n, deepest = 4096, min(fpbound.BLOCKS)
+    return {
+        "rows": n,
+        "F4_far_ratio": FAR,
+        "fpbound": {
+            "blocks": list(fpbound.BLOCKS),
+            "orders": list(fpbound.ORDERS),
+            "families": {p: adversary.families(p) for p in ("softmax", "attention", "variance")},
+            "float32": fpbound.ENV32,
+            "proposal_attack": {"steps": 150, "seeds": [0, 1]},
+            "deepest_left_fold": n // deepest - 1,
+        },
+        "fpcheck_F1": {
+            "steps": 400,
+            "seeds": [0, 1, 2, 3],
+            "plus": "the worst rows of M1, climbed",
+        },
+        "policyrun": {
+            "taus": list(policyrun.TAUS),
+            "blocks": list(policyrun.BLOCKS),
+            "orders": list(policyrun.ORDERS),
+            "proposal_attack": {"steps": 100, "seeds": [0, 1]},
+            "F1": {"steps": 400, "seeds": [0, 1, 2, 3]},
+            "skips": "runs that overflow (outside the model)",
+        },
+    }
+
+
 def main() -> int:
     agent = RESULTS / "m3" / "agent"
     f1 = RESULTS / "m3" / "f1"
@@ -60,6 +127,7 @@ def main() -> int:
         (r["program"], r["format"]): r
         for r in json.loads((RESULTS / "m1" / "library.json").read_text(encoding="utf-8"))
     }
+    library = {m: prog for m, _, prog in fptable.library()}
     programs = {}
     for module in PROBLEM:
         rec_path = agent / f"{module}-agent.json"
@@ -93,17 +161,31 @@ def main() -> int:
         for later in sorted((RESULTS / "m6").glob(f"m3-*/{module}*-agent.json")):
             again = json.loads(later.read_text(encoding="utf-8"))
             if again.get("proved"):
-                extra.append(
-                    {
-                        "B": again["proved"]["B"],
-                        "by": again["proved"].get("model"),
-                        "record": later.relative_to(RESULTS).as_posix(),
-                    }
-                )
+                entry = {
+                    "B": again["proved"]["B"],
+                    "by": again["proved"].get("model"),
+                    "record": later.relative_to(RESULTS).as_posix(),
+                }
+                check = later.parent / "f1" / f"{module}.json"  # its long attack, if made
+                if check.exists():
+                    c = json.loads(check.read_text(encoding="utf-8"))
+                    if c.get("B") == entry["B"]:
+                        entry.update(
+                            F1_violated=c["F1_violated"],
+                            tightness=c["tightness"],
+                            worst_ratio=c["worst_ratio"],
+                        )
+                extra.append(entry)
+        # M5's certificates of the same program under another name, proved in the old sandbox
+        extra += same_program_in_m5(library[module])
         if extra:
             item["also_proved"] = extra
             if not item["proved"]:
-                item.update(B=extra[0]["B"], proved=True, by=extra[0]["by"])
+                first = extra[0]
+                item.update(B=first["B"], proved=True, by=first["by"])
+                for k in ("F1_violated", "tightness", "worst_ratio"):
+                    if k in first:
+                        item[k] = first[k]
         check = f1 / f"{module}.json"
         if check.exists():
             c = json.loads(check.read_text(encoding="utf-8"))
@@ -139,11 +221,11 @@ def main() -> int:
             # a proposed bound that is not proved certifies nothing: the pair is not counted
             row["F4"] = f"unresolved: no proved bound for {', '.join(unproved)}"
         elif row["measured_ratio"] and row["certified_ratio"]:
-            far = row["measured_ratio"] > 10 or row["measured_ratio"] < 0.1
+            far = row["measured_ratio"] > FAR or row["measured_ratio"] < 1 / FAR
             same = (row["measured_ratio"] > 1) == (row["certified_ratio"] > 1)
             row["F4"] = "agrees" if same else ("DISAGREES" if far else "differs, within 10x")
         pairs.append(row)
-    out = {"programs": programs, "F4": pairs, "points": POINTS}
+    out = {"programs": programs, "F4": pairs, "points": POINTS, "settings": settings()}
     path = RESULTS / "m3" / "summary.json"
     path.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps(out, indent=1)[:4000])
