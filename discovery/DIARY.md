@@ -1651,10 +1651,14 @@ used here is measured again first, except the tightness of the review's hand-bui
   waits on its n = 16,384 cells). The fold at τ = 8 ln 2 (ten sweeps): 12.74, 6.47, 6.29, 6.34 at
   R = 4, 30, 100, 1000; the balanced attention: 7.10, 6.02, 5.94, 6.05. Against the run apart (three
   sweeps) the tables now give the smaller of the two per cell.
-- **The account ran out of usage credits** at about 12:55 UTC: the softmax loop's round 2 (eight
+- **The prover's model refused** from about 12:55 UTC: the softmax loop's round 2 (eight
   attempts, about 20 minutes each, $42.47) and Welford's round-2 candidate 2 stopped on "You're out
-  of usage credits", and the softmax loop's round-3 proposer could not run. No prover or proposer
-  can run until credits are added.
+  of usage credits" (the CLI's message), and the softmax loop's round-3 proposer could not run. No
+  prover or proposer can run until that changes. (Corrected on the night of 29–30 Nov; this bullet
+  said "the account ran out of usage credits". The cause, from the transcripts' events: the CLI is
+  logged in to an account other than the desktop app's, and the API refuses `claude-fable-5-2` to
+  it with HTTP 429 `model_requires_usage_credits`, the window `seven_day_overage_included` at 101%,
+  rejected, no overage (`out_of_credits`), reset on 3 Dec at 19:00 UTC. The repo has no cap.)
 
 ## 29 Nov 2026, 15:40 UTC: the attention bound's fitness; the bounds written before, on the same grid
 
@@ -1693,7 +1697,8 @@ used here is measured again first, except the tightness of the review's hand-bui
   16:20 UTC): worst tightness 6.06 (by R 4.97, 4.83, 4.89; by n 4.83, 5.04, 6.06), against 1.93 for
   the bound the loop found. **Still running at the end**: T1's main run of the fold and attention
   tables (from 08:34 UTC, waiting on its n = 16,384 cells). No prover or proposer
-  can run: the account's usage credits ran out at about 12:55 UTC.
+  can run: the CLI is refused the model from about 12:55 UTC (the cause corrected in the bullet
+  above, night of 29–30 Nov).
 - Spend (`results/m6/spend.json`, a lower bound): $434.21 for the branch, $275.76 for T0–T4 of the
   plan of 29 Nov (T2 $6.63, T3 $97.71, T4 $171.42, with $42.47 of the softmax loop's round 2 that the
   credit stop cut off); the workflows' agents (readings, reviews) are not in it.
@@ -1720,8 +1725,10 @@ scripts outside this repository and are measured again here first; its closed fo
 is a hypothesis given from outside.
 
 - **Credits**: a probe of the prover's model at 16:45 UTC still answers "You're out of usage
-  credits": T0 (the proposer's ablation), the Lean proofs of T2 and the LLM side of T3 wait. The
-  rest runs without a model.
+  credits" (the CLI's message; the cause, corrected on the night of 29–30 Nov, is the CLI account's
+  window `seven_day_overage_included`, see the 12:55 UTC bullet of the T0–T6 entry): T0 (the
+  proposer's ablation), the Lean proofs of T2 and the LLM side of T3 wait. The rest runs without a
+  model.
 - **§1 of the plan, measured again**: (a) every softmax proposer's first `check` call, right after
   reading its four files, already holds `W11top*u`, and the three runs of the attention's `loop2`
   start with `X1top1out` and `V11out` (`results/t4/transcripts/*proposer*`); (b) with the depth
@@ -1809,7 +1816,8 @@ its interval and split only, so the maximum over trees is an interval dynamic pr
   R = 4–1000, u = 2⁻⁸ and 2⁻²⁴, ue = u): the run that reaches the oracle stays under the upper
   bound everywhere (upper/oracle 1.0000–1.0001 at 2⁻²⁴), and the run rounding every addition,
   product and exp up and every subtraction toward zero reaches the lower face everywhere. That is a
-  check on chosen runs, not a proof; the proofs wait for the credits.
+  check on chosen runs, not a proof; the proofs wait for the model (proved by hand on the night of
+  29–30 Nov, no model).
 
 ## 29 Nov 2026, 17:24 UTC: T0's ablation ready to run (no run yet)
 
@@ -1820,8 +1828,8 @@ and no `check`: the program and the grammar only); `shuffled` (one permutation o
 to every atom column: the errors and configurations stay, the atoms' values move; 215 of the softmax's 216 rows
 change W11top in the first run, 213 in the second); `blind` (the atoms renamed A01–A23 for the softmax and A01–A52 for the attention, in a random order, their definitions hidden, the
 columns in the order of their names; `discmcp.py` maps the names back from a file outside the
-sandbox). Dry runs build the sandboxes as described; the runs need the prover's model, whose credits
-are out. One command runs all sixteen: `python -m discovery.ablate --all --runs 2`.
+sandbox). Dry runs build the sandboxes as described; the runs need the prover's model, which the
+CLI is refused (the cause corrected on the night of 29–30 Nov: the CLI account's window). One command runs all sixteen: `python -m discovery.ablate --all --runs 2`.
 
 ## 29 Nov 2026, 17:26 UTC: T3's grammar of atoms, version 2, fixed before any loop
 
@@ -1938,3 +1946,65 @@ each finding with what was done). Its last findings, and what changed:
   29 Nov, the half face's subtracted terms (answer 5) and Welford's ratios by depth (answer 6). PR
   13's text the same. `firstorder.py`'s docstring names the subnormal term of the upper statement,
   which is linear in η and ηe, not second order.
+
+## 29–30 Nov 2026, 21:10–06:00 UTC: the night's work that needs no model, by hand (`NOTTE.md`)
+
+A queue of ten steps given from outside, worked through alone overnight; the hour-by-hour log is
+`NOTTE.md`. Rules of the night: no call to the CLI (it refuses the prover's model, below), no other
+model in its place, no merge, nothing deleted in `results/`. Every proof below was written by hand in
+the session and judged by the repo's judge (`fpbound.judge`: fresh statements, the proof, Lean's
+kernel checker, axioms ⊆ {propext, Classical.choice, Quot.sound}); no prover ran.
+
+- **Why T0 never ran (corrected)**: not the repo (there is no spend cap; `spend.json` is a ledger)
+  and not a missing API balance. The CLI that runs the provers is logged in (OAuth) to an account
+  other than the desktop app's, and the API refuses `claude-fable-5-2` to it: HTTP 429,
+  `model_requires_usage_credits`, the window `seven_day_overage_included` at 101% (rejected), the
+  overage rejected (`out_of_credits`), reset on 3 Dec at 19:00 UTC (the 29 Nov transcripts; one probe
+  at 19:50 UTC, cost 0). Entries above that say "the credits ran out" mean this.
+- **T2.1, the softmax's first order for every tree, proved above and below**: the lower statement
+  (blocks of 2^D, every merge tree; 353 lines) and the upper one (every tree, every run; 1,675 lines:
+  from below an invariant for every constant c, from above a weight built with `Tree.eval`), judged
+  ok (`results/o2/FO-softmax-{lower,upper}-*`).
+- **T2.3a proved**: the kernel's theorem with ueE out of the depth hypothesis, at the price
+  ueE ≤ 1/128 (the proof's budget of 1/4 was met by the old hypothesis jointly with u); it covers 98
+  lane rows of the sheet against T3's 63, the polynomial at every n (`results/o2/T23-kernel-noE-*`).
+- **T2.2 and T2.3c**: the attention's path-weighted centred first order stated, compiling, checked
+  on 162 runs, not proved; the ueE weighted by the polynomial's mass not written (it needs a flag per
+  position in the model).
+- **The 16 misses of the plan's 10⁻⁶ test**: all 36 tree cases have slope 1.000 from 2⁻²⁴ to 2⁻⁴⁴,
+  so the gap is pure second order; the test asks a second-order coefficient ≤ 16.8 relative to the
+  first order, and stable algorithms with a small first order miss it (attention 17–45, Welford
+  20–1,198 by level) while the unstable sum of squares passes. The threshold is wrong, not the check
+  (`results/o1/misses.json`).
+- **Welford's jump explained**: on one block the loop's bound is exactly 6(D + 2)/(D + 4) times the
+  oracle (4.50, 4.91); at depth ≥ 1 the variance parts stay 3.7–10.5 times apart and the rest comes
+  from the level: the bound charges 2d(2d + 1)(D + d + 2)·Rng·Labs, the exact first order sees the
+  level only through |mean_v − mean| of blocks and subtrees (the 17,088 is a row whose two blocks
+  have equal means: no level part at all). A bound in the closed form's shape is 1.000–1.244 times
+  the oracle, stated in Lean (compiles, not proved), with the route (an invariant for every centre c;
+  its two exact identities proved) (`results/o2/FO-welford-*`).
+- **The kernel's first order in closed form**, derived from the model and equal to the oracle to
+  1.5·10⁻¹² on the 216 sheet rows (`results/o2/T5-kernel-closed.json`).
+- **T3 without a model**: the kernel's and the combine's data and baselines; grammar version 2 has
+  no atom for the logits' level (LP 34.2 and 3,001), the closed forms' atoms make the fits exact.
+  The atoms that bring the attention to 1.000 (four for u, one for ue: signed sums over subtrees)
+  and Welford to 1.010 (five, at the blocks' means) (`results/o3/extra-atoms.json`).
+- **FA4**: the carried-sum variant proved (T2.3b; its depth hypothesis with D + 3: with the
+  exponent D·v + blocks·v the proof's budget needs one u more per block when D ≤ 1, and every sheet
+  row that met the old hypothesis meets it); it costs the same operations as the default (4,095
+  additions at 32 blocks), only its carried sum's chain is shorter (one dependent addition per block
+  instead of N/8 + 3 = 19). The kernel's theorem tightened in proved steps: 64/63 for 9/8 and the
+  rescales' 3k for 2·blocks (the proof's slack had no other use), then the logits' level through
+  the running maxima only (`lvlm`, the larger of |m·c·ln 2| for the first block's maximum and the
+  row's, instead of the largest |logit|): on the sheet's 48 sink rows it certifies 624–22,091 u, of
+  which the oracle reaches 0.954–0.984 (the kernel's theorem: 829–24,265 u, 0.72–0.84). The variant
+  tightened the same way certifies 57–1,082 u at level 0 with the hardware's exp2 (0.93–0.98 at
+  τ₂ = 0; 0.72 at τ₂ = 8·ln 2 and n = 4,096). The variant's last declaration with `lvlm` needs
+  12,000,000 heartbeats (4,000,000 timed out; not an error) (`results/o2/T23-kernel-*`, `T7-*`).
+- **The ablation's preflight**: one minimal call first, stop with "ABLATION STOPPED" and the window,
+  the reset and what to do when the CLI refuses; the same check after each run; tested on the
+  recorded event shapes, not run.
+- **Hygiene**: 20 tests for the night's parts (`tests/test_night.py`; none calls the CLI); every
+  table of the night regenerated from scratch by `python -m discovery.regen_night` and compared:
+  19 of 19 identical (`results/o2/regen-night.json`); the eight hand proofs added to the replay as
+  `rejudge --set night`.

@@ -13,4 +13,5 @@ mkdir -p "$OUT"
 "$PY" -m discovery.rejudge --set after --out "$OUT/replay-after.json"     # accepted after M6's fix
 "$PY" -m discovery.rejudge --set gap --out "$OUT/replay-gap.json"         # N1–N6
 "$PY" -m discovery.rejudge --set plan29 --out "$OUT/replay-plan29.json"   # T2–T4
+"$PY" -m discovery.rejudge --set night --out "$OUT/replay-night.json"     # by hand, night of 29–30 Nov
 "$PY" -m discovery.rejudge --table "$OUT"/replay-*.json

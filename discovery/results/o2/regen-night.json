@@ -1,0 +1,83 @@
+{
+ "what": "python -m discovery.regen_night: every table of the night regenerated from scratch into a temporary folder, compared with the committed file (JSON values to a relative 1e-9, Lean byte for byte)",
+ "run_at_utc": "2026-11-29T23:55",
+ "files": [
+  {
+   "file": "o1/misses.json",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/FO-attention-check.json",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/FO-attention-upper-statements.lean",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/FO-welford-split.json",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/FO-welford-statements.lean",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/T23-kernel-check.json",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/T23-kernel-noE-statements.lean",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/T23-kernel-variant-statements.lean",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/T5-kernel-closed.json",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/T7-kernel-tight-statements.lean",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/T7-kernel-tightm-statements.lean",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/T7-kernel-variant-tight-statements.lean",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/T7-kernel-variant-tightm-statements.lean",
+   "status": "SAME"
+  },
+  {
+   "file": "o3/combine-baseline.json",
+   "status": "SAME"
+  },
+  {
+   "file": "o3/combine-oracle.json",
+   "status": "SAME"
+  },
+  {
+   "file": "o3/extra-atoms.json",
+   "status": "SAME"
+  },
+  {
+   "file": "o3/kernel-baseline.json",
+   "status": "SAME"
+  },
+  {
+   "file": "o3/kernel-combine-summary.json",
+   "status": "SAME"
+  },
+  {
+   "file": "o3/kernel-oracle.json",
+   "status": "SAME"
+  }
+ ],
+ "differ": 0
+}

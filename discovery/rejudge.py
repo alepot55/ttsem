@@ -171,6 +171,23 @@ def plan29_entries() -> list[tuple[str, object]]:
     return out
 
 
+def night_entries() -> list[tuple[str, object]]:
+    """The proofs written by hand on the night of 29-30 Nov (``NOTTE.md``, ``results/o2``): T2's
+    two faces of the softmax and the kernel's theorems, each with its statement's generator."""
+    from discovery import firstorder, kfold
+
+    out: list[tuple[str, object]] = [
+        (f"o2/FO-softmax-{side}-proof.lean", lambda s=side: firstorder.statement(s))
+        for side in ("lower", "upper")
+    ]
+    files = sorted(RESULTS.glob("o2/T23-kernel-*-proof.lean"))
+    files += sorted(RESULTS.glob("o2/T7-kernel-*-proof.lean"))
+    for f in files:
+        kind = f.name.split("-", 1)[1][: -len("-proof.lean")]
+        out.append((f"o2/{f.name}", lambda k=kind: kfold.statement(k)))
+    return out
+
+
 def sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -312,7 +329,7 @@ def rejudge_one(proof_path: str, record_path: str, problem: str, kind: str | Non
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--set", choices=[*sorted(SETS), "gap", "plan29"], default="review")
+    ap.add_argument("--set", choices=[*sorted(SETS), "gap", "plan29", "night"], default="review")
     ap.add_argument("--out", help="default: rejudge.json for the review's set")
     ap.add_argument("--only", nargs="*", help="substrings of the proofs to judge")
     ap.add_argument("--table", nargs="*", help="print the table of these rejudge records")
@@ -329,9 +346,10 @@ def main(argv: list[str] | None = None) -> int:
                     f"{(r.get('proof_sha256') or '')[:16]:16s} {ax}"
                 )
         return 0
-    if args.set in ("gap", "plan29"):
-        default = GAP_OUT if args.set == "gap" else RESULTS / "t6" / "rejudge-plan29.json"
-        entries = gap_entries() if args.set == "gap" else plan29_entries()
+    if args.set in ("gap", "plan29", "night"):
+        default = {"gap": GAP_OUT, "plan29": RESULTS / "t6" / "rejudge-plan29.json",
+                   "night": RESULTS / "o2" / "rejudge-night.json"}[args.set]  # fmt: skip
+        entries = {"gap": gap_entries, "plan29": plan29_entries, "night": night_entries}[args.set]()
         rows = rejudge_gap(args.only, Path(args.out) if args.out else default, entries)
         ok = sum(1 for r in rows if r.get("ok") and r.get("same_statement_bytes"))
         print(f"{ok}/{len(rows)} accepted again, with the statement unchanged byte for byte")

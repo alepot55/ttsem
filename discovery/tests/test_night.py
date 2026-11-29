@@ -182,3 +182,56 @@ def test_lp_cover_certificate_brackets_the_optimum():
     r = odisc.minimax_cover(A, b)
     assert r["dual_bound"] <= r["tightness"] <= r["dual_bound"] * (1 + 1e-6)
     assert np.all(A @ r["x"] >= b * (1 - 1e-9))
+
+
+# --------------------------------------------------------------------------- the kernel's theorems
+
+NIGHT_KINDS = {
+    "kernel-noE": "T23-kernel-noE",
+    "kernel-variant": "T23-kernel-variant",
+    "kernel-tight": "T7-kernel-tight",
+    "kernel-variant-tight": "T7-kernel-variant-tight",
+    "kernel-tightm": "T7-kernel-tightm",
+    "kernel-variant-tightm": "T7-kernel-variant-tightm",
+}
+
+
+@pytest.mark.parametrize("kind", sorted(NIGHT_KINDS))
+def test_night_statements_are_the_proved_ones(kind):
+    """The generator still writes, byte for byte, the statement each hand proof was judged on."""
+    from pathlib import Path
+
+    from discovery import kfold
+
+    fp, b = kfold.statement(kind)
+    saved = (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "o2"
+        / f"{NIGHT_KINDS[kind]}-statements.lean"
+    )
+    assert fp.statements(b) == saved.read_text(encoding="utf-8")
+
+
+def test_carried_sum_path_in_fadd_reduce():
+    from discovery import kclosed
+
+    a = kclosed.lane_additions(128, carried_in=True)
+    assert (
+        a[0] == 128 // 8 + 3
+    )  # the carried sum's leaf: lane 0's first addition, its lane, the tree
+    assert kclosed.lane_additions(128, carried_in=False)[0] == 128 // 8 + 2
+    assert a[127] == 4
+
+
+def test_tight_bounds_cover_the_sheet_oracle():
+    from pathlib import Path
+
+    rec = json.loads(
+        (
+            Path(__file__).resolve().parents[1] / "results" / "o2" / "T23-kernel-check.json"
+        ).read_text(encoding="utf-8")
+    )
+    ok = [r for r in rec["rows"] if r["hypotheses_hold"]]
+    assert ok and all(r["tightm_bound_u"] >= r["oracle_u"] for r in ok)
+    assert all(r["tightm_bound_u"] <= r["tight_bound_u"] + 1e-9 for r in ok)
