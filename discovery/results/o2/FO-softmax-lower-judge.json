@@ -1,0 +1,18 @@
+{
+ "statement": "results/o2/FO-softmax-lower-statements.lean",
+ "proof": "results/o2/FO-softmax-lower-proof.lean",
+ "written_by": "hand, in the session, no model (night of 29-30 Nov 2026)",
+ "judge": "fpbound.judge (the provers' judge: fresh statements compile, proof compile, kernel checker, axioms)",
+ "verdict": {
+  "ok": true,
+  "stage": "ok",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "seconds": 39.8
+ },
+ "judged_at_utc": "2026-11-29T21:20",
+ "lines": 353
+}
