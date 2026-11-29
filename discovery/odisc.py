@@ -6,7 +6,7 @@ The data are the exact first-order oracle (``oracle.py``), per rounding unit: S_
 dimensionless functionals the error's first order is made of, on a grid of row lengths, block
 sizes, merge-tree shapes, logit ranges and positions of the mass. No float32 adversary.
 
-The atoms (grammar version 2, fixed here before any loop ran; diary, 29 Nov 17:35 UTC), all
+The atoms (grammar version 2, fixed here before any loop ran; diary, 29 Nov 17:26 UTC), all
 generated, none written for one program:
 
 * element atoms ``E[g·φ]`` = Σ_i w_i·g_i·φ_i, with w the softmax weights (the softmax, the

@@ -1801,7 +1801,7 @@ its interval and split only, so the maximum over trees is an interval dynamic pr
   product and exp up and every subtraction toward zero reaches the lower face everywhere. That is a
   check on chosen runs, not a proof; the proofs wait for the credits.
 
-## 29 Nov 2026, 17:30 UTC: T0's ablation ready to run (no run yet)
+## 29 Nov 2026, 17:24 UTC: T0's ablation ready to run (no run yet)
 
 `ablate.py` runs the proposer of 29 Nov with the same model under four conditions, two runs each,
 and records each run's first `check` call and its candidates (`results/o0/`): `base` (as on 29 Nov,
@@ -1813,7 +1813,7 @@ columns in the order of their names; `discmcp.py` maps the names back from a fil
 sandbox). Dry runs build the sandboxes as described; the runs need the prover's model, whose credits
 are out. One command runs all sixteen: `python -m discovery.ablate --all --runs 2`.
 
-## 29 Nov 2026, 17:35 UTC: T3's grammar of atoms, version 2, fixed before any loop
+## 29 Nov 2026, 17:26 UTC: T3's grammar of atoms, version 2, fixed before any loop
 
 Written here before the oracle data, the mechanical baseline or any proposer ran (`odisc.py`): element
 atoms E[g·φ] = Σ_i w_i·g_i·φ_i (w the softmax weights, or 1/n for the variance; g ∈ {1, |z − c|,
@@ -1827,7 +1827,7 @@ three of them (E[|z − top|·1], E[1·a], E[1·d]); the attention's exact one n
 over subtrees and Welford's needs block-centred moments and node splits, which the grammar does not
 generate.
 
-## 29 Nov 2026, 17:40 UTC: T3's data and its mechanical baseline
+## 29 Nov 2026, 17:29 UTC: T3's data and its mechanical baseline
 
 - **The data** (`odisc.py`, `results/o3/{softmax,attention,welford}-oracle.json`): the exact
   first-order oracle, S_u and S_ue, on 300 rows per target (n = 64, 128, 256; blocks of 8 to 32;
