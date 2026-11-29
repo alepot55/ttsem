@@ -505,6 +505,670 @@
    ],
    "seconds": 600.5,
    "row_file": "rows/attention-n1024-R30-b256-left.npz"
+  },
+  {
+   "table": "attention",
+   "n": 16384,
+   "R": 30.0,
+   "block": 256,
+   "order": "left",
+   "tau": null,
+   "template": "values-t_rising",
+   "sign": 1,
+   "ratio": 0.10569059099562648,
+   "ratio_exact": 0.10569059099562648,
+   "tightness": 9.461580170758818,
+   "error_u": 140.7567654401064,
+   "B_u": 1331.7814207882607,
+   "G": 0.6342541690822772,
+   "d": 63.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "values-t_peak",
+     "sign": 1,
+     "ratio": 0.08593468246227885,
+     "seconds": 2626.5
+    },
+    {
+     "template": "values-t_peak",
+     "sign": -1,
+     "ratio": 0.10230922554169891,
+     "seconds": 2404.0
+    },
+    {
+     "template": "values-t_rising",
+     "sign": 1,
+     "ratio": 0.10569059099562648,
+     "seconds": 2624.0
+    },
+    {
+     "template": "values-t_rising",
+     "sign": -1,
+     "ratio": 0.06121338289138682,
+     "seconds": 2135.1
+    },
+    {
+     "template": "values-t_dense",
+     "sign": 1,
+     "ratio": 0.05713048014751951,
+     "seconds": 2147.5
+    },
+    {
+     "template": "values-t_dense",
+     "sign": -1,
+     "ratio": 0.059506256075497234,
+     "seconds": 2981.5
+    },
+    {
+     "template": "values-t_gap",
+     "sign": 1,
+     "ratio": 0.04558932349825918,
+     "seconds": 1751.0
+    },
+    {
+     "template": "values-t_gap",
+     "sign": -1,
+     "ratio": 0.046413551983465355,
+     "seconds": 1822.4
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": 1,
+     "ratio": 0.045279949103507675,
+     "seconds": 2854.2
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": -1,
+     "ratio": 0.04575893456577211,
+     "seconds": 2483.4
+    }
+   ],
+   "seconds": 23829.6,
+   "row_file": "rows/attention-n16384-R30-b256-left.npz"
+  },
+  {
+   "table": "attention",
+   "n": 4096,
+   "R": 4.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "values-t_dense",
+   "sign": -1,
+   "ratio": 0.1407898529664255,
+   "ratio_exact": 0.1407898529384675,
+   "tightness": 7.102784603649472,
+   "error_u": 18.75967960804701,
+   "B_u": 133.2459635158932,
+   "G": 0.7016873465717431,
+   "d": 4.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "values-t_peak",
+     "sign": 1,
+     "ratio": 0.0700539127989197,
+     "seconds": 181.7
+    },
+    {
+     "template": "values-t_peak",
+     "sign": -1,
+     "ratio": 0.07263787640038571,
+     "seconds": 113.8
+    },
+    {
+     "template": "values-t_rising",
+     "sign": 1,
+     "ratio": 0.12865880321136,
+     "seconds": 186.9
+    },
+    {
+     "template": "values-t_rising",
+     "sign": -1,
+     "ratio": 0.12687759577553287,
+     "seconds": 179.8
+    },
+    {
+     "template": "values-t_dense",
+     "sign": 1,
+     "ratio": 0.13207193834012343,
+     "seconds": 207.3
+    },
+    {
+     "template": "values-t_dense",
+     "sign": -1,
+     "ratio": 0.1407898529664255,
+     "seconds": 216.8
+    },
+    {
+     "template": "values-t_gap",
+     "sign": 1,
+     "ratio": 0.07509002416972811,
+     "seconds": 123.5
+    },
+    {
+     "template": "values-t_gap",
+     "sign": -1,
+     "ratio": 0.0876567796718877,
+     "seconds": 96.5
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": 1,
+     "ratio": 0.1181047339985241,
+     "seconds": 240.1
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": -1,
+     "ratio": 0.11715622459040971,
+     "seconds": 216.4
+    }
+   ],
+   "seconds": 1762.8,
+   "row_file": "rows/attention-n4096-R4-b256-balanced.npz"
+  },
+  {
+   "table": "attention",
+   "n": 4096,
+   "R": 30.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "values-t_rising",
+   "sign": 1,
+   "ratio": 0.16614582203814243,
+   "ratio_exact": 0.1661458219820796,
+   "tightness": 6.018809186609748,
+   "error_u": 22.080329153686762,
+   "B_u": 132.89728799842064,
+   "G": 0.6564395989763957,
+   "d": 4.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "values-t_peak",
+     "sign": 1,
+     "ratio": 0.11789657762015517,
+     "seconds": 260.6
+    },
+    {
+     "template": "values-t_peak",
+     "sign": -1,
+     "ratio": 0.12139333495438286,
+     "seconds": 264.2
+    },
+    {
+     "template": "values-t_rising",
+     "sign": 1,
+     "ratio": 0.16614582203814243,
+     "seconds": 258.0
+    },
+    {
+     "template": "values-t_rising",
+     "sign": -1,
+     "ratio": 0.14545469698266675,
+     "seconds": 239.7
+    },
+    {
+     "template": "values-t_dense",
+     "sign": 1,
+     "ratio": 0.13324364279750361,
+     "seconds": 210.8
+    },
+    {
+     "template": "values-t_dense",
+     "sign": -1,
+     "ratio": 0.14373391462075374,
+     "seconds": 176.7
+    },
+    {
+     "template": "values-t_gap",
+     "sign": 1,
+     "ratio": 0.08069846554489343,
+     "seconds": 208.3
+    },
+    {
+     "template": "values-t_gap",
+     "sign": -1,
+     "ratio": 0.08238905634792479,
+     "seconds": 174.9
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": 1,
+     "ratio": 0.11518905967863823,
+     "seconds": 335.3
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": -1,
+     "ratio": 0.11911952740094747,
+     "seconds": 374.0
+    }
+   ],
+   "seconds": 2502.5,
+   "row_file": "rows/attention-n4096-R30-b256-balanced.npz"
+  },
+  {
+   "table": "attention",
+   "n": 4096,
+   "R": 100.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "values-t_rising",
+   "sign": -1,
+   "ratio": 0.1684452064704392,
+   "ratio_exact": 0.1684452064144631,
+   "tightness": 5.9366486049307206,
+   "error_u": 22.420528937131166,
+   "B_u": 133.1028018585443,
+   "G": 0.6570087317842077,
+   "d": 4.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "values-t_peak",
+     "sign": 1,
+     "ratio": 0.10263750184727187,
+     "seconds": 258.8
+    },
+    {
+     "template": "values-t_peak",
+     "sign": -1,
+     "ratio": 0.10895974823735036,
+     "seconds": 262.6
+    },
+    {
+     "template": "values-t_rising",
+     "sign": 1,
+     "ratio": 0.16696452025322306,
+     "seconds": 259.3
+    },
+    {
+     "template": "values-t_rising",
+     "sign": -1,
+     "ratio": 0.1684452064704392,
+     "seconds": 240.9
+    },
+    {
+     "template": "values-t_dense",
+     "sign": 1,
+     "ratio": 0.13460517332990388,
+     "seconds": 211.5
+    },
+    {
+     "template": "values-t_dense",
+     "sign": -1,
+     "ratio": 0.13274930965707418,
+     "seconds": 154.4
+    },
+    {
+     "template": "values-t_gap",
+     "sign": 1,
+     "ratio": 0.08218900519251343,
+     "seconds": 150.8
+    },
+    {
+     "template": "values-t_gap",
+     "sign": -1,
+     "ratio": 0.08422756111020648,
+     "seconds": 142.2
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": 1,
+     "ratio": 0.0930068656418722,
+     "seconds": 314.8
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": -1,
+     "ratio": 0.09233244328498864,
+     "seconds": 370.9
+    }
+   ],
+   "seconds": 2366.2,
+   "row_file": "rows/attention-n4096-R100-b256-balanced.npz"
+  },
+  {
+   "table": "attention",
+   "n": 4096,
+   "R": 1000.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "values-t_rising",
+   "sign": 1,
+   "ratio": 0.16537612804290083,
+   "ratio_exact": 0.16537612798718818,
+   "tightness": 6.046821943615624,
+   "error_u": 22.11612529680133,
+   "B_u": 133.73227177497705,
+   "G": 0.6565431726792991,
+   "d": 4.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "values-t_peak",
+     "sign": 1,
+     "ratio": 0.09175610250009715,
+     "seconds": 259.3
+    },
+    {
+     "template": "values-t_peak",
+     "sign": -1,
+     "ratio": 0.12098208206034147,
+     "seconds": 262.6
+    },
+    {
+     "template": "values-t_rising",
+     "sign": 1,
+     "ratio": 0.16537612804290083,
+     "seconds": 255.4
+    },
+    {
+     "template": "values-t_rising",
+     "sign": -1,
+     "ratio": 0.16476729302335114,
+     "seconds": 238.5
+    },
+    {
+     "template": "values-t_dense",
+     "sign": 1,
+     "ratio": 0.12439170231640256,
+     "seconds": 212.2
+    },
+    {
+     "template": "values-t_dense",
+     "sign": -1,
+     "ratio": 0.12989284166934303,
+     "seconds": 231.0
+    },
+    {
+     "template": "values-t_gap",
+     "sign": 1,
+     "ratio": 0.08278728050464107,
+     "seconds": 165.8
+    },
+    {
+     "template": "values-t_gap",
+     "sign": -1,
+     "ratio": 0.08344255213969821,
+     "seconds": 140.3
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": 1,
+     "ratio": 0.06526230111568739,
+     "seconds": 280.6
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": -1,
+     "ratio": 0.06598843822136316,
+     "seconds": 346.7
+    }
+   ],
+   "seconds": 2392.4,
+   "row_file": "rows/attention-n4096-R1000-b256-balanced.npz"
+  },
+  {
+   "table": "attention",
+   "n": 256,
+   "R": 30.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "values-t_rising",
+   "sign": 1,
+   "ratio": 0.21121802771758863,
+   "ratio_exact": 0.2112180280750511,
+   "tightness": 4.7344443597260595,
+   "error_u": 11.006034273654222,
+   "B_u": 52.10745680166799,
+   "G": 0.6723576235414228,
+   "d": 0.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "values-t_peak",
+     "sign": 1,
+     "ratio": 0.14697510243996942,
+     "seconds": 8.3
+    },
+    {
+     "template": "values-t_peak",
+     "sign": -1,
+     "ratio": 0.19747293948091207,
+     "seconds": 7.9
+    },
+    {
+     "template": "values-t_rising",
+     "sign": 1,
+     "ratio": 0.21121802771758863,
+     "seconds": 5.3
+    },
+    {
+     "template": "values-t_rising",
+     "sign": -1,
+     "ratio": 0.20338339496244617,
+     "seconds": 7.9
+    },
+    {
+     "template": "values-t_dense",
+     "sign": 1,
+     "ratio": 0.21121802771758863,
+     "seconds": 5.9
+    },
+    {
+     "template": "values-t_dense",
+     "sign": -1,
+     "ratio": 0.20338339496244617,
+     "seconds": 8.2
+    },
+    {
+     "template": "values-t_gap",
+     "sign": 1,
+     "ratio": 0.11156517431986882,
+     "seconds": 3.0
+    },
+    {
+     "template": "values-t_gap",
+     "sign": -1,
+     "ratio": 0.11163162938380602,
+     "seconds": 3.2
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": 1,
+     "ratio": 0.17948572572458849,
+     "seconds": 8.3
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": -1,
+     "ratio": 0.18925250532063825,
+     "seconds": 8.5
+    }
+   ],
+   "seconds": 66.5,
+   "row_file": "rows/attention-n256-R30-b256-balanced.npz"
+  },
+  {
+   "table": "attention",
+   "n": 1024,
+   "R": 30.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "values-t_rising",
+   "sign": 1,
+   "ratio": 0.17402902426134043,
+   "ratio_exact": 0.17402902430139372,
+   "tightness": 5.746167940919407,
+   "error_u": 16.18614412471652,
+   "B_u": 93.00830245654709,
+   "G": 0.6684023233451848,
+   "d": 2.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "values-t_peak",
+     "sign": 1,
+     "ratio": 0.11709662101227453,
+     "seconds": 37.1
+    },
+    {
+     "template": "values-t_peak",
+     "sign": -1,
+     "ratio": 0.09783993434404242,
+     "seconds": 36.5
+    },
+    {
+     "template": "values-t_rising",
+     "sign": 1,
+     "ratio": 0.17402902426134043,
+     "seconds": 37.5
+    },
+    {
+     "template": "values-t_rising",
+     "sign": -1,
+     "ratio": 0.1725025395022264,
+     "seconds": 41.4
+    },
+    {
+     "template": "values-t_dense",
+     "sign": 1,
+     "ratio": 0.15175632263211825,
+     "seconds": 38.3
+    },
+    {
+     "template": "values-t_dense",
+     "sign": -1,
+     "ratio": 0.16414746268295238,
+     "seconds": 38.6
+    },
+    {
+     "template": "values-t_gap",
+     "sign": 1,
+     "ratio": 0.09357091653112043,
+     "seconds": 26.7
+    },
+    {
+     "template": "values-t_gap",
+     "sign": -1,
+     "ratio": 0.09693571262126201,
+     "seconds": 23.7
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": 1,
+     "ratio": 0.1339482826593751,
+     "seconds": 49.5
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": -1,
+     "ratio": 0.1324569707472825,
+     "seconds": 51.0
+    }
+   ],
+   "seconds": 380.3,
+   "row_file": "rows/attention-n1024-R30-b256-balanced.npz"
+  },
+  {
+   "table": "attention",
+   "n": 16384,
+   "R": 30.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "values-t_rising",
+   "sign": -1,
+   "ratio": 0.14250447800885124,
+   "ratio_exact": 0.1425044779444052,
+   "tightness": 7.017323342904971,
+   "error_u": 24.712295562028885,
+   "B_u": 173.4141685826168,
+   "G": 0.634396635798781,
+   "d": 6.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "values-t_peak",
+     "sign": 1,
+     "ratio": 0.1278892992538003,
+     "seconds": 2725.8
+    },
+    {
+     "template": "values-t_peak",
+     "sign": -1,
+     "ratio": 0.11827719853083374,
+     "seconds": 2229.8
+    },
+    {
+     "template": "values-t_rising",
+     "sign": 1,
+     "ratio": 0.13814065441579554,
+     "seconds": 2071.9
+    },
+    {
+     "template": "values-t_rising",
+     "sign": -1,
+     "ratio": 0.14250447800885124,
+     "seconds": 2564.7
+    },
+    {
+     "template": "values-t_dense",
+     "sign": 1,
+     "ratio": 0.1034882746794008,
+     "seconds": 3179.8
+    },
+    {
+     "template": "values-t_dense",
+     "sign": -1,
+     "ratio": 0.11382443736769468,
+     "seconds": 2676.7
+    },
+    {
+     "template": "values-t_gap",
+     "sign": 1,
+     "ratio": 0.0712526427157009,
+     "seconds": 1666.8
+    },
+    {
+     "template": "values-t_gap",
+     "sign": -1,
+     "ratio": 0.08085740614092107,
+     "seconds": 1748.1
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": 1,
+     "ratio": 0.11462440273313977,
+     "seconds": 2107.0
+    },
+    {
+     "template": "values-t_uniform",
+     "sign": -1,
+     "ratio": 0.11226095873608907,
+     "seconds": 1677.8
+    }
+   ],
+   "seconds": 22648.4,
+   "row_file": "rows/attention-n16384-R30-b256-balanced.npz"
   }
  ]
 }

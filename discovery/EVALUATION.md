@@ -103,8 +103,8 @@ rows (†).
    (rescales 0 in both runs), so B_FA4's rescale terms go unused throughout; at R = 4, the range
    below τ, the worst row (rising block maxima, G = 2.17) reaches 23.1 u against 294.3 u (12.74), and
    from R = 30 one heavy key with lag 0 reaches 45.1–46.4 u against 292.1 u (6.3–6.5). These two rows
-   are the smaller of two runs of the adversary: the main tables' (ten sweeps; their rows measured
-   again, as that run writes its table in order and still waits on its n = 16,384 cells) and one
+   are the smaller of two runs of the adversary: the main tables' (ten sweeps; the fold's rows measured again,
+   `rescored.json`, as its run stopped on a MemoryError before writing them) and one
    apart with three sweeps† (12.77, 6.66, 6.52, 6.52 and 7.12, 5.95, 6.27, 5.68).
 
 ### T0–T6
@@ -179,10 +179,12 @@ the bounds a model proposed on 28 Nov, the loop's is better than M6's and worse 
 - The account's usage credits ran out at about 12:55 UTC: the softmax loop's round 2 (eight
   attempts, $42.47) and Welford's round-2 candidate 2 stopped mid-proof, and the softmax loop's
   round-3 proposer could not run. No prover or proposer runs until credits are added.
-- T1's main run of the fold and the attention still waits on its n = 16,384 cells and writes its
-  tables in order; the cells it finished are measured again from their saved rows
-  (`results/t1/rescored.json`), and the fold at τ = 8 ln 2 and the balanced attention by R also
-  ran apart with three sweeps†.
+- T1's main run of the attention finished (`results/t1/attention.json`, 14 cells: 9.46 left and
+  7.02 balanced at n = 16,384, R = 30); the fold's stopped at 14:33 UTC on a MemoryError, with the
+  machine loaded by the parallel attacks, before writing its table (written in order): the cells it
+  finished are measured again from their saved rows (`results/t1/rescored.json`; at n = 16,384
+  with blocks of 256, 4.50), and the fold at τ = 8 ln 2 and the balanced attention by R also ran
+  apart with three sweeps†.
 - T6's shared lemmas were not extracted.
 
 ## The gap plan (branch `discovery-fp`, 28 Nov 2026, evening)

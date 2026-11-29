@@ -1697,3 +1697,14 @@ used here is measured again first, except the tightness of the review's hand-bui
 - Spend (`results/m6/spend.json`, a lower bound): $434.21 for the branch, $275.76 for T0–T4 of the
   plan of 29 Nov (T2 $6.63, T3 $97.71, T4 $171.42, with $42.47 of the softmax loop's round 2 that the
   credit stop cut off); the workflows' agents (readings, reviews) are not in it.
+
+## 29 Nov 2026, 17:10 UTC: T1's main runs ended
+
+- **The attention's main table finished** at 16:05 UTC (`results/t1/attention.json`, all 14 cells,
+  ten sweeps): by R at n = 4,096 left 9.87, 7.06, 7.10, 6.79 and balanced 7.10, 6.02, 5.94, 6.05; by
+  n at R = 30, left 4.73, 5.73, 7.06, 9.46 and balanced 4.73, 5.75, 6.02, 7.02 (n = 256 to 16,384).
+- **The fold's main run stopped** at 14:33 UTC on a MemoryError (numpy could not allocate 2 MiB with
+  the machine loaded by the parallel attacks), before writing its table, which it writes in order:
+  the cells it finished are read from their saved rows (`construct.py --rescore`,
+  `results/t1/rescored.json`), among them the fold at τ = 8 ln 2 by R and n = 16,384 with blocks of
+  256 (4.50). `results/t1/summary.json` is refreshed.

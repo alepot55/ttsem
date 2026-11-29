@@ -30,6 +30,34 @@
    "extra": {}
   },
   {
+   "row_file": "rows/attention-n16384-R30-b256-balanced.npz",
+   "table": "attention",
+   "n": 16384,
+   "R": 30.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "error_u": 24.712295562028885,
+   "B_u": 173.4141685826168,
+   "tightness": 7.017323346078476,
+   "G": 0.634396635798781,
+   "extra": {}
+  },
+  {
+   "row_file": "rows/attention-n16384-R30-b256-left.npz",
+   "table": "attention",
+   "n": 16384,
+   "R": 30.0,
+   "block": 256,
+   "order": "left",
+   "tau": null,
+   "error_u": 140.7567654401064,
+   "B_u": 1331.7814207882607,
+   "tightness": 9.461580170758818,
+   "G": 0.6342541690822772,
+   "extra": {}
+  },
+  {
    "row_file": "rows/attention-n256-R30-b256-balanced.npz",
    "table": "attention",
    "n": 256,
@@ -325,6 +353,23 @@
    "extra": {
     "lag": 0.0,
     "rescales": 0
+   }
+  },
+  {
+   "row_file": "rows/fold-n16384-R30-b256-left-tau0.000.npz",
+   "table": "fold",
+   "n": 16384,
+   "R": 30.0,
+   "block": 256,
+   "order": "left",
+   "tau": 0.0,
+   "error_u": 121.60448701679707,
+   "B_u": 546.63538132661,
+   "tightness": 4.495190882644848,
+   "G": 0.6344047641099495,
+   "extra": {
+    "lag": 0.0,
+    "rescales": 63
    }
   },
   {
