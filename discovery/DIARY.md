@@ -1822,7 +1822,7 @@ atoms E[g·φ] = Σ_i w_i·g_i·φ_i (w the softmax weights, or 1/n for the vari
 attention |v|, |v − mean v|, |v − out| and their products with |z − top|}; φ ∈ {1, a_i, d_i, a_i·d_i,
 d_i²}), node atoms N[h] = Σ_v P_v·h_v over the merge nodes (h ∈ {1, |c_v − c|, |c_v|,
 |c_v − c|·|c_v|}, c_v the node's weighted mean of the main variable, the values for the attention),
-and the counts 1, D, d, n (corrected at 18:25 UTC: the code also generates, for the variance, the
+and the counts 1, D, d, n (corrected at 18:20 UTC: the code also generates, for the variance, the
 factors |z| and |z|·|z − mean|; D·E[g·1] and d·E[g·1] for every g; and for the attention |o|, |o|·E[1·a],
 |o|·E[1·d], |o|·D and |o|·d). The closed forms I know (the plan's for the softmax, mine for Welford and
 the attention, 16:55 and 16:59 UTC) are not written into it as atoms: the softmax's is a sum of
@@ -1849,7 +1849,7 @@ generate.
   its node term is the merge-node level term of my closed form with its coefficient 2. A covering fit
   holds on the grid's rows only: it is not a bound for every input until proved.
 
-## 29 Nov 2026, 18:25 UTC: the third review (the oracle plan's texts and code), and what it changed
+## 29 Nov 2026, 18:20 UTC: the third review (the oracle plan's texts and code), and what it changed
 
 A workflow read the oracle plan's texts and code (one reader per document or module, two skeptics
 per finding). What it found, and what changed:

@@ -1,0 +1,22 @@
+Files in this directory (the only ones you may use):
+
+- `program.md`: the program and how it is evaluated in floating point;
+- `grammar.md`: the functionals of the data you may use, and the form of a bound;
+- `table.csv`: for many configurations, the largest error an adversary found (column
+  `error_u`, in units of u) and the value of every functional on the input where that error was
+  found; the columns n, R, level, order, block, D, d, template describe the configuration;
+- `history.md`: the candidates proposed before and what happened to them (empty at first).
+
+The quantity bounded: |log Ẑ − log Σ_i exp x_i|, Ẑ the normalizer the program's final state encodes.
+
+Task: propose up to four candidate upper bounds B, valid for every input, every blocking and
+every merge tree, as tight as the data allow. A candidate is a sum of terms, each a nonnegative
+constant times one rounding unit (u, ue, ul, u^2, eta, etae) times a product of counts (n, D, d)
+and at most two functionals of grammar.md. Write it in this syntax: numbers, the names, + * ^ and
+parentheses, for example `2*P*u + Q*ue`, where P and Q stand for products of counts and functionals (they are placeholders, not names of the grammar). You have one
+tool, `check`, which evaluates a candidate on every row of table.csv: use it to make sure no row
+breaks a candidate and to see where it is loose. Candidates that a row of the table breaks are
+discarded; the others are attacked by an adversary searching for worse inputs, then given to a
+theorem prover.
+
+Reply with only a JSON list of up to four strings, the candidates, the one you trust most first.
