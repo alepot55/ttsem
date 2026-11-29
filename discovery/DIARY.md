@@ -1800,3 +1800,15 @@ its interval and split only, so the maximum over trees is an interval dynamic pr
   bound everywhere (upper/oracle 1.0000–1.0001 at 2⁻²⁴), and the run rounding every addition,
   product and exp up and every subtraction toward zero reaches the lower face everywhere. That is a
   check on chosen runs, not a proof; the proofs wait for the credits.
+
+## 29 Nov 2026, 17:30 UTC: T0's ablation ready to run (no run yet)
+
+`ablate.py` runs the proposer of 29 Nov with the same model under four conditions, two runs each,
+and records each run's first `check` call and its candidates (`results/o0/`): `base` (as on 29 Nov,
+the syntax example replaced by `2*P*u + Q*ue`, placeholders outside the grammar); `notable` (no table
+and no `check`: the program and the grammar only); `shuffled` (one permutation of the rows applied
+to every atom column: the errors and configurations stay, the atoms' values move; 215 of 216 rows
+change W11top); `blind` (the atoms renamed A01–A23 in a random order, their definitions hidden, the
+columns in the order of their names; `discmcp.py` maps the names back from a file outside the
+sandbox). Dry runs build the sandboxes as described; the runs need the prover's model, whose credits
+are out. One command runs all sixteen: `python -m discovery.ablate --all --runs 2`.

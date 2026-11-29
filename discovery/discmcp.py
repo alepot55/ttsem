@@ -6,13 +6,18 @@ compares with every row: the largest error/B (above 1: the candidate is broken b
 itself) and the rows where B is tightest and loosest. It computes what the proposer could
 compute by hand from the table; it knows nothing else.
 
-    python -m discovery.discmcp ROOT PROBLEM      (started by Claude Code from --mcp-config)
+    python -m discovery.discmcp ROOT PROBLEM [MAPPING]   (started by Claude Code from --mcp-config)
+
+With MAPPING (a JSON file outside the sandbox, the oracle plan's T0), the table's columns and the
+candidates use opaque names (A01, A02, ...): the tool maps them back to the grammar's names before
+it parses and evaluates, and the proposer never sees the mapping.
 """
 
 from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -79,8 +84,12 @@ def check(rows: list[dict], problem: str, text: str) -> dict:
     }
 
 
-def serve(root: Path, problem: str) -> None:
+def serve(root: Path, problem: str, mapping: Path | None = None) -> None:
     rows = load(root)
+    alias: dict[str, str] = {}
+    if mapping is not None:
+        alias = json.loads(mapping.read_text(encoding="utf-8"))
+        rows = [{alias.get(k, k): v for k, v in r.items()} for r in rows]
     for line in sys.stdin:
         line = line.strip()
         if not line:
@@ -104,6 +113,8 @@ def serve(root: Path, problem: str) -> None:
         elif method == "tools/call":
             params = msg.get("params") or {}
             text = str((params.get("arguments") or {}).get("bound", ""))
+            if alias:
+                text = re.sub(r"\bA\d\d\b", lambda m: alias.get(m.group(0), m.group(0)), text)
             out = check(rows, problem, text)
             result = {"content": [{"type": "text", "text": json.dumps(out, indent=1)}]}
         elif method == "ping":
@@ -129,4 +140,6 @@ if __name__ == "__main__":
     from discovery import discover  # registers the grammar's atoms with the bound grammar
 
     discover.register()
-    serve(Path(sys.argv[1]).resolve(), sys.argv[2])
+    serve(
+        Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys.argv[3]) if len(sys.argv) > 3 else None
+    )
