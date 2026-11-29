@@ -405,7 +405,7 @@ def threshold_table() -> dict:
     for delta in (1.0, 5.0, 8.0, 10.0, 30.0, 100.0, 1000.0):
         tstar = math.sqrt(c * delta / (2 * u))
         for d in (31, 127):  # blocks − 1 at n = 4096 and 16384, blocks of 128
-            part = lambda tau: 2 * u * tau + c * min(d, delta / tau)  # noqa: E731
+            part = lambda tau, d=d, delta=delta: 2 * u * tau + c * min(d, delta / tau)  # noqa: E731
             rows.append(
                 {
                     "delta": delta,

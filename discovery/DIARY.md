@@ -1382,3 +1382,46 @@ used here is measured again first.
   lag-dependence of the elements' exp I do not have in a closed form.
 - Welford, every tree: the deviations' second moment S2 times the depth terms, and a term
   |μ|·Σ|x_i − μ|/n (the mean's rounding feeding the merges' δ = μ_R − μ_L) in place of M².
+
+## 29 Nov 2026, 10:05 UTC: T3, the open schedule and the combine proved; T4's first round
+
+- **N3's fold, renamed**: a fold with conditional rescaling after FlashAttention-4's rule, the
+  logits exact and an exp of libm grade; what is proved holds for every τ ≥ 0 and every blocking.
+  It is not FA4's kernel (09:40 entry).
+- **The schedule left open, the rescales counted** (`kfold.py --kind nd-k`, `results/t3/T3-nd-k-*`;
+  Fable 5.2, 21 minutes, $7.60, the second attempt stopped): at every block the loop *may* rescale
+  to the running maximum and *must* when the block's maximum exceeds the reference by more than τ
+  — FlashAttention-2 (always), every k blocks, FA4's rule, a rule tested on rounded values — with
+  K the run's count of rescales: |log Ẑ − log Z| ≤ u·G + n·u² + 2u·τ + ((17/16)(D + d) + 3K + 3)·u +
+  (17/16)(K + 1)·ue. This is the plan's hypothesis, given from outside, verbatim: **it holds**.
+- **The optimal threshold** (`kfold.py --threshold`, `results/t3/threshold.json`): with K at most
+  min(d, Δ/τ), Δ the row's maximum less the first block's, the threshold's part of the bound
+  2u·τ + K(3u + (17/16)ue) is smallest at τ* = sqrt((3u + (17/16)ue)·Δ/(2u)), in float32 with
+  numpy's exp sqrt(3.625·Δ) natural units. FA4's τ = 8·ln 2 is that optimum for Δ = 8.5; at
+  Δ = 30 the optimum 10.4 gives 41.7 u where FA4's τ gives 50.3 u; at Δ = 100, 19.0 and 76.2 u
+  against 141.8 u. That the threshold costs 2u·τ is the bound's property, not the loop's.
+- **The split-KV combine as a theorem** (`--kind combine`, `results/t3/T3-combine-*`): FA4's
+  `flash_fwd_combine.py` on finalized LSEs — weights exp2(fl(L·c) − fl(M·c)), their sum along a
+  tree of depth ≤ D, fl(log(sum) + M): |out − log Σ e^(L_s)| ≤ u + 4u·max|L| + 2u·(max L − min L)
+  + 4η + (9/8)((2D + 2)u + ue + ul·ln T). Version 1 had no η term and both provers refuted it
+  (u = 0, η = 2^-100 makes its right side 0); version 2 proved by both attempts, 6–7 minutes,
+  $4.15. With each split's error ε_s, the whole is at most max_s ε_s plus this (log Σ exp is
+  1-Lipschitz in the max norm).
+- **The attention under version 5 (negative)**: N6's bound with its constant 3 is false under
+  version 5's depth hypothesis: both provers built runs where (1 + u)^(2h+2)/(1 − u)^(2h) − 1 tends
+  to e − 1 ≈ 1.72 while 3·(2h + 2)·u is 1.5 (`T3-attention-v5-v1-agent.json`); version 2 has 4.
+- **The safe τ per format** (`kfold.py --formats-table`, `results/t3/formats-tau.json`; the fold's
+  version-5 hypotheses, ul = 0, blocks of 128, D = 7; certified only once `fold-v5` and `sum-v5`
+  are proved): float32 to τ ≈ 77 at n = 4096 (the underflow hypothesis binds); bfloat16 to τ = 16
+  (u·τ ≤ 1/16), and only for n ≤ 1024 (the depth hypothesis); float16 to τ = 3.47, 2.08, 0.69 at
+  n = 256, 1024, 4096 (the underflow hypothesis n·e^τ(η + ηe) ≤ u), below FA4's 5.545.
+- **T4, the grammar fixed first**: version 1 of `grammar.py` was committed (`3c6b186`, 09:53 UTC)
+  before the loop produced anything: 23 atoms for a softmax program, named by their parameters
+  (G is `W11top`, one of them), 52 for the attention, 12 for a variance.
+- **T4, first round on the online softmax** (`results/t4/softmax-loop.json`): the proposer, in a
+  sandbox holding the program, the grammar and the table only, read the four files, called the
+  check tool twice and proposed, first, D·u + 2d·u + ue + d·ue + W11top·u + second-order terms:
+  the gap theorem's form, W11top being Σ p_i |x_i − max| = G. 7 turns, 56 seconds, $0.62; the
+  transcript's audit shows no read outside its sandbox. The table did not show G's effect (the
+  worst float32 errors come from the depths); the proposer took it from the program's semantics.
+  The adversary and the provers are now on its candidates.
