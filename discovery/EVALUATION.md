@@ -35,7 +35,7 @@ rows (†).
    (blocks + D)(u + ue + ul) ≤ 1/16. Under FlashAttention-4's rule K ≤ min(d, Δ/τ), Δ the row's
    maximum less the first block's; the threshold's part 2u·τ + K(3u + (17/16)·ue) is then smallest
    at τ* = sqrt((3u + (17/16)·ue)·Δ/(2u)) (sqrt(3.625·Δ) in float32 with numpy's exp, ue = 4u) while
-   Δ ≲ 0.9·d², and at τ = 0 beyond (at Δ = 1000 and d = 31: 224.75 u, against 240.8 u at τ* and
+   Δ ≲ 0.9·d²†, and at τ = 0 beyond (at Δ = 1000 and d = 31: 224.75 u, against 240.8 u at τ* and
    235.8 u at 8·ln 2). FlashAttention-4's 8·ln 2 is τ* at Δ ≈ 8.5.
 4. **Is the lower face closed?** Yes: every tree reaches u·G; perfect trees with blocks of exactly
    2^D reach u·G + (D + 2d)·u + (d + 1)·ue less second-order terms (a = b = 1), so the ratio of the
@@ -67,9 +67,7 @@ rows (†).
    every merge tree, with one exp per key shared by the normalizer and the numerator, scores in a
    range R with R·u ≤ 1/16, under `small F`, n(η + ηe) ≤ u and (d + D + 1)(u + ue + ul) ≤ 1/16 (70
    and 71 minutes, $38.95 for both). On the loop's full grid its worst tightness is 1.93 (1.79, 1.69
-   and 1.74 at R = 4, 30 and 1000; 1.93, 1.69 and 1.80 at n = 256, 1,024 and 4,096), where N6's
-   bound, written by hand, has 4.73–5.75 at n = 256 and 1,024 and 5.68–9.87 at n = 4,096 in T1's
-   tables. No lower face was asked: the loop has a lower-face template for the softmax only.
+   and 1.74 at R = 4, 30 and 1000; 1.93, 1.69 and 1.80 at n = 256, 1,024 and 4,096), where N6's bound, written by hand, has 6.06 on the same grid (4.97, 4.83 and 4.89 by R). No lower face was asked: the loop has a lower-face template for the softmax only.
 6. **The targets with no written answer.** Welford's variance, for every merge tree, under
    `small F` (float32 and bfloat16, not float16), n(η + ηe) ≤ u, n·u ≤ 1 and
    (d + D + 1)(u + ue + ul) ≤ 1/16: proved in the second round, 6(D + d + 2)·u·Var +
@@ -158,14 +156,13 @@ the fitness is the worst of these):
 | online softmax, the loop's | 2.26 | 2.06 | 2.04 | 2.14 | 2.04 | 2.24 | 2.26 | `results/t4/softmax-loop2.json` |
 | online softmax, B_GAP (by hand) | 2.38 | 2.24 | 2.22 | 2.34 | 2.22 | 2.37 | 2.38 | `results/t4/softmax-bgap-attack.json` |
 | attention, the loop's | 1.93 | 1.79 | 1.69 | 1.74 | 1.93 | 1.69 | 1.80 | `results/t4/attention-loop2.json` |
+| attention, N6's (by hand) | 6.06 | 4.97 | 4.83 | 4.89 | 4.83 | 5.04 | 6.06 | `results/t4/attention-n6-attack.json` |
 | Welford, the loop's | 818 | 13.1 | 12.6 | 13.5 | 12.6 | 235 | 818 | `results/t4/welford-loop2-r2c1-attack.json` |
 | Welford, M3's (a model's, 28 Nov) | 123 | 6.10 | 5.88 | 6.28 | 5.88 | 59.2 | 123 | `results/t4/welford-m3-attack.json` |
 | Welford, M6's (a model's, 28 Nov) | 2,377 | 754 | 1,016 | 668 | 668 | 1,462 | 2,377 | `results/t4/welford-m6-attack.json` |
 
 The falsifier does not fire on the softmax (2.26 against B_GAP's 2.38 on the same grid) nor on the
-attention (1.69–1.93 against 4.73–9.87 for N6's bound in T1's tables, whose ten sweeps attack
-harder than the grid's four; N6 on the loop's own grid was still running at the end, its record
-will be `results/t4/attention-n6-attack.json`). On Welford no bound was written by hand: against
+attention (1.93 against N6's 6.06 on the same grid). On Welford no bound was written by hand: against
 the bounds a model proposed on 28 Nov, the loop's is better than M6's and worse than M3's.
 
 ### Limits of the plan of 29 Nov
@@ -222,12 +219,14 @@ holds for every IEEE format; the every-tree theorem is the corrected form of ELS
 (arXiv 2604.23798), which lacks u·G ≤ u·ln n; and Tekriwal et al. (arXiv 2611.31033) is a precedent
 for floating-point proofs written by a model (tree summation, from a human proof, after human
 feedback). What this adds, then: every merge tree, machine-checked; the analysis of FlashAttention-4's
-threshold; an exp with its own error in a machine-checked proof (TorchLean's exp is correctly
-rounded; Yang's and ELSA's exp errors are on paper); proofs written by a model with no human proof
-or feedback (the gap theorem's from the conjecture's own telescoping argument, which was in its
-prompt; N1–N6 in sandboxes open to each other and with no transcript kept, so whether a prover
-read another sandbox's file cannot be checked; from T0 on, a closed sandbox with audited
-transcripts). Not "the low formats"
+threshold; an exp with its own error in a machine-checked proof of the max-shifted, blocked log-sum-exp
+(TorchLean's proof, for the online softmax, has a correctly rounded exp; the Why3 proof of Bonnot
+et al., FMCAD 2024, has an exp with its own error, but for the unshifted sequential log-sum-exp,
+`results/n0/literature.json`; Yang's κ_e·u and ELSA's κu are on paper); proofs written by a model
+with no human proof or feedback (the conjecture's text, its telescoping argument included, was in
+the prompt of every N1–N6 prover; those ran in sandboxes open to each other and kept no
+transcript, so whether a prover read another sandbox's file cannot be checked; from T0 on, a
+closed sandbox with audited transcripts). Not "the low formats"
 (29 Nov). On a fold with conditional rescaling after FlashAttention-4's rule, the logits exact and
 an exp of libm grade (29 Nov: not FlashAttention-4's kernel, see the plan of 29 Nov), under
 version 4's hypotheses (float32 meets them; 29 Nov: bfloat16 meets `small F` only, its depth

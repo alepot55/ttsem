@@ -1679,7 +1679,9 @@ used here is measured again first, except the tightness of the review's hand-bui
 ## 29 Nov 2026, 16:10 UTC: the second review; what is still running
 
 - **The second review** (EVALUATION's section of 29 Nov and the PR text; one reader per document,
-  two skeptics per finding): 44 findings from the readers, fixed in EVALUATION and in the PR text.
+  two skeptics per finding; `results/t5/review-plan29-2.json`): 44 findings from the readers, 28 held
+  by a skeptic (most of the other 16 were already fixed when the skeptics read), all fixed in
+  EVALUATION and in the PR text.
   The main one: the proposer's prompt (`discover.PROPOSER_TASK`, written with the loop at commit
   3c6b186) held one example of syntax, `(D + 2*d)*u + d*ue + 3*n*u^2`, against the plan's rule of no
   example. It has no data atom, so the first check (G) stands; the depth terms of the first softmax
@@ -1687,9 +1689,10 @@ used here is measured again first, except the tightness of the review's hand-bui
   theorem now sit beside its claim; τ* is the minimiser only while Δ ≲ 0.9·d²; the attention's 9.88
   is 9.87 (rounded twice before); the kernel's 1,248 u is with every exp2 on the hardware (2,898 u
   at frequency 16).
-- **Still running at the end**: N6's attention bound on the loop's grid (`discover.py --attack`,
-  from 12:58 UTC; its record will be `results/t4/attention-n6-attack.json`) and T1's main run of the
-  fold and attention tables (from 08:34 UTC, waiting on its n = 16,384 cells). No prover or proposer
+- **N6's attention bound on the loop's grid** (`results/t4/attention-n6-attack.json`, done at about
+  16:20 UTC): worst tightness 6.06 (by R 4.97, 4.83, 4.89; by n 4.83, 5.04, 6.06), against 1.93 for
+  the bound the loop found. **Still running at the end**: T1's main run of the fold and attention
+  tables (from 08:34 UTC, waiting on its n = 16,384 cells). No prover or proposer
   can run: the account's usage credits ran out at about 12:55 UTC.
 - Spend (`results/m6/spend.json`, a lower bound): $434.21 for the branch, $275.76 for T0–T4 of the
   plan of 29 Nov (T2 $6.63, T3 $97.71, T4 $171.42, with $42.47 of the softmax loop's round 2 that the
