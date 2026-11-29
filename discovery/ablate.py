@@ -77,6 +77,83 @@ def grammar_blind(names: list[str]) -> str:
     )
 
 
+CREDITS = "model_requires_usage_credits"
+
+
+class Blocked(RuntimeError):
+    """The CLI refused the model: no usage credits, or a rate-limit window rejected."""
+
+
+def _when(epoch) -> str:
+    import datetime as dt
+
+    if not epoch:
+        return "unknown"
+    return dt.datetime.fromtimestamp(float(epoch), dt.UTC).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def blocked_reason(events: list[dict]) -> str | None:
+    """The CLI's refusal in a stream-json transcript, or None: an assistant event carrying
+    ``api_error == model_requires_usage_credits`` or a 429 ``rate_limit`` error (the CLI answers
+    with a synthetic message and a result that says success at no cost), or a
+    ``rate_limit_event`` whose status is ``rejected``."""
+    for e in events:
+        if e.get("type") == "assistant" and (
+            e.get("api_error") == CREDITS
+            or (e.get("error") == "rate_limit" and e.get("api_error_status") == 429)
+        ):
+            info = (e.get("api_error_params") or {}).get("rate_limit_info") or {}
+            what = e.get("api_error") or e.get("error")
+            return (
+                f"the CLI refused the model ({what}, HTTP {e.get('api_error_status')}): window "
+                f"{info.get('rateLimitType', '?')} {info.get('status', '?')}, overage "
+                f"{info.get('overageStatus', '?')} ({info.get('overageDisabledReason', '-')}), "
+                f"resets {_when(info.get('resetsAt'))}"
+            )
+    for e in events:
+        info = e.get("rate_limit_info") or {}
+        if e.get("type") == "rate_limit_event" and info.get("status") == "rejected":
+            return (
+                f"the CLI's rate limit is rejected: window {info.get('rateLimitType', '?')}, "
+                f"resets {_when(info.get('resetsAt'))}"
+            )
+    return None
+
+
+def _probe(model: str) -> list[dict]:
+    """One minimal run of the CLI with the runs' own launcher: a one-word prompt, one turn, no
+    tools beyond reading the empty sandbox. Its transcript is kept under results/o0/."""
+    tr = OUT / "transcripts" / "preflight.jsonl.gz"
+    agentprove.run_agent(
+        "Reply with the single word: ok", agentprove.new_root(), model, 1, 300.0,
+        transcript=tr, system="Reply with one word.", servers=None, allowed="Read",
+    )  # fmt: skip
+    with gzip.open(tr, "rt", encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+    out = []
+    for line in lines:
+        if line.strip().startswith("{"):
+            try:
+                out.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+    return out
+
+
+def preflight(model: str = discover.MODEL, runner=None) -> None:
+    """Before any run: one minimal call with the runs' model. Stops with a clear message if the
+    CLI refuses the model or gives no result, so that no run starts and fails one by one."""
+    events = (runner or _probe)(model)
+    why = blocked_reason(events)
+    if why is None and not any(e.get("type") == "result" for e in events):
+        why = "the CLI gave no result (is it installed and logged in?)"
+    if why:
+        raise Blocked(
+            f"{why}. Nothing was run. Log the CLI in with the account that has credit "
+            "(`claude auth status`), add usage credits, or wait for the reset; then run again."
+        )
+
+
 def _first_check(transcript: Path) -> dict | None:
     if not transcript.exists():
         return None
@@ -156,6 +233,11 @@ def run(target: str, cond: str, k: int, dry: bool = False) -> dict:
     tr = OUT / "transcripts" / f"{target}-{cond}-{k}.jsonl.gz"
     out = agentprove.run_agent(prompt, root, discover.MODEL, 120, 5400.0, transcript=tr,
                                system=discover.PROPOSER_SYSTEM, servers=servers, allowed=allowed)  # fmt: skip
+    with gzip.open(tr, "rt", encoding="utf-8") as fh:
+        events = [json.loads(x) for x in fh.read().splitlines() if x.strip().startswith("{")]
+    why = blocked_reason(events)
+    if why:  # the refusal mid-ablation: stop, and record no run that did not happen
+        raise Blocked(f"{target}/{cond}/{k}: {why}. The ablation stops here.")
     cands = discover.parse_candidates(out["result"])
     real = [re.sub(r"\bA\d\d\b", lambda m: mapping.get(m.group(0), m.group(0)), c) for c in cands]
     first = _first_check(tr)
@@ -214,6 +296,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry", action="store_true", help="build the sandbox only")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--all", action="store_true", help="every target and condition")
+    ap.add_argument(
+        "--no-preflight", action="store_true", help="skip the minimal call made before the runs"
+    )
     args = ap.parse_args(argv)
     if args.summary:
         for r in summary()["runs"]:
@@ -224,27 +309,23 @@ def main(argv: list[str] | None = None) -> int:
         if args.all
         else [(args.target, args.cond)]
     )
-    for tg, c in jobs:
-        for k in range(args.runs):
-            r = run(tg, c, k, args.dry)
-            print(
-                json.dumps(
-                    {
-                        x: r.get(x)
-                        for x in (
-                            "target",
-                            "condition",
-                            "run",
-                            "files",
-                            "known_atoms_in_first_check",
-                            "known_atoms_in_candidates",
-                            "cost_usd",
-                        )
-                    },
-                    default=str,
-                )
-            )
+    try:
+        if not args.dry and not args.no_preflight:
+            preflight()
+            print("preflight: the CLI answers with", discover.MODEL)
+        for tg, c in jobs:
+            for k in range(args.runs):
+                _report(run(tg, c, k, args.dry))
+    except Blocked as exc:
+        print(f"ABLATION STOPPED: {exc}", file=sys.stderr)
+        return 3
     return 0
+
+
+def _report(r: dict) -> None:
+    keys = ("target", "condition", "run", "files", "known_atoms_in_first_check",
+            "known_atoms_in_candidates", "cost_usd")  # fmt: skip
+    print(json.dumps({x: r.get(x) for x in keys}, default=str))
 
 
 if __name__ == "__main__":

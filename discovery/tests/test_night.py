@@ -1,0 +1,184 @@
+"""Tests for the parts written on the night of 29-30 Nov (``discovery/NOTTE.md``). None of them
+calls the CLI: the ablation's preflight is fed recorded event shapes."""
+
+from __future__ import annotations
+
+import gzip
+import json
+import math
+
+import numpy as np
+import pytest
+
+from discovery import ablate
+
+# the CLI's answer on 29 Nov when the model needed usage credits (shapes from the transcripts)
+REFUSED = [
+    {"type": "system", "subtype": "init"},
+    {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+            "status": "rejected",
+            "resetsAt": 1796324400,
+            "rateLimitType": "seven_day_overage_included",
+            "utilization": 1.01,
+        },
+    },
+    {
+        "type": "assistant",
+        "error": "rate_limit",
+        "api_error_status": 429,
+        "api_error": "model_requires_usage_credits",
+        "api_error_params": {
+            "rate_limit_info": {
+                "status": "rejected",
+                "resetsAt": 1796324400,
+                "rateLimitType": "seven_day_overage_included",
+                "overageStatus": "rejected",
+                "overageDisabledReason": "out_of_credits",
+            }
+        },
+        "message": {
+            "model": "<synthetic>",
+            "content": [{"type": "text", "text": "out of credits"}],
+        },
+    },
+    {"type": "result", "subtype": "success", "total_cost_usd": 0},
+]
+ANSWERED = [
+    {"type": "system", "subtype": "init"},
+    {"type": "assistant", "message": {"content": [{"type": "text", "text": "ok"}]}},
+    {"type": "result", "subtype": "success", "total_cost_usd": 0.01},
+]
+
+
+def test_preflight_stops_on_missing_credits():
+    with pytest.raises(ablate.Blocked) as exc:
+        ablate.preflight("m", runner=lambda m: REFUSED)
+    msg = str(exc.value)
+    assert "model_requires_usage_credits" in msg
+    assert "seven_day_overage_included" in msg
+    assert "out_of_credits" in msg
+    assert "2026-12-03 19:00 UTC" in msg
+    assert "Nothing was run" in msg
+
+
+def test_preflight_passes_when_the_cli_answers():
+    ablate.preflight("m", runner=lambda m: ANSWERED)
+
+
+def test_preflight_stops_without_a_result():
+    with pytest.raises(ablate.Blocked, match="no result"):
+        ablate.preflight("m", runner=lambda m: [])
+
+
+def test_rejected_window_alone_is_a_refusal():
+    assert "rejected" in ablate.blocked_reason(REFUSED[:2])
+    assert ablate.blocked_reason(ANSWERED) is None
+
+
+def test_main_runs_nothing_when_refused(monkeypatch, capsys):
+    ran = []
+    monkeypatch.setattr(ablate, "_probe", lambda m: REFUSED)
+    monkeypatch.setattr(ablate, "run", lambda *a, **k: ran.append(a))
+    assert ablate.main(["--all", "--runs", "2"]) == 3
+    assert ran == []
+    assert "ABLATION STOPPED" in capsys.readouterr().err
+
+
+def test_main_runs_all_jobs_when_answered(monkeypatch):
+    ran = []
+    monkeypatch.setattr(ablate, "_probe", lambda m: ANSWERED)
+    monkeypatch.setattr(ablate, "run", lambda tg, c, k, dry: ran.append((tg, c, k)) or {})
+    assert ablate.main(["--all", "--runs", "2"]) == 0
+    assert len(ran) == len(ablate.KNOWN) * len(ablate.CONDITIONS) * 2
+
+
+def test_a_run_refused_midway_stops_the_ablation(monkeypatch, tmp_path):
+    from discovery import agentprove
+
+    root = tmp_path / "root"
+    root.mkdir()
+    monkeypatch.setattr(ablate, "OUT", tmp_path / "o0")
+    monkeypatch.setattr(agentprove, "new_root", lambda: root)
+
+    def fake_agent(prompt, root_, model, turns, timeout, transcript=None, **kw):
+        transcript.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(transcript, "wt", encoding="utf-8") as fh:
+            fh.write("\n".join(json.dumps(e) for e in REFUSED))
+        return {"result": "", "error": "", "cost_usd": 0.0}
+
+    monkeypatch.setattr(agentprove, "run_agent", fake_agent)
+    with pytest.raises(ablate.Blocked, match="stops here"):
+        ablate.run("softmax", "notable", 0)
+    assert not list((tmp_path / "o0").glob("softmax-notable-0.json"))
+
+
+# --------------------------------------------------------------------------- the closed forms
+
+
+def test_welford_split_adds_up_to_the_closed_form():
+    from discovery import oracle as O
+    from discovery import welfordfo
+
+    rng = np.random.default_rng(5)
+    x = 100 + rng.standard_normal(40)
+    cuts = [(0, 8), (8, 16), (16, 29), (29, 40)]
+    t = O.random_tree(4, rng)
+    s = welfordfo.split(x, cuts, t)
+    assert math.isclose(s["var_part"] + s["level_part"], O.welford_closed(x, cuts, t)["u"])
+    cand = welfordfo.candidate(x, 4, O.tree_depth(t), s)["total"]
+    assert cand >= s["var_part"] + s["level_part"]
+
+
+def test_welford_depth_zero_ratio_is_exact():
+    """One block of 2^D: B1/oracle = 6(D + 2)/(D + 4)."""
+    from discovery import oracle as O
+    from discovery import welfordfo
+
+    D = 4
+    x = np.random.default_rng(1).choice([-1.0, 1.0], size=2**D)
+    s = welfordfo.split(x, [(0, 2**D)], O.balanced_tree(1))
+    var = float(np.mean((x - x.mean()) ** 2))
+    assert s["level_part"] == 0.0
+    assert math.isclose(6 * (D + 2) * var / s["var_part"], 6 * (D + 2) / (D + 4))
+
+
+def test_kernel_closed_form_matches_the_oracle():
+    from discovery import fa4kernel, fa4sheet, kclosed
+    from discovery import oracle as O
+
+    rng = np.random.default_rng(2)
+    c = fa4sheet._c()
+    for carried in ("lane", "outside"):
+        nat = -10 * rng.random(3 * 128)
+        nat[5] = 0.0
+        S = np.asarray(np.float32(nat / (c * math.log(2))), dtype=np.float64)
+        emu = fa4kernel.emulated_positions(128, 16)
+        orc = O.oracle(O.kernel_fa4, S, 128, c, 0.0, emu=emu, carried=carried)
+        cf = kclosed.kernel_closed(S, 128, c, 0.0, emu, carried)
+        for unit, v in orc.S.items():
+            assert math.isclose(cf[unit], v, rel_tol=1e-9)
+
+
+def test_combine_closed_form_matches_the_oracle():
+    from discovery import odisc_kc
+    from discovery import oracle as O
+
+    c = float(np.float32(1 / math.log(2)))
+    L = np.asarray(np.float32([3.0, -1.5, 2.25, 0.5, -40.0]), dtype=np.float64)
+    orc = O.oracle(odisc_kc.combine_fa4, L, c)
+    cf = odisc_kc.combine_closed(L, c)
+    for unit, v in orc.S.items():
+        assert math.isclose(cf[unit], v, rel_tol=1e-9)
+
+
+def test_lp_cover_certificate_brackets_the_optimum():
+    from discovery import odisc
+
+    rng = np.random.default_rng(0)
+    A = rng.random((30, 4)) + 0.1
+    b = A @ np.array([1.0, 0.5, 0.0, 2.0]) * (1 + 0.2 * rng.random(30))
+    r = odisc.minimax_cover(A, b)
+    assert r["dual_bound"] <= r["tightness"] <= r["dual_bound"] * (1 + 1e-6)
+    assert np.all(A @ r["x"] >= b * (1 - 1e-9))
