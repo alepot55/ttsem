@@ -1,0 +1,68 @@
+{
+ "program": "T3-combine-v1",
+ "B": "u",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\4c50ef846d241afb",
+   "seconds": 125.7,
+   "cost_usd": 0.3601864,
+   "turns": 9,
+   "result": "FALSE \u2014 the statement is refutable, and `Scratch.lean` holds a Lean-checked proof of `\u00ac fp_bound_statement` (axioms: propext, Classical.choice, Quot.sound only); `FPProofs.lean` is left with its `sorry`.\n\nThe counterexample: take `u = ue = ul = \u03b7e = 0`, `\u03b7 = 2\u207b\u00b9\u2070\u2070`, `c = 1 / log 2`, `D = 0`, `Ls = [1]`. All hypotheses hold, and the right-hand side of the bound is `0`, because every term carries a factor of `u`, `ue` or `ul`. But the two products `fl(L\u00b7c)` and `fl(M\u00b7c)` are rounded independently, so they may be `a = c + \u03b7` and `b = c`. Then `t = \u03b7`, `s = exp(\u03b7 \u00b7 log 2)`, `g = \u03b7 \u00b7 log 2`, and `out = 1 + \u03b7 \u00b7 log 2`, while the exact value is `log (exp 1) = 1`. The error is `\u03b7 \u00b7 log 2 > 0`, which exceeds the bound of `0`.\n\nThe bound has no term for the absolute (subnormal) error `\u03b7` of the two multiplications. It would need something like `+ 2 \u00b7 \u03b7 \u00b7 log 2 \u00b7 (1 + u)`, or a hypothesis tying `\u03b7` to `u` (e.g. `\u03b7 \u2264 u`).",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-combine-v1-1.jsonl.gz",
+   "transcript_sha256": "919af87322770bf3459715e18dca88883d401178aba87ceecfc5a88fa06439bd",
+   "audit": {
+    "calls": 8,
+    "by_tool": {
+     "Read": 2,
+     "Write": 2,
+     "mcp__lean__lean": 3,
+     "Edit": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\0ed4be9483167406",
+   "seconds": 140.8,
+   "cost_usd": 0.58659,
+   "turns": 9,
+   "result": "FALSE \u2014 the bound has no term for the subnormal error `\u03b7`, and Lean confirms a counterexample (`not_statement : \u00ac fp_bound_statement` in `Scratch.lean` checks with no errors and no `sorry`). `FPProofs.lean` is unchanged and still has its `sorry`.\n\nThe counterexample:\n\n- **Rounding:** `u = ue = ul = \u03b7e = 0` and `\u03b7 = 2\u207b\u00b9\u2070\u2070`, which satisfies `small F` and makes the right-hand side of the bound exactly 0.\n- **Inputs:** `c = 1 / log 2`, `D = 0`, `Ls = [1]`, so every hypothesis holds.\n- **Run:** the two products may round as `a = c + \u03b7` and `b = c \u2212 \u03b7`, giving `t = 2\u03b7`, weight `exp(2\u03b7\u00b7log 2)`, and `out = 1 + 2\u03b7\u00b7log 2`.\n- **Result:** the exact value is `log(exp 1) = 1`, so the error is `2\u03b7\u00b7log 2 > 0`, which exceeds the bound of 0.\n\nThe same failure occurs for any `u` small enough relative to `\u03b7`. The statement would need a term of order `2\u00b7\u03b7\u00b7log 2` on the right-hand side, or a hypothesis tying `\u03b7` to `u`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-combine-v1-0.jsonl.gz",
+   "transcript_sha256": "5831c8bf535416e83f63b01461034ad167ca96a322547f8787033ed7cdc81f75",
+   "audit": {
+    "calls": 8,
+    "by_tool": {
+     "Read": 2,
+     "Write": 2,
+     "mcp__lean__lean": 3,
+     "Edit": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.9468,
+ "note": "version 1 of the combine statement (no \u03b7 term), refuted by both attempts"
+}

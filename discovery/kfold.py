@@ -99,6 +99,14 @@ FOLD_V5 = """  ∀ (F : Discovery.Rounding) (D : ℕ) (tau : ℝ) (Bs : List (Li
       |Real.log (st.d * Real.exp st.m) - Real.log ((X.map Real.exp).sum)| ≤ {B}"""
 B_FOLD_V5 = "u*G + 2*u*tau + n*u^2 + (9/8)*(D + 4*d + 3)*u + (9/8)*(d+1)*ue"
 
+# the fold's running sum under version 5's hypotheses: what keeps a run of a narrow format finite
+SUM_V5 = FOLD_V5.replace(
+    "|Real.log (st.d * Real.exp st.m) - Real.log ((X.map Real.exp).sum)| ≤ {B}",
+    "st.d ≤ 2 * {B} * Real.exp tau",
+)
+
+B_ATT_V5 = gaprun.B_ATT.replace("3*(", "4*(")
+
 # --------------------------------------------------------------------------- the kernel's model
 
 KERNEL_DEFS = """/-- The kernel's state for one row: the stored maximum `m` (raw scores), the row sum `l`,
@@ -228,6 +236,9 @@ def statement(kind: str):
     if kind == "fold-v5":
         fp = _file("FoldV5", fa4.FOLD_DEFS, FOLD_V5, SMALL5_DEF)
         return fp, fa4.FoldBound(bound.parse(B_FOLD_V5, "policy"))
+    if kind == "sum-v5":
+        fp = _file("FoldSumV5", fa4.FOLD_DEFS, SUM_V5, SMALL5_DEF)
+        return fp, fa4.FoldBound(bound.parse("n", "policy"))
     if kind == "attention-v5":
         fp = gaprun.attention_file()
         old_small = fp_export._SMALL_DEF
@@ -236,7 +247,10 @@ def statement(kind: str):
             definitions=fp.definitions.replace(old_small, SMALL5_DEF),
             statement_template=fp.statement_template.replace(fp_export.DEEP, gaprun.DEEP5),
         )
-        return fp, bound.parse(gaprun.B_ATT, "attention")
+        # version 1 kept N6's constant 3 and was refuted (both attempts, 29 Nov): at the edge of
+        # version 5's depth hypothesis the ratio (1 + u)^(2h+2)/(1 − u)^(2h) − 1 tends to e − 1
+        # where 3·(2h + 2)·u is 3/2; version 2 has 4 (e − 1 < 4·1/2)
+        return fp, bound.parse(B_ATT_V5, "attention")
     if kind == "kernel":
         defs = KERNEL_DEFS + "\n" + _gapg_def()
         fp = _file("FA4Kernel", defs, KERNEL)
@@ -253,7 +267,7 @@ def _gapg_def() -> str:
     return basis.LEAN_DEFS["G"]
 
 
-KINDS = ("nd-k", "fold-v5", "attention-v5", "kernel", "combine")
+KINDS = ("nd-k", "fold-v5", "sum-v5", "attention-v5", "kernel", "combine")
 
 # the context given to the provers: the plan's hypothesis for nd-k, verbatim (from outside)
 NDK_CONTEXT = (
@@ -280,7 +294,38 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-turns", type=int, default=400)
     ap.add_argument("--timeout", type=float, default=10800.0)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--formats-table", action="store_true")
+    ap.add_argument("--threshold", action="store_true")
     args = ap.parse_args(argv)
+    if args.threshold:
+        rec = threshold_table()
+        print(
+            rec["formula"],
+            "FA4 optimal at delta =",
+            round(rec["delta_where_FA4_tau_is_optimal"], 2),
+        )
+        for r in rec["rows"]:
+            print(
+                r["delta"],
+                r["d"],
+                round(r["tau_star"], 2),
+                round(r["part_at_tau_star_u"], 1),
+                round(r["part_at_FA4_tau_u"], 1),
+                round(r["part_at_tau_0_u"], 1),
+            )
+        return 0
+    if args.formats_table:
+        for r in formats_table()["rows"]:
+            print(
+                r["format"],
+                r["n"],
+                round(r["depth_hypothesis"], 3),
+                r["inside"],
+                round(r["tau_max"], 2),
+                r["binding"],
+                {k: round(v["B_u"], 1) for k, v in r.items() if k.startswith("at_")},
+            )
+        return 0
     if args.check:
         from discovery import fpbound
         from discovery import prove as prv
@@ -298,6 +343,88 @@ def main(argv: list[str] | None = None) -> int:
     rec = prove(args.kind, args.attempts, args.max_turns, args.timeout)
     print(json.dumps({"proved": rec["proved"], "cost_usd": rec["cost_usd"]}))
     return 0
+
+
+def formats_table() -> dict:
+    """T3.6: per format and n, the largest τ inside the fold's version-5 hypotheses and with the
+    running sum's bound 2·n·e^τ finite, and the bound certified there (G at its largest, ln n).
+    The loop computes no log, so ul = 0; exp rounded to the format from float64 (ue = 2u) in
+    bfloat16 and float16, numpy's (ue = 4u) in float32; blocks of 128 summed along a balanced tree
+    (D = 7)."""
+    import math
+
+    formats = {
+        "float32": {"u": 2.0**-24, "eta": 2.0**-150, "ue": 4 * 2.0**-24, "etae": 2.0**-148, "fmax": 3.4028234663852886e38},
+        "bfloat16": {"u": 2.0**-8, "eta": 2.0**-134, "ue": 2 * 2.0**-8, "etae": 2.0**-134, "fmax": 3.3895313892515355e38},
+        "float16": {"u": 2.0**-11, "eta": 2.0**-25, "ue": 2 * 2.0**-11, "etae": 2.0**-25, "fmax": 65504.0},
+    }  # fmt: skip
+    b = bound.parse(B_FOLD_V5, "policy")
+    D, block = 7, 128
+    rows = []
+    for name, F in formats.items():
+        for n in (256, 1024, 4096, 16384):
+            nb = n // block
+            deep = (nb + D) * (F["u"] + F["ue"])  # ul = 0
+            limits = {
+                "u_tau": 1 / (16 * F["u"]),
+                "underflow": math.log(F["u"] / (n * (F["eta"] + F["etae"]))),
+                "sum_finite": math.log(F["fmax"] / (2 * n)),
+            }
+            tmax = min(limits.values())
+            row = {"format": name, "n": n, "blocks": nb, "D": D, "depth_hypothesis": deep,
+                   "inside": deep <= 0.25 and tmax >= 0, "limits": limits, "tau_max": tmax,
+                   "binding": min(limits, key=limits.get)}  # fmt: skip
+            if row["inside"]:
+                for label, tau in (("at_tau_max", tmax), ("at_FA4_tau", 8 * math.log(2.0))):
+                    if tau <= tmax:
+                        env = {"u": F["u"], "ue": F["ue"], "G": math.log(n), "n": n, "D": D,
+                               "d": nb - 1, "tau": tau}  # fmt: skip
+                        B = b.value(env)
+                        row[label] = {"tau": tau, "B_abs": B, "B_u": B / F["u"]}
+            rows.append(row)
+    rec = {"B": B_FOLD_V5, "rows": rows}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "formats-tau.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    return rec
+
+
+def threshold_table() -> dict:
+    """T3.5: with the bound proved for K rescales (nd-k), the threshold's part of the bound is
+    2u·τ + K·(3u + (17/16)·ue) with K ≤ min(d, Δ/τ), Δ = the row's maximum − the first block's
+    (each forced rescale raises the reference by more than τ). Minimised over τ when K = Δ/τ:
+    τ* = sqrt((3u + (17/16)·ue)·Δ / (2u)), the part then 2·sqrt(2u·(3u + (17/16)·ue)·Δ). Float32
+    with numpy's exp (ue = 4u): τ* = sqrt(3.625·Δ) natural units. FlashAttention-4's τ = 8·ln 2 is
+    the optimum at Δ = (8·ln 2)²/3.625. That the threshold costs 2u·τ is the bound's property,
+    not the loop's."""
+    import math
+
+    u, ue = 2.0**-24, 4 * 2.0**-24
+    c = 3 * u + (17 / 16) * ue
+    fa4 = 8 * math.log(2.0)
+    rows = []
+    for delta in (1.0, 5.0, 8.0, 10.0, 30.0, 100.0, 1000.0):
+        tstar = math.sqrt(c * delta / (2 * u))
+        for d in (31, 127):  # blocks − 1 at n = 4096 and 16384, blocks of 128
+            part = lambda tau: 2 * u * tau + c * min(d, delta / tau)  # noqa: E731
+            rows.append(
+                {
+                    "delta": delta,
+                    "d": d,
+                    "tau_star": tstar,
+                    "part_at_tau_star_u": part(tstar) / u,
+                    "part_at_FA4_tau_u": part(fa4) / u,
+                    "part_at_tau_0_u": c * d / u,  # every block rescales
+                }
+            )
+    rec = {
+        "formula": "tau* = sqrt((3u + (17/16)ue)·Δ/(2u)); float32 ue = 4u: sqrt(3.625·Δ)",
+        "FA4_tau": fa4,
+        "delta_where_FA4_tau_is_optimal": fa4**2 * 2 * u / c,
+        "rows": rows,
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "threshold.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    return rec
 
 
 if __name__ == "__main__":

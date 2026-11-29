@@ -143,7 +143,7 @@ def data_cell(args: tuple) -> dict:
 
 def table_cells(t: Target, sweeps: int = 2) -> list[tuple]:
     names = [f.__name__ for f in construct.TEMPLATES[t.problem]]
-    levels = (0.0, 100.0) if t.problem != "variance" else (0.0, 1000.0)
+    levels = {"softmax": (0.0, 100.0), "variance": (0.0, 1000.0), "attention": (0.0,)}[t.problem]
     cells = []
     for n in (256, 1024, 4096):
         for R in (4.0, 30.0, 1000.0):

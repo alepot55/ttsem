@@ -1,0 +1,346 @@
+Prove a theorem about a program's floating-point semantics in Lean 4 (Mathlib, Lean
+v4.36.0).
+
+The framework (`Discovery.Blocked`, `Discovery.Approx`), statements only:
+
+```lean
+module
+
+public import Mathlib.Basic.Real.Basic
+
+
+@[expose] public section
+
+namespace Discovery
+
+/-- The largest element of a list; `0` on the empty list, which no block is. -/
+noncomputable def lmax : List ℝ → ℝ
+  | [] => 0
+  | a :: as => as.foldl max a
+
+/-- The smallest element of a list; `0` on the empty list, which no block is. -/
+noncomputable def lmin : List ℝ → ℝ
+  | [] => 0
+  | a :: as => as.foldl min a
+
+/-- A left fold of an associative operation can take its first argument out. -/
+theorem foldl_assoc {f : ℝ → ℝ → ℝ} (hf : ∀ a b c, f (f a b) c = f a (f b c)) (a b : ℝ)
+    (l : List ℝ) : l.foldl f (f a b) = f a (l.foldl f b)
+@[simp] theorem lmax_singleton (a : ℝ) : lmax [a] = a := rfl
+
+@[simp] theorem lmin_singleton (a : ℝ) : lmin [a] = a := rfl
+
+theorem lmax_cons (a : ℝ) {l : List ℝ} (hl : l ≠ []) : lmax (a :: l) = max a (lmax l)
+theorem lmin_cons (a : ℝ) {l : List ℝ} (hl : l ≠ []) : lmin (a :: l) = min a (lmin l)
+theorem lmax_append {A B : List ℝ} (hA : A ≠ []) (hB : B ≠ []) :
+    lmax (A ++ B) = max (lmax A) (lmax B)
+theorem lmin_append {A B : List ℝ} (hA : A ≠ []) (hB : B ≠ []) :
+    lmin (A ++ B) = min (lmin A) (lmin B)
+/-- `lmax_append` for the reduction of a function of the elements, the form `rmax` exports to. -/
+theorem lmax_map_append {α : Type*} (f : α → ℝ) {A B : List α} (hA : A ≠ []) (hB : B ≠ []) :
+    lmax ((A ++ B).map f) = max (lmax (A.map f)) (lmax (B.map f))
+/-- `lmin_append` for the reduction of a function of the elements, the form `rmin` exports to. -/
+theorem lmin_map_append {α : Type*} (f : α → ℝ) {A B : List α} (hA : A ≠ []) (hB : B ≠ []) :
+    lmin ((A ++ B).map f) = min (lmin (A.map f)) (lmin (B.map f))
+theorem le_lmax {a : ℝ} {l : List ℝ} (h : a ∈ l) : a ≤ lmax l
+theorem lmin_le {a : ℝ} {l : List ℝ} (h : a ∈ l) : lmin l ≤ a
+theorem lmax_mem {l : List ℝ} (hl : l ≠ []) : lmax l ∈ l
+theorem lmin_mem {l : List ℝ} (hl : l ≠ []) : lmin l ∈ l
+/-- A merge tree over a row: its leaves are the blocks, left to right; a node merges the
+summaries of its two subtrees. -/
+inductive Tree (E : Type*) where
+  | leaf : List E → Tree E
+  | node : Tree E → Tree E → Tree E
+
+namespace Tree
+
+variable {E S : Type*}
+
+/-- The blocks, left to right. -/
+def leaves : Tree E → List (List E)
+  | leaf b => [b]
+  | node l r => l.leaves ++ r.leaves
+
+/-- The elements the tree covers, in order. -/
+def flat : Tree E → List E
+  | leaf b => b
+  | node l r => l.flat ++ r.flat
+
+/-- Summarise every leaf with `block` and combine the summaries along the tree with `merge`. -/
+def eval (block : List E → S) (merge : S → S → S) : Tree E → S
+  | leaf b => block b
+  | node l r => merge (l.eval block merge) (r.eval block merge)
+
+theorem eval_eq_block {block : List E → S} {merge : S → S → S}
+    (h : ∀ A B, A ≠ [] → B ≠ [] → merge (block A) (block B) = block (A ++ B)) :
+    ∀ t : Tree E, (∀ b ∈ t.leaves, b ≠ []) → t.eval block merge = block t.flat
+  | leaf _, _ => rfl
+  | node l r, ht => by
+    have hl : ∀ b ∈ l.leaves, b ≠ []
+end Tree
+
+/-- The left-to-right fold a kernel runs over its blocks `b :: bs`, as a corollary. -/
+
+module
+
+public import Discovery.Blocked
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.GCongr
+
+
+@[expose] public section
+
+namespace Discovery
+
+/-! ## The rounding model -/
+
+/-- The parameters of a floating-point format and of its `exp` and `log`. In float32 with
+round to nearest: `u = 2^-24`, `η = 2^-150`; `ue`, `ηe` and `ul` are those of the library in
+use. -/
+structure Rounding where
+  /-- relative error of `+ - * / sqrt` -/
+  u : ℝ
+  /-- absolute error of `*` and `/` with a subnormal result -/
+  η : ℝ
+  /-- relative error of `exp` -/
+  ue : ℝ
+  /-- absolute error of `exp` with a subnormal result -/
+  ηe : ℝ
+  /-- relative error of `log` -/
+  ul : ℝ
+  hu : 0 ≤ u
+  hu1 : u < 1
+  hη : 0 ≤ η
+  hue : 0 ≤ ue
+  hue1 : ue < 1
+  hηe : 0 ≤ ηe
+  hul : 0 ≤ ul
+
+namespace Rounding
+
+variable (F : Rounding)
+
+/-- `v` is a possible result of an addition or subtraction whose exact result is `x`. -/
+def add (x v : ℝ) : Prop := ∃ δ, |δ| ≤ F.u ∧ v = x * (1 + δ)
+
+/-- `v` is a possible result of a multiplication or division whose exact result is `x`; the
+rounding keeps the sign (`0 ≤ x * v`), as round-to-nearest does. -/
+def mul (x v : ℝ) : Prop := ∃ δ e, |δ| ≤ F.u ∧ |e| ≤ F.η ∧ v = x * (1 + δ) + e ∧ 0 ≤ x * v
+
+/-- `v` is a possible result of `sqrt` at `x`. -/
+def sqrt (x v : ℝ) : Prop := ∃ δ, |δ| ≤ F.u ∧ v = Real.sqrt x * (1 + δ)
+
+/-- `v` is a possible result of `exp` at `x`, never negative. -/
+def exp (x v : ℝ) : Prop :=
+  ∃ δ e, |δ| ≤ F.ue ∧ |e| ≤ F.ηe ∧ v = Real.exp x * (1 + δ) + e ∧ 0 ≤ v
+
+/-- `v` is a possible result of `log` at `x`. -/
+def log (x v : ℝ) : Prop := ∃ δ, |δ| ≤ F.ul ∧ v = Real.log x * (1 + δ)
+
+theorem add_bounds {x v : ℝ} (hx : 0 ≤ x) (h : F.add x v) :
+    (1 - F.u) * x ≤ v ∧ v ≤ (1 + F.u) * x
+theorem add_err {x v : ℝ} (h : F.add x v) : |v - x| ≤ F.u * |x|
+theorem mul_err {x v : ℝ} (h : F.mul x v) : |v - x| ≤ F.u * |x| + F.η
+theorem mul_sign {x v : ℝ} (h : F.mul x v) : 0 ≤ x * v
+theorem exp_bounds {x v : ℝ} (h : F.exp x v) :
+    Real.exp x * (1 - F.ue) - F.ηe ≤ v ∧ v ≤ Real.exp x * (1 + F.ue) + F.ηe ∧ 0 ≤ v
+theorem log_err {x v : ℝ} (h : F.log x v) : |v - Real.log x| ≤ F.ul * |Real.log x|
+end Rounding
+
+namespace Tree
+
+variable {E S T : Type*}
+
+/-- The depth of a merge tree: `0` for one block. -/
+def depth : Tree E → ℕ
+  | leaf _ => 0
+  | node l r => max l.depth r.depth + 1
+
+/-- Floating-point evaluation of a merge tree, as a relation: `FEval fblock fmerge t v` when `v`
+is a possible result, `fblock A w` when `w` is a possible float summary of the block `A`, and
+`fmerge a b w` when `w` is a possible float merge of `a` then `b`. -/
+inductive FEval (fblock : List E → T → Prop) (fmerge : T → T → T → Prop) : Tree E → T → Prop
+  | leaf {b : List E} {w : T} : fblock b w → FEval fblock fmerge (leaf b) w
+  | node {l r : Tree E} {a c w : T} :
+      FEval fblock fmerge l a → FEval fblock fmerge r c → fmerge a c w →
+        FEval fblock fmerge (node l r) w
+
+/-- The depth law, with a real closeness index. -/
+theorem depth_law {block : List E → S} {merge : S → S → S}
+    {fblock : List E → T → Prop} {fmerge : T → T → T → Prop}
+    (C : ℝ → T → S → Prop) (ε₀ c : ℝ) (hc : 0 ≤ c)
+    (hhom : ∀ A B, A ≠ [] → B ≠ [] → merge (block A) (block B) = block (A ++ B))
+    (hblock : ∀ A w, A ≠ [] → fblock A w → C ε₀ w (block A))
+    (hmerge : ∀ εa εb a b x y w, C εa x a → C εb y b → fmerge x y w →
+      C (max εa εb + c) w (merge a b)) :
+    ∀ (t : Tree E) (w : T), (∀ b ∈ t.leaves, b ≠ []) → FEval fblock fmerge t w →
+      C (ε₀ + c * t.depth) w (block t.flat)
+/-- The depth law, with the closeness index a count of roundings. -/
+theorem depth_law_nat {block : List E → S} {merge : S → S → S}
+    {fblock : List E → T → Prop} {fmerge : T → T → T → Prop}
+    (C : ℕ → T → S → Prop) (k₀ c : ℕ)
+    (hhom : ∀ A B, A ≠ [] → B ≠ [] → merge (block A) (block B) = block (A ++ B))
+    (hblock : ∀ A w, A ≠ [] → fblock A w → C k₀ w (block A))
+    (hmerge : ∀ ka kb a b x y w, C ka x a → C kb y b → fmerge x y w →
+      C (max ka kb + c) w (merge a b)) :
+    ∀ (t : Tree E) (w : T), (∀ b ∈ t.leaves, b ≠ []) → FEval fblock fmerge t w →
+      C (k₀ + c * t.depth) w (block t.flat)
+/-- Up to an equivalence: a merge that respects `R` and is right up to `R` on two nonempty
+blocks is right up to `R` on any merge tree. -/
+theorem eval_rel_block {block : List E → S} {merge : S → S → S} (R : S → S → Prop)
+    (htrans : ∀ a b c, R a b → R b c → R a c)
+    (hcongr : ∀ a a' b b', R a a' → R b b' → R (merge a b) (merge a' b'))
+    (hhom : ∀ A B, A ≠ [] → B ≠ [] → R (merge (block A) (block B)) (block (A ++ B)))
+    (hrefl : ∀ a, R a a) :
+    ∀ t : Tree E, (∀ b ∈ t.leaves, b ≠ []) → R (t.eval block merge) (block t.flat)
+  | leaf b, _ => hrefl (block b)
+  | node l r, ht => by
+    have hl : ∀ b ∈ l.leaves, b ≠ []
+/-- An output that respects `R` reads the same from any merge tree. -/
+theorem output_eq_of_rel {block : List E → S} {merge : S → S → S} {O : Type*} (R : S → S → Prop)
+    (out : S → O) (hout : ∀ a b, R a b → out a = out b)
+    (htrans : ∀ a b c, R a b → R b c → R a c)
+    (hcongr : ∀ a a' b b', R a a' → R b b' → R (merge a b) (merge a' b'))
+    (hhom : ∀ A B, A ≠ [] → B ≠ [] → R (merge (block A) (block B)) (block (A ++ B)))
+    (hrefl : ∀ a, R a a) (t : Tree E) (ht : ∀ b ∈ t.leaves, b ≠ []) :
+    out (t.eval block merge) = out (block t.flat)
+end Tree
+
+/-! ## A block's sum in floating point -/
+
+/-- `w` is a possible float sum over the block `A`: the elements of `A`, in order, are the leaves
+of a binary tree of depth at most `D`, each leaf is any `y` with `term x y` for its element `x`,
+and each node is one rounded addition. -/
+def fsum {E : Type*} (F : Rounding) (D : ℕ) (term : E → ℝ → Prop) (A : List E) (w : ℝ) : Prop :=
+  ∃ t : Tree E, t.flat = A ∧ (∀ b ∈ t.leaves, ∃ x, b = [x]) ∧ t.depth ≤ D ∧
+    Tree.FEval (fun b y => ∃ x, b = [x] ∧ term x y) (fun a c y => F.add (a + c) y) t w
+
+/-- A float sum of nonnegative terms, each between `lo x` and `hi x`, lies between
+`(1 - u)^D Σ lo` and `(1 + u)^D Σ hi`. -/
+theorem fsum_bounds {E : Type*} (F : Rounding) (D : ℕ) (term : E → ℝ → Prop) (lo hi : E → ℝ)
+    (hlo : ∀ x, 0 ≤ lo x) (hterm : ∀ x y, term x y → lo x ≤ y ∧ y ≤ hi x)
+    (A : List E) (w : ℝ) (h : fsum F D term A w) :
+    (1 - F.u) ^ D * (A.map lo).sum ≤ w ∧ w ≤ (1 + F.u) ^ D * (A.map hi).sum
+end Discovery
+
+end
+```
+
+The generated statements module (fixed; your text goes in a module that imports it):
+
+```lean
+import Discovery.Approx
+import Discovery.Blocked
+
+/-! T3 of the plan of 29 Nov 2026 (generated by `discovery/kfold.py`). -/
+
+namespace Discovery.FP.FoldV5
+
+open Discovery
+
+/-- The state of the loop: the reference `m` and the running sum `d`. -/
+@[ext] structure LoopState where
+  m : ℝ
+  d : ℝ
+
+/-- The first block `A`, in floating point: the reference is its maximum; every in-block sum
+along a tree of depth at most `D`. -/
+def ffirst (F : Discovery.Rounding) (D : ℕ) (A : List ℝ) (st : LoopState) : Prop :=
+  st.m = lmax A ∧
+    Discovery.fsum F D (fun x y => ∃ q1 q2, F.add (x - st.m) q1 ∧ F.exp q1 q2 ∧ y = q2) A st.d
+
+/-- One later block `A` from the state `s`, in floating point: when the block's maximum exceeds
+the reference by more than `tau` the sum is rescaled to it; otherwise the reference stays. Each
+element is read against the reference in use, `exp (x - r)`. -/
+def fstep (F : Discovery.Rounding) (D : ℕ) (tau : ℝ) (s : LoopState) (A : List ℝ)
+    (st : LoopState) : Prop :=
+  ∃ r d1 w,
+    ((tau < lmax A - s.m ∧ r = lmax A ∧
+        ∃ q1 q2, F.add (s.m - lmax A) q1 ∧ F.exp q1 q2 ∧ F.mul (s.d * q2) d1) ∨
+      (lmax A - s.m ≤ tau ∧ r = s.m ∧ d1 = s.d)) ∧
+    Discovery.fsum F D (fun x y => ∃ q1 q2, F.add (x - r) q1 ∧ F.exp q1 q2 ∧ y = q2) A w ∧
+    F.add (d1 + w) st.d ∧ st.m = r
+
+/-- The loop over the blocks, a left fold: `FFold F D tau Bs st` when `st` is one possible final
+state on the blocks `Bs`, in order. -/
+inductive FFold (F : Discovery.Rounding) (D : ℕ) (tau : ℝ) : List (List ℝ) → LoopState → Prop
+  | first {A : List ℝ} {st : LoopState} : ffirst F D A st → FFold F D tau [A] st
+  | step {Bs : List (List ℝ)} {A : List ℝ} {s st : LoopState} :
+      FFold F D tau Bs s → fstep F D tau s A st → FFold F D tau (Bs ++ [A]) st
+
+/-- The rounding is small: float32, bfloat16 and float16 satisfy this (version 5). -/
+def small (F : Discovery.Rounding) : Prop := F.u ≤ 1 / 16 ∧ F.ue ≤ 1 / 16 ∧ F.ul ≤ 1 / 16
+
+/-- The softmax-weighted distance to the maximum, `Σ p_i (max − x_i)`,
+`p = softmax x` (the fixed basis, `discovery/basis.py`). -/
+noncomputable def gapG (X : List ℝ) : ℝ :=
+  (X.map fun x => Real.exp x * (lmax X - x)).sum / (X.map Real.exp).sum
+
+/-! ## The statement, fixed before any proof text -/
+
+def fp_bound_statement : Prop :=
+  ∀ (F : Discovery.Rounding) (D : ℕ) (tau : ℝ) (Bs : List (List ℝ)) (X : List ℝ),
+    0 ≤ tau → F.u * tau ≤ 1 / 16 → Bs ≠ [] → (∀ b ∈ Bs, b ≠ []) → Bs.flatten = X →
+    small F → (X.length : ℝ) * Real.exp tau * (F.η + F.ηe) ≤ F.u →
+    ((Bs.length : ℝ) + D) * (F.u + F.ue + F.ul) ≤ 1 / 4 →
+    ∀ (st : LoopState), FFold F D tau Bs st →
+      |Real.log (st.d * Real.exp st.m) - Real.log ((X.map Real.exp).sum)| ≤ ((F.u * (gapG X)) + ((2 : ℝ) * F.u * tau) + ((X.length : ℝ) * (F.u ^ 2)) + (((9 : ℝ) * ((1 : ℝ) / 8)) * ((D : ℝ) + ((4 : ℝ) * ((Bs.length : ℝ) - 1)) + (3 : ℝ)) * F.u) + (((9 : ℝ) * ((1 : ℝ) / 8)) * (((Bs.length : ℝ) - 1) + (1 : ℝ)) * F.ue))
+
+end Discovery.FP.FoldV5
+
+```
+
+Write the proof of
+
+```lean
+theorem fp_bound : ∀ (F : Discovery.Rounding) (D : ℕ) (tau : ℝ) (Bs : List (List ℝ)) (X : List ℝ),
+    0 ≤ tau → F.u * tau ≤ 1 / 16 → Bs ≠ [] → (∀ b ∈ Bs, b ≠ []) → Bs.flatten = X →
+    small F → (X.length : ℝ) * Real.exp tau * (F.η + F.ηe) ≤ F.u →
+    ((Bs.length : ℝ) + D) * (F.u + F.ue + F.ul) ≤ 1 / 4 →
+    ∀ (st : LoopState), FFold F D tau Bs st →
+      |Real.log (st.d * Real.exp st.m) - Real.log ((X.map Real.exp).sum)| ≤ ((F.u * (gapG X)) + ((2 : ℝ) * F.u * tau) + ((X.length : ℝ) * (F.u ^ 2)) + (((9 : ℝ) * ((1 : ℝ) / 8)) * ((D : ℝ) + ((4 : ℝ) * ((Bs.length : ℝ) - 1)) + (3 : ℝ)) * F.u) + (((9 : ℝ) * ((1 : ℝ) / 8)) * (((Bs.length : ℝ) - 1) + (1 : ℝ)) * F.ue)) := by
+  ...
+```
+
+Rules: your text is read raw before Lean sees it. Helper lemmas are allowed only as `theorem` or
+`lemma` declarations (no `def`, `abbrev`, `instance`, attributes, `#` commands, `set_option`
+other than `set_option maxHeartbeats N in` before a declaration); no `sorry`, `admit`,
+`native_decide`. Only the axioms propext, Classical.choice and Quot.sound may be used.
+
+Reply with exactly two fenced blocks:
+
+```lean helpers
+-- helper lemmas, or a comment if none
+```
+
+```lean fp_bound
+-- the tactic proof of fp_bound (the text after `:= by`)
+```
+
+You work in the current directory, a sandbox. It holds:
+
+- `FPStatements.lean`: the generated statements module, already compiled (read it; do not edit
+  it; your file imports it);
+- `FPProofs.lean`: your file. It contains the theorem `fp_bound` with its statement fixed and
+  `sorry` in place of the proof. Write helper lemmas where the file says so, and the proof of
+  `fp_bound`.
+
+Check your file with the `lean` tool, giving it the file name `FPProofs.lean` (there is no shell;
+a check may take a minute or more). You may also create other files here, such as `Scratch.lean`
+(starting with `import FPStatements` or `import Mathlib`) with `#check` or `example` lines, and
+check them with the same tool; `exact?` and `apply?` work there. The tool refuses a file that
+names `#eval`, IO, `include_str` or elaborator code. Use only the files of this directory.
+
+You may use `sorry` while you work, but the final file must have none, and Lean must report no
+error. Helper lemmas are `theorem` or `lemma` declarations only (no `def`, `abbrev`, `instance`,
+attribute, `set_option` other than `set_option maxHeartbeats N in` before a declaration, no `#`
+command in FPProofs.lean); no `native_decide`, `admit` or `axiom`. Do not change the statement of
+`fp_bound`, the `fp_bound_holds` line or the file's first lines: they are restored before judging.
+If the statement is false, say why in your final message instead of proving it.
+
+Work until the `lean` tool reports no error and no `sorry` on `FPProofs.lean`, then reply with
+one line: DONE or FALSE.

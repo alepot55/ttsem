@@ -157,9 +157,7 @@ class IRTarget:
     on one row, with the block summaries cached: a batch of candidates for one element costs
     that block's summary and the merges."""
 
-    def __init__(
-        self, problem: str, prog: ir.Program, block: int, order: str, gatoms: tuple = ()
-    ):
+    def __init__(self, problem: str, prog: ir.Program, block: int, order: str, gatoms: tuple = ()):
         if len(prog.passes) != 1:
             raise ValueError("one pass only")
         self.problem, self.prog, self.block, self.order = problem, prog, block, order
@@ -916,13 +914,68 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sweeps", type=int, default=10)
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--extremes", action="store_true", help="build the exp table only")
+    ap.add_argument("--tau", action="store_true", help="the fold's error against τ")
     args = ap.parse_args(argv)
+    if args.tau:
+        rec = tau_sweep(args.workers)
+        for r in rec["rows"]:
+            print(
+                round(r["tau"], 3), round(r["error_u"], 2), round(r["lag"] or 0, 3), r["template"]
+            )
+        return 0
     if args.extremes:
         ext = exp_extremes()
         print({k: v.size for k, v in ext.items()})
         return 0
     table(args.table, plan(args.table, args.sweeps), args.workers)
     return 0
+
+
+# --------------------------------------------------------------------------- the fold against τ
+
+
+def tau_cell(args: tuple) -> dict:
+    """N3's fold at one τ: rows built with the reference lagging near τ (t_lag) and the other
+    templates, both signs; the worst error, its lag, and its ratio to B_FA4."""
+    tau, n, block, sweeps, seed = args
+    from discovery import fa4
+
+    b = bound.parse(fa4.B_FA4, "policy")
+    target = FoldTarget(block, tau)
+    best = None
+    for tmpl in TEMPLATES["fold"]:
+        for sign in (1, -1):
+            rng = np.random.default_rng(seed + int(10 * tau) + (3 if sign < 0 else 0))
+            row = tmpl(n, 30.0, block, rng, tau=tau)
+            got = construct(target, b, row, sign, sweeps=sweeps)
+            err = abs(got["signed_error"])
+            if best is None or err > best["error"]:
+                best = {"error": err, "template": tmpl.__name__, "sign": sign, **got}
+    env = best["env"]
+    return {
+        "tau": tau,
+        "n": n,
+        "block": block,
+        "template": best["template"],
+        "error_u": best["error"] / U,
+        "lag": best["extra"].get("lag"),
+        "rescales": best["extra"].get("rescales"),
+        "B_FA4_u": b.value(env) / U,
+        "G": env.get("G"),
+    }
+
+
+def tau_sweep(workers: int = 8, sweeps: int = 3) -> dict:
+    """The review of 29 Nov: "error flat in τ up to 16" was an artifact (the worst rows had lag
+    0); with the lag held near τ the error grows about linearly. Measured again here."""
+    taus = (0.0, 1.0, 2.0, 4.0, 8 * math.log(2.0), 8.0, 12.0, 16.0)
+    cells = [(tau, 4096, 128, sweeps, 0) for tau in taus]
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        rows = list(ex.map(tau_cell, cells))
+    rec = {"B": "B_FA4", "rows": rows}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "fold-tau.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    return rec
 
 
 if __name__ == "__main__":

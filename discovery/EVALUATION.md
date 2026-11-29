@@ -8,8 +8,11 @@ unchanged).
 
 ### In one paragraph
 
-**The gap theorem holds.** The conjecture was given from outside (`conjecture.md`): the online
-softmax's error is weighted by the softmax itself, u·G with G = Σ p_i (max − x_i) ≤ H(p) ≤ ln n,
+*Corrected on 29 Nov (T5 of the plan of 29 Nov; what changed is marked "29 Nov").*
+
+**The gap theorem holds.** The conjecture was given from outside (`conjecture.md`): the error of
+the log of the normalizer (log Σ exp x_i, the logits and their maximum exact; 29 Nov: not "the
+softmax's error") is weighted by the softmax itself, u·G with G = Σ p_i (max − x_i) ≤ H(p) ≤ ln n,
 plus depth terms, with no logit range and no factor of the depth in front of the data term.
 Instantiated as B_GAP = u·G + n·u² + (D + 2d + 1)·u + (17/16)(d + 1)·ue + 4n(d + 2)(η + ηe) (the
 "(1 + small)" of the conjecture became the additive n·u², which a factor cannot replace for every
@@ -24,13 +27,24 @@ where M3's bound went from 40 to 3,355; 5.4 under the long attack of F1; 3.6 to 
 to 16,384 after climbs from rows built to make G large. **What was already there:** TorchLean
 proves the p-weighted form, by hand, for the online softmax as a left fold of blocks
 (FlashAttention-2's schedule), and its guide gives a closed form with 2u·e^c·log N; Blanchard,
-Higham and Higham have the weighted form in an intermediate step only. What this adds: every
-merge tree, FlashAttention-4's lagging reference, the low formats, and proofs by a model. On
-FlashAttention-4's loop (under version 4's hypotheses, which float32 and bfloat16 meet and float16
-does not) the measured error does not grow with τ up to 16; its running sum is proved at most
-2·n·e^τ, after the prover refuted a first version that lacked u·τ ≤ 1/16; and its error bound
-u·G + 2u·τ + n·u² + (D + 4d + 3)·u + (17/16)(d + 1)·ue, d the number of blocks less one, is proved
-for every schedule with no hypothesis on u·τ: the threshold costs 2u·τ, additively, as the
+Higham and Higham have the weighted form in an intermediate step only. 29 Nov: further than that,
+Yang (Zenodo, on paper) has for FlashAttention-2 the telescoping (Lemma 2, in its proof), the term
+u|m_b| in the logits' level and, for the attention's output, a p-weighted term centred on the
+output (Theorem 1); TorchLean's module doc describes the telescoping and its `onlineAverage_error`
+holds for every IEEE format; the every-tree theorem is the corrected form of ELSA's Theorem 1
+(arXiv 2604.23798), which lacks u·G ≤ u·ln n; and Tekriwal et al. (arXiv 2611.31033) is a precedent
+for floating-point proofs written by a model (tree summation, from a human proof, after human
+feedback). What this adds, then: every merge tree, machine-checked; the analysis of FlashAttention-4's
+threshold; an exp with its own error; proofs written by a model unaided. Not "the low formats"
+(29 Nov). On a fold with conditional rescaling after FlashAttention-4's rule, the logits exact and
+an exp of libm grade (29 Nov: not FlashAttention-4's kernel, see the plan of 29 Nov), under
+version 4's hypotheses (float32 meets them; 29 Nov: bfloat16 meets `small F` only, its depth
+hypothesis on trees a few levels deep; float16 neither), the measured error did not grow with τ up
+to 16 (29 Nov: an artifact, the worst rows had lag 0; with the lag held near τ it grows with τ,
+inside 2u·τ); its running sum is proved at most 2·n·e^τ, after the prover refuted a first version
+that lacked u·τ ≤ 1/16; and its error bound u·G + 2u·τ + n·u² + (D + 4d + 3)·u + (17/16)(d + 1)·ue,
+d the number of blocks less one, is proved for every τ ≥ 0 and every blocking (29 Nov: not "every
+schedule") with no hypothesis on u·τ: the bound charges the threshold 2u·τ, additively, as the
 conjecture says. The gap theorem also holds, with constants 9/8, under weaker hypotheses
 (version 5) that float16 meets up to n = 8,192 and bfloat16 on rows of at most 2,048 logits; and
 the attention's bound takes the same form, with V·u·G beside S·u·G (proved for every merge tree;
@@ -40,10 +54,10 @@ tightness 49.4 at R = 1000 where version 4's is 1,348).
 
 | milestone | outcome | evidence |
 |---|---|---|
-| N0 literature | done: the p-weighted bound for the left fold is TorchLean's (Lean, by hand); every tree and a lagging reference are in no source read (the search asked about upper bounds, not a lower face) | `results/n0/literature.json` |
+| N0 literature | done: the p-weighted bound for the left fold is TorchLean's (Lean, by hand); every tree and a lagging reference are in no source read (the search asked about upper bounds, not a lower face). 29 Nov: the record cut Yang short; Yang has the telescoping (Lemma 2), the level term u·|m_b| and, for the attention's output, a p-weighted term centred on the output (Theorem 1), for FlashAttention-2, on paper; ELSA and Tekriwal et al. added | `results/n0/literature.json`, `results/t5/literature-check.json` |
 | N1 the theorem, the corollary | done: B_GAP proved for every blocking and merge tree; G ≤ ln n proved; the corollary u·ln n + … assembled from the two and judged | `results/n1/` |
 | N2 the lower face, tightness | done: an admissible evaluation with error ≥ u·G proved (the data term is reached; whether B_GAP's constant 1 can be lowered is open); float32 tightness by R (n = 4,096) and by n | `results/n2/`, `results/n1/gap-attack.json`, `results/n1/f1/` |
-| N3 FlashAttention-4's loop | measured: error flat in τ ≤ 16 (F4 not observed); the loop's statements generated (`FFold`, not yet an IR construct); sum ≤ 2·n·e^τ proved (version 2, after a refutation); the error bound u·G + 2u·τ + … proved for every schedule; both under version 4's `small F` and depth hypothesis (not float16) | `results/n3/` |
+| N3 a fold with conditional rescaling after FlashAttention-4's rule (29 Nov: not the kernel) | measured: error flat in τ ≤ 16 (F4 not observed; 29 Nov: an artifact of the adversary); the loop's statements generated (`FFold`, not yet an IR construct); sum ≤ 2·n·e^τ proved (version 2, after a refutation); the error bound u·G + 2u·τ + … proved for every schedule; both under version 4's `small F` and depth hypothesis (not float16) | `results/n3/` |
 | N4 the formats | done: version 5 (u, ue, ul ≤ 1/16 with no bound on η in `small F`, n(η + ηe) ≤ u kept, depth × rounding ≤ 1/4, constants 9/8) proved; with exp and log rounded to the format (ue = ul = 2u) its hypotheses hold for float16 up to n = 8,192 and d + D + 1 ≤ 102, for bfloat16 while d + D + 1 ≤ 12, so on rows of at most 2,048 logits; no bfloat16 or float16 run inside them exceeds it | `results/n4/` |
 | N5 split-KV | done: the overflow rule in closed form per format, n and right depth | `SPLITKV.md`, `results/n5/splitkv.json` |
 | N6 attention | done: the attention's bound in the gap form, 3(V·u·G + S·u·G + V·n·u² + S((d + 1)·ue + (2d + D + 2)·u)) + the version-4 underflow terms, proved for every merge tree; the data term is V·G as well as S·G, since Σ p_i·|v_i|·(max − s_i) ≤ V·G and no better in general | `results/n6/` |
@@ -68,8 +82,8 @@ method of `tightr.py` (`results/m6/tightness-by-R.json`, `results/n1/gap-attack.
 |---|---|---|
 | F1: an input above the gap bound | none: the long attack (tightness 5.4), rows of range R (8.4 to 15.4), climbs from rows that make G large (3.6 to 11.9) | `results/n1/f1/`, `results/n1/gap-attack.json`, `results/n2/gap-table.json` |
 | F2: tightness above 10 at every R from 4 to 1000 | no, at any n: at n = 4,096 it is 7.2 to 11.3 on rows that make G large, 8.4 at R = 30 on the range families | `results/n2/gap-table.json`, `results/n1/gap-attack.json` |
-| F3: the theorem already published for every tree and a lagging reference | no; for the left fold, yes (TorchLean) | `results/n0/literature.json` |
-| F4: in FlashAttention-4's loop the error grows more than linearly in τ | not observed: 10 to 12 u for τ from 0 to 16; 28.7 u with no rescale (a lag of 34) | `results/n3/fa4-tau.json` |
+| F3: the theorem already published for every tree and a lagging reference | no; for the left fold, yes (TorchLean; 29 Nov: and Yang's telescoping, on paper, for FlashAttention-2); ELSA states an every-scan bound without u·G | `results/n0/literature.json` |
+| F4: in FlashAttention-4's loop the error grows more than linearly in τ | not observed: 10 to 12 u for τ from 0 to 16; 28.7 u with no rescale (a lag of 34). 29 Nov: an artifact of that adversary, whose worst rows had lag 0; with the lag held near τ, see `results/t1/fold-tau.json` | `results/n3/fa4-tau.json` |
 
 ### Limits
 
@@ -86,6 +100,10 @@ method of `tightr.py` (`results/m6/tightness-by-R.json`, `results/n1/gap-attack.
 - FlashAttention-4's loop is modelled by a generated statement for this loop, not by a general
   construct of the IR, and its statements keep version 4's `small F` (not float16) and depth
   hypothesis.
+- 29 Nov: the theorems are about an exp of uniform relative error (ue), as numpy's float32 exp is
+  (3.57 u at most, `results/m2/libm.json`). The repository's Triton kernel computes exp as
+  `ex2.approx.f32` of x·log2(e), whose error grows with |x| (up to 2 ulp for |x| < 1, 15 for
+  |x| < 16, 64 at most; measured, `codegen_triton.py`): the theorems as stated do not cover it.
 
 ## The floating-point session (branch `discovery-fp`, 28 Nov 2026)
 
