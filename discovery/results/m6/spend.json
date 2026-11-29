@@ -1,5 +1,5 @@
 {
- "total_usd": 255.64,
+ "total_usd": 434.21,
  "by_milestone_usd": {
   "M3": 35.11,
   "M4": 15.41,
@@ -12,13 +12,13 @@
   "N6": 14.65,
   "T0": 0.0,
   "T2": 6.63,
-  "T3": 59.54,
-  "T4": 31.03
+  "T3": 97.71,
+  "T4": 171.42
  },
- "agentic_attempts": 120,
- "agentic_usd": 238.37,
+ "agentic_attempts": 142,
+ "agentic_usd": 416.94,
  "timed_out_attempts_without_cost": 6,
- "stopped_attempts_without_cost": 11,
+ "stopped_attempts_without_cost": 12,
  "oneshot_usd": 15.42,
  "proposers_usd": 0.72,
  "certified_search_usd": 1.14,
