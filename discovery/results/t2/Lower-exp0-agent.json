@@ -1,0 +1,47 @@
+{
+ "program": "Lower-exp0",
+ "B": "u*G + (D + d)*u",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\26ca3b8ee718d680",
+   "seconds": 195.3,
+   "cost_usd": 0.8997524,
+   "turns": 7,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t2\\transcripts\\Lower-exp0-0.jsonl.gz",
+   "transcript_sha256": "50d7f915252cc7cf4bef05a280e342dd34b04b2e8418d022ce31b02dbae2fdf9",
+   "audit": {
+    "calls": 6,
+    "by_tool": {
+     "Read": 1,
+     "Write": 1,
+     "mcp__lean__lean": 2,
+     "Edit": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "u*G + (D + d)*u",
+  "statements_sha256": "97b399d2348e4b9f93d73f91d92fd42599eb0be7b16fc98835528cbb1aea8cee",
+  "proof_sha256": "77293946ef3fe5844169d9c5ece1537ffb878012e983f40d780f4c98dff1fe1d"
+ },
+ "cost_usd": 0.8998
+}

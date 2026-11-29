@@ -1328,3 +1328,57 @@ used here is measured again first.
 - Spend: the sandbox tests cost under $0.02 (three trial runs before the recorded one, †); the
   ledger is unchanged at $158.45 (`results/m6/spend.json`). Tests: `test_fp.py` 42 passed; ruff
   clean.
+
+## 29 Nov 2026, 09:40 UTC: T2, the lower face complete; T3 begun (the kernel read and measured)
+
+- **The lower face, on every tree and with the depth terms** (`lowerface.py`, `results/t2/`; all
+  four proved by Fable 5.2 in the closed sandbox, 3 to 11 minutes each, $6.63 in all, transcripts
+  audited, no read outside): L1, every merge tree whose blocks have at most 2^D logits: an
+  admissible evaluation with error ≥ u·G (N2 had one block). L2, perfect trees with blocks of
+  exactly 2^D: error ≥ u·G + (D + 2d)·u + (d + 1)·ue − (D + 2d)·u² − (d + 1)·ue², so a = b = 1.
+  L3, the variant where exp(0) = 1 and a product by exactly 1 is exact (what a machine does): for
+  every row only u·G + (D + d)·u − (D + d)·u² (the side of a merge holding the larger maximum is
+  exact). L4, the variant on rows whose block maxima rise along the leaves: error ≥ u·G + (D + d)·u
+  + w·(ue + d·(u + ue)) − rest, w the share of the first block's terms below its maximum: as
+  w → 1 it is L2's face.
+- **The ratio in the model** (`results/t2/model-ratio.json`; B_GAP over the proved face, float32's
+  u and ue = 4u, perfect trees, D = 6–8, d = 0–6): 1.05–1.12 with L2; with L3's every-row face
+  1.39–4.06 (above 2 once d ≥ 2 at G = 0). The plan's falsifier (the ratio in the model above 2 on
+  balanced trees) does not fire: L2 and L4 reach B_GAP within 12% where the rows allow it. What L3
+  shows is that on some rows (one heavy key at its block's maximum) no admissible evaluation of the
+  variant comes near B_GAP: a bound that knows which keys sit at their reference could be smaller
+  there (a target for T4, not a theorem here).
+- **The kernel read** (`results/t3/fa4-source.json`: one reading per topic and one skeptic per
+  reading, at commit 6de69f35; the literature likewise in `results/t5/literature-check.json`):
+  the review's three differences hold. The carried sum enters lane 0 of `fadd_reduce` and meets
+  N/8 + 3 additions per block (19 at N = 128); the exponent is `fma(S, c, −fl(m·c))` and the
+  rescale's `fl(fl(m_old − m_new)·c)`, the threshold tested on the latter; the elements' exp2 is
+  the hardware's on most positions and a degree-3 polynomial on 12.5–25% of them (frequency 16,
+  10 or 8, `start_frg` 1), the rescale's always the hardware's. The warp vote gates only O's
+  multiplication. Blocks are visited from the last one down.
+- **The review's numbers, measured again** (`fa4kernel.py`, an emulator with exact float32 FMA
+  and polynomial; `results/t3/kernel-review.json`): the polynomial errs by at most 8.769·10⁻⁵ =
+  1,471 u (review 8.77·10⁻⁵); N3's bound with that ue charged per block is 50,175 u (review about
+  50,000). A row built against the kernel's order of summation reaches **607 u against N3's
+  bound of 292 u** (18 + 31·19 = 607 additions on the heavy key's path, each rounding up; review
+  493 u). A row built for the logits' level (the old mass moved by one rescale between two
+  references whose fl(m·c) residuals have opposite signs) gives 16, 93, 344, 668 u at levels 0,
+  50, 250, 400 against 297 u (review 80, 308, 618 u at 50, 250, 400). A heavy key 7.1 (log2)
+  above a stale reference on a polynomial position: 1,459 u with the threshold 8, 1.1 u with the
+  threshold 0 (review 1,211 u and 22 u).
+- **New (negative), not in the review**: the polynomial is inaccurate just below 0: p(1)/2 − 1 =
+  −8.5·10⁻⁵, and for |x| < 2^-25 the fraction rounds to 1. A heavy key whose exponent is the
+  residual of fl(m·c), negative, on a polynomial position errs by **1,321 u with the threshold
+  0** (rescaled, so "at its reference"). Exact weight 1 at the reference holds on the hardware's
+  positions or for a residual ≥ 0, not in general.
+
+### 09:35 UTC: what I expect T4's loop to find, written before it is built (not in any prompt)
+
+- softmax: G = Σ p_i (max − x_i), or H(p) or ln n in its place (the conjecture of 28 Nov).
+- attention, with one shared exp: Yang's centred form: W = Σ p_i |v_i − o| times the depth terms,
+  and Σ p_i (m − s_i)|v_i − o| in place of V·G, plus u|o| for the output's own rounding.
+- the kernel (`kfold.py`): D·(blocks)·u for the order of summation, 2u·max|logit| for the level,
+  ueE once and ueR per rescale, 2u·G and 3u·τ (the rescale's exponent rounds twice). The
+  lag-dependence of the elements' exp I do not have in a closed form.
+- Welford, every tree: the deviations' second moment S2 times the depth terms, and a term
+  |μ|·Σ|x_i − μ|/n (the mean's rounding feeding the merges' δ = μ_R − μ_L) in place of M².

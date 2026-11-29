@@ -1,0 +1,47 @@
+{
+ "program": "Lower-every-tree",
+ "B": "u*G",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\88836edd4d9108d6",
+   "seconds": 196.4,
+   "cost_usd": 0.7444948,
+   "turns": 10,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t2\\transcripts\\Lower-every-tree-0.jsonl.gz",
+   "transcript_sha256": "9a0947a95826e4db4492078b58a7975d660dfe77ff051c87046124ecb2011887",
+   "audit": {
+    "calls": 9,
+    "by_tool": {
+     "Read": 1,
+     "Write": 1,
+     "mcp__lean__lean": 3,
+     "Edit": 4
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "u*G",
+  "statements_sha256": "75e023c00a01d34b9908453e3e366ce5c6052db4d3bc8f7acf78433ce72efc3c",
+  "proof_sha256": "ddbbc5b10fd3121e6eda79294552e00276f448ee1fd892c74ff184f21b1800a2"
+ },
+ "cost_usd": 0.7445
+}

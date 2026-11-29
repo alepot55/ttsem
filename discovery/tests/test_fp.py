@@ -414,3 +414,49 @@ def test_the_constructive_adversary_evaluates_as_fsem_and_the_fold_as_fa4():
     f2 = construct.FoldTarget(128, 8 * math.log(2))
     f2.load({"x": y})
     assert batch[3] == f2.evaluate().signed[0]
+
+
+def test_the_kernel_fma_rounds_once():
+    from fractions import Fraction
+
+    from discovery import fa4kernel
+
+    rng = np.random.default_rng(1)
+    a = (10 * rng.standard_normal(300)).astype(np.float32)
+    b = rng.standard_normal(300).astype(np.float32)
+    c = (-(a.astype(np.float64) * b)).astype(np.float32)  # near cancellation: midpoints matter
+    got = fa4kernel.fma32(a, b, c)
+    for i in range(300):
+        q = Fraction(float(a[i])) * Fraction(float(b[i])) + Fraction(float(c[i]))
+        r = np.float32(float(q))
+        cands = [r, np.nextafter(r, np.float32(np.inf)), np.nextafter(r, np.float32(-np.inf))]
+        best = min(abs(Fraction(float(x)) - q) for x in cands)
+        assert abs(Fraction(float(got[i])) - q) == best
+
+
+def test_the_kernel_row_sum_follows_fadd_reduce_lanes():
+    from discovery import fa4kernel
+
+    rng = np.random.default_rng(2)
+    P = rng.random((3, 128)).astype(np.float32)
+    init = rng.random(3).astype(np.float32)
+    got = fa4kernel.fadd_reduce(P, init)
+    for k in range(3):
+        lanes = [np.float32(P[k, L]) for L in range(8)]
+        lanes[0] = np.float32(init[k] + lanes[0])
+        for m in range(1, 16):
+            for L in range(8):
+                lanes[L] = np.float32(lanes[L] + P[k, 8 * m + L])
+        a = np.float32(np.float32(lanes[0] + lanes[2]) + np.float32(lanes[4] + lanes[6]))
+        b = np.float32(np.float32(lanes[1] + lanes[3]) + np.float32(lanes[5] + lanes[7]))
+        assert got[k] == np.float32(a + b)
+    assert int(fa4kernel.emulated_positions(128, 16).sum()) == 16
+
+
+def test_the_kernel_polynomial_errs_by_about_1471u():
+    from discovery import fa4kernel
+
+    f = np.linspace(0.0, 0.999, 20001).astype(np.float32)
+    rel = np.abs(fa4kernel.ex2_emu(f).astype(np.float64) - np.exp2(f.astype(np.float64)))
+    rel /= np.exp2(f.astype(np.float64))
+    assert 1400 < rel.max() / fa4kernel.U < 1472
