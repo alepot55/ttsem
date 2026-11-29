@@ -1,0 +1,19 @@
+{
+ "statement": "results/o2/FO-softmax-upper-statements.lean",
+ "proof": "results/o2/FO-softmax-upper-proof.lean",
+ "written_by": "hand, in the session, no model (night of 29-30 Nov 2026)",
+ "judge": "fpbound.judge (the provers' judge: fresh statements compile, proof compile, kernel checker, axioms)",
+ "verdict": {
+  "ok": true,
+  "stage": "ok",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "seconds": 91.7
+ },
+ "judged_at_utc": "2026-11-29T22:13",
+ "lines": 1675,
+ "route": "from below: an invariant valid for every constant c with the absolute errors and crude bounds (inv_below), then c* and log(1 - 4/3 A) >= -8/5 A; from above: the weight W built with Tree.eval (inv_above), each element's remainder e^(A+b) - 1 - A - b split into its depth part (Real.exp_bound'), its gap part and their product, the row sums by y e^(-cy) <= 1/(2c) and y^2 e^(-cy) <= 1/c^2, and ((1+u)^2 (1+ue))^d <= 8/7"
+}
