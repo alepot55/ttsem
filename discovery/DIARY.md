@@ -1569,3 +1569,16 @@ used here is measured again first.
   the loop's Welford bound (its own attack waits for the round's last prover) are attacked on the
   loop's full grid, four workers each. The fold at τ = 8 ln 2 and the balanced attention by R
   (`construct.py --extra`) run too.
+
+## 29 Nov 2026, 12:40 UTC: T1's missing cells by R
+
+- **N3's fold at FlashAttention-4's τ = 8 ln 2** (`results/t1/fold-fa4tau.json`, n = 4,096,
+  blocks of 128, three sweeps, the tie template among the starts): tightness 12.77 at R = 4
+  (rising block maxima, 23.0 u against 294.3 u), 6.66 at R = 30, 6.52 at R = 100 and 1000 (one
+  heavy key, 43.9–44.8 u, G ≈ 0.005). At R = 4 the range is below τ: nothing rescales, so the
+  bound's rescale terms go unused.
+- **The attention on the balanced tree** (`results/t1/attention-balanced.json`, N6's bound, n =
+  4,096, blocks of 256, three sweeps): 7.12, 5.95, 6.27 and 5.68 at R = 4, 30, 100 and 1000 (G =
+  0.70 at R = 4, 0.66 after), against 9.88, 7.06, 7.10 and 6.79 on the left fold.
+- The main tables' run of 08:34 UTC still waits on its n = 16,384 cells (its results are written
+  in order); the cells above ran apart and are the ones reported.
