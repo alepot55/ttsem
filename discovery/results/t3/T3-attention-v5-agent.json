@@ -1,0 +1,73 @@
+{
+ "program": "T3-attention-v5",
+ "B": "5*(V*u*G + S*u*G + V*n*u^2 + S*((d+1)*ue + (2*d+D+2)*u)) + 10*n*eta + 6*(d+1)*n*etae*V + 6*S*n*(eta+(d+1)*etae)",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\c3b1e10adc1d71bc",
+   "seconds": 3747.6,
+   "cost_usd": 14.9896862,
+   "turns": 6,
+   "result": "API Error: Fable 5.2's safeguards flagged this message (https://www.anthropic.com/legal/aup). This sometimes happens with safe, normal conversations. Claude Code can't respond to this message with Fable 5.2.\n\nTry rephrasing the request in a new session or change your model.\n\nLearn more: https://support.claude.com/en/articles/15363606\n\nDetails: `[reasoning_extraction]`\n\nRequest ID: req_011ChXAw8D4vjJCkM6YmuCNq\n\nMessage ID: msg_011ChXAw8Yu3f4krq1mcaUXd",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-attention-v5-1.jsonl.gz",
+   "transcript_sha256": "3de48be7ce791b488f6030a61edb0883b6b89102aa6aa60680847bcebe89cabc",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\07012e190f4119a9",
+   "seconds": 5284.2,
+   "cost_usd": 23.178222800000007,
+   "turns": 75,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-attention-v5-0.jsonl.gz",
+   "transcript_sha256": "b05c5f8c399c1a89cadc22795b5b2dfbbcd01bb588bee79cdf1c02b811571bd1",
+   "audit": {
+    "calls": 72,
+    "by_tool": {
+     "Read": 5,
+     "Write": 7,
+     "mcp__lean__lean": 24,
+     "Edit": 36
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "5*(V*u*G + S*u*G + V*n*u^2 + S*((d+1)*ue + (2*d+D+2)*u)) + 10*n*eta + 6*(d+1)*n*etae*V + 6*S*n*(eta+(d+1)*etae)",
+  "statements_sha256": "07fd5f6e4ed501f5c7ce9c0e93406463362e138d8f43a5911774f8ab2a37e2c5",
+  "proof_sha256": "beb81be85a354c6b1db2b496020ce1255c23244612964deb06953fde74864151"
+ },
+ "cost_usd": 38.1679
+}

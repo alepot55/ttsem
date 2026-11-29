@@ -1582,3 +1582,13 @@ used here is measured again first.
   0.70 at R = 4, 0.66 after), against 9.88, 7.06, 7.10 and 6.79 on the left fold.
 - The main tables' run of 08:34 UTC still waits on its n = 16,384 cells (its results are written
   in order); the cells above ran apart and are the ones reported.
+
+## 29 Nov 2026, 12:45 UTC: T3, the attention under version 5's hypotheses proved
+
+- **attention-v5, version 3** (`results/t3/T3-attention-v5-*`): 5(V·u·G + S·u·G + V·n·u² +
+  S((d + 1)·ue + (2d + D + 2)·u)) + 10n·η + 6(d + 1)·n·ηe·V + 6S·n(η + (d + 1)·ηe) is proved
+  under version 5's hypotheses (u, ue, ul ≤ 1/16; depth × rounding ≤ 1/4), so for float16 and
+  bfloat16 inside them. Attempt 0 took 88 minutes, 75 turns and $23.18 (1,657 lines); attempt 1
+  stopped after 62 minutes and $14.99 on an API error that ended the session, its file still with
+  `sorry`. Version 1 (constant 3) was refuted by both provers, version 2 (constant 4) judged true
+  but not proved.
