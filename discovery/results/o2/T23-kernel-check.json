@@ -1,5 +1,5 @@
 {
- "what": "kernel-noE (proved) and kernel-variant (stated) against the sheet's first-order oracle; units of u = 2^-24",
+ "what": "kernel-noE (proved), kernel-tight and kernel-variant against the sheet's first-order oracle; units of u = 2^-24",
  "rows": [
   {
    "family": "sink",
@@ -15,12 +15,14 @@
    "bound_u": 829.1259771797581,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 684.6993898182957,
+   "tightm_bound_u": 623.7470083318883,
    "bound_over_oracle": 1.356998326220501,
    "holds_first_order": true
   },
@@ -38,12 +40,14 @@
    "bound_u": 847.8409510548768,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 701.5989782205191,
+   "tightm_bound_u": 640.6465967341117,
    "bound_over_oracle": 1.3876283980344133,
    "holds_first_order": true
   },
@@ -61,12 +65,14 @@
    "bound_u": 761.6259765625,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 623.7470083085317,
+   "tightm_bound_u": 623.7470083085317,
    "bound_over_oracle": 2.4572934184563637,
    "holds_first_order": true
   },
@@ -84,12 +90,14 @@
    "bound_u": 780.3409504376186,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 640.6465967107551,
+   "tightm_bound_u": 640.6465967107551,
    "bound_over_oracle": 2.517675001471,
    "holds_first_order": true
   },
@@ -107,12 +115,14 @@
    "bound_u": 1661.6259844736003,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1436.445428150654,
+   "tightm_bound_u": 1436.445428150654,
    "bound_over_oracle": 1.1776229456790381,
    "holds_first_order": true
   },
@@ -130,12 +140,14 @@
    "bound_u": 1680.340958348719,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1453.3450165528775,
+   "tightm_bound_u": 1453.3450165528775,
    "bound_over_oracle": 1.1908865699055848,
    "holds_first_order": true
   },
@@ -153,12 +165,14 @@
    "bound_u": 1414.4873308182223,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1276.2637867546161,
+   "tightm_bound_u": 1215.3113833464952,
    "bound_over_oracle": 61.19233935421289,
    "holds_first_order": true
   },
@@ -176,12 +190,14 @@
    "bound_u": 1433.202304693341,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1293.1633751568395,
+   "tightm_bound_u": 1232.2109717487187,
    "bound_over_oracle": 62.00197052405096,
    "holds_first_order": true
   },
@@ -199,12 +215,14 @@
    "bound_u": 1360.7045319941533,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1176.9043634778552,
+   "tightm_bound_u": 1115.9519600697342,
    "bound_over_oracle": 46.983150454852826,
    "holds_first_order": true
   },
@@ -222,12 +240,14 @@
    "bound_u": 202.50097717975822,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 117.84224696115291,
+   "tightm_bound_u": 56.889865474745505,
    "bound_over_oracle": 3.820773154089162,
    "holds_first_order": true
   },
@@ -245,12 +265,14 @@
    "bound_u": 221.2159510548767,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 134.74183536337634,
+   "tightm_bound_u": 73.78945387696893,
    "bound_over_oracle": 4.173885868691313,
    "holds_first_order": true
   },
@@ -268,12 +290,14 @@
    "bound_u": 135.0009765625,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 56.889865451388886,
+   "tightm_bound_u": 56.889865451388886,
    "bound_over_oracle": 4.231176542605289,
    "holds_first_order": true
   },
@@ -291,12 +315,14 @@
    "bound_u": 153.71595043761852,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 73.78945385361232,
+   "tightm_bound_u": 73.78945385361232,
    "bound_over_oracle": 4.817737917731432,
    "holds_first_order": true
   },
@@ -314,12 +340,14 @@
    "bound_u": 1035.0009844736003,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 869.5882852935111,
+   "tightm_bound_u": 869.5882852935111,
    "bound_over_oracle": 1.2133657397145203,
    "holds_first_order": true
   },
@@ -337,12 +365,14 @@
    "bound_u": 1053.715958348719,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 886.4878736957346,
+   "tightm_bound_u": 886.4878736957346,
    "bound_over_oracle": 1.2353059199272673,
    "holds_first_order": true
   },
@@ -360,12 +390,14 @@
    "bound_u": 787.8623308182223,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 709.4066438974731,
+   "tightm_bound_u": 648.4542404893524,
    "bound_over_oracle": 34.15749737916747,
    "holds_first_order": true
   },
@@ -383,12 +415,14 @@
    "bound_u": 806.5773046933408,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 726.3062322996966,
+   "tightm_bound_u": 665.3538288915759,
    "bound_over_oracle": 34.96887856352573,
    "holds_first_order": true
   },
@@ -406,12 +440,14 @@
    "bound_u": 734.0795319941531,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 610.0472206207123,
+   "tightm_bound_u": 549.0948172125915,
    "bound_over_oracle": 25.390408240859582,
    "holds_first_order": true
   },
@@ -429,12 +465,14 @@
    "bound_u": 2479.678966323071,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2175.145827986508,
+   "tightm_bound_u": 2114.1934465001,
    "bound_over_oracle": 1.1955110039358823,
    "holds_first_order": true
   },
@@ -452,12 +490,14 @@
    "bound_u": 2498.3939401981897,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2192.045416388731,
+   "tightm_bound_u": 2131.093034902324,
    "bound_over_oracle": 1.204533928882999,
    "holds_first_order": true
   },
@@ -475,12 +515,14 @@
    "bound_u": 2412.178965705813,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2114.1934464767437,
+   "tightm_bound_u": 2114.1934464767437,
    "bound_over_oracle": 4.889487420266856,
    "holds_first_order": true
   },
@@ -498,12 +540,14 @@
    "bound_u": 2430.8939395809316,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2131.093034878967,
+   "tightm_bound_u": 2131.093034878967,
    "bound_over_oracle": 4.927422677407381,
    "holds_first_order": true
   },
@@ -521,12 +565,14 @@
    "bound_u": 3312.178973616913,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2926.8918663188656,
+   "tightm_bound_u": 2926.8918663188656,
    "bound_over_oracle": 1.1523996667086003,
    "holds_first_order": true
   },
@@ -544,12 +590,14 @@
    "bound_u": 3330.893947492032,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2943.7914547210894,
+   "tightm_bound_u": 2943.7914547210894,
    "bound_over_oracle": 1.1589111293523582,
    "holds_first_order": true
   },
@@ -567,12 +615,14 @@
    "bound_u": 3065.0403199615353,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2766.710224922828,
+   "tightm_bound_u": 2705.7578215147073,
    "bound_over_oracle": 132.5971490088314,
    "holds_first_order": true
   },
@@ -590,12 +640,14 @@
    "bound_u": 3083.755293836654,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2783.6098133250516,
+   "tightm_bound_u": 2722.6574099169306,
    "bound_over_oracle": 133.40678017859253,
    "holds_first_order": true
   },
@@ -613,12 +665,14 @@
    "bound_u": 3011.257521137466,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2667.3508016460673,
+   "tightm_bound_u": 2606.3983982379464,
    "bound_over_oracle": 103.97434699202272,
    "holds_first_order": true
   },
@@ -636,12 +690,14 @@
    "bound_u": 1853.053966323071,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1608.288685129365,
+   "tightm_bound_u": 1547.3363036429573,
    "bound_over_oracle": 1.2222035613124491,
    "holds_first_order": true
   },
@@ -659,12 +715,14 @@
    "bound_u": 1871.7689401981895,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1625.1882735315883,
+   "tightm_bound_u": 1564.235892045181,
    "bound_over_oracle": 1.2345472426815494,
    "holds_first_order": true
   },
@@ -682,12 +740,14 @@
    "bound_u": 1785.553965705813,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1547.3363036196008,
+   "tightm_bound_u": 1547.3363036196008,
    "bound_over_oracle": 8.293290534371954,
    "holds_first_order": true
   },
@@ -705,12 +765,14 @@
    "bound_u": 1804.2689395809316,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1564.2358920218244,
+   "tightm_bound_u": 1564.2358920218244,
    "bound_over_oracle": 8.380215219187171,
    "holds_first_order": true
   },
@@ -728,12 +790,14 @@
    "bound_u": 2685.553973616913,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2360.034723461723,
+   "tightm_bound_u": 2360.034723461723,
    "bound_over_oracle": 1.159486407918509,
    "holds_first_order": true
   },
@@ -751,12 +815,14 @@
    "bound_u": 2704.268947492032,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2376.9343118639467,
+   "tightm_bound_u": 2376.9343118639467,
    "bound_over_oracle": 1.1675665872952525,
    "holds_first_order": true
   },
@@ -774,12 +840,14 @@
    "bound_u": 2438.4153199615353,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2199.853082065685,
+   "tightm_bound_u": 2138.900678657564,
    "bound_over_oracle": 105.71664824548225,
    "holds_first_order": true
   },
@@ -797,12 +865,14 @@
    "bound_u": 2457.130293836654,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2216.7526704679085,
+   "tightm_bound_u": 2155.800267059788,
    "bound_over_oracle": 106.52802942976324,
    "holds_first_order": true
   },
@@ -820,12 +890,14 @@
    "bound_u": 2384.632521137466,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2100.493658788924,
+   "tightm_bound_u": 2039.5412553808035,
    "bound_over_oracle": 82.47988204634004,
    "holds_first_order": true
   },
@@ -843,12 +915,14 @@
    "bound_u": 1585.1269537681303,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1302.3511600549518,
+   "tightm_bound_u": 1241.3987785685445,
    "bound_over_oracle": 1.3003502496647181,
    "holds_first_order": true
   },
@@ -866,12 +940,14 @@
    "bound_u": 1603.8419276432487,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1319.2507484571752,
+   "tightm_bound_u": 1258.2983669707676,
    "bound_over_oracle": 1.31570297639309,
    "holds_first_order": true
   },
@@ -889,12 +965,14 @@
    "bound_u": 1517.626953125,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1241.3987785218253,
+   "tightm_bound_u": 1241.3987785218253,
    "bound_over_oracle": 2.4719257953024183,
    "holds_first_order": true
   },
@@ -912,12 +990,14 @@
    "bound_u": 1536.3419270001186,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1258.2983669240489,
+   "tightm_bound_u": 1258.2983669240489,
    "bound_over_oracle": 2.502408929899532,
    "holds_first_order": true
   },
@@ -935,12 +1015,14 @@
    "bound_u": 2417.626961061973,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2054.09719838731,
+   "tightm_bound_u": 2054.09719838731,
    "bound_over_oracle": 1.1974378173393978,
    "holds_first_order": true
   },
@@ -958,12 +1040,14 @@
    "bound_u": 2436.3419349370906,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2070.9967867895334,
+   "tightm_bound_u": 2070.9967867895334,
    "bound_over_oracle": 1.2067072446867586,
    "holds_first_order": true
   },
@@ -981,12 +1065,14 @@
    "bound_u": 2774.6943426957514,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2504.528414254144,
+   "tightm_bound_u": 2443.5760546894503,
    "bound_over_oracle": 120.03645004316624,
    "holds_first_order": true
   },
@@ -1004,12 +1090,14 @@
    "bound_u": 2793.40931657087,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2521.4280026563674,
+   "tightm_bound_u": 2460.4756430916736,
    "bound_over_oracle": 120.84608121300431,
    "holds_first_order": true
   },
@@ -1027,12 +1115,14 @@
    "bound_u": 2594.744230394394,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 2232.3194945040646,
+   "tightm_bound_u": 2171.3671349393708,
    "bound_over_oracle": 110.3874761682832,
    "holds_first_order": true
   },
@@ -1050,12 +1140,14 @@
    "bound_u": 310.50195376813014,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 150.35116005495175,
+   "tightm_bound_u": 89.39877856854434,
    "bound_over_oracle": 3.652964162211291,
    "holds_first_order": true
   },
@@ -1073,12 +1165,14 @@
    "bound_u": 329.21692764324865,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 167.25074845717515,
+   "tightm_bound_u": 106.29836697076776,
    "bound_over_oracle": 3.8731403254620407,
    "holds_first_order": true
   },
@@ -1096,12 +1190,14 @@
    "bound_u": 243.001953125,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 89.39877852182539,
+   "tightm_bound_u": 89.39877852182539,
    "bound_over_oracle": 5.0707939354418,
    "holds_first_order": true
   },
@@ -1119,12 +1215,14 @@
    "bound_u": 261.7169270001185,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 106.29836692404882,
+   "tightm_bound_u": 106.29836692404882,
    "bound_over_oracle": 5.4613248542574455,
    "holds_first_order": true
   },
@@ -1142,12 +1240,14 @@
    "bound_u": 1143.0019610619725,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 902.0971983873102,
+   "tightm_bound_u": 902.0971983873102,
    "bound_over_oracle": 1.2915276294111955,
    "holds_first_order": true
   },
@@ -1165,12 +1265,14 @@
    "bound_u": 1161.716934937091,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 918.9967867895336,
+   "tightm_bound_u": 918.9967867895336,
    "bound_over_oracle": 1.3126744923798006,
    "holds_first_order": true
   },
@@ -1188,12 +1290,14 @@
    "bound_u": 1500.0693426957514,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1352.528414254144,
+   "tightm_bound_u": 1291.5760546894503,
    "bound_over_oracle": 65.03498471425397,
    "holds_first_order": true
   },
@@ -1211,12 +1315,14 @@
    "bound_u": 1518.78431657087,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1369.4280026563677,
+   "tightm_bound_u": 1308.4756430916739,
    "bound_over_oracle": 65.84636589861223,
    "holds_first_order": true
   },
@@ -1234,12 +1340,14 @@
    "bound_u": 1320.1192303943944,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 1080.319494504065,
+   "tightm_bound_u": 1019.3671349393711,
    "bound_over_oracle": 56.28083478642187,
    "holds_first_order": true
   },
@@ -1257,12 +1365,14 @@
    "bound_u": 3235.6799429114435,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2792.7975982231637,
+   "tightm_bound_u": 2731.8452167367564,
    "bound_over_oracle": 1.2063717678771586,
    "holds_first_order": true
   },
@@ -1280,12 +1390,14 @@
    "bound_u": 3254.394916786561,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2809.697186625387,
+   "tightm_bound_u": 2748.7448051389792,
    "bound_over_oracle": 1.2133493480203867,
    "holds_first_order": true
   },
@@ -1303,12 +1415,14 @@
    "bound_u": 3168.179942268313,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2731.8452166900374,
+   "tightm_bound_u": 2731.8452166900374,
    "bound_over_oracle": 3.9734367689907573,
    "holds_first_order": true
   },
@@ -1326,12 +1440,14 @@
    "bound_u": 3186.8949161434316,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2748.744805092261,
+   "tightm_bound_u": 2748.744805092261,
    "bound_over_oracle": 3.9969085309112167,
    "holds_first_order": true
   },
@@ -1349,12 +1465,14 @@
    "bound_u": 4068.1799502052854,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 3544.543636555522,
+   "tightm_bound_u": 3544.543636555522,
    "bound_over_oracle": 1.1682926780871477,
    "holds_first_order": true
   },
@@ -1372,12 +1490,14 @@
    "bound_u": 4086.8949240804036,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 3561.4432249577458,
+   "tightm_bound_u": 3561.4432249577458,
    "bound_over_oracle": 1.1736672109781496,
    "holds_first_order": true
   },
@@ -1395,12 +1515,14 @@
    "bound_u": 4425.247331839065,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 3994.974852422356,
+   "tightm_bound_u": 3934.022492857662,
    "bound_over_oracle": 191.4412596921928,
    "holds_first_order": true
   },
@@ -1418,12 +1540,14 @@
    "bound_u": 4443.9623057141835,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 4011.8744408245793,
+   "tightm_bound_u": 3950.9220812598855,
    "bound_over_oracle": 192.25089086195393,
    "holds_first_order": true
   },
@@ -1441,12 +1565,14 @@
    "bound_u": 4245.297219537707,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 3722.7659326722764,
+   "tightm_bound_u": 3661.8135731075827,
    "bound_over_oracle": 180.60648911587458,
    "holds_first_order": true
   },
@@ -1464,12 +1590,14 @@
    "bound_u": 1961.054942911443,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1640.7975982231637,
+   "tightm_bound_u": 1579.8452167367564,
    "bound_over_oracle": 1.2667018966383599,
    "holds_first_order": true
   },
@@ -1487,12 +1615,14 @@
    "bound_u": 1979.7699167865615,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1657.697186625387,
+   "tightm_bound_u": 1596.7448051389797,
    "bound_over_oracle": 1.2787904375478534,
    "holds_first_order": true
   },
@@ -1510,12 +1640,14 @@
    "bound_u": 1893.554942268313,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1579.8452166900374,
+   "tightm_bound_u": 1579.8452166900374,
    "bound_over_oracle": 8.18598630666753,
    "holds_first_order": true
   },
@@ -1533,12 +1665,14 @@
    "bound_u": 1912.2699161434316,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1596.7448050922608,
+   "tightm_bound_u": 1596.7448050922608,
    "bound_over_oracle": 8.266892604368003,
    "holds_first_order": true
   },
@@ -1556,12 +1690,14 @@
    "bound_u": 2793.554950205285,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2392.543636555522,
+   "tightm_bound_u": 2392.543636555522,
    "bound_over_oracle": 1.1896791826441881,
    "holds_first_order": true
   },
@@ -1579,12 +1715,14 @@
    "bound_u": 2812.269924080404,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2409.4432249577458,
+   "tightm_bound_u": 2409.4432249577458,
    "bound_over_oracle": 1.1976492477475515,
    "holds_first_order": true
   },
@@ -1602,12 +1740,14 @@
    "bound_u": 3150.6223318390644,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2842.974852422356,
+   "tightm_bound_u": 2782.022492857662,
    "bound_over_oracle": 136.59413557762812,
    "holds_first_order": true
   },
@@ -1625,12 +1765,14 @@
    "bound_u": 3169.337305714183,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2859.87444082458,
+   "tightm_bound_u": 2798.9220812598855,
    "bound_over_oracle": 137.40551676190913,
    "holds_first_order": true
   },
@@ -1648,12 +1790,14 @@
    "bound_u": 2970.6722195377074,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 2570.7659326722774,
+   "tightm_bound_u": 2509.8135731075827,
    "bound_over_oracle": 126.64909996562021,
    "holds_first_order": true
   },
@@ -1671,12 +1815,14 @@
    "bound_u": 3097.1289069448744,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2537.6547005282637,
+   "tightm_bound_u": 2476.7023190418563,
    "bound_over_oracle": 1.2719215233066263,
    "holds_first_order": true
   },
@@ -1694,12 +1840,14 @@
    "bound_u": 3115.8438808199926,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2554.5542889304866,
+   "tightm_bound_u": 2493.6019074440796,
    "bound_over_oracle": 1.279607344205623,
    "holds_first_order": true
   },
@@ -1717,12 +1865,14 @@
    "bound_u": 3029.62890625,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2476.7023189484125,
+   "tightm_bound_u": 2476.7023189484125,
    "bound_over_oracle": 2.4793491382843387,
    "holds_first_order": true
   },
@@ -1740,12 +1890,14 @@
    "bound_u": 3048.3438801251186,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2493.601907350636,
+   "tightm_bound_u": 2493.601907350636,
    "bound_over_oracle": 2.494664860369828,
    "holds_first_order": true
   },
@@ -1763,12 +1915,14 @@
    "bound_u": 3929.628914238717,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 3289.4007388606224,
+   "tightm_bound_u": 3289.4007388606224,
    "bound_over_oracle": 1.2147230009085546,
    "holds_first_order": true
   },
@@ -1786,12 +1940,14 @@
    "bound_u": 3948.3438881138354,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 3306.300327262846,
+   "tightm_bound_u": 3306.300327262846,
    "bound_over_oracle": 1.2205081551110637,
    "holds_first_order": true
   },
@@ -1809,12 +1965,14 @@
    "bound_u": 5495.108560663491,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 4961.057844626908,
+   "tightm_bound_u": 4900.105309688506,
    "bound_over_oracle": 237.7246798229356,
    "holds_first_order": true
   },
@@ -1832,12 +1990,14 @@
    "bound_u": 5513.823534538608,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 4977.957433029132,
+   "tightm_bound_u": 4917.00489809073,
    "bound_over_oracle": 238.5343109927736,
    "holds_first_order": true
   },
@@ -1855,12 +2015,14 @@
    "bound_u": 5035.256427660726,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 4316.2248779648,
+   "tightm_bound_u": 4255.272343026398,
    "bound_over_oracle": 173.8557710788415,
    "holds_first_order": true
   },
@@ -1878,12 +2040,14 @@
    "bound_u": 526.5039069448741,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 215.3689862425494,
+   "tightm_bound_u": 154.416604756142,
    "bound_over_oracle": 3.533583269507047,
    "holds_first_order": true
   },
@@ -1901,12 +2065,14 @@
    "bound_u": 545.2188808199926,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 232.2685746447728,
+   "tightm_bound_u": 171.31619315836542,
    "bound_over_oracle": 3.659187121068407,
    "holds_first_order": true
   },
@@ -1924,12 +2090,14 @@
    "bound_u": 459.00390625,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 154.4166046626984,
+   "tightm_bound_u": 154.4166046626984,
    "bound_over_oracle": 5.742596031668459,
    "holds_first_order": true
   },
@@ -1947,12 +2115,14 @@
    "bound_u": 477.7188801251185,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 171.31619306492183,
+   "tightm_bound_u": 171.31619306492183,
    "bound_over_oracle": 5.976738994821148,
    "holds_first_order": true
   },
@@ -1970,12 +2140,14 @@
    "bound_u": 1359.003914238717,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 967.1150245749083,
+   "tightm_bound_u": 967.1150245749083,
    "bound_over_oracle": 1.4320378338260549,
    "holds_first_order": true
   },
@@ -1993,12 +2165,14 @@
    "bound_u": 1377.7188881138356,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 984.0146129771318,
+   "tightm_bound_u": 984.0146129771318,
    "bound_over_oracle": 1.4517585648463545,
    "holds_first_order": true
   },
@@ -2016,12 +2190,14 @@
    "bound_u": 2924.4835606634906,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2638.772130341194,
+   "tightm_bound_u": 2577.8195954027924,
    "bound_over_oracle": 126.78996780445023,
    "holds_first_order": true
   },
@@ -2039,12 +2215,14 @@
    "bound_u": 2943.1985345386083,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2655.671718743417,
+   "tightm_bound_u": 2594.719183805016,
    "bound_over_oracle": 127.60134898880845,
    "holds_first_order": true
   },
@@ -2062,12 +2240,14 @@
    "bound_u": 2464.6314276607263,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 1993.9391636790858,
+   "tightm_bound_u": 1932.9866287406844,
    "bound_over_oracle": 85.2447708064233,
    "holds_first_order": true
   },
@@ -2085,12 +2265,14 @@
    "bound_u": 4747.6818960881865,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 4028.1011386964756,
+   "tightm_bound_u": 3967.148757210068,
    "bound_over_oracle": 1.217929504599063,
    "holds_first_order": true
   },
@@ -2108,12 +2290,14 @@
    "bound_u": 4766.396869963306,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 4045.000727098699,
+   "tightm_bound_u": 3984.0483456122915,
    "bound_over_oracle": 1.2227304831311525,
    "holds_first_order": true
   },
@@ -2131,12 +2315,14 @@
    "bound_u": 4680.181895393313,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 3967.1487571166244,
+   "tightm_bound_u": 3967.1487571166244,
    "bound_over_oracle": 3.3302843454426587,
    "holds_first_order": true
   },
@@ -2154,12 +2340,14 @@
    "bound_u": 4698.896869268431,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 3984.048345518848,
+   "tightm_bound_u": 3984.048345518848,
    "bound_over_oracle": 3.343601388650535,
    "holds_first_order": true
   },
@@ -2177,12 +2365,14 @@
    "bound_u": 5580.18190338203,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 4779.847177028835,
+   "tightm_bound_u": 4779.847177028835,
    "bound_over_oracle": 1.1877381831502631,
    "holds_first_order": true
   },
@@ -2200,12 +2390,14 @@
    "bound_u": 5598.896877257149,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 4796.746765431058,
+   "tightm_bound_u": 4796.746765431058,
    "bound_over_oracle": 1.1917216534838495,
    "holds_first_order": true
   },
@@ -2223,12 +2415,14 @@
    "bound_u": 7145.661549806803,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 6451.50428279512,
+   "tightm_bound_u": 6390.551747856719,
    "bound_over_oracle": 309.12948946077825,
    "holds_first_order": true
   },
@@ -2246,12 +2440,14 @@
    "bound_u": 7164.376523681922,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 6468.4038711973435,
+   "tightm_bound_u": 6407.451336258942,
    "bound_over_oracle": 309.9391206305394,
    "holds_first_order": true
   },
@@ -2269,12 +2465,14 @@
    "bound_u": 6685.809416804039,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 5806.671316133012,
+   "tightm_bound_u": 5745.7187811946105,
    "bound_over_oracle": 230.8455523677265,
    "holds_first_order": true
   },
@@ -2292,12 +2490,14 @@
    "bound_u": 2177.056896088187,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1705.8154244107614,
+   "tightm_bound_u": 1644.863042924354,
    "bound_over_oracle": 1.3503990376637112,
    "holds_first_order": true
   },
@@ -2315,12 +2515,14 @@
    "bound_u": 2195.7718699633056,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1722.7150128129847,
+   "tightm_bound_u": 1661.7626313265773,
    "bound_over_oracle": 1.3620076836096544,
    "holds_first_order": true
   },
@@ -2338,12 +2540,14 @@
    "bound_u": 2109.556895393313,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1644.8630428309104,
+   "tightm_bound_u": 1644.8630428309104,
    "bound_over_oracle": 8.011245376808876,
    "holds_first_order": true
   },
@@ -2361,12 +2565,14 @@
    "bound_u": 2128.2718692684316,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1661.7626312331338,
+   "tightm_bound_u": 1661.7626312331338,
    "bound_over_oracle": 8.082317291608401,
    "holds_first_order": true
   },
@@ -2384,12 +2590,14 @@
    "bound_u": 3009.5569033820298,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2457.5614627431205,
+   "tightm_bound_u": 2457.5614627431205,
    "bound_over_oracle": 1.247661484842243,
    "holds_first_order": true
   },
@@ -2407,12 +2615,14 @@
    "bound_u": 3028.2718772571484,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2474.461051145344,
+   "tightm_bound_u": 2474.461051145344,
    "bound_over_oracle": 1.2554200861391895,
    "holds_first_order": true
   },
@@ -2430,12 +2640,14 @@
    "bound_u": 4575.036549806803,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 4129.218568509406,
+   "tightm_bound_u": 4068.2660335710043,
    "bound_over_oracle": 198.3491186619431,
    "holds_first_order": true
   },
@@ -2453,12 +2665,14 @@
    "bound_u": 4593.751523681922,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 4146.118156911629,
+   "tightm_bound_u": 4085.165621973228,
    "bound_over_oracle": 199.1604998462241,
    "holds_first_order": true
   },
@@ -2476,12 +2690,14 @@
    "bound_u": 4115.184416804039,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 3484.3856018472975,
+   "tightm_bound_u": 3423.4330669088963,
    "bound_over_oracle": 142.3328244835895,
    "holds_first_order": true
   },
@@ -2499,12 +2715,14 @@
    "bound_u": 6121.132813298362,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 5008.261781474887,
+   "tightm_bound_u": 4947.3093999884795,
    "bound_over_oracle": 1.2576808758062747,
    "holds_first_order": true
   },
@@ -2522,12 +2740,14 @@
    "bound_u": 6139.84778717348,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 5025.161369877111,
+   "tightm_bound_u": 4964.208988390704,
    "bound_over_oracle": 1.2615261550138774,
    "holds_first_order": true
   },
@@ -2545,12 +2765,14 @@
    "bound_u": 6053.6328125,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 4947.3093998015875,
+   "tightm_bound_u": 4947.3093998015875,
    "bound_over_oracle": 2.4830880566677327,
    "holds_first_order": true
   },
@@ -2568,12 +2790,14 @@
    "bound_u": 6072.347786375118,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 4964.20898820381,
+   "tightm_bound_u": 4964.20898820381,
    "bound_over_oracle": 2.4907645923198785,
    "holds_first_order": true
   },
@@ -2591,12 +2815,14 @@
    "bound_u": 6953.6328205922055,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 5760.007819807247,
+   "tightm_bound_u": 5760.007819807247,
    "bound_over_oracle": 1.227039495505333,
    "holds_first_order": true
   },
@@ -2614,12 +2840,14 @@
    "bound_u": 6972.347794467325,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 5776.907408209471,
+   "tightm_bound_u": 5776.907408209471,
    "bound_over_oracle": 1.2303419436924328,
    "holds_first_order": true
   },
@@ -2637,12 +2865,14 @@
    "bound_u": 10935.936802386286,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 9874.116529998728,
+   "tightm_bound_u": 9813.163995060326,
    "bound_over_oracle": 473.1011309806116,
    "holds_first_order": true
   },
@@ -2660,12 +2890,14 @@
    "bound_u": 10954.651776261406,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 9891.016118400952,
+   "tightm_bound_u": 9830.06358346255,
    "bound_over_oracle": 473.91076215044967,
    "holds_first_order": true
   },
@@ -2683,12 +2915,14 @@
    "bound_u": 9857.506025553042,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 8420.80337702056,
+   "tightm_bound_u": 8359.85084208216,
    "bound_over_oracle": 139.96036371772902,
    "holds_first_order": true
   },
@@ -2706,12 +2940,14 @@
    "bound_u": 958.5078132983618,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 345.4046386177447,
+   "tightm_bound_u": 284.4522571313373,
    "bound_over_oracle": 3.460317019465577,
    "holds_first_order": true
   },
@@ -2729,12 +2965,14 @@
    "bound_u": 977.2227871734804,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 362.30422701996815,
+   "tightm_bound_u": 301.3518455335607,
    "bound_over_oracle": 3.527880102124318,
    "holds_first_order": true
   },
@@ -2752,12 +2990,14 @@
    "bound_u": 891.0078125,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 284.45225694444446,
+   "tightm_bound_u": 284.45225694444446,
    "bound_over_oracle": 6.190408988520097,
    "holds_first_order": true
   },
@@ -2775,12 +3015,14 @@
    "bound_u": 909.7227863751186,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 301.35184534666786,
+   "tightm_bound_u": 301.35184534666786,
    "bound_over_oracle": 6.3204340465175015,
    "holds_first_order": true
   },
@@ -2798,12 +3040,14 @@
    "bound_u": 1791.0078205922057,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1097.1506769501045,
+   "tightm_bound_u": 1097.1506769501045,
    "bound_over_oracle": 1.6629598973796542,
    "holds_first_order": true
   },
@@ -2821,12 +3065,14 @@
    "bound_u": 1809.7227944673243,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1114.050265352328,
+   "tightm_bound_u": 1114.050265352328,
    "bound_over_oracle": 1.6803368460880856,
    "holds_first_order": true
   },
@@ -2844,12 +3090,14 @@
    "bound_u": 5773.311802386286,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 5211.259387141585,
+   "tightm_bound_u": 5150.306852203184,
    "bound_over_oracle": 250.2999255648194,
    "holds_first_order": true
   },
@@ -2867,12 +3115,14 @@
    "bound_u": 5792.026776261406,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 5228.158975543809,
+   "tightm_bound_u": 5167.206440605408,
    "bound_over_oracle": 251.11130674917771,
    "holds_first_order": true
   },
@@ -2890,12 +3140,14 @@
    "bound_u": 4694.881025553042,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 3757.9462341634166,
+   "tightm_bound_u": 3696.993699225016,
    "bound_over_oracle": 66.70680460485265,
    "holds_first_order": true
   },
@@ -2913,12 +3165,14 @@
    "bound_u": 7771.685802441675,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 6498.7082196431,
+   "tightm_bound_u": 6437.755838156692,
    "bound_over_oracle": 1.227723787512057,
    "holds_first_order": true
   },
@@ -2936,12 +3190,14 @@
    "bound_u": 7790.400776316792,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 6515.607808045322,
+   "tightm_bound_u": 6454.655426558917,
    "bound_over_oracle": 1.2306802655778493,
    "holds_first_order": true
   },
@@ -2959,12 +3215,14 @@
    "bound_u": 7704.185801643313,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 6437.755837969799,
+   "tightm_bound_u": 6437.755837969799,
    "bound_over_oracle": 2.9390257004249327,
    "holds_first_order": true
   },
@@ -2982,12 +3240,14 @@
    "bound_u": 7722.90077551843,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 6454.655426372022,
+   "tightm_bound_u": 6454.655426372022,
    "bound_over_oracle": 2.9461651685813233,
    "holds_first_order": true
   },
@@ -3005,12 +3265,14 @@
    "bound_u": 8604.18580973552,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 7250.45425797546,
+   "tightm_bound_u": 7250.45425797546,
    "bound_over_oracle": 1.2067314017981758,
    "holds_first_order": true
   },
@@ -3028,12 +3290,14 @@
    "bound_u": 8622.900783610638,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 7267.353846377683,
+   "tightm_bound_u": 7267.353846377683,
    "bound_over_oracle": 1.2093561645774016,
    "holds_first_order": true
   },
@@ -3051,12 +3315,14 @@
    "bound_u": 12586.4897915296,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 11364.56296816694,
+   "tightm_bound_u": 11303.61043322854,
    "bound_over_oracle": 544.5059405960865,
    "holds_first_order": true
   },
@@ -3074,12 +3340,14 @@
    "bound_u": 12605.20476540472,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 11381.462556569164,
+   "tightm_bound_u": 11320.510021630762,
    "bound_over_oracle": 545.3155717658476,
    "holds_first_order": true
   },
@@ -3097,12 +3365,14 @@
    "bound_u": 11508.059014696357,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 9911.249815188772,
+   "tightm_bound_u": 9850.297280250372,
    "bound_over_oracle": 163.39549995267618,
    "holds_first_order": true
   },
@@ -3120,12 +3390,14 @@
    "bound_u": 2609.0608024416747,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1835.8510767859568,
+   "tightm_bound_u": 1774.8986952995492,
    "bound_over_oracle": 1.499323906268878,
    "holds_first_order": true
   },
@@ -3143,12 +3415,14 @@
    "bound_u": 2627.7757763167933,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1852.7506651881802,
+   "tightm_bound_u": 1791.7982837017726,
    "bound_over_oracle": 1.510078660512207,
    "holds_first_order": true
   },
@@ -3166,12 +3440,14 @@
    "bound_u": 2541.560801643313,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1774.8986951126565,
+   "tightm_bound_u": 1774.8986951126565,
    "bound_over_oracle": 7.764560093422908,
    "holds_first_order": true
   },
@@ -3189,12 +3465,14 @@
    "bound_u": 2560.2757755184316,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1791.7982835148798,
+   "tightm_bound_u": 1791.7982835148798,
    "bound_over_oracle": 7.8217350149145535,
    "holds_first_order": true
   },
@@ -3212,12 +3490,14 @@
    "bound_u": 3441.5608097355184,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2587.5971151183167,
+   "tightm_bound_u": 2587.5971151183167,
    "bound_over_oracle": 1.3548608070804595,
    "holds_first_order": true
   },
@@ -3235,12 +3515,14 @@
    "bound_u": 3460.275783610637,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2604.49670352054,
+   "tightm_bound_u": 2604.49670352054,
    "bound_over_oracle": 1.362228448104615,
    "holds_first_order": true
   },
@@ -3258,12 +3540,14 @@
    "bound_u": 7423.864791529601,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 6701.705825309798,
+   "tightm_bound_u": 6640.753290371396,
    "bound_over_oracle": 321.85907641054985,
    "holds_first_order": true
   },
@@ -3281,12 +3565,14 @@
    "bound_u": 7442.579765404719,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 6718.605413712021,
+   "tightm_bound_u": 6657.65287877362,
    "bound_over_oracle": 322.67045759483085,
    "holds_first_order": true
   },
@@ -3304,12 +3590,14 @@
    "bound_u": 6345.434014696354,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 5248.392672331628,
+   "tightm_bound_u": 5187.440137393227,
    "bound_over_oracle": 90.15854174670227,
    "holds_first_order": true
   },
@@ -3327,12 +3615,14 @@
    "bound_u": 12169.140626005337,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 9949.475943368134,
+   "tightm_bound_u": 9888.523561881728,
    "bound_over_oracle": 1.250553968045554,
    "holds_first_order": true
   },
@@ -3350,12 +3640,14 @@
    "bound_u": 12187.855599880457,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 9966.375531770358,
+   "tightm_bound_u": 9905.42315028395,
    "bound_over_oracle": 1.2524772003887965,
    "holds_first_order": true
   },
@@ -3373,12 +3665,14 @@
    "bound_u": 12101.640625,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 9888.523561507936,
+   "tightm_bound_u": 9888.523561507936,
    "bound_over_oracle": 2.4849643859152777,
    "holds_first_order": true
   },
@@ -3396,12 +3690,14 @@
    "bound_u": 12120.35559887512,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 9905.42314991016,
+   "tightm_bound_u": 9905.42314991016,
    "bound_over_oracle": 2.488807339528272,
    "holds_first_order": true
   },
@@ -3419,12 +3715,14 @@
    "bound_u": 13001.640633299183,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 10701.221981700497,
+   "tightm_bound_u": 10701.221981700497,
    "bound_over_oracle": 1.2346064629409002,
    "holds_first_order": true
   },
@@ -3442,12 +3740,14 @@
    "bound_u": 13020.355607174302,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 10718.12157010272,
+   "tightm_bound_u": 10718.12157010272,
    "bound_over_oracle": 1.2363835946392503,
    "holds_first_order": true
   },
@@ -3465,12 +3765,14 @@
    "bound_u": 21817.59328583188,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 19700.23390074237,
+   "tightm_bound_u": 19639.281015056553,
    "bound_over_oracle": 943.8540332959636,
    "holds_first_order": true
   },
@@ -3488,12 +3790,14 @@
    "bound_u": 21836.308259707,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 19717.13348914459,
+   "tightm_bound_u": 19656.180603458775,
    "bound_over_oracle": 944.6636644658017,
    "holds_first_order": true
   },
@@ -3511,12 +3815,14 @@
    "bound_u": 19453.300520554247,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 16583.94837019184,
+   "tightm_bound_u": 16522.995484506024,
    "bound_over_oracle": 301.5716447443153,
    "holds_first_order": true
   },
@@ -3534,12 +3840,14 @@
    "bound_u": 1822.5156260053375,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 605.4759433681354,
+   "tightm_bound_u": 544.5235618817279,
    "bound_over_oracle": 3.419353904034935,
    "holds_first_order": true
   },
@@ -3557,12 +3865,14 @@
    "bound_u": 1841.230599880456,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 622.3755317703587,
+   "tightm_bound_u": 561.4231502839514,
    "bound_over_oracle": 3.45446642546997,
    "holds_first_order": true
   },
@@ -3580,12 +3890,14 @@
    "bound_u": 1755.015625,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 544.5235615079365,
+   "tightm_bound_u": 544.5235615079365,
    "bound_over_oracle": 6.453792618023285,
    "holds_first_order": true
   },
@@ -3603,12 +3915,14 @@
    "bound_u": 1773.7305988751186,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 561.42314991016,
+   "tightm_bound_u": 561.42314991016,
    "bound_over_oracle": 6.522613976945226,
    "holds_first_order": true
   },
@@ -3626,12 +3940,14 @@
    "bound_u": 2655.0156332991837,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1357.2219817004973,
+   "tightm_bound_u": 1357.2219817004973,
    "bound_over_oracle": 1.9917596565494349,
    "holds_first_order": true
   },
@@ -3649,12 +3965,14 @@
    "bound_u": 2673.7306071743023,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1374.1215701027206,
+   "tightm_bound_u": 1374.1215701027206,
    "bound_over_oracle": 2.005799396832063,
    "holds_first_order": true
   },
@@ -3672,12 +3990,14 @@
    "bound_u": 11470.968285831881,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 10356.233900742369,
+   "tightm_bound_u": 10295.281015056553,
    "bound_over_oracle": 497.3198410855579,
    "holds_first_order": true
   },
@@ -3695,12 +4015,14 @@
    "bound_u": 11489.683259707,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 10373.133489144591,
+   "tightm_bound_u": 10312.180603458775,
    "bound_over_oracle": 498.13122226991624,
    "holds_first_order": true
   },
@@ -3718,12 +4040,14 @@
    "bound_u": 9106.675520554245,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 7239.94837019184,
+   "tightm_bound_u": 7178.995484506025,
    "bound_over_oracle": 141.283960770012,
    "holds_first_order": true
   },
@@ -3741,12 +4065,14 @@
    "bound_u": 13819.693615148652,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 11439.922381536348,
+   "tightm_bound_u": 11378.97000004994,
    "bound_over_oracle": 1.2345451439026185,
    "holds_first_order": true
   },
@@ -3764,12 +4090,14 @@
    "bound_u": 13838.40858902377,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 11456.821969938572,
+   "tightm_bound_u": 11395.869588452164,
    "bound_over_oracle": 1.2362169957366176,
    "holds_first_order": true
   },
@@ -3787,12 +4115,14 @@
    "bound_u": 13752.193614143314,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 11378.969999676148,
+   "tightm_bound_u": 11378.969999676148,
    "bound_over_oracle": 2.7214067158095365,
    "holds_first_order": true
   },
@@ -3810,12 +4140,14 @@
    "bound_u": 13770.908588018432,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 11395.869588078373,
+   "tightm_bound_u": 11395.869588078373,
    "bound_over_oracle": 2.72511020174196,
    "holds_first_order": true
   },
@@ -3833,12 +4165,14 @@
    "bound_u": 14652.193622442497,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 12191.668419868709,
+   "tightm_bound_u": 12191.668419868709,
    "bound_over_oracle": 1.2216108375415917,
    "holds_first_order": true
   },
@@ -3856,12 +4190,14 @@
    "bound_u": 14670.908596317615,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 12208.568008270933,
+   "tightm_bound_u": 12208.568008270933,
    "bound_over_oracle": 1.2231711783000658,
    "holds_first_order": true
   },
@@ -3879,12 +4215,14 @@
    "bound_u": 23468.146274975195,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 21190.68033891058,
+   "tightm_bound_u": 21129.727453224765,
    "bound_over_oracle": 1015.2588428667029,
    "holds_first_order": true
   },
@@ -3902,12 +4240,14 @@
    "bound_u": 23486.861248850313,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 21207.579927312803,
+   "tightm_bound_u": 21146.627041626987,
    "bound_over_oracle": 1016.0684740364641,
    "holds_first_order": true
   },
@@ -3925,12 +4265,14 @@
    "bound_u": 21103.85350969756,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 18074.39480836005,
+   "tightm_bound_u": 18013.441922674236,
    "bound_over_oracle": 327.1590754700648,
    "holds_first_order": true
   },
@@ -3948,12 +4290,14 @@
    "bound_u": 3473.0686151486507,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2095.9223815363475,
+   "tightm_bound_u": 2034.97000004994,
    "bound_over_oracle": 1.7398764333386314,
    "holds_first_order": true
   },
@@ -3971,12 +4315,14 @@
    "bound_u": 3491.783589023769,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2112.8219699385704,
+   "tightm_bound_u": 2051.8695884521635,
    "bound_over_oracle": 1.7492519296515576,
    "holds_first_order": true
   },
@@ -3994,12 +4340,14 @@
    "bound_u": 3405.568614143313,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2034.9699996761485,
+   "tightm_bound_u": 2034.9699996761485,
    "bound_over_oracle": 7.479336294507987,
    "holds_first_order": true
   },
@@ -4017,12 +4365,14 @@
    "bound_u": 3424.2835880184316,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2051.869588078372,
+   "tightm_bound_u": 2051.869588078372,
    "bound_over_oracle": 7.520438265783393,
    "holds_first_order": true
   },
@@ -4040,12 +4390,14 @@
    "bound_u": 4305.568622442496,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2847.668419868709,
+   "tightm_bound_u": 2847.668419868709,
    "bound_over_oracle": 1.5398158110558513,
    "holds_first_order": true
   },
@@ -4063,12 +4415,14 @@
    "bound_u": 4324.283596317615,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2864.5680082709328,
+   "tightm_bound_u": 2864.5680082709328,
    "bound_over_oracle": 1.5465089136872192,
    "holds_first_order": true
   },
@@ -4086,12 +4440,14 @@
    "bound_u": 13121.521274975195,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 11846.68033891058,
+   "tightm_bound_u": 11785.727453224765,
    "bound_over_oracle": 568.8789919077634,
    "holds_first_order": true
   },
@@ -4109,12 +4465,14 @@
    "bound_u": 13140.236248850313,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 11863.579927312805,
+   "tightm_bound_u": 11802.627041626987,
    "bound_over_oracle": 569.6903730920443,
    "holds_first_order": true
   },
@@ -4132,12 +4490,14 @@
    "bound_u": 10757.228509697557,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 8730.394808360052,
+   "tightm_bound_u": 8669.441922674236,
    "bound_over_oracle": 166.89118298725444,
    "holds_first_order": true
   },
@@ -4155,12 +4515,14 @@
    "bound_u": 24265.15625141929,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 19831.90426715463,
+   "tightm_bound_u": 19770.951885668223,
    "bound_over_oracle": 1.2469888688876127,
    "holds_first_order": true
   },
@@ -4178,12 +4540,14 @@
    "bound_u": 24283.871225294406,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 19848.803855556853,
+   "tightm_bound_u": 19787.85147407045,
    "bound_over_oracle": 1.2479506333148427,
    "holds_first_order": true
   },
@@ -4201,12 +4565,14 @@
    "bound_u": 24197.65625,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 19770.951884920632,
+   "tightm_bound_u": 19770.951884920632,
    "bound_over_oracle": 2.485904275411548,
    "holds_first_order": true
   },
@@ -4224,12 +4590,14 @@
    "bound_u": 24216.371223875118,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 19787.85147332286,
+   "tightm_bound_u": 19787.85147332286,
    "bound_over_oracle": 2.487826925815773,
    "holds_first_order": true
   },
@@ -4247,12 +4615,14 @@
    "bound_u": 25097.65625871314,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 20583.650305486997,
+   "tightm_bound_u": 20583.650305486997,
    "bound_over_oracle": 1.238839843888488,
    "holds_first_order": true
   },
@@ -4270,12 +4640,14 @@
    "bound_u": 25116.37123258826,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 20600.54989388922,
+   "tightm_bound_u": 20600.54989388922,
    "bound_over_oracle": 1.2397636295629284,
    "holds_first_order": true
   },
@@ -4293,12 +4665,14 @@
    "bound_u": 43580.90547587235,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 39352.467940734816,
+   "tightm_bound_u": 39291.51645803866,
    "bound_over_oracle": 1885.3598043192173,
    "holds_first_order": true
   },
@@ -4316,12 +4690,14 @@
    "bound_u": 43599.62044974747,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 39369.367529137045,
+   "tightm_bound_u": 39308.416046440885,
    "bound_over_oracle": 1886.1694354890553,
    "holds_first_order": true
   },
@@ -4339,12 +4715,14 @@
    "bound_u": 38544.775940890744,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 32805.61375747101,
+   "tightm_bound_u": 32744.662274774848,
    "bound_over_oracle": 504.81014847214635,
    "holds_first_order": true
   },
@@ -4362,12 +4740,14 @@
    "bound_u": 3550.5312514192888,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1125.6185528689166,
+   "tightm_bound_u": 1064.6661713825092,
    "bound_over_oracle": 3.397637580590108,
    "holds_first_order": true
   },
@@ -4385,12 +4765,14 @@
    "bound_u": 3569.246225294407,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1142.5181412711402,
+   "tightm_bound_u": 1081.5657597847328,
    "bound_over_oracle": 3.415546646601693,
    "holds_first_order": true
   },
@@ -4408,12 +4790,14 @@
    "bound_u": 3483.03125,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1064.6661706349205,
+   "tightm_bound_u": 1064.6661706349205,
    "bound_over_oracle": 6.597443244353107,
    "holds_first_order": true
   },
@@ -4431,12 +4815,14 @@
    "bound_u": 3501.7462238751186,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1081.565759037144,
+   "tightm_bound_u": 1081.565759037144,
    "bound_over_oracle": 6.6328925323721695,
    "holds_first_order": true
   },
@@ -4454,12 +4840,14 @@
    "bound_u": 4383.031258713138,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1877.3645912012823,
+   "tightm_bound_u": 1877.3645912012823,
    "bound_over_oracle": 2.3756266971690763,
    "holds_first_order": true
   },
@@ -4477,12 +4865,14 @@
    "bound_u": 4401.746232588258,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 1894.264179603506,
+   "tightm_bound_u": 1894.264179603506,
    "bound_over_oracle": 2.3857703144399256,
    "holds_first_order": true
   },
@@ -4500,12 +4890,14 @@
    "bound_u": 22866.28047587235,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 20646.182226449106,
+   "tightm_bound_u": 20585.230743752945,
    "bound_over_oracle": 991.3596384469422,
    "holds_first_order": true
   },
@@ -4523,12 +4915,14 @@
    "bound_u": 22884.99544974747,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 20663.081814851328,
+   "tightm_bound_u": 20602.130332155175,
    "bound_over_oracle": 992.1710196313004,
    "holds_first_order": true
   },
@@ -4546,12 +4940,14 @@
    "bound_u": 17830.150940890744,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": true
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 14099.328043185293,
+   "tightm_bound_u": 14038.376560489134,
    "bound_over_oracle": 233.66907398947924,
    "holds_first_order": true
   },
@@ -4569,12 +4965,14 @@
    "bound_u": 25915.709240562603,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 21322.350705322842,
+   "tightm_bound_u": 21261.398323836434,
    "bound_over_oracle": 1.2386728531527222,
    "holds_first_order": true
   },
@@ -4592,12 +4990,14 @@
    "bound_u": 25934.42421443772,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 21339.250293725065,
+   "tightm_bound_u": 21278.29791223866,
    "bound_over_oracle": 1.2395673580984055,
    "holds_first_order": true
   },
@@ -4615,12 +5015,14 @@
    "bound_u": 25848.209239143314,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 21261.398323088848,
+   "tightm_bound_u": 21261.398323088848,
    "bound_over_oracle": 2.606365116742545,
    "holds_first_order": true
   },
@@ -4638,12 +5040,14 @@
    "bound_u": 25866.924213018432,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 21278.29791149107,
+   "tightm_bound_u": 21278.29791149107,
    "bound_over_oracle": 2.608252212851121,
    "holds_first_order": true
   },
@@ -4661,12 +5065,14 @@
    "bound_u": 26748.209247856452,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 22074.09674365521,
+   "tightm_bound_u": 22074.09674365521,
    "bound_over_oracle": 1.2313789975754146,
    "holds_first_order": true
   },
@@ -4684,12 +5090,14 @@
    "bound_u": 26766.924221731573,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 22090.99633205743,
+   "tightm_bound_u": 22090.99633205743,
    "bound_over_oracle": 1.2322405590188912,
    "holds_first_order": true
   },
@@ -4707,12 +5115,14 @@
    "bound_u": 45231.45846501566,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 40842.91437890303,
+   "tightm_bound_u": 40781.962896206875,
    "bound_over_oracle": 1956.7646138004854,
    "holds_first_order": true
   },
@@ -4730,12 +5140,14 @@
    "bound_u": 45250.173438890786,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 40859.81396730526,
+   "tightm_bound_u": 40798.8624846091,
    "bound_over_oracle": 1957.5742449702468,
    "holds_first_order": true
   },
@@ -4753,12 +5165,14 @@
    "bound_u": 40195.328930034055,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 34296.06019563922,
+   "tightm_bound_u": 34235.10871294306,
    "bound_over_oracle": 526.4269792510977,
    "holds_first_order": true
   },
@@ -4776,12 +5190,14 @@
    "bound_u": 5201.084240562601,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2616.0649910371285,
+   "tightm_bound_u": 2555.112609550721,
    "bound_over_oracle": 2.0736667485448916,
    "holds_first_order": true
   },
@@ -4799,12 +5215,14 @@
    "bound_u": 5219.79921443772,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2632.9645794393523,
+   "tightm_bound_u": 2572.0121979529445,
    "bound_over_oracle": 2.081128388701007,
    "holds_first_order": true
   },
@@ -4822,12 +5240,14 @@
    "bound_u": 5133.584239143313,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2555.1126088031324,
+   "tightm_bound_u": 2555.1126088031324,
    "bound_over_oracle": 7.216868200623972,
    "holds_first_order": true
   },
@@ -4845,12 +5265,14 @@
    "bound_u": 5152.299213018431,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 2572.012197205356,
+   "tightm_bound_u": 2572.012197205356,
    "bound_over_oracle": 7.24317798605712,
    "holds_first_order": true
   },
@@ -4868,12 +5290,14 @@
    "bound_u": 6033.584247856451,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 3367.8110293694945,
+   "tightm_bound_u": 3367.8110293694945,
    "bound_over_oracle": 1.8238499753989081,
    "holds_first_order": true
   },
@@ -4891,12 +5315,14 @@
    "bound_u": 6052.2992217315705,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 3384.7106177717174,
+   "tightm_bound_u": 3384.7106177717174,
    "bound_over_oracle": 1.8295071939342844,
    "holds_first_order": true
   },
@@ -4914,12 +5340,14 @@
    "bound_u": 24516.833465015665,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 22136.628664617318,
+   "tightm_bound_u": 22075.677181921157,
    "bound_over_oracle": 1062.9187892220975,
    "holds_first_order": true
   },
@@ -4937,12 +5365,14 @@
    "bound_u": 24535.548438890783,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": true,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": true,
+   "tight_bound_u": 22153.528253019544,
+   "tightm_bound_u": 22092.576770323387,
    "bound_over_oracle": 1063.7301704063784,
    "holds_first_order": true
   },
@@ -4960,12 +5390,14 @@
    "bound_u": 19480.70393003406,
    "hypotheses": {
     "ueE<=1/128": true,
-    "depth (blocks(D+2)+2)(u+ueR)<=1/16": true,
+    "depth (blocks(D+2+variant)+2)(u+ueR)<=1/16": true,
     "u(tau2+lvl+1)<=1/16": true,
     "n e^(2tau2+1)(eta+etae)<=u": false,
     "T3 depth (blocks(D+2)+2)(u+ueE+ueR)<=1/16": false
    },
    "hypotheses_hold": false,
+   "tight_bound_u": 15589.774481353505,
+   "tightm_bound_u": 15528.822998657346,
    "bound_over_oracle": 255.30002875207387,
    "holds_first_order": true
   }
@@ -5068,6 +5500,398 @@
   "131072/freq16/tau8 ln 2": [
    20922.2,
    25934.4
+  ]
+ },
+ "tight_lane_sink_level0": {
+  "4096/freq0/tau0": [
+   611.0,
+   684.7
+  ],
+  "4096/freq0/tau8 ln 2": [
+   611.0,
+   701.6
+  ],
+  "4096/freq16/tau0": [
+   2074.2,
+   2175.1
+  ],
+  "4096/freq16/tau8 ln 2": [
+   2074.2,
+   2192.0
+  ],
+  "8192/freq0/tau0": [
+   1219.0,
+   1302.4
+  ],
+  "8192/freq0/tau8 ln 2": [
+   1219.0,
+   1319.3
+  ],
+  "8192/freq16/tau0": [
+   2682.2,
+   2792.8
+  ],
+  "8192/freq16/tau8 ln 2": [
+   2682.2,
+   2809.7
+  ],
+  "16384/freq0/tau0": [
+   2435.0,
+   2537.7
+  ],
+  "16384/freq0/tau8 ln 2": [
+   2435.0,
+   2554.6
+  ],
+  "16384/freq16/tau0": [
+   3898.2,
+   4028.1
+  ],
+  "16384/freq16/tau8 ln 2": [
+   3898.2,
+   4045.0
+  ],
+  "32768/freq0/tau0": [
+   4867.0,
+   5008.3
+  ],
+  "32768/freq0/tau8 ln 2": [
+   4867.0,
+   5025.2
+  ],
+  "32768/freq16/tau0": [
+   6330.2,
+   6498.7
+  ],
+  "32768/freq16/tau8 ln 2": [
+   6330.2,
+   6515.6
+  ],
+  "65536/freq0/tau0": [
+   9731.0,
+   9949.5
+  ],
+  "65536/freq0/tau8 ln 2": [
+   9731.0,
+   9966.4
+  ],
+  "65536/freq16/tau0": [
+   11194.2,
+   11439.9
+  ],
+  "65536/freq16/tau8 ln 2": [
+   11194.2,
+   11456.8
+  ],
+  "131072/freq0/tau0": [
+   19459.0,
+   19831.9
+  ],
+  "131072/freq0/tau8 ln 2": [
+   19459.0,
+   19848.8
+  ],
+  "131072/freq16/tau0": [
+   20922.2,
+   21322.4
+  ],
+  "131072/freq16/tau8 ln 2": [
+   20922.2,
+   21339.3
+  ]
+ },
+ "tight_at_least_oracle_everywhere": true,
+ "tightm_at_least_oracle_everywhere": true,
+ "tightm_sink_level0": {
+  "lane/4096/freq0/tau0": [
+   611.0,
+   623.7
+  ],
+  "lane/4096/freq0/tau8 ln 2": [
+   611.0,
+   640.6
+  ],
+  "outside/4096/freq0/tau0": [
+   53.0,
+   56.9
+  ],
+  "outside/4096/freq0/tau8 ln 2": [
+   53.0,
+   73.8
+  ],
+  "lane/4096/freq16/tau0": [
+   2074.2,
+   2114.2
+  ],
+  "lane/4096/freq16/tau8 ln 2": [
+   2074.2,
+   2131.1
+  ],
+  "outside/4096/freq16/tau0": [
+   1516.2,
+   1547.3
+  ],
+  "outside/4096/freq16/tau8 ln 2": [
+   1516.2,
+   1564.2
+  ],
+  "lane/8192/freq0/tau0": [
+   1219.0,
+   1241.4
+  ],
+  "lane/8192/freq0/tau8 ln 2": [
+   1219.0,
+   1258.3
+  ],
+  "outside/8192/freq0/tau0": [
+   85.0,
+   89.4
+  ],
+  "outside/8192/freq0/tau8 ln 2": [
+   85.0,
+   106.3
+  ],
+  "lane/8192/freq16/tau0": [
+   2682.2,
+   2731.8
+  ],
+  "lane/8192/freq16/tau8 ln 2": [
+   2682.2,
+   2748.7
+  ],
+  "outside/8192/freq16/tau0": [
+   1548.2,
+   1579.8
+  ],
+  "outside/8192/freq16/tau8 ln 2": [
+   1548.2,
+   1596.7
+  ],
+  "lane/16384/freq0/tau0": [
+   2435.0,
+   2476.7
+  ],
+  "lane/16384/freq0/tau8 ln 2": [
+   2435.0,
+   2493.6
+  ],
+  "outside/16384/freq0/tau0": [
+   149.0,
+   154.4
+  ],
+  "outside/16384/freq0/tau8 ln 2": [
+   149.0,
+   171.3
+  ],
+  "lane/16384/freq16/tau0": [
+   3898.2,
+   3967.1
+  ],
+  "lane/16384/freq16/tau8 ln 2": [
+   3898.2,
+   3984.0
+  ],
+  "outside/16384/freq16/tau0": [
+   1612.2,
+   1644.9
+  ],
+  "outside/16384/freq16/tau8 ln 2": [
+   1612.2,
+   1661.8
+  ],
+  "lane/32768/freq0/tau0": [
+   4867.0,
+   4947.3
+  ],
+  "lane/32768/freq0/tau8 ln 2": [
+   4867.0,
+   4964.2
+  ],
+  "outside/32768/freq0/tau0": [
+   277.0,
+   284.5
+  ],
+  "outside/32768/freq0/tau8 ln 2": [
+   277.0,
+   301.4
+  ],
+  "lane/32768/freq16/tau0": [
+   6330.2,
+   6437.8
+  ],
+  "lane/32768/freq16/tau8 ln 2": [
+   6330.2,
+   6454.7
+  ],
+  "outside/32768/freq16/tau0": [
+   1740.2,
+   1774.9
+  ],
+  "outside/32768/freq16/tau8 ln 2": [
+   1740.2,
+   1791.8
+  ],
+  "lane/65536/freq0/tau0": [
+   9731.0,
+   9888.5
+  ],
+  "lane/65536/freq0/tau8 ln 2": [
+   9731.0,
+   9905.4
+  ],
+  "outside/65536/freq0/tau0": [
+   533.0,
+   544.5
+  ],
+  "outside/65536/freq0/tau8 ln 2": [
+   533.0,
+   561.4
+  ],
+  "lane/65536/freq16/tau0": [
+   11194.2,
+   11379.0
+  ],
+  "lane/65536/freq16/tau8 ln 2": [
+   11194.2,
+   11395.9
+  ],
+  "outside/65536/freq16/tau0": [
+   1996.2,
+   2035.0
+  ],
+  "outside/65536/freq16/tau8 ln 2": [
+   1996.2,
+   2051.9
+  ],
+  "lane/131072/freq0/tau0": [
+   19459.0,
+   19771.0
+  ],
+  "lane/131072/freq0/tau8 ln 2": [
+   19459.0,
+   19787.9
+  ],
+  "outside/131072/freq0/tau0": [
+   1045.0,
+   1064.7
+  ],
+  "outside/131072/freq0/tau8 ln 2": [
+   1045.0,
+   1081.6
+  ],
+  "lane/131072/freq16/tau0": [
+   20922.2,
+   21261.4
+  ],
+  "lane/131072/freq16/tau8 ln 2": [
+   20922.2,
+   21278.3
+  ],
+  "outside/131072/freq16/tau0": [
+   2508.2,
+   2555.1
+  ],
+  "outside/131072/freq16/tau8 ln 2": [
+   2508.2,
+   2572.0
+  ]
+ },
+ "variant_tight_sink_level0": {
+  "4096/freq0/tau0": [
+   53.0,
+   117.8
+  ],
+  "4096/freq0/tau8 ln 2": [
+   53.0,
+   134.7
+  ],
+  "4096/freq16/tau0": [
+   1516.2,
+   1608.3
+  ],
+  "4096/freq16/tau8 ln 2": [
+   1516.2,
+   1625.2
+  ],
+  "8192/freq0/tau0": [
+   85.0,
+   150.4
+  ],
+  "8192/freq0/tau8 ln 2": [
+   85.0,
+   167.3
+  ],
+  "8192/freq16/tau0": [
+   1548.2,
+   1640.8
+  ],
+  "8192/freq16/tau8 ln 2": [
+   1548.2,
+   1657.7
+  ],
+  "16384/freq0/tau0": [
+   149.0,
+   215.4
+  ],
+  "16384/freq0/tau8 ln 2": [
+   149.0,
+   232.3
+  ],
+  "16384/freq16/tau0": [
+   1612.2,
+   1705.8
+  ],
+  "16384/freq16/tau8 ln 2": [
+   1612.2,
+   1722.7
+  ],
+  "32768/freq0/tau0": [
+   277.0,
+   345.4
+  ],
+  "32768/freq0/tau8 ln 2": [
+   277.0,
+   362.3
+  ],
+  "32768/freq16/tau0": [
+   1740.2,
+   1835.9
+  ],
+  "32768/freq16/tau8 ln 2": [
+   1740.2,
+   1852.8
+  ],
+  "65536/freq0/tau0": [
+   533.0,
+   605.5
+  ],
+  "65536/freq0/tau8 ln 2": [
+   533.0,
+   622.4
+  ],
+  "65536/freq16/tau0": [
+   1996.2,
+   2095.9
+  ],
+  "65536/freq16/tau8 ln 2": [
+   1996.2,
+   2112.8
+  ],
+  "131072/freq0/tau0": [
+   1045.0,
+   1125.6
+  ],
+  "131072/freq0/tau8 ln 2": [
+   1045.0,
+   1142.5
+  ],
+  "131072/freq16/tau0": [
+   2508.2,
+   2616.1
+  ],
+  "131072/freq16/tau8 ln 2": [
+   2508.2,
+   2633.0
   ]
  },
  "variant_sink_level0": {

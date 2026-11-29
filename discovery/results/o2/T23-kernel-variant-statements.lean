@@ -94,7 +94,7 @@ def fp_bound_statement : Prop :=
     Bs ≠ [] → (∀ b ∈ Bs, b ≠ []) → Bs.flatten = X → small F →
     F.u * (tau2 + lvl c X + 1) ≤ 1 / 16 →
     (X.length : ℝ) * Real.exp (2 * tau2 + 1) * (F.η + F.ηe) ≤ F.u →
-    ((Bs.length : ℝ) * (D + 2) + 2) * (F.u + ueR) ≤ 1 / 16 →
+    ((Bs.length : ℝ) * (D + 3) + 2) * (F.u + ueR) ≤ 1 / 16 →
     ∀ (st : KState), KFoldV F ueE ueR c tau2 D Bs st →
       |st.p * Real.log 2 + Real.log st.l - Real.log (((nat c X).map Real.exp).sum)| ≤
         (9 / 8) * (2 * F.u * gapG (nat c X) + 3 * F.u * (tau2 * Real.log 2) + 2 * F.u * lvl c X +

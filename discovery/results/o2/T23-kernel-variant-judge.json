@@ -1,0 +1,18 @@
+{
+ "statement": "results/o2/T23-kernel-variant-statements.lean (kfold.statement('kernel-variant'))",
+ "proof": "results/o2/T23-kernel-variant-proof.lean",
+ "written_by": "hand, in the session, no model (night of 29-30 Nov 2026): the kernel-noE proof with a new block lemma (block_combine_v: the block's terms along a tree of depth at most D, then one rounded addition of the carried sum), kstepV_inv (the carried sum's exponent must already cover c1 + D*v; each block adds v), kfold_inv_v (exponent c1 + D*v + (blocks - 1)*v + k*q + n*w) and the final arithmetic",
+ "why": "the depth hypothesis has D + 3 in place of D + 2: with the exponent D*v + blocks*v the budget c1 + D*v + Bv + Bq + Nw <= 1/4 needs one u more per block when D <= 1 (the first attempt failed only there, 23:16 UTC); every sheet row that met the old hypothesis meets the new one",
+ "judge": "fpbound.judge (fresh statements compile, proof compile, kernel checker, axioms)",
+ "verdict": {
+  "ok": true,
+  "stage": "ok",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "seconds": 439.3
+ },
+ "lines": 1754
+}

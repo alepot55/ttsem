@@ -23,6 +23,18 @@ public kernel (see `fa4kernel.py`). This module states, for provers:
   Version 1 had no term for the products' absolute error η: two provers refuted it (u = 0,
   η = 2^-100 makes its right side 0; diary, 29 Nov); version 2 adds 4η.
 
+Written and proved by hand on the night of 29-30 Nov (``NOTTE.md``; proofs in ``results/o2/``):
+
+* ``kernel-noE`` (T2.3a): ``kernel`` with ueE out of the depth hypothesis, ueE ≤ 1/128.
+* ``kernel-variant`` (T2.3b): the carried sum added once after the block's reduction
+  (``KFoldV``), (D + k + 3·blocks + 1)·u in place of (D·blocks + k + 2·blocks + 1)·u, the depth
+  hypothesis with D + 3.
+* ``kernel-tight``, ``kernel-variant-tight``: the same, with 64/63 in place of 9/8 and the
+  rescales' 3·k in place of 2·blocks.
+* ``kernel-tightm``, ``kernel-variant-tightm``: and the level through the running maxima only,
+  ``lvlm`` (the larger of |m·c·ln 2| for the first block's maximum and the row's) in place of
+  ``lvl`` (the largest |logit|), in the bound; the hypotheses keep ``lvl``.
+
     python -m discovery.kfold --kind nd-k --attempts 3
     python -m discovery.kfold --check           # compile every statement module
 """
@@ -223,12 +235,53 @@ inductive KFoldV (F : Discovery.Rounding) (ueE ueR c tau2 : ℝ) (D : ℕ) :
       KFoldV F ueE ueR c tau2 D Bs s → kstepV F ueE ueR c tau2 D s A st →
         KFoldV F ueE ueR c tau2 D (Bs ++ [A]) st
 """
-KERNEL_V = KERNEL_NOE.replace(
-    "KFold F ueE ueR c tau2 D Bs st", "KFoldV F ueE ueR c tau2 D Bs st"
+KERNEL_V = (
+    KERNEL_NOE.replace("KFold F ueE ueR c tau2 D Bs st", "KFoldV F ueE ueR c tau2 D Bs st")
+    .replace(
+        # one more u per block in the depth hypothesis: the variant's exponent D·v + B·v costs a v per
+        # block that B·D·v did not (the hand proof's budget, night of 29-30 Nov, 23:20 UTC)
+        "((Bs.length : ℝ) * (D + 2) + 2) * (F.u + ueR) ≤ 1 / 16",
+        "((Bs.length : ℝ) * (D + 3) + 2) * (F.u + ueR) ≤ 1 / 16",
+    )
+    .replace(
+        "((D : ℝ) * (Bs.length : ℝ) + (st.k : ℝ) + 2 * (Bs.length : ℝ) + 1) * F.u",
+        "((D : ℝ) + (st.k : ℝ) + 3 * (Bs.length : ℝ) + 1) * F.u",
+    )
+)
+
+# Step 7 of the night of 29-30 Nov: the kernel-noE theorem tightened on the sink row. In its proof
+# the factor 9/8 absorbs only relative second-order terms (256/255, 2 + u, (1 + u/3)(1 + 3u)),
+# which 64/63 absorbs too while u ≤ 1/256; and the 2·blocks·u absorbed only the rescales' q
+# (v + 3u/2 + η·ln 2 each, k ≤ blocks − 1), which 3·k·u absorbs, plus constants that 2u
+# absorbs. On the sink row (no rescale) the bound drops by 2·blocks·u and the factor.
+KERNEL_TIGHT = KERNEL_NOE.replace(
+    "(9 / 8) * (2 * F.u * gapG (nat c X)", "(64 / 63) * (2 * F.u * gapG (nat c X)"
 ).replace(
     "((D : ℝ) * (Bs.length : ℝ) + (st.k : ℝ) + 2 * (Bs.length : ℝ) + 1) * F.u",
-    "((D : ℝ) + (st.k : ℝ) + 3 * (Bs.length : ℝ) + 1) * F.u",
+    "((D : ℝ) * (Bs.length : ℝ) + 3 * (st.k : ℝ) + 2) * F.u",
 )
+
+# The variant tightened the same way (night of 29-30 Nov, step 7): 64/63, and the carried sum's one
+# addition per block, D + blocks, with 3·k for the rescales.
+KERNEL_V_TIGHT = KERNEL_V.replace(
+    "(9 / 8) * (2 * F.u * gapG (nat c X)", "(64 / 63) * (2 * F.u * gapG (nat c X)"
+).replace(
+    "((D : ℝ) + (st.k : ℝ) + 3 * (Bs.length : ℝ) + 1) * F.u",
+    "((D : ℝ) + (Bs.length : ℝ) + 3 * (st.k : ℝ) + 1) * F.u",
+)
+
+# Step 7, the sink row: the level enters only through p = fl(m*c) at the running maxima, which lie
+# between the first block's maximum and the row's; lvlm is the larger of the two, |m*c*ln 2|. On a
+# row whose maximum is in the block visited first and near zero it is about 0 where lvl, the
+# largest |logit|, is the logits' range.
+LVLM_DEF = """
+/-- The level of the maxima the kernel holds: the larger of |m*c*ln 2| for the maximum of the block
+visited first and for the row's maximum (every running maximum lies between the two). -/
+noncomputable def lvlm (c : ℝ) (Bs : List (List ℝ)) (X : List ℝ) : ℝ :=
+  max |lmax (Bs.headD []) * c * Real.log 2| |lmax X * c * Real.log 2|
+"""
+KERNEL_TIGHTM = KERNEL_TIGHT.replace("2 * F.u * lvl c X +", "2 * F.u * lvlm c Bs X +")
+KERNEL_V_TIGHTM = KERNEL_V_TIGHT.replace("2 * F.u * lvl c X +", "2 * F.u * lvlm c Bs X +")
 
 # --------------------------------------------------------------------------- the combine (split-KV)
 
@@ -305,9 +358,25 @@ def statement(kind: str):
         defs = KERNEL_DEFS + "\n" + _gapg_def()
         fp = _file("FA4Kernel", defs, KERNEL_NOE)
         return fp, bound.parse("u", "policy")
+    if kind == "kernel-tight":
+        defs = KERNEL_DEFS + "\n" + _gapg_def()
+        fp = _file("FA4Kernel", defs, KERNEL_TIGHT)
+        return fp, bound.parse("u", "policy")
     if kind == "kernel-variant":
         defs = KERNEL_DEFS + "\n" + KERNEL_V_DEFS + "\n" + _gapg_def()
         fp = _file("FA4KernelV", defs, KERNEL_V)
+        return fp, bound.parse("u", "policy")
+    if kind == "kernel-variant-tight":
+        defs = KERNEL_DEFS + "\n" + KERNEL_V_DEFS + "\n" + _gapg_def()
+        fp = _file("FA4KernelV", defs, KERNEL_V_TIGHT)
+        return fp, bound.parse("u", "policy")
+    if kind == "kernel-tightm":
+        defs = KERNEL_DEFS + LVLM_DEF + "\n" + _gapg_def()
+        fp = _file("FA4Kernel", defs, KERNEL_TIGHTM)
+        return fp, bound.parse("u", "policy")
+    if kind == "kernel-variant-tightm":
+        defs = KERNEL_DEFS + LVLM_DEF + "\n" + KERNEL_V_DEFS + "\n" + _gapg_def()
+        fp = _file("FA4KernelV", defs, KERNEL_V_TIGHTM)
         return fp, bound.parse("u", "policy")
     if kind == "combine":
         fp = _file("FA4Combine", COMBINE_DEFS, COMBINE)
@@ -328,7 +397,11 @@ KINDS = (
     "attention-v5",
     "kernel",
     "kernel-noE",
+    "kernel-tight",
     "kernel-variant",
+    "kernel-variant-tight",
+    "kernel-tightm",
+    "kernel-variant-tightm",
     "combine",
 )
 
