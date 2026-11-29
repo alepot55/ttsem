@@ -251,11 +251,22 @@ QUANTITY = {
 }
 
 
+# For the attention, in runs started after 29 Nov 10:10 UTC (the first run, started 10:08, had the
+# program's text only, whose two `exp` read as two roundings): what the model, and a machine,
+# compute.
+SHARED_NOTE = """\
+- In this program each key's exp(s − m) is computed once and used by both sums (the normalizer d
+  and the weighted sum o), and each side's merge factor exp(L.m − m), exp(R.m − m) is computed once
+  and used for both d and o: one rounding each, shared. The output is o / d, rounded once.
+"""
+
+
 def program_text(t: Target) -> str:
     prog = _program(t)
     fp = fp_export.export(prog, problems.PROBLEMS[t.problem], t.module)
     m = re.search(r"```\n(\(program .*?)\n```", fp.statements(bound.parse("u", t.bkey)), re.S)
-    return f"# The program\n\n```\n{m.group(1)}\n```\n\n{SEMANTICS}"
+    note = SHARED_NOTE if t.key == "attention" else ""
+    return f"# The program\n\n```\n{m.group(1)}\n```\n\n{SEMANTICS}{note}"
 
 
 def grammar_text(t: Target) -> str:
@@ -548,6 +559,121 @@ def loop(t: Target, rounds: int = 3, workers: int = 12) -> dict:
     return rec
 
 
+# The loop's second form (29 Nov, 10:15 UTC): the first runs attacked every candidate on 216 cells
+# before proving it, one after the other (about 40 minutes a candidate on a loaded machine). Here a
+# round's candidates are attacked together on a lighter grid (the strongest templates, n and R at
+# their ends), the survivors proved in parallel, and the full grid run on the proved ones only,
+# for their tightness.
+STRONG = {
+    "softmax": ("t_rising", "t_dense", "t_gap2"),
+    "attention": ("values-t_rising", "values-t_dense", "values-t_gap"),
+    "variance": ("t_offset", "t_twocluster", "t_uniform"),
+}
+
+
+def _light_cells(t: Target, text: str, sweeps: int = 3) -> list[tuple]:
+    return [
+        (t.key, text, n, R, order, 256, tn, sign, sweeps)
+        for n in (256, 4096)
+        for R in (4.0, 1000.0)
+        for order in ("left", "balanced")
+        for tn in STRONG[t.problem]
+        for sign in (1, -1)
+    ]
+
+
+def loop2(t: Target, rounds: int = 3, workers: int = 12, name: str = "") -> dict:
+    import threading
+
+    rows = read_csv(OUT / f"{t.key}-table.csv")
+    name = name or f"{t.key}-loop2"
+    rec: dict = {"target": t.key, "grammar_version": grammar.VERSION, "form": 2, "rounds": []}
+    history: list[str] = []
+    path = OUT / f"{name}.json"
+
+    def save():
+        path.write_text(json.dumps(rec, indent=1, ensure_ascii=False), encoding="utf-8")
+
+    for r in range(rounds):
+        prop = propose(t, rows, history, f"{name}-r{r + 1}")
+        rnd = {"round": r + 1, "proposer": prop, "candidates": []}
+        rec["rounds"].append(rnd)
+        save()
+        items = []
+        for text in prop["candidates"]:
+            item: dict = {"B": text}
+            rnd["candidates"].append(item)
+            try:
+                bound.parse(text, t.bkey)
+                items.append(item)
+            except bound.BoundError as e:
+                item["outcome"] = f"not in the grammar: {e}"
+                history.append(f"- round {r + 1}: `{text}`: not in the grammar ({e}).")
+        cells = [(item, c) for item in items for c in _light_cells(t, item["B"])]
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            results = list(ex.map(attack_cell, [c for _, c in cells]))
+        for item in items:
+            mine = [res for (it, _), res in zip(cells, results, strict=True) if it is item]
+            worst = max(mine, key=lambda x: x["ratio"])
+            item["attack_light"] = {"max_ratio": worst["ratio"], "worst": worst, "cells": len(mine)}
+            if worst["ratio"] > 1:
+                item["outcome"] = "refuted"
+                history.append(
+                    f"- round {r + 1}: `{item['B']}`: broken by the adversary: n = {worst['n']}, "
+                    f"R = {worst['R']}, order {worst['order']}, template {worst['template']}: error "
+                    f"{worst['error_u']:.2f} u where the candidate gives {worst['B_u']:.2f} u."
+                )
+        save()
+        alive = [it for it in items if "outcome" not in it]
+
+        def prove_one(i: int, item: dict, r: int = r) -> None:
+            tag = f"{name}-r{r + 1}c{i + 1}"
+            pr = prove(t, item["B"], tag)
+            item["proof"] = {k: pr.get(k) for k in ("proved", "cost_usd")}
+            if not pr.get("proved"):
+                said = (pr["attempts"][-1].get("result") or "")[-500:] if pr["attempts"] else ""
+                item["outcome"] = "not proved"
+                item["prover_said"] = said
+                return
+            lf = prove_lower(t, item["B"], tag)
+            item["lower_face"] = {k: lf.get(k) for k in ("proved", "cost_usd", "skipped")}
+            item["outcome"] = "proved"
+
+        threads = [threading.Thread(target=prove_one, args=(i, it)) for i, it in enumerate(alive)]
+        for th in threads:
+            th.start()
+        for th in threads:
+            th.join()
+        save()
+        for it in alive:
+            if it.get("outcome") == "proved":
+                it["attack"] = refute(t, it["B"], workers)
+                ref = it["attack"]
+                lf = it.get("lower_face") or {}
+                face = (
+                    "an evaluation reaching half of it was proved"
+                    if lf.get("proved")
+                    else (
+                        "no lower face at half" if not lf.get("skipped") else "no lower face tried"
+                    )
+                )
+                history.append(
+                    f"- round {r + 1}: `{it['B']}`: proved; worst tightness "
+                    f"{ref['worst_tightness']:.2f} (by R: "
+                    f"{json.dumps({k: round(v, 2) for k, v in ref['tightness_by_R'].items()})}); {face}."
+                )
+            elif it.get("outcome") == "not proved":
+                history.append(
+                    f"- round {r + 1}: `{it['B']}`: not broken by the adversary but not proved; "
+                    f"the prover's last words: {it.get('prover_said', '')}"
+                )
+            save()
+        if any(it.get("outcome") == "proved" for it in alive) and r >= 1:
+            break
+    save()
+    return rec
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--target", choices=sorted(TARGETS), required=True)
@@ -555,10 +681,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--loop", action="store_true")
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--fast", action="store_true", help="the loop's second form (loop2)")
+    ap.add_argument("--name", default="", help="the record's name for --fast")
     args = ap.parse_args(argv)
     t = TARGETS[args.target]
     if args.table:
         data_table(t, args.workers)
+    if args.loop and args.fast:
+        rec = loop2(t, args.rounds, args.workers, args.name)
+        print(
+            json.dumps(
+                [[c.get("B"), c.get("outcome")] for r in rec["rounds"] for c in r["candidates"]],
+                indent=1,
+            )
+        )
+        return 0
     if args.loop:
         rec = loop(t, args.rounds, args.workers)
         print(
