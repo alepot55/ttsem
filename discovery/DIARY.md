@@ -1603,7 +1603,8 @@ used here is measured again first, except the tightness of the review's hand-bui
   bound's rescale terms go unused.
 - **The attention on the balanced tree** (`results/t1/attention-balanced.json`, N6's bound, n =
   4,096, blocks of 256, three sweeps): 7.12, 5.95, 6.27 and 5.68 at R = 4, 30, 100 and 1000 (G =
-  0.70 at R = 4, 0.66 after), against 9.88, 7.06, 7.10 and 6.79 on the left fold (`results/t1/attention.json`).
+  0.70 at R = 4, 0.66 after), against 9.87, 7.06, 7.10 and 6.79 on the left fold (`results/t1/attention.json`; 9.87499, written
+  9.88 before by rounding twice).
 - The main tables' run of 08:34 UTC still waits on its n = 16,384 cells (its results are written
   in order); the cells above ran apart and are the ones reported.
 
@@ -1642,7 +1643,7 @@ used here is measured again first, except the tightness of the review's hand-bui
   `construct.py` prefixes the rows of a run apart (`--extra`).
 - **`construct.py --rescore`** measures every saved worst row again with its table's target
   (`results/t1/rescored.json`): it reproduces the written tables (the softmax's 3.53 … 2.33, the
-  fold's 5.55 and 4.62, the attention's 9.87 where the table has 9.88, Welford's 8,497 … 2,207),
+  fold's 5.55 and 4.62, the attention's 9.87 (the file's 9.87499), Welford's 8,497 … 2,207),
   and it reads the cells the main run finished but has not written (it writes in order and still
   waits on its n = 16,384 cells). The fold at τ = 8 ln 2 (ten sweeps): 12.74, 6.47, 6.29, 6.34 at
   R = 4, 30, 100, 1000; the balanced attention: 7.10, 6.02, 5.94, 6.05. Against the run apart (three
@@ -1657,7 +1658,7 @@ used here is measured again first, except the tightness of the review's hand-bui
 - **The attention bound the loop found** (`results/t4/attention-loop2.json`, round 2, candidate 2,
   the full grid: n = 256, 1,024, 4,096; R = 4, 30, 1000; both orders; the five attention templates;
   both signs; four sweeps): worst tightness 1.93; by R 1.79, 1.69, 1.74; by n 1.93, 1.69, 1.80.
-  N6's bound, written by hand, has 4.73–5.75 at n = 256 and 1,024 and 5.68–9.88 at n = 4,096 in
+  N6's bound, written by hand, has 4.73–5.75 at n = 256 and 1,024 and 5.68–9.87 at n = 4,096 in
   T1's tables (`results/t1/attention.json`, `results/t1/rescored.json`); its attack on the loop's
   own grid (`discover.py --attack`, four workers, from 12:58 UTC) is still running. No lower face was
   asked of the attention bound (the loop has a template for the softmax only).
