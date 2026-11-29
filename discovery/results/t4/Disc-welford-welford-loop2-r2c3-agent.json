@@ -1,0 +1,61 @@
+{
+ "program": "Disc-welford-welford-loop2-r2c3",
+ "B": "(D+2*d+10)*u*W12avg + d*u*Rng*Labs + 4*(D+d+1)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\c23ba33e45923aea",
+   "seconds": 82.5,
+   "cost_usd": 0.5414635999999999,
+   "turns": 3,
+   "result": "**Counterexample.** Take `u = 2\u207b\u00b2\u2074`, `\u03b7 = \u03b7e = ue = ul = 0`, `D = 1`, `X = [9, 9, 10, 10]`, `lo = 9`, `hi = 10`, and `t = node (leaf [9,9]) (leaf [10,10])`, so depth is 1. All hypotheses hold: `small F`, `4\u00b70 \u2264 u`, `4u \u2264 1`, `3u \u2264 1/16`.\n\nOne execution the model admits:\n\n- **Left block `[9,9]`:** the sum rounds to `18(1\u2212u)` and the division by 2 rounds to `mu_L = 9(1\u2212u)\u00b2`. The squared terms are taken exactly, so `q_L = 162(2u\u2212u\u00b2)\u00b2 \u2265 0`.\n- **Right block `[10,10]`:** the sum rounds to `20(1+u)` and the division rounds to `mu_R = 10(1+u)\u00b2`. Likewise `q_R = 200(2u+u\u00b2)\u00b2 \u2265 0`.\n- **Merge, all roundings exact:** `n = 4` and `R.mu \u2212 L.mu = 1 + 38u + u\u00b2`. Then `L.n\u00b7R.n/n = 1`, so `q = q_L + q_R + (1+38u+u\u00b2)\u00b2 \u2265 1 + 76u`.\n- **Output, exact:** `w = q/4 \u2265 1/4 + 19u`.\n\n**Comparison.** The exact variance is `vr X = 1/4`, so `|w \u2212 vr X| \u2265 19u`.\n\nThe claimed bound evaluates as follows, with `umom 1 2 (amean X) X = 1/4`, `lmax X \u2212 lmin X = 1` and `lmax |X| = 10`:\n\n- `(D + 2\u00b7depth + 10)\u00b7u\u00b7(1/4) = 13u/4`\n- `depth\u00b7u\u00b71\u00b710 = 10u`\n- `4\u00b7(D + depth + 1)\u00b2\u00b7u\u00b2\u00b7100 = 3600u\u00b2`\n- both `\u03b7` terms are 0\n\nThe total is `13.25u + 3600u\u00b2`, which is below `19u` whenever `u < 5.75/3600`; `u = 2\u207b\u00b2\u2074` satisfies that easily.\n\n**Why it fails in general.** The merge term `(R.mu \u2212 L.mu)\u00b2\u00b7L.n\u00b7R.n/n` turns the block mean errors into a variance error of about `(D+1)\u00b7u\u00b7|b\u00b2 \u2212 a\u00b2|/2` for block means `a` and `b`. The bound only offers `depth\u00b7u\u00b7(lmax \u2212 lmin)\u00b7lmax|X|` at first order, which covers this for `D = 0` but not for `D \u2265 1`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r2c3-1.jsonl.gz",
+   "transcript_sha256": "95e9cefaa0956e5ab5d5de82fedc88b4b11f47dada5673b6a4105a9d429c49bd",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\22c5dfb25afc09b4",
+   "seconds": 85.3,
+   "cost_usd": 0.5471042,
+   "turns": 3,
+   "result": "and not checked in Lean.\n\n**Counterexample.** Take `X = [0.9, 0.9, 1, 1]`, `t = node (leaf [0.9, 0.9]) (leaf [1, 1])` (depth 1), `D = 1`, `u = 2\u207b\u00b2\u2070`, `\u03b7 = \u03b7e = ue = ul = 0`, `lo = 0.9`, `hi = 1`. All hypotheses hold: `small F`, `4\u00b70 \u2264 u`, `4u \u2264 1`, and `3u \u2264 1/16`.\n\nWrite `a = 0.9`, `b = 1`, `\u0394 = b \u2212 a = 0.1`. Choose the roundings as follows (every other rounding exact, which also satisfies the sign conditions):\n\n- **Left block:** the in-block add and the division both round down, so `mu_L = a(1\u2212u)\u00b2`. With exact roundings, `q_L = 2a\u00b2(2u\u2212u\u00b2)\u00b2 \u2265 0`.\n- **Right block:** the add and the division both round up, so `mu_R = b(1+u)\u00b2`, and `q_R = 2b\u00b2(2u+u\u00b2)\u00b2 \u2265 0`.\n- **Merge and output:** all exact. Then `n = 4`, `r5 = r6 = mu_R \u2212 mu_L = \u0394 + \u03b5` with `\u03b5 = 2u(a+b) + u\u00b2\u0394`, `r8 = 1`, and `w = (q_L + q_R)/4 + (\u0394+\u03b5)\u00b2/4`.\n\n**Error versus bound.** The true variance is `vr X = \u0394\u00b2/4`, so\n\n- `w \u2212 vr X \u2265 \u0394\u03b5/2 \u2265 \u0394\u00b7u\u00b7(a+b) = 0.19\u00b7u`.\n- The claimed bound, with `umom 1 2 (amean X) X = \u0394\u00b2/4`, `lmax X \u2212 lmin X = \u0394`, `lmax |X| = 1` and `\u03b7 = 0`, is `13\u00b7u\u00b7\u0394\u00b2/4 + u\u00b7\u0394 + 36u\u00b2 = 0.1325\u00b7u + 36u\u00b2 < 0.1326\u00b7u`.\n\nSince `0.19\u00b7u > 0.1326\u00b7u`, the inequality fails.\n\n**Why it fails.** Each leaf mean carries an error of about `(D+1)\u00b7u\u00b7lmax|X|` from the in-block sum and the division. The merge's `(R.mu \u2212 L.mu)\u00b2` term turns that into a cross term of about `(D+1)\u00b7u\u00b7(lmax X \u2212 lmin X)\u00b7lmax|X|`. The bound's only term of that shape is `depth\u00b7u\u00b7(lmax X \u2212 lmin X)\u00b7lmax|X|`, with no factor of `D`, so it only covers the case `D = 0`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r2c3-0.jsonl.gz",
+   "transcript_sha256": "5953f81e8072280e06ef4153fa27f5e2b27fdec7e39807c3033475b38428dec8",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 1.0886
+}

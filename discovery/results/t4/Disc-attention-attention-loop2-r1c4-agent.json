@@ -1,0 +1,64 @@
+{
+ "program": "Disc-attention-attention-loop2-r1c4",
+ "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\032b35b37b401717",
+   "seconds": 73.0,
+   "cost_usd": 0.3561048,
+   "turns": 3,
+   "result": "se the bound has no `\u03b7` term and vanishes when all values are zero. I checked the counterexample below in Lean (`Scratch.lean`) down to the absurd residual hypothesis `2 ^ 100 \u2264 0`; I did not rerun the file after that, so the two leftover tactic errors (the unclosed final goal and one redundant `norm_num`) are still in it. `FPProofs.lean` is untouched and still has its `sorry`.\n\nCounterexample:\n\n- **Rounding:** `u = 1/256`, `\u03b7 = 1/2^100`, `ue = \u03b7e = ul = 0`.\n- **Input:** `D = 0`, `lo = hi = 0`, `X = [(0, 0)]`, `t = leaf [(0, 0)]`. All hypotheses hold (`small F`, `1\u00b7\u03b7 \u2264 u`, `0\u00b7u \u2264 1/16`, `1\u00b7u \u2264 1/16`).\n- **State:** `st = \u27e8m, d, o\u27e9 = \u27e80, 1, \u03b7\u27e9` satisfies `sblock`:\n  - `m = lmax [0] = 0`, and `E = [1]` via `F.add (0 \u2212 0) 0` and `F.exp 0 1`.\n  - `d = 1` is the depth-0 sum of `[1]`.\n  - `o = \u03b7` is allowed because `F.mul (1 * 0) y` only asks `y = 0\u00b7(1 + \u03b4) + e` with `|e| \u2264 \u03b7` and `0 \u2264 0\u00b7y`. The sign condition is vacuous at an exact result of 0, so `y = \u03b7` passes.\n- **Output:** `w = \u03b7` satisfies `F.mul (\u03b7 / 1) \u03b7` with `\u03b4 = e = 0`.\n- **Exact value:** `attnExact X = (exp 0 \u00b7 0) / exp 0 = 0`.\n- **Bound:** `vmom 1 1 0 X = 0`, `aout X = 0`, `xmom \u2026 = 0` and `vmom 1 1 (aout X) X = 0`, so the right-hand side is 0.\n\nSo the claim reduces to `|\u03b7 \u2212 0| = 2\u207b\u00b9\u2070\u2070 \u2264 0`, which is false.\n\n```lean helpers\n-- none: the statement is false (see counterexample)\n```\n\n```lean fp_bound\n-- no proof exists: fp_bound_statement is false for F.\u03b7 > 0, X = [(0,0)], D = 0, t = leaf [(0,0)], st = \u27e80, 1, \u03b7\u27e9, w = \u03b7\n```",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r1c4-1.jsonl.gz",
+   "transcript_sha256": "7759c299ad52a415635b92e5f82af3fc6c236db6160aabace421fe297aba0054",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\db4a27d7b5e86a2f",
+   "seconds": 87.0,
+   "cost_usd": 0.3622792000000001,
+   "turns": 5,
+   "result": "Status: I checked the statement for truth before attempting a proof, and it is false \u2014 Lean confirms the negation (`theorem neg : \u00ac fp_bound_statement` in `Scratch.lean` checks with no messages).\n\nFALSE\n\n**Why:** the bound has no term for the absolute (subnormal) error `\u03b7` of `F.mul`, yet its right-hand side vanishes when all values are zero.\n\n**Counterexample:**\n- Rounding: `u = 1/256`, `\u03b7 = 2\u207b\u00b9\u2070\u2070`, `ue = \u03b7e = ul = 0`.\n- Inputs: `D = 0`, `lo = hi = 0`, `X = [(0, 0)]`, `t = leaf [(0, 0)]`. All hypotheses hold (`small F`, `1\u00b7\u03b7 \u2264 u`, `0\u00b7u \u2264 1/16`, `1\u00b7u \u2264 1/16`).\n- Block: `m = 0`, the exponential is `e = 1`, so `d = 1`. The product `e\u00b7v = 1\u00b70` may round to `\u03b7`, since `F.mul 0 y` allows `y = 0\u00b7(1+\u03b4) + e` with `|e| \u2264 \u03b7` and the sign condition `0 \u2264 0\u00b7y` is trivial. So `st = \u27e80, 1, 2\u207b\u00b9\u2070\u2070\u27e9` is a valid `sblock` result.\n- Output: `w = 2\u207b\u00b9\u2070\u2070` satisfies `F.mul (st.o / st.d) w`.\n- Left side: `attnExact X = 0`, so `|w \u2212 attnExact X| = 2\u207b\u00b9\u2070\u2070 > 0`.\n- Right side: `vmom 1 1 0 X = 0`, `aout X = 0`, `xmom \u2026 = 0`, `vmom 1 1 (aout X) X = 0`, so the bound is `0`.\n\nThe statement would require `2\u207b\u00b9\u2070\u2070 \u2264 0`. `FPProofs.lean` is left untouched, with its `sorry`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r1c4-0.jsonl.gz",
+   "transcript_sha256": "ff09ffb99e83c8c0d89a54dbd3d041a37b022d066614e17858aaae574e687c4a",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Write": 1,
+     "mcp__lean__lean": 2,
+     "Edit": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.7184
+}

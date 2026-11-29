@@ -1,0 +1,64 @@
+{
+ "program": "Disc-attention-attention-loop2-r2c1",
+ "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\d79e4e87882e38da",
+   "seconds": 72.4,
+   "cost_usd": 0.47183179999999997,
+   "turns": 3,
+   "result": "hecked in Lean.\n\n**Why it fails.** The bound charges the `exp` error only at first order, as `(depth+1)\u00b7ue\u00b7vmom 1 1 (aout X) X` with coefficient exactly 1. Every other term carries a factor `u`, `\u03b7` or `\u03b7e`, so they all vanish when those are zero. But the `exp` errors also perturb the normalizer `d`, which gives a second-order `ue\u00b2` contribution that nothing on the right-hand side can absorb.\n\n**Counterexample.**\n- Rounding: `u = \u03b7 = \u03b7e = ul = 0`, `ue = 1/64`. This satisfies `small F`, and `X.length\u00b7(\u03b7+\u03b7e) = 0 \u2264 u`, and `(hi\u2212lo)\u00b7u = 0 \u2264 1/16`.\n- Data: `X = [(0, 1), (log 3, \u22121/3)]`, `lo = 0`, `hi = log 3`, `D = 1`, `t = leaf X` (depth 0). The depth condition reads `(0+1+1)\u00b7(1/64) = 1/32 \u2264 1/16`.\n- Exact output: `attnExact X = aout X = (1\u00b71 + 3\u00b7(\u22121/3)) / (1+3) = 0`.\n- A valid float run of `sblock`:\n  - `m = log 3`, and the subtractions are exact because `u = 0`.\n  - `e\u2081 = exp(\u2212log 3)\u00b7(1+ue) = (1/3)(65/64)` and `e\u2082 = exp(0)\u00b7(1\u2212ue) = 63/64`, both nonnegative and within the `exp` model.\n  - The sums and products are exact (`u = \u03b7 = 0`), using a depth-1 sum tree.\n  - `d = e\u2081 + e\u2082 = 127/96` and `o = e\u2081\u00b71 + e\u2082\u00b7(\u22121/3) = 1/96`.\n  - The final division is exact, so `w = o/d = 1/127`.\n- Right-hand side: all terms with `u`, `\u03b7`, `\u03b7e` are 0, leaving `1\u00b7ue\u00b7\u03a3 p\u1d62|v\u1d62 \u2212 0| = (1/64)\u00b7(1/4\u00b71 + 3/4\u00b71/3) = 1/128`.\n\nSo `|w \u2212 attnExact X| = 1/127 > 1/128`, and the claimed inequality is violated.\n\nIn general, with `r = exp(s\u2081\u2212s\u2082) < 1`, the error is `2r\u00b7ue/(1+r\u2212ue(1\u2212r))` against a bound of `2r\u00b7ue/(1+r)`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r2c1-0.jsonl.gz",
+   "transcript_sha256": "41dde91eb46b0ec6c6b8f8655fd4dcb16301782c559b028be651707277b2efa4",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\5fc712c09748bec0",
+   "seconds": 175.2,
+   "cost_usd": 0.8165272,
+   "turns": 10,
+   "result": "FALSE\n\nThe statement cannot be proved: Lean checks its negation (`not_fp : \u00ac fp_bound_statement` in `Scratch.lean`, no errors, no `sorry`). `FPProofs.lean` is left unchanged, with its `sorry`.\n\n**Why it fails.** The bound's second-order terms are all scaled by `u\u00b2`, `\u03b7` or `\u03b7e`, so nothing absorbs errors of order `ue\u00b2`. The shared-exp error is `\u03a3 p\u1d62(c\u1d62\u22121)(v\u1d62\u2212out) / \u03a3 p\u1d62c\u1d62`, where `c\u1d62` is key `i`'s exp rounding factor. When the `c\u1d62` push the denominator below 1, this exceeds the first-order term `(depth+1)\u00b7ue\u00b7vmom 1 1 (aout X) X`.\n\n**Counterexample.**\n- Rounding: `u = 0`, `\u03b7 = 0`, `\u03b7e = 0`, `ul = 0`, `ue = 1/64`. All hypotheses hold, including `(0 + D + 1)(u + ue + ul) = 3/64 \u2264 1/16` with `D = 2`.\n- Input: `X = [(0, 2), (0, \u22121), (0, \u22121)]`, `lo = hi = 0`, `t = leaf X` (depth 0).\n- Admissible exp results: `65/64, 63/64, 63/64` (each within relative error `1/64` of `exp 0 = 1`). All other operations are exact.\n- Computed state: `d = 191/64`, `o = 2\u00b765/64 \u2212 63/64 \u2212 63/64 = 1/16`, so `w = 4/191`.\n- Exact output: `attnExact X = 0`, `aout X = 0`, `vmom 1 1 0 X = 4/3`.\n- Right-hand side: every term carrying `u`, `\u03b7` or `\u03b7e` vanishes, leaving `1\u00b7(1/64)\u00b7(4/3) = 1/48`.\n- Violation: `|w \u2212 attnExact X| = 4/191 > 4/192 = 1/48`.\n\nThe same failure occurs for small positive `u`, since the `u\u00b2` term is far smaller than the `ue\u00b2` excess. A repair would need a second-order term in `ue` (for example of order `((depth+1)\u00b7ue)\u00b2\u00b7vmom`), or a factor like `1/(1 \u2212 (depth+1)\u00b7ue)` on the `ue` term.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r2c1-1.jsonl.gz",
+   "transcript_sha256": "0604d7f1f2d89f5e6ffb89a298bafe4549f847cf66485a6175a66698c3118b2c",
+   "audit": {
+    "calls": 9,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 3,
+     "Edit": 3
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 1.2884
+}

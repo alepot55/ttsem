@@ -29,8 +29,35 @@
    "errors": [
     "not allowed in your text: sorry"
    ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\5f37e7263447f1b0",
+   "seconds": 258.2,
+   "cost_usd": 0.9527754000000002,
+   "turns": 3,
+   "result": "FALSE \u2014 the statement fails on the lower side, and Lean confirms the negation: `Scratch.lean` proves `\u00ac fp_bound_statement` with no errors.\n\nThe counterexample:\n\n- **Rounding:** `u = \u03b7 = \u03b7e = ul = 0`, `ue = 1/64`. This satisfies `small F`, the hypothesis `n\u00b7(\u03b7+\u03b7e) \u2264 u` (as `0 \u2264 0`), and the depth hypothesis (as `1\u00b7(1/64) \u2264 1/16`).\n- **Input:** `X = [0]`, `t = leaf [0]`, `D = 0`.\n- **Float run:** the subtraction gives `0` exactly, and `exp` rounds down to `exp 0 \u00b7 (1 \u2212 1/64) = 63/64`, so `st = \u27e80, 63/64\u27e9`.\n- **Left side:** `znorm st = 63/64`, so the left side is `|log(63/64) \u2212 log 1| = log(64/63) \u2248 0.015748`.\n- **Right side:** every term vanishes except `F.ue`, giving `1/64 = 0.015625`.\n\nSo the left side strictly exceeds the right (`log x < x \u2212 1` at `x = 63/64`).\n\nThe cause is that each rounded `exp` can contribute `\u2212log(1 \u2212 ue) > ue` to the log error, but the bound budgets only `(depth + 1)\u00b7ue` with no `ue\u00b2` term. The `u` part does have its second-order term, `(D + 2\u00b7depth)\u00b7u\u00b2`. Adding something like `(depth + 1)\u00b7ue\u00b2` should repair it; I have not proved the repaired statement.\n\n`FPProofs.lean` is untouched and still contains the `sorry`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c1-0.jsonl.gz",
+   "transcript_sha256": "1f9d2093aab67c0071953134fa81af9740b831006687ea6bc44d4eeaaa8d24cc",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
   }
  ],
  "proved": null,
- "cost_usd": 0.5901
+ "cost_usd": 1.5428
 }

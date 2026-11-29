@@ -30,8 +30,37 @@
    "errors": [
     "not allowed in your text: sorry"
    ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\aaf24bd92c2332be",
+   "seconds": 218.0,
+   "cost_usd": 0.4287484,
+   "turns": 9,
+   "result": "FALSE \u2014 the bound has no `\u03b7` term, and Lean confirms `\u00ac fp_bound_statement` (in `Scratch.lean`, no errors, no `sorry`); `FPProofs.lean` is unchanged and still has its `sorry`.\n\nThe counterexample:\n\n- **Setup:** `F` with `u = 1/256`, `\u03b7 = 2\u207b\u00b9\u2070\u2070`, `ue = \u03b7e = ul = 0`; `D = 0`, `lo = hi = 0`, `X = [0]`, `t = leaf [0]`. All hypotheses hold.\n- **Right-hand side is 0:** every term carries a factor of `umom 1 2 (amean X) X`, `lmax X - lmin X` or `lmax (X.map abs)`, and all three vanish for `X = [0]`.\n- **Left-hand side is positive:**\n  1. The division `0 / 1` for the mean may round to `v_mu = \u03b7`, because `F.mul 0 v` only requires `|v| \u2264 \u03b7`.\n  2. Then `q1 = q2 = -\u03b7`, so `q = \u03b7\u00b2`.\n  3. The output is `w = \u03b7\u00b2 > 0`, while `vr X = 0`.\n\nSo the claim would need `\u03b7\u00b2 \u2264 0`, which fails. More generally, the absolute underflow error `\u03b7` of the multiplications and divisions never appears in the bound, so it fails whenever the data are small relative to `\u03b7`.\n\n```lean helpers\n-- none: the statement is false (see the counterexample above)\n```\n\n```lean fp_bound\n-- no proof: fp_bound_statement is false; its negation is proved in Scratch.lean\n```",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r1c3-1.jsonl.gz",
+   "transcript_sha256": "6f542d27e51fb84a3bf640c32afeb6d58f857ed0437f807e76fd5f2943bbb655",
+   "audit": {
+    "calls": 8,
+    "by_tool": {
+     "Read": 2,
+     "Write": 2,
+     "mcp__lean__lean": 3,
+     "Edit": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
   }
  ],
  "proved": null,
- "cost_usd": 0.4906
+ "cost_usd": 0.9193
 }

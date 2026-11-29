@@ -315,8 +315,9 @@ def propose(t: Target, rows: list[dict], history: list[str], tag: str) -> dict:
         allowed="Read,Write(./**),Edit(./**),mcp__disc__check",
     )
     cands = parse_candidates(run["result"])
-    return {"tag": tag, "candidates": cands, "run": {k: v for k, v in run.items() if k != "result"},
-            "reply": run["result"][-1500:]}  # fmt: skip
+    rec = {k: v for k, v in run.items() if k != "result"}
+    rec["sandbox"] = f"proposer {tag}"  # counted once by spend.py
+    return {"tag": tag, "candidates": cands, "run": rec, "reply": run["result"][-1500:]}
 
 
 def parse_candidates(text: str) -> list[str]:

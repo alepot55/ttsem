@@ -1,0 +1,65 @@
+{
+ "program": "Disc-attention-attention-loop2-r1c3",
+ "B": "2*(D + 2*d + 1)*u*Lv + u*Lv*W11top + (d + 1)*ue*V11out + 8*n*eta + 4*n*d*etae*Lv",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\84e01c6ee4e44132",
+   "seconds": 73.1,
+   "cost_usd": 0.2895516,
+   "turns": 5,
+   "result": "FALSE \u2014 the statement has a counterexample, and Lean accepts a proof of `\u00ac fp_bound_statement` in `Scratch.lean` with no errors and no `sorry`; `FPProofs.lean` is unchanged and still has its `sorry`.\n\nThe bound is first-order only, and the two final multiplications compound to a second-order term it does not cover.\n\nCounterexample:\n- **Rounding:** `u = 1/256`, `\u03b7 = ue = \u03b7e = ul = 0`.\n- **Input:** `X = [(0, 1)]`, `lo = hi = 0`, `D = 0`, `t = leaf [(0, 1)]`. All hypotheses hold.\n- **State:** `m = 0`, `E = [1]`, `d = 1`, and `o = 1 + u` (the product `e\u00b7v = 1` rounded with `\u03b4 = u`).\n- **Output:** `w = (1 + u)\u00b2` (the division `o / d` rounded with `\u03b4 = u`).\n- **Error:** `attnExact X = 1`, so `|w \u2212 attnExact X| = 2u + u\u00b2`.\n- **Claimed bound:** `2\u00b7(0 + 0 + 1)\u00b7u\u00b71 = 2u`, since the `wmom` term is `|0 \u2212 0| = 0`, the `vmom` term is `|1 \u2212 1| = 0`, and the `\u03b7`, `\u03b7e` terms vanish.\n\nSo the claim would need `2u + u\u00b2 \u2264 2u`, which is false.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r1c3-0.jsonl.gz",
+   "transcript_sha256": "676366402983702aba19cb1b5252adc88cc896ac993d4411edeae930012b3632",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\48bd67a85aecdc08",
+   "seconds": 75.2,
+   "cost_usd": 0.4836182,
+   "turns": 5,
+   "result": "FALSE \u2014 the statement has a one-key counterexample, and `Scratch.lean` holds a Lean-checked proof of `\u00ac fp_bound_statement` (no errors, no `sorry`); `FPProofs.lean` is left with its `sorry`.\n\n**Why it fails:** the bound is first-order in `u`, but two chained rounded operations (the product `e\u00b7v` and the final division) give a `u\u00b2` term that nothing on the right absorbs when `\u03b7 = 0`.\n\n**Counterexample:**\n- Rounding: `u = 1/256`, `\u03b7 = ue = \u03b7e = ul = 0`.\n- Data: `D = 0`, `lo = hi = 0`, `X = [(0, 1)]`, `t = leaf [(0, 1)]` (depth 0). All hypotheses hold.\n- Block: `m = 0`, `fl(s \u2212 m) = 0`, `e = exp 0 = 1`, so `d = 1`. The product `e\u00b7v = 1` is rounded up to `o = 1 + u`.\n- Final division: `o / d = 1 + u` is rounded up to `w = (1 + u)\u00b2`.\n- Exact output: `attnExact X = 1`, so `|w \u2212 attnExact X| = 2u + u\u00b2 = 2/256 + 1/65536`.\n- Right-hand side: `wmom 1 1 \u2026 = 0` (the only score equals the max), `vmom 1 1 (aout X) X = 0` (since `aout X = 1 = v`), and the `\u03b7`, `\u03b7e` terms vanish, leaving `2\u00b7(0 + 0 + 1)\u00b7u\u00b71 = 2/256`.\n\nSo the claim would need `2/256 + 1/65536 \u2264 2/256`, which is false.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r1c3-1.jsonl.gz",
+   "transcript_sha256": "9fa6a7e09309fe18f26001cc5b9f92961c1f45f4255dacf051d004f9686fadd7",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.7732
+}

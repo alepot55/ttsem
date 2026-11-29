@@ -1342,9 +1342,9 @@ used here is measured again first.
   + w·(ue + d·(u + ue)) − rest, w the share of the first block's terms below its maximum: as
   w → 1 it is L2's face.
 - **The ratio in the model** (`results/t2/model-ratio.json`; B_GAP over the proved face, float32's
-  u and ue = 4u, perfect trees, D = 6–8, d = 0–6): 1.05–1.12 with L2; with L3's every-row face
+  u and ue = 4u, perfect trees, D = 6–8, d = 0–6): 1.05–1.13 with L2; with L3's every-row face
   1.39–4.06 (above 2 once d ≥ 2 at G = 0). The plan's falsifier (the ratio in the model above 2 on
-  balanced trees) does not fire: L2 and L4 reach B_GAP within 12% where the rows allow it. What L3
+  balanced trees) does not fire: L2 and L4 reach B_GAP within 13% where the rows allow it. What L3
   shows is that on some rows (one heavy key at its block's maximum) no admissible evaluation of the
   variant comes near B_GAP: a bound that knows which keys sit at their reference could be smaller
   there (a target for T4, not a theorem here).
@@ -1465,3 +1465,34 @@ used here is measured again first.
   The review's hand-built rows still win two cells: 2.5 at R = 4 (here 3.53) and 1.8–1.9 on one
   block (here 2.10); on R ≥ 30 and on balanced trees this adversary is the stronger (2.3–2.7
   against 2.9, and against 4–5).
+
+## 29 Nov 2026, 11:45 UTC: T4's first check passes: the loop found G, and Lean proved its bound
+
+- **The loop's first form was too slow and was stopped**: it attacked each candidate on 216 cells
+  before proving it, about 40 minutes a candidate on the loaded machine. A stop file read by its
+  workers (`results/t4/STOP-form1`) ended it at its next attack; its record stays
+  (`results/t4/softmax-loop.json`: two candidates of round 1, both refuted by the prover). The
+  second form (`discover.py`, `loop2`) attacks a round's candidates together on a lighter grid
+  (n = 256 and 1024, R = 4 and 1000, both orders, the three strongest templates, two sweeps),
+  proves the survivors in parallel, and runs the full grid on the proved ones only.
+- **The online softmax, round 1** (`results/t4/softmax-loop2.json`): the proposer (isolated, 7
+  turns, 64 seconds, $0.69, no read outside its sandbox) proposed four candidates, all with
+  W11top·u (= u·G) and the depth terms. The adversary broke none (largest error/B 0.48 on the
+  light grid). Three were refuted by the provers, in Lean: they had no second-order term in ue
+  (with u = 0 and ue = 1/64 a single exp(0) rounded down errs by log(64/63) > ue) or in u. The
+  fourth, **1.01·(D + 2d)·u + 1.01·d·ue + 1.01·ue + 1.01·W11top·u + 2·W12top·u² + 2n·ηe +
+  2n·d·ηe + 4n·η, was proved** (Fable 5.2, 24 minutes, 31 turns, $7.27, 984 lines;
+  `results/t4/Disc-softmax-softmax-loop2-r1c2-*`). W11top is Σ p_i|x_i − max| = G and W12top is
+  Σ p_i(x_i − max)², the second order of Jensen's inequality. Against the conjecture as instantiated
+  by hand (B_GAP) the machine's bound is tighter: no constant u term, 1.01 where B_GAP has 17/16
+  on ue, and a second-order term in the data (2u²·Σ p(max − x)²) where B_GAP has n·u².
+- **The first check's verdict**: the method found G without being told it — one unnamed member
+  among 23 of a grammar fixed beforehand — on its first round, from the program's semantics (the
+  data table did not show G's effect: the worst float32 errors come from the depths). The lower
+  face of the proved bound and its fitness on the full grid are running.
+- **The attention, round 1** (`results/t4/attention-loop2.json`): all four candidates kept Yang's
+  shape — the exp's and the subtraction's errors centred on the output (u·Σ p(m − s)|v − o| and
+  (d + 1)·ue·Σ p|v − o|), the additions' not ((D + 2d + 1)·u·(Σ p|v| + |o|)) — and all four were
+  refuted by the provers: no absolute errors η, ηe (a run with a subnormal weight), no u² for the
+  final division. Round 2 added them. Welford, round 1: all four refuted (no η term; u² at D = 0);
+  round 2 running.

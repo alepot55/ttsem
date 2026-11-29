@@ -955,7 +955,7 @@ def tau_cell(args: tuple) -> dict:
 
     b = bound.parse(fa4.B_FA4, "policy")
     target = FoldTarget(block, tau)
-    best = None
+    best, lag_rows = None, None
     for tmpl in (t_lag, t_rising, t_peak):  # the lag held near τ, the rescales, one heavy key
         for sign in (1, -1):
             rng = np.random.default_rng(seed + int(10 * tau) + (3 if sign < 0 else 0))
@@ -964,6 +964,8 @@ def tau_cell(args: tuple) -> dict:
             err = abs(got["signed_error"])
             if best is None or err > best["error"]:
                 best = {"error": err, "template": tmpl.__name__, "sign": sign, **got}
+            if tmpl is t_lag and (lag_rows is None or err > lag_rows["error"]):
+                lag_rows = {"error": err, "lag": got["extra"].get("lag")}
     env = best["env"]
     return {
         "tau": tau,
@@ -975,6 +977,7 @@ def tau_cell(args: tuple) -> dict:
         "rescales": best["extra"].get("rescales"),
         "B_FA4_u": b.value(env) / U,
         "G": env.get("G"),
+        "lag_rows": {"error_u": lag_rows["error"] / U, "lag": lag_rows["lag"]},
     }
 
 

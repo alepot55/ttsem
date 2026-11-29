@@ -49,9 +49,11 @@ def collect(results: Path = RESULTS) -> dict:
             continue
         data = json.loads(f.read_text(encoding="utf-8"))
         for d in _dicts(data):
-            if "sandbox" in d and "cost_usd" in d:
+            # a prover's attempt names its sandbox; T4's proposer runs name their transcript
+            key = d.get("sandbox") or (d.get("transcript") if "turns" in d else None)
+            if key and "cost_usd" in d:
                 attempts.setdefault(
-                    d["sandbox"],
+                    key,
                     {
                         "cost": float(d["cost_usd"] or 0.0),
                         "file": rel,

@@ -1,0 +1,71 @@
+{
+ "program": "Disc-softmax-softmax-loop2-r1c2",
+ "B": "1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\87e8fe08027e5531",
+   "seconds": 1433.1,
+   "cost_usd": 7.2727854,
+   "turns": 31,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c2-0.jsonl.gz",
+   "transcript_sha256": "59c4f777e93158929d1c052689cd71e222410e1ef99b3bb4f5aa1e87f6e0658e",
+   "audit": {
+    "calls": 30,
+    "by_tool": {
+     "Read": 4,
+     "Write": 1,
+     "mcp__lean__lean": 8,
+     "Edit": 17
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\fc37ad4d862a58b2",
+   "seconds": 1548.0,
+   "cost_usd": 0.0,
+   "turns": null,
+   "result": "",
+   "subtype": null,
+   "error": "stopped: another attempt was accepted",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c2-1.jsonl.gz",
+   "transcript_sha256": "284c9328deaad47ce8a0f914469f8fc1fec19d6b149ca44d14ec8e017fdfdc50",
+   "audit": {
+    "calls": 20,
+    "by_tool": {
+     "Read": 3,
+     "Write": 2,
+     "mcp__lean__lean": 6,
+     "Edit": 9
+    },
+    "outside": [],
+    "leaks": []
+   }
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+  "statements_sha256": "2b613acefc99ef8e13bd3421acdbcd3ced815d3fec6080cc2af0309637381f58",
+  "proof_sha256": "9242dd21b2c0931c51a06b83739f89e1045755c0857296fee65518e0eeeb12ec"
+ },
+ "cost_usd": 7.2728
+}

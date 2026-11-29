@@ -65,7 +65,13 @@
        "B_u": 26.10932388624202
       },
       "cells": 48
-     }
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 0.7583
+     },
+     "outcome": "not proved",
+     "prover_said": "**Float run:** in the block, `n = 1` and `mu = 0` exactly, and `q1 = q2 = 0`. The product `q1 * q2 = 0` may round to `η`, since `F.mul 0 η` is allowed (`δ = 0`, `e = η`, and the sign condition `0 ≤ 0 * η` holds). So `q = η`, and the output `w = q / n = η`.\n- **Exact side:** `vr [0] = 0`.\n- **Right-hand side:** `umom 1 2 (amean [0]) [0] = 0`, `lmax [0] - lmin [0] = 0`, `lmax ([0].map abs) = 0` and `t.depth = 0`, so every term is zero.\n\nThe claim would then read `|2^-100 - 0| ≤ 0`, which is false."
     },
     {
      "B": "(D + 2*d + 10)*u*W12avg + 0.5*d*(D + d + 2)*u*Rng*Labs + 1.5*d*d*u*Rng*Rng + (d+1)*(D + 7*d + 2)^2*u^2*Labs*Labs",
@@ -82,7 +88,13 @@
        "B_u": 23.4983408343543
       },
       "cells": 48
-     }
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 0.7258
+     },
+     "outcome": "not proved",
+     "prover_said": "tput `w = η / 1 = η`.\n- **Bound:** `vr X = 0`, and every term on the right-hand side is 0 because `umom`, `lmax X − lmin X` and `lmax (X.map abs)` all vanish.\n\nThe claim would therefore need `η ≤ 0`, which is false. The statement needs an additive term in `η` (or a hypothesis excluding subnormal results) to be provable.\n\n```lean helpers\n-- none: the statement is false (see Scratch.lean, theorem not_fp_bound)\n```\n\n```lean fp_bound\n-- no proof: fp_bound_statement is refuted by X = [0], F.η > 0\n```"
     },
     {
      "B": "(4*D + 5*d + 12)*u*W12avg + d*(2*D + d + 2)*u*Rng*Labs + 3*d*d*(D + d + 2)*u*Rng*Rng + 4*(d+1)*(2*D + 7*d + 2)^2*u^2*Labs*Labs",
@@ -99,7 +111,13 @@
        "B_u": 57.4410546466521
       },
       "cells": 48
-     }
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 0.9193
+     },
+     "outcome": "not proved",
+     "prover_said": " η`.\n  2. Then `q1 = q2 = -η`, so `q = η²`.\n  3. The output is `w = η² > 0`, while `vr X = 0`.\n\nSo the claim would need `η² ≤ 0`, which fails. More generally, the absolute underflow error `η` of the multiplications and divisions never appears in the bound, so it fails whenever the data are small relative to `η`.\n\n```lean helpers\n-- none: the statement is false (see the counterexample above)\n```\n\n```lean fp_bound\n-- no proof: fp_bound_statement is false; its negation is proved in Scratch.lean\n```"
     },
     {
      "B": "(D + 2*d + 10)*u*W12avg + d*Rng*Labs*u + 4*D*D*u^2*Labs*Labs",
@@ -114,6 +132,151 @@
        "ratio": 0.2521823757061762,
        "error_u": 5.925892326980829,
        "B_u": 23.49843962771816
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 0.6462
+     },
+     "outcome": "not proved",
+     "prover_said": "ariance `vr [1]` is `0`, so `|w - vr X| = u² > 0`.\n- The right-hand side is `0`: `umom 1 2 (amean X) X = 0`, `t.depth = 0`, and the last term carries the factor `D * D = 0`.\n\nSo the claim would need `u² ≤ 0`, which is false. `FPProofs.lean` is left with its `sorry`, since no proof exists.\n\n```lean helpers\n-- none: the statement is false (counterexample X = [1], t = leaf [1], D = 0, u = 1/256, η = 0)\n```\n\n```lean fp_bound\n-- no proof exists: fp_bound_statement is refuted in Scratch.lean\nsorry\n```"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "proposer": {
+    "tag": "welford-loop2-r2",
+    "candidates": [
+     "6*(D+d+2)*u*W12avg + 2*d*(2*d+1)*(D+d+2)*u*Rng*Labs + 144*(d+1)^3*(D+d+2)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs",
+     "(2*D+4*d+10)*u*W12avg + d*(D+d+2)*u*Rng*Labs + 2*d*d*u*Rng*Rng + 4*(d+1)*(D+d+1)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs",
+     "(D+2*d+10)*u*W12avg + d*u*Rng*Labs + 4*(D+d+1)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs"
+    ],
+    "run": {
+     "seconds": 132.0,
+     "cost_usd": 0.8813103999999999,
+     "turns": 16,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\welford-proposer-welford-loop2-r2.jsonl.gz",
+     "transcript_sha256": "db29b4d65bb4bb91be74eee0891605984432cdfeed170e67500f07681c57b6cc",
+     "audit": {
+      "calls": 15,
+      "by_tool": {
+       "Read": 4,
+       "mcp__disc__check": 11
+      },
+      "outside": [
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       }
+      ],
+      "leaks": []
+     }
+    },
+    "reply": "[\"6*(D+d+2)*u*W12avg + 2*d*(2*d+1)*(D+d+2)*u*Rng*Labs + 144*(d+1)^3*(D+d+2)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs\", \"(2*D+4*d+10)*u*W12avg + d*(D+d+2)*u*Rng*Labs + 2*d*d*u*Rng*Rng + 4*(d+1)*(D+d+1)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs\", \"(D+2*d+10)*u*W12avg + d*u*Rng*Labs + 4*(D+d+1)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs\"]"
+   },
+   "candidates": [
+    {
+     "B": "6*(D+d+2)*u*W12avg + 2*d*(2*d+1)*(D+d+2)*u*Rng*Labs + 144*(d+1)^3*(D+d+2)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs",
+     "attack_light": {
+      "max_ratio": 0.07564642744936723,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_uniform",
+       "sign": 1,
+       "ratio": 0.07564642744936723,
+       "error_u": 5.925892326980829,
+       "B_u": 78.33671107168313
+      },
+      "cells": 48
+     }
+    },
+    {
+     "B": "(2*D+4*d+10)*u*W12avg + d*(D+d+2)*u*Rng*Labs + 2*d*d*u*Rng*Rng + 4*(d+1)*(D+d+1)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs",
+     "attack_light": {
+      "max_ratio": 0.17458794768457084,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_uniform",
+       "sign": 1,
+       "ratio": 0.17458794768457084,
+       "error_u": 5.925892326980829,
+       "B_u": 33.94216158272544
+      },
+      "cells": 48
+     }
+    },
+    {
+     "B": "(D+2*d+10)*u*W12avg + d*u*Rng*Labs + 4*(D+d+1)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs",
+     "attack_light": {
+      "max_ratio": 0.25218191355187564,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_uniform",
+       "sign": 1,
+       "ratio": 0.25218191355187564,
+       "error_u": 5.925892326980829,
+       "B_u": 23.498482691492153
       },
       "cells": 48
      }
