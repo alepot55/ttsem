@@ -275,7 +275,32 @@
       "cost_usd": 0.0,
       "skipped": "no lower-face template yet"
      },
-     "outcome": "proved"
+     "outcome": "proved",
+     "attack": {
+      "max_ratio": 0.5929417346684877,
+      "worst": {
+       "n": 1024,
+       "R": 30.0,
+       "order": "balanced",
+       "template": "values-t_rising",
+       "sign": 1,
+       "ratio": 0.5929417346684877,
+       "error_u": 18.439313620328903,
+       "B_u": 31.098019488606468
+      },
+      "tightness_by_R": {
+       "4.0": 1.7947455084808186,
+       "30.0": 1.686506348822111,
+       "1000.0": 1.7412116837790519
+      },
+      "tightness_by_n": {
+       "256": 1.9269869965752835,
+       "1024": 1.686506348822111,
+       "4096": 1.8037553182490282
+      },
+      "worst_tightness": 1.9269869965752835,
+      "cells": 180
+     }
     },
     {
      "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 16*(D + 2*d + 2)*u^2*Lv*W02top + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
