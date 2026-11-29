@@ -1496,3 +1496,36 @@ used here is measured again first.
   refuted by the provers: no absolute errors η, ηe (a run with a subnormal weight), no u² for the
   final division. Round 2 added them. Welford, round 1: all four refuted (no η term; u² at D = 0);
   round 2 running.
+
+## 29 Nov 2026, 12:10 UTC: the softmax bound's lower face; Welford proved for every tree (T4)
+
+- **The lower face of the softmax bound the loop found** (`results/t4/softmax-loop2.json`,
+  round 1, candidate 2). Asked of the whole bound (perfect trees, blocks of exactly 2^D, an
+  admissible evaluation reaching half of B less T2's second-order rest), it was refuted by both
+  provers in one turn each (`Disc-softmax-softmax-loop2-r1c2-lower-whole-agent.json`, $0.63): no
+  run reaches half of an absolute-error term (u = ue = 0, η > 0 leaves a leaf exact). Asked of its
+  first-order part, **1.01·(D + 2d)·u + 1.01·d·ue + 1.01·ue + 1.01·W11top·u, it was proved**
+  (`Disc-softmax-softmax-loop2-r1c2-lower-*`, Fable 5.2, both attempts about 5 minutes and 4
+  turns, $3.42, 265 lines): on perfect trees some admissible run reaches half of it. The loop now
+  asks the first-order part (`discover.first_order`).
+- **Welford, round 2, candidate 1, proved** (`Disc-welford-welford-loop2-r2c1-*`, 35 minutes, 29
+  turns, $11.53, 1,055 lines): for **every merge tree** t of non-empty blocks, every in-block sum
+  along a tree of depth at most D, every row in [lo, hi] (n·(η + ηe) ≤ u, n·u ≤ 1,
+  (depth + D + 1)(u + ue + ul) ≤ 1/16), the population variance's error is at most
+  6(D + d + 2)·u·Var + 2d(2d + 1)(D + d + 2)·u·Rng·Labs + 144(d + 1)³(D + d + 2)²·u²·Labs² +
+  8(n + d)²·η·(1 + Labs²), with d the tree's depth, Var = umom 1 2 (the variance itself), Rng =
+  max − min and Labs = max |x|. Against the hand-written M6 bound (30(d + 1)(d + D + 6)·u·M², the
+  level squared) the level enters once, times the spread, and the u-term is relative to the
+  variance. Candidate 3 was refuted with explicit two-block rows; candidate 2 is still with its
+  provers; the full-grid attack runs when the round's provers are done.
+- **The attention, round 2**: candidates 1, 3 and 4 refuted (no ue² term: with u = 0 the shared
+  exp's error perturbs the normaliser at second order; and |v − o| reaches 2V where candidate 4
+  charged V); candidate 2 with its provers; round 3 follows.
+- **T1, the lag near τ**: the rows that hold the lag near τ but leave the roundings to the search
+  grow from 17.0 u (τ = 0) to 22.4 u (τ = 12), about 0.4 u per unit of τ
+  (`results/t1/fold-tau.json`, the run of 11:40 UTC): the search does not find 3,840 coordinated
+  roundings. A template that builds them (`construct.t_lagtie`: the reference at −0.75P, P the
+  power of two below τ, every x − ref a tie of round-half-even that goes up by u·P, the one
+  rescale's exponent a tie too) gives, before any search, 4.77 u at τ = 1, 7.46 at 2, 7.04 at 4,
+  12.0 at 8 ln 2, 11.2 at 8, 23.0 at 12 and 22.9 at 16 (checked at the console, †): about 1.65 u
+  per unit of τ from τ = 1 to 12, the order of the review's 1–1.4 u. The sweep with it is running.

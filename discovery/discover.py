@@ -492,9 +492,33 @@ def lower_file(t: Target) -> fp_export.FPFile:
     )
 
 
+def first_order(text: str) -> str:
+    """The candidate's first-order part: its top-level terms linear in u or ue, without the
+    absolute errors (η, ηe) and the second-order terms (u^2, ue^2). A run reaches no absolute
+    error from below (u = ue = 0, η > 0 makes a leaf exact), and no second-order term halves for
+    every rounding the model allows, so the lower face is asked of this part only (29 Nov, after
+    the face of the whole bound was refuted by both provers)."""
+    terms, depth, cur = [], 0, ""
+    for ch in text:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        if ch == "+" and depth == 0:
+            terms.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+    terms.append(cur.strip())
+    second = re.compile(r"(?:^|[^A-Za-z0-9])ue?\s*\^\s*[2-9]")  # u^2, ue^2 as atoms, not inside names
+    keep = [tm for tm in terms if "eta" not in tm and not second.search(tm)]
+    return " + ".join(keep)
+
+
 def prove_lower(t: Target, text: str, tag: str, attempts: int = 2) -> dict:
     if t.key != "softmax":
         return {"proved": None, "cost_usd": 0.0, "skipped": "no lower-face template yet"}
+    text = first_order(text)
     b = bound.parse(text, t.bkey)
     return agentprove.prove_parallel(
         lower_file(t), b, f"Disc-{t.key}-{tag}-lower", OUT, MODEL, attempts, 300, 7200.0, True, ""

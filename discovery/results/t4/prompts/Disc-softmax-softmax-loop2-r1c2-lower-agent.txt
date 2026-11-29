@@ -429,7 +429,7 @@ def fp_bound_statement : Prop :=
   ∀ (F : Discovery.Rounding) (D : ℕ) (X : List ℝ) (t : Discovery.Tree ℝ),
     t.flat = X → perfect t → (∀ b ∈ t.leaves, b.length = 2 ^ D) → small F →
     ∃ (st : State_a), Discovery.Tree.FEval (fblock_a F D) (fmerge_a F) t st ∧
-      ((((101 : ℝ) / 100) * ((D : ℝ) + ((2 : ℝ) * (t.depth : ℝ))) * F.u) + (((101 : ℝ) / 100) * (t.depth : ℝ) * F.ue) + (((101 : ℝ) / 100) * F.ue) + (((101 : ℝ) / 100) * (wmom 1 1 (lmax X) X) * F.u) + ((2 : ℝ) * (wmom 1 2 (lmax X) X) * (F.u ^ 2)) + ((2 : ℝ) * (X.length : ℝ) * F.ηe) + ((2 : ℝ) * (X.length : ℝ) * (t.depth : ℝ) * F.ηe) + ((4 : ℝ) * (X.length : ℝ) * F.η)) / 2 - ((D : ℝ) + 2 * (t.depth : ℝ)) * F.u ^ 2 - ((t.depth : ℝ) + 1) * F.ue ^ 2 -
+      ((((101 : ℝ) / 100) * ((D : ℝ) + ((2 : ℝ) * (t.depth : ℝ))) * F.u) + (((101 : ℝ) / 100) * (t.depth : ℝ) * F.ue) + (((101 : ℝ) / 100) * F.ue) + (((101 : ℝ) / 100) * (wmom 1 1 (lmax X) X) * F.u)) / 2 - ((D : ℝ) + 2 * (t.depth : ℝ)) * F.u ^ 2 - ((t.depth : ℝ) + 1) * F.ue ^ 2 -
         (X.length : ℝ) * (F.η + F.ηe) ≤
         Real.log (znorm st) - Real.log ((X.map Real.exp).sum)
 
@@ -443,7 +443,7 @@ Write the proof of
 theorem fp_bound : ∀ (F : Discovery.Rounding) (D : ℕ) (X : List ℝ) (t : Discovery.Tree ℝ),
     t.flat = X → perfect t → (∀ b ∈ t.leaves, b.length = 2 ^ D) → small F →
     ∃ (st : State_a), Discovery.Tree.FEval (fblock_a F D) (fmerge_a F) t st ∧
-      ((((101 : ℝ) / 100) * ((D : ℝ) + ((2 : ℝ) * (t.depth : ℝ))) * F.u) + (((101 : ℝ) / 100) * (t.depth : ℝ) * F.ue) + (((101 : ℝ) / 100) * F.ue) + (((101 : ℝ) / 100) * (wmom 1 1 (lmax X) X) * F.u) + ((2 : ℝ) * (wmom 1 2 (lmax X) X) * (F.u ^ 2)) + ((2 : ℝ) * (X.length : ℝ) * F.ηe) + ((2 : ℝ) * (X.length : ℝ) * (t.depth : ℝ) * F.ηe) + ((4 : ℝ) * (X.length : ℝ) * F.η)) / 2 - ((D : ℝ) + 2 * (t.depth : ℝ)) * F.u ^ 2 - ((t.depth : ℝ) + 1) * F.ue ^ 2 -
+      ((((101 : ℝ) / 100) * ((D : ℝ) + ((2 : ℝ) * (t.depth : ℝ))) * F.u) + (((101 : ℝ) / 100) * (t.depth : ℝ) * F.ue) + (((101 : ℝ) / 100) * F.ue) + (((101 : ℝ) / 100) * (wmom 1 1 (lmax X) X) * F.u)) / 2 - ((D : ℝ) + 2 * (t.depth : ℝ)) * F.u ^ 2 - ((t.depth : ℝ) + 1) * F.ue ^ 2 -
         (X.length : ℝ) * (F.η + F.ηe) ≤
         Real.log (znorm st) - Real.log ((X.map Real.exp).sum) := by
   ...

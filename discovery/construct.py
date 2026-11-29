@@ -576,6 +576,56 @@ def t_lag(n, R, block, rng, tau: float = 0.0, **kw):
     return {"x": _pin(x, R, top, (block if n > block else 0, n - 1))}
 
 
+def t_lagtie(n, R, block, rng, tau: float = 0.0, **kw):
+    """t_lag with every rounding that scales with the lag on one side. The reference ref = −0.75·P
+    (P the power of two below τ, or τ/2 when τ is one) has the last bit P·2^-24, so x − ref for
+    x ∈ [0.25P, P) is a multiple of that bit: placed at P + m·2^-23·P + P·2^-24 with m odd, it
+    is a tie that rounds up by P·2^-24 = u·P (the mass's exp too big by u·P). The last block's
+    maximum sits at ref + Q + m'·2^-23·Q + Q·2^-24 (m' even, Q a power of two, the distance above
+    τ), so the one rescale's exponent is a tie whose magnitude rounds down: the rescaled sum too
+    big by u·Q more. Q is the largest power of two that leaves the mass ≥ 64 times the last
+    block's maximum."""
+    if not math.isfinite(tau) or tau < 0.25 or n < 3 * block:
+        return t_lag(n, R, block, rng, tau=tau)
+    P = 2.0 ** math.floor(math.log2(tau))
+    if P == tau:
+        P = tau / 2
+    ulp, half = P * 2.0**-23, P * 2.0**-24
+    ref = -0.75 * P
+    hi = min(tau, 1.75 * P) * (1 - 1e-6)
+    m_hi = int((hi - P - half) // ulp)
+    m_lo = max(0, m_hi - 2**19)
+    nb = math.ceil(n / block)
+    mass = np.arange(block, (nb - 1) * block)
+    m = rng.integers(m_lo // 2, m_hi // 2 + 1, size=mass.size) * 2 + 1
+    m = np.minimum(m, m_hi if m_hi % 2 else m_hi - 1)
+    xm = ref + P + m * ulp + half
+    top_mass = float(xm.max() - ref)
+    best = None
+    for Q in (P, 2 * P, 4 * P, 8 * P):
+        lo = max(Q, tau)
+        mp = math.ceil((lo - Q) / (Q * 2.0**-23)) + 1
+        mp += mp % 2
+        dist = Q + mp * Q * 2.0**-23 + Q * 2.0**-24
+        if dist >= 2 * Q or dist <= tau:
+            continue
+        if mass.size * math.exp(top_mass - dist) < 64:
+            continue
+        bm = ref + dist
+        if float(F32(bm)) != bm or float(F32(bm - ref)) == bm - ref:
+            continue
+        best = bm
+    if best is None:
+        return t_lag(n, R, block, rng, tau=tau)
+    x = best - R + 0.5 * rng.random(n)
+    x[0] = ref
+    x[mass] = xm
+    x[(nb - 1) * block] = best
+    x = np.asarray(F32(x), dtype=np.float64)
+    assert np.all(F32(x[mass]) == x[mass]) and float(x[0]) == ref
+    return {"x": _pin(x, R, best, ((nb - 1) * block, (nb - 1) * block + 1))}
+
+
 def t_values(scores: Callable) -> Callable:
     """Attention: the scores of a softmax template, the values near one (aligned: every term of
     the weighted sum adds on the same side)."""
@@ -606,7 +656,7 @@ def t_twocluster(n, R, block, rng, **kw):
 
 TEMPLATES = {
     "softmax": (t_peak, t_rising, t_dense, t_gap, t_gap2, t_uniform),
-    "fold": (t_lag, t_peak, t_rising, t_dense, t_gap, t_gap2),
+    "fold": (t_lag, t_lagtie, t_peak, t_rising, t_dense, t_gap, t_gap2),
     "attention": (
         t_values(t_peak),
         t_values(t_rising),
@@ -916,7 +966,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--extremes", action="store_true", help="build the exp table only")
     ap.add_argument("--tau", action="store_true", help="the fold's error against τ")
     ap.add_argument("--summary", action="store_true", help="the tables by R and n in one file")
+    ap.add_argument(
+        "--extra",
+        choices=("fold-fa4tau", "attention-balanced"),
+        help="cells by R at n = 4,096 in their own file: the fold at τ = 8 ln 2, or the "
+        "balanced attention (--sweeps applies)",
+    )
     args = ap.parse_args(argv)
+    if args.extra:
+        if args.extra == "fold-fa4tau":
+            tau, spec, block, order = 8 * math.log(2.0), "fold", 128, "left"
+        else:
+            tau, spec, block, order = None, "attention", 256, "balanced"
+        cells = [(spec, 4096, R, block, order, tau, args.sweeps, 0) for R in RANGES]
+        table(spec, cells, args.workers, out=OUT / f"{args.extra}.json")
+        return 0
     if args.summary:
         for name, t in summary().items():
             for key, g in t["groups"].items():
@@ -933,7 +997,13 @@ def main(argv: list[str] | None = None) -> int:
         rec = tau_sweep(args.workers)
         for r in rec["rows"]:
             print(
-                round(r["tau"], 3), round(r["error_u"], 2), round(r["lag"] or 0, 3), r["template"]
+                round(r["tau"], 3),
+                round(r["error_u"], 2),
+                round(r["lag"] or 0, 3),
+                r["template"],
+                "lag rows",
+                round(r["lag_rows"]["error_u"], 2),
+                r["lag_rows"]["template"],
             )
         return 0
     if args.extremes:
@@ -956,16 +1026,21 @@ def tau_cell(args: tuple) -> dict:
     b = bound.parse(fa4.B_FA4, "policy")
     target = FoldTarget(block, tau)
     best, lag_rows = None, None
-    for tmpl in (t_lag, t_rising, t_peak):  # the lag held near τ, the rescales, one heavy key
+    raw = {}
+    # the lag held near τ (with and without the ties), the rescales, one heavy key
+    for tmpl in (t_lag, t_lagtie, t_rising, t_peak):
         for sign in (1, -1):
             rng = np.random.default_rng(seed + int(10 * tau) + (3 if sign < 0 else 0))
             row = tmpl(n, 30.0, block, rng, tau=tau)
+            if tmpl is t_lagtie:
+                target.load(row)
+                raw[sign] = float(target.evaluate().signed[0]) / U
             got = construct(target, b, row, sign, sweeps=sweeps)
             err = abs(got["signed_error"])
             if best is None or err > best["error"]:
                 best = {"error": err, "template": tmpl.__name__, "sign": sign, **got}
-            if tmpl is t_lag and (lag_rows is None or err > lag_rows["error"]):
-                lag_rows = {"error": err, "lag": got["extra"].get("lag")}
+            if tmpl in (t_lag, t_lagtie) and (lag_rows is None or err > lag_rows["error"]):
+                lag_rows = {"error": err, "lag": got["extra"].get("lag"), "template": tmpl.__name__}
     env = best["env"]
     return {
         "tau": tau,
@@ -977,7 +1052,12 @@ def tau_cell(args: tuple) -> dict:
         "rescales": best["extra"].get("rescales"),
         "B_FA4_u": b.value(env) / U,
         "G": env.get("G"),
-        "lag_rows": {"error_u": lag_rows["error"] / U, "lag": lag_rows["lag"]},
+        "lag_rows": {
+            "error_u": lag_rows["error"] / U,
+            "lag": lag_rows["lag"],
+            "template": lag_rows["template"],
+            "ties_before_search_u": raw,
+        },
     }
 
 
