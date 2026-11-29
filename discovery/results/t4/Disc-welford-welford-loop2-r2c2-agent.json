@@ -1,0 +1,67 @@
+{
+ "program": "Disc-welford-welford-loop2-r2c2",
+ "B": "(2*D+4*d+10)*u*W12avg + d*(D+d+2)*u*Rng*Labs + 2*d*d*u*Rng*Rng + 4*(d+1)*(D+d+1)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\7a1d0ae78e72acbc",
+   "seconds": 5725.3,
+   "cost_usd": 21.577549399999995,
+   "turns": 62,
+   "result": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r2c2-1.jsonl.gz",
+   "transcript_sha256": "a26694ae32054ffcf2d9fbe2bec78b7c5905c1d9581660f850d3e55a568253b6",
+   "audit": {
+    "calls": 60,
+    "by_tool": {
+     "Read": 2,
+     "Write": 12,
+     "mcp__lean__lean": 22,
+     "Edit": 24
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\49cbc4a47dd2f9dd",
+   "seconds": 5953.8,
+   "cost_usd": 21.109810599999996,
+   "turns": 37,
+   "result": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r2c2-0.jsonl.gz",
+   "transcript_sha256": "c07b40a78da0310058df2b1ae68928b72863670eca7436b0a2d26b5ff6f1ffbf",
+   "audit": {
+    "calls": 35,
+    "by_tool": {
+     "Read": 6,
+     "Write": 2,
+     "mcp__lean__lean": 12,
+     "Edit": 15
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 42.6874
+}

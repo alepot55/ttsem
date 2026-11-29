@@ -51,7 +51,7 @@ DEEP = "((t.depth : ℝ) + D + 1) * (F.u + F.ue + F.ul) ≤ 1 / 16"
 # The absolute errors are small next to the relative ones. Version 2 had no such hypothesis,
 # and the prover refuted it (diary, 10:00 UTC): with u = 0 and η = ηe = 2^-100, a comb of
 # about 2^100 leaves accumulates enough absolute error to bring a normalizer to 0. float32
-# satisfies it up to n = 2^124.
+# satisfies it up to n = 2^123 (u/(η + ηe) = 2^126/5 with η = 2^-150, ηe = 2^-148).
 TINY = "(X.length : ℝ) * (F.η + F.ηe) ≤ F.u"
 VERSION = 4
 

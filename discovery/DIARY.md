@@ -1289,12 +1289,12 @@ change a claim:
 The plan of 29 Nov (from outside, after an independent check of the branch at `3a4f372`):
 the gap theorem holds, but "FA4's loop" is not the public kernel (the carried sum enters the
 block's reduction, the base-2 exponent leaves a term in the logits' level, two different exps),
-the adversary is weak (rows built by hand reach a tightness of 2.5–2.9 where the tables say
-8–15), the literature is further on than N0 said, and the sandboxes were open to each other.
+the adversary is weak (rows built by hand reach a tightness of 2.5–2.9† where the tables say
+8–15, `results/n1/gap-attack.json`), the literature is further on than N0 said, and the sandboxes were open to each other.
 Its steps: T0 the judge, T1 a constructive adversary and every table again, T2 the complete
 lower face, T3 the kernel's own model, T4 the machine finds the functional, T5 the texts, T6
 shared lemmas and a replay. Its numbers come from emulations outside this repository: each one
-used here is measured again first.
+used here is measured again first, except the tightness of the review's hand-built rows (†).
 
 - **The ten proofs of N1–N6, judged again** (`results/t0/rejudge-gap.json`, `rejudge.py --set
   gap`): 10/10 accepted, axioms ⊆ {propext, Classical.choice, Quot.sound}, each statement module
@@ -1318,15 +1318,15 @@ used here is measured again first.
   `Write(./**)`, `Edit(./**)`. The recorded test (`results/t0/sandbox-test.json`, `audit.py
   --sandbox-test`, haiku): of 21 actions the 4 allowed ones work (own file by relative and
   absolute path, the lean tool on own files), the other 17 fail — a sibling whose name shares
-  the token's first six characters, another sibling, an earlier sandbox, the repository by three
-  spellings and a UNC path, two directory listings (EISDIR), writes outside, `..` for the tool,
+  the token's first six characters (also in capitals with forward slashes, and by Edit), another
+  sibling, an earlier sandbox, the repository by two spellings and a UNC path, two directory listings (EISDIR), writes outside, `..` for the tool,
   a Lean file doing IO, one with `include_str`, a shell; no file written outside; the audit finds
   no leak.
 - **What T0 cannot settle**: the runs of N1–N6 kept no transcript, so whether an agent read a
   sibling's file then cannot be checked; the judgement does not depend on it, the claim "proved
   by a model unaided" does.
 - Spend: the sandbox tests cost under $0.02 (three trial runs before the recorded one, †); the
-  ledger is unchanged at $158.45 (`results/m6/spend.json`). Tests: `test_fp.py` 42 passed; ruff
+  ledger is unchanged at $158.45 (`results/m6/spend.json` at commit c62f137). Tests: `test_fp.py` 42 passed; ruff
   clean.
 
 ## 29 Nov 2026, 09:40 UTC: T2, the lower face complete; T3 begun (the kernel read and measured)
@@ -1344,10 +1344,12 @@ used here is measured again first.
 - **The ratio in the model** (`results/t2/model-ratio.json`; B_GAP over the proved face, float32's
   u and ue = 4u, perfect trees, D = 6–8, d = 0–6): 1.05–1.13 with L2; with L3's every-row face
   1.39–4.06 (above 2 once d ≥ 2 at G = 0). The plan's falsifier (the ratio in the model above 2 on
-  balanced trees) does not fire: L2 and L4 reach B_GAP within 13% where the rows allow it. What L3
-  shows is that on some rows (one heavy key at its block's maximum) no admissible evaluation of the
-  variant comes near B_GAP: a bound that knows which keys sit at their reference could be smaller
-  there (a target for T4, not a theorem here).
+  balanced trees) does not fire: L2 and L4 reach B_GAP within 13% where the rows allow it. L3 guarantees
+  only u·G + (D + d)·u on every row (corrected at 14:30 UTC: a lower face cannot show that no
+  evaluation comes near B_GAP). Whether some admissible evaluation of the variant comes near B_GAP
+  on rows with one heavy key at its block's maximum is not settled, as no upper bound for the
+  variant is proved; a bound that knows which keys sit at their reference might be smaller there (a
+  target for T4, not a theorem here).
 - **The kernel read** (`results/t3/fa4-source.json`: one reading per topic and one skeptic per
   reading, at commit 6de69f35; the literature likewise in `results/t5/literature-check.json`):
   the review's three differences hold. The carried sum enters lane 0 of `fadd_reduce` and meets
@@ -1358,14 +1360,14 @@ used here is measured again first.
   multiplication. Blocks are visited from the last one down.
 - **The review's numbers, measured again** (`fa4kernel.py`, an emulator with exact float32 FMA
   and polynomial; `results/t3/kernel-review.json`): the polynomial errs by at most 8.769·10⁻⁵ =
-  1,471 u (review 8.77·10⁻⁵); N3's bound with that ue charged per block is 50,175 u (review about
-  50,000). A row built against the kernel's order of summation reaches **607 u against N3's
+  1,471 u (review 8.77·10⁻⁵†); N3's bound with that ue charged per block is 50,175 u (review about
+  50,000†). A row built against the kernel's order of summation reaches **607 u against N3's
   bound of 292 u** (18 + 31·19 = 607 additions on the heavy key's path, each rounding up; review
-  493 u). A row built for the logits' level (the old mass moved by one rescale between two
+  493 u†). A row built for the logits' level (the old mass moved by one rescale between two
   references whose fl(m·c) residuals have opposite signs) gives 16, 93, 344, 668 u at levels 0,
-  50, 250, 400 against 297 u (review 80, 308, 618 u at 50, 250, 400). A heavy key 7.1 (log2)
+  50, 250, 400 against 297 u (review 80, 308, 618 u† at 50, 250, 400). A heavy key 7.1 (log2)
   above a stale reference on a polynomial position: 1,459 u with the threshold 8, 1.1 u with the
-  threshold 0 (review 1,211 u and 22 u).
+  threshold 0 (review 1,211 u and 22 u†).
 - **New (negative), not in the review**: the polynomial is inaccurate just below 0: p(1)/2 − 1 =
   −8.5·10⁻⁵, and for |x| < 2^-25 the fraction rounds to 1. A heavy key whose exponent is the
   residual of fl(m·c), negative, on a polynomial position errs by **1,321 u with the threshold
@@ -1393,20 +1395,25 @@ used here is measured again first.
   to the running maximum and *must* when the block's maximum exceeds the reference by more than τ
   — FlashAttention-2 (always), every k blocks, FA4's rule, a rule tested on rounded values — with
   K the run's count of rescales: |log Ẑ − log Z| ≤ u·G + n·u² + 2u·τ + ((17/16)(D + d) + 3K + 3)·u +
-  (17/16)(K + 1)·ue. This is the plan's hypothesis, given from outside, verbatim: **it holds**.
+  (17/16)(K + 1)·ue, under `small F` (float32 and bfloat16, not float16), u·τ ≤ 1/16,
+  n·e^τ(η + ηe) ≤ u and (blocks + D)(u + ue + ul) ≤ 1/16; a schedule is covered with τ its largest
+  lag between rescales. This is the plan's hypothesis, given from outside, verbatim: **it holds**.
 - **The optimal threshold** (`kfold.py --threshold`, `results/t3/threshold.json`): with K at most
   min(d, Δ/τ), Δ the row's maximum less the first block's, the threshold's part of the bound
   2u·τ + K(3u + (17/16)ue) is smallest at τ* = sqrt((3u + (17/16)ue)·Δ/(2u)), in float32 with
-  numpy's exp sqrt(3.625·Δ) natural units. FA4's τ = 8·ln 2 is that optimum for Δ = 8.5; at
+  numpy's exp sqrt(3.625·Δ) natural units, when 4u·τ* ≤ d(3u + (17/16)ue) (Δ ≲ 0.9·d² in
+  float32); otherwise τ = 0 is smaller: at Δ = 1000 and d = 31 it gives 224.75 u, against 240.8 u at
+  τ* and 235.8 u at FA4's τ (corrected at 14:30 UTC). FA4's τ = 8·ln 2 is that optimum for Δ = 8.5; at
   Δ = 30 the optimum 10.4 gives 41.7 u where FA4's τ gives 50.3 u; at Δ = 100, 19.0 and 76.2 u
   against 141.8 u. That the threshold costs 2u·τ is the bound's property, not the loop's.
 - **The split-KV combine as a theorem** (`--kind combine`, `results/t3/T3-combine-*`): FA4's
-  `flash_fwd_combine.py` on finalized LSEs — weights exp2(fl(L·c) − fl(M·c)), their sum along a
+  `flash_fwd_combine.py` on finalized LSEs — weights exp2(fl(fl(L·c) − fl(M·c))), their sum along a
   tree of depth ≤ D, fl(log(sum) + M): |out − log Σ e^(L_s)| ≤ u + 4u·max|L| + 2u·(max L − min L)
-  + 4η + (9/8)((2D + 2)u + ue + ul·ln T). Version 1 had no η term and both provers refuted it
+  + 4η + (9/8)((2D + 2)u + ue + ul·ln T), for T ≤ 2^D splits, under `small F`, |c·ln 2 − 1| ≤ u,
+  (D + 4)(u + ue + ul) ≤ 1/16 and u(max|L| + 1) ≤ 1/16. Version 1 had no η term and both provers refuted it
   (u = 0, η = 2^-100 makes its right side 0); version 2 proved by both attempts, 6–7 minutes,
   $4.15. With each split's error ε_s, the whole is at most max_s ε_s plus this (log Σ exp is
-  1-Lipschitz in the max norm).
+  1-Lipschitz in the max norm): an argument, not a theorem in Lean.
 - **The attention under version 5 (negative)**: N6's bound with its constant 3 is false under
   version 5's depth hypothesis: both provers built runs where (1 + u)^(2h+2)/(1 − u)^(2h) − 1 tends
   to e − 1 ≈ 1.72 while 3·(2h + 2)·u is 1.5 (`T3-attention-v5-v1-agent.json`); version 2 has 4.
@@ -1419,7 +1426,7 @@ used here is measured again first.
   before the loop produced anything: 23 atoms for a softmax program, named by their parameters
   (G is `W11top`, one of them), 52 for the attention, 12 for a variance.
 - **T4, first round on the online softmax** (`results/t4/softmax-loop.json`): the proposer, in a
-  sandbox holding the program, the grammar and the table only, read the four files, called the
+  sandbox holding the program, the grammar, the table and an empty history only, read the four files, called the
   check tool twice and proposed, first, D·u + 2d·u + ue + d·ue + W11top·u + second-order terms:
   the gap theorem's form, W11top being Σ p_i |x_i − max| = G. 7 turns, 56 seconds, $0.62; the
   transcript's audit shows no read outside its sandbox. The table did not show G's effect (the
@@ -1449,8 +1456,8 @@ used here is measured again first.
   against 2,493 u (1.71), the negative residual at threshold 0 1,321 u against 2,480 u (1.88).
   Where it is wide: lvl is the largest |logit| of any key, masked ones included (the references'
   levels would do), and ueE is charged to every element although a key at its reference on a
-  hardware position, or with a residual ≥ 0, is exact to a few u (2,259 at threshold 0 on the
-  peaked row with a positive residual).
+  hardware position, or with a residual ≥ 0, is exact to a few u (tightness 2,259 at threshold 0 on
+  the peaked row with a positive residual: 1.1 u against 2,480 u).
 - **The formats** (`results/t3/T3-fold-v5-*`, `T3-sum-v5-*`): N3's fold under version 5's
   hypotheses, with 9/8 (36 minutes, $9.66), and its running sum ≤ 2·n·e^τ under the same ($1.48):
   the safe-τ table (`results/t3/formats-tau.json`) is now certified. The attention under version 5:
@@ -1460,40 +1467,50 @@ used here is measured again first.
   256 summed along fsem's balanced tree, D = 8; mpmath agrees with float64 to the digits shown):
   n = 4,096, R = 4, 30, 100, 1000: left fold 3.53, 2.55, 2.65, 2.72; balanced 3.35, 2.53, 2.45,
   2.33; by n at R = 30, left 2.10 (256), 2.47 (1,024), 2.55, 3.34 (16,384), balanced 2.10, 2.35,
-  2.53, 3.01. The worst rows are `t_rising` (block maxima rising, the mass in the first block, its
-  terms just above 1/2) with G ≈ 0.66; the old adversary's 14.1, 8.4, 15.4, 12.8 become 2.3–3.5.
-  The review's hand-built rows still win two cells: 2.5 at R = 4 (here 3.53) and 1.8–1.9 on one
-  block (here 2.10); on R ≥ 30 and on balanced trees this adversary is the stronger (2.3–2.7
-  against 2.9, and against 4–5).
+  2.53, 3.01. The worst rows at R ≥ 30 and n ≥ 1,024 are `t_rising` (block maxima rising, the mass in the
+  first block, its terms just above 1/2) with G ≈ 0.66; at R = 4 the left fold's is `t_rising` with
+  G = 1.87 and the balanced tree's `t_dense` (G = 0.70); on one block (n = 256) `t_peak` (G = 0).
+  The old adversary's 14.1, 8.4, 15.4, 12.8 on the balanced tree (`results/n1/gap-attack.json`)
+  become 3.35, 2.53, 2.45, 2.33. The review's hand-built rows still win two cells: 2.5† at R = 4
+  (here 3.53) and 1.8–1.9† on one block (here 2.10); on R ≥ 30 and on balanced trees this adversary
+  is the stronger (2.3–2.7 against 2.9†, and against 4–5†).
 
 ## 29 Nov 2026, 11:45 UTC: T4's first check passes: the loop found G, and Lean proved its bound
 
 - **The loop's first form was too slow and was stopped**: it attacked each candidate on 216 cells
   before proving it, about 40 minutes a candidate on the loaded machine. A stop file read by its
   workers (`results/t4/STOP-form1`) ended it at its next attack; its record stays
-  (`results/t4/softmax-loop.json`: two candidates of round 1, both refuted by the prover). The
+  (`results/t4/softmax-loop.json`; the provers' in `Disc-softmax-r1c1-agent.json` and
+  `Disc-softmax-r1c2-agent.json`: two candidates of round 1, both refuted by the provers). The
   second form (`discover.py`, `loop2`) attacks a round's candidates together on a lighter grid
   (n = 256 and 1024, R = 4 and 1000, both orders, the three strongest templates, two sweeps),
   proves the survivors in parallel, and runs the full grid on the proved ones only.
 - **The online softmax, round 1** (`results/t4/softmax-loop2.json`): the proposer (isolated, 7
   turns, 64 seconds, $0.69, no read outside its sandbox) proposed four candidates, all with
   W11top·u (= u·G) and the depth terms. The adversary broke none (largest error/B 0.48 on the
-  light grid). Three were refuted by the provers, in Lean: they had no second-order term in ue
-  (with u = 0 and ue = 1/64 a single exp(0) rounded down errs by log(64/63) > ue) or in u. The
-  fourth, **1.01·(D + 2d)·u + 1.01·d·ue + 1.01·ue + 1.01·W11top·u + 2·W12top·u² + 2n·ηe +
-  2n·d·ηe + 4n·η, was proved** (Fable 5.2, 24 minutes, 31 turns, $7.27, 984 lines;
-  `results/t4/Disc-softmax-softmax-loop2-r1c2-*`). W11top is Σ p_i|x_i − max| = G and W12top is
+  light grid). Three were refuted by the provers (candidates 1 and 4 with a negation the provers report Lean
+  accepted, candidate 3 by hand; the judge saw only their files with `sorry`): they had no
+  second-order term in ue (with u = 0 and ue = 1/64 a single exp(0) rounded down errs by
+  log(64/63) > ue) or in u. The remaining one, candidate 2, **1.01·(D + 2d)·u + 1.01·d·ue + 1.01·ue +
+  1.01·W11top·u + 2·W12top·u² + 2n·ηe + 2n·d·ηe + 4n·η, was proved** (Fable 5.2, 24 minutes, 31
+  turns, $7.27, 984 lines; `results/t4/Disc-softmax-softmax-loop2-r1c2-*`): the error of the log of
+  the normalizer, |log Ẑ − log Σ e^x| (the logits and their maximum exact), is at most it for every
+  merge tree of non-empty blocks and every in-block sum of depth ≤ D, under `small F`,
+  n(η + ηe) ≤ u and (d + D + 1)(u + ue + ul) ≤ 1/16. W11top is Σ p_i|x_i − max| = G and W12top is
   Σ p_i(x_i − max)², the second order of Jensen's inequality. Against the conjecture as instantiated
-  by hand (B_GAP) the machine's bound is tighter: no constant u term, 1.01 where B_GAP has 17/16
-  on ue, and a second-order term in the data (2u²·Σ p(max − x)²) where B_GAP has n·u².
+  by hand (B_GAP) the machine's bound is tighter wherever D + 2d + G < 100 (every cell of the
+  loop's grid): no constant u term, at the price of 1.01 where B_GAP has 1 on (D + 2d)·u and u·G;
+  1.01 where B_GAP has 17/16 on ue; and a second-order term in the data (2u²·Σ p(max − x)²) where
+  B_GAP has n·u².
 - **The first check's verdict**: the method found G without being told it — one unnamed member
   among 23 of a grammar fixed beforehand — on its first round, from the program's semantics (the
   data table did not show G's effect: the worst float32 errors come from the depths). The lower
   face of the proved bound and its fitness on the full grid are running.
-- **The attention, round 1** (`results/t4/attention-loop2.json`): all four candidates kept Yang's
-  shape — the exp's and the subtraction's errors centred on the output (u·Σ p(m − s)|v − o| and
-  (d + 1)·ue·Σ p|v − o|), the additions' not ((D + 2d + 1)·u·(Σ p|v| + |o|)) — and all four were
-  refuted by the provers: no absolute errors η, ηe (a run with a subnormal weight), no u² for the
+- **The attention, round 1** (`results/t4/attention-loop2.json`): three of the four candidates (1,
+  2 and 4) kept Yang's shape — the exp's and the subtraction's errors centred on the output
+  (u·Σ p(m − s)|v − o| and (d + 1)·ue·Σ p|v − o|), the additions' not ((D + 2d + 1)·u·(Σ p|v| +
+  |o|)); candidate 3 charged the subtraction as u·max|v|·G and the additions as
+  2(D + 2d + 1)·u·max|v| — and all four were refuted by the provers: no absolute errors η, ηe (a run with a subnormal weight), no u² for the
   final division. Round 2 added them. Welford, round 1: all four refuted (no η term; u² at D = 0);
   round 2 running.
 
@@ -1510,25 +1527,31 @@ used here is measured again first.
   asks the first-order part (`discover.first_order`).
 - **Welford, round 2, candidate 1, proved** (`Disc-welford-welford-loop2-r2c1-*`, 35 minutes, 29
   turns, $11.53, 1,055 lines): for **every merge tree** t of non-empty blocks, every in-block sum
-  along a tree of depth at most D, every row in [lo, hi] (n·(η + ηe) ≤ u, n·u ≤ 1,
-  (depth + D + 1)(u + ue + ul) ≤ 1/16), the population variance's error is at most
+  along a tree of depth at most D, every row in [lo, hi] (`small F`: float32 and bfloat16, not float16; n·(η + ηe) ≤ u,
+  n·u ≤ 1, (depth + D + 1)(u + ue + ul) ≤ 1/16), the population variance's error is at most
   6(D + d + 2)·u·Var + 2d(2d + 1)(D + d + 2)·u·Rng·Labs + 144(d + 1)³(D + d + 2)²·u²·Labs² +
   8(n + d)²·η·(1 + Labs²), with d the tree's depth, Var = umom 1 2 (the variance itself), Rng =
-  max − min and Labs = max |x|. Against the hand-written M6 bound (30(d + 1)(d + D + 6)·u·M², the
-  level squared) the level enters once, times the spread, and the u-term is relative to the
-  variance. Candidate 3 was refuted with explicit two-block rows; candidate 2 is still with its
+  max − min and Labs = max |x|. Against M6's bound (30(d + 1)(d + D + 6)·u·M², the level squared; corrected at 14:30 UTC: not
+  hand-written but a model's proposal of 28 Nov, proved in M6's closed sandbox,
+  `results/m6/m3-sonnet/`) the level enters once, times the spread, and the u-term is relative to
+  the variance; M3's own proved bound (`results/m6/m3-orig/`, also a model's proposal, with the
+  variance's atoms offered in its prompt) already had the level once times the spread, with
+  2d(D + 2d + 1) where the loop's has 2d(2d + 1)(D + d + 2). Candidate 3 was refuted with explicit two-block rows; candidate 2 is still with its
   provers; the full-grid attack runs when the round's provers are done.
 - **The attention, round 2**: candidates 1, 3 and 4 refuted (no ue² term: with u = 0 the shared
   exp's error perturbs the normaliser at second order; and |v − o| reaches 2V where candidate 4
   charged V); candidate 2 with its provers; round 3 follows.
 - **T1, the lag near τ**: the rows that hold the lag near τ but leave the roundings to the search
-  grow from 17.0 u (τ = 0) to 22.4 u (τ = 12), about 0.4 u per unit of τ
-  (`results/t1/fold-tau.json`, the run of 11:40 UTC): the search does not find 3,840 coordinated
-  roundings. A template that builds them (`construct.t_lagtie`: the reference at −0.75P, P the
+  grow from 17.0 u (τ = 0) to 22.4 u at τ = 12 (20.8 u at τ = 16, not
+  monotonically), 0.24–0.45 u per unit of τ (the run of 11:40 UTC: `git show
+  009c2e9:discovery/results/t1/fold-tau.json`; the file now holds the run of 12:15): the search
+  does not find 3,840 coordinated roundings. A template that builds them (`construct.t_lagtie`: the reference at −0.75P, P the
   power of two below τ, every x − ref a tie of round-half-even that goes up by u·P, the one
-  rescale's exponent a tie too) gives, before any search, 4.77 u at τ = 1, 7.46 at 2, 7.04 at 4,
-  12.0 at 8 ln 2, 11.2 at 8, 23.0 at 12 and 22.9 at 16 (checked at the console, †): about 1.65 u
-  per unit of τ from τ = 1 to 12, the order of the review's 1–1.4 u. The sweep with it is running.
+  rescale's exponent a tie too) gives, before any search, 4.7–5.8 u at τ = 1, 4.4–7.1 at 2, 3.9–8.0 at
+  4, 10.9–13.5 at 8 ln 2, 10.8–12.2 at 8, 20.8–21.7 at 12 and 21.3–22.7 at 16 (both signs:
+  `ties_before_search_u` in `results/t1/fold-tau.json`; corrected at 14:30 UTC, the console's
+  figures were other draws): about 1.4–1.5 u per unit of τ from τ = 1 to 12, the order of the
+  review's 1–1.4 u†. The sweep with it is running.
 
 ## 29 Nov 2026, 12:15 UTC: the lag near τ, measured again; Welford's bound in the model
 
@@ -1537,7 +1560,7 @@ used here is measured again first.
   τ-scaled rounding on one side (`t_lagtie`, then the search) reach 24.1 u at τ = 1, 23.7 at 2,
   22.4 at 4, 27.3 at 8 ln 2, 25.3 at 8, 34.8 at 12 and 37.6 at 16, against 17.0 u for the
   lagging rows at τ = 0: about 1.3 u per unit of τ over 0–16 (0.9 over 1–16), the review's
-  1–1.4 u reproduced. The worst rows at every τ > 0 stay the one-heavy-key rows with lag 0
+  1–1.4 u† reproduced. The worst rows at every τ > 0 stay the one-heavy-key rows with lag 0
   (43.4–45.9 u), so the worst case is flat in τ while the lagging rows are not; B_FA4's 2u·τ
   (32 u over 0–16) covers the 20.6 u the lagging rows gain.
 - **Welford's proved bound in the model** (`welfordmodel.py`, `results/t4/welford-model-ratio.json`):
@@ -1552,13 +1575,14 @@ used here is measured again first.
   level term grows as d³ where the model's grows at most about linearly in d (two halves at D = 4:
   5,005 u at d = 1 to 9,007 u at d = 5; alternate blocks: 5,005 u at every d).
 
-## 29 Nov 2026, 12:35 UTC: the softmax bound's fitness; the hand-written bounds on the same grid
+## 29 Nov 2026, 12:35 UTC: the softmax bound's fitness; the bounds written before the loop, on the same grid
 
 - **The fitness of the softmax bound the loop found** (`results/t4/softmax-loop2.json`, round 1,
   candidate 2, the full grid: n = 256, 1,024, 4,096; R = 4, 30, 1000; left and balanced; the six
   softmax templates; both signs; 216 cells, four sweeps): worst tightness 2.26; by R 2.06 (R =
-  4), 2.04 (R = 30), 2.14 (R = 1000); by n 2.04, 2.24, 2.26. The worst cell is n = 256, R = 30,
-  left fold, rising block maxima: 6.28 u against 12.80 u. With its first-order lower face, the
+  4), 2.04 (R = 30), 2.14 (R = 1000); by n 2.04, 2.24, 2.26. The cell the attack brings nearest the
+  bound (error/B 0.49, tightness 2.04) is n = 256, R = 30, left fold, rising block maxima: 6.28 u
+  against 12.80 u; the worst tightness, 2.26, is that of n = 4,096. With its first-order lower face, the
   plan's test of success (tightness under 10 at every R, a lower face) is met on this target,
   whose answer (G) was written before.
 - **Round 2 of the softmax loop** proposed four candidates: the proved one again, and three that
@@ -1579,7 +1603,7 @@ used here is measured again first.
   bound's rescale terms go unused.
 - **The attention on the balanced tree** (`results/t1/attention-balanced.json`, N6's bound, n =
   4,096, blocks of 256, three sweeps): 7.12, 5.95, 6.27 and 5.68 at R = 4, 30, 100 and 1000 (G =
-  0.70 at R = 4, 0.66 after), against 9.88, 7.06, 7.10 and 6.79 on the left fold.
+  0.70 at R = 4, 0.66 after), against 9.88, 7.06, 7.10 and 6.79 on the left fold (`results/t1/attention.json`).
 - The main tables' run of 08:34 UTC still waits on its n = 16,384 cells (its results are written
   in order); the cells above ran apart and are the ones reported.
 
@@ -1587,8 +1611,9 @@ used here is measured again first.
 
 - **attention-v5, version 3** (`results/t3/T3-attention-v5-*`): 5(V·u·G + S·u·G + V·n·u² +
   S((d + 1)·ue + (2d + D + 2)·u)) + 10n·η + 6(d + 1)·n·ηe·V + 6S·n(η + (d + 1)·ηe) is proved
-  under version 5's hypotheses (u, ue, ul ≤ 1/16; depth × rounding ≤ 1/4), so for float16 and
-  bfloat16 inside them. Attempt 0 took 88 minutes, 75 turns and $23.18 (1,657 lines); attempt 1
+  under version 5's hypotheses (u, ue, ul ≤ 1/16; n(η + ηe) ≤ u; (hi − lo)·u ≤ 1/16, a logit range of
+  at most 16 in bfloat16 and 128 in float16; (d + D + 1)(u + ue + ul) ≤ 1/4; |v| ≤ V), so for
+  float16 and bfloat16 inside them. Attempt 0 took 88 minutes, 75 turns and $23.18 (1,657 lines); attempt 1
   stopped after 62 minutes and $14.99 on an API error that ended the session, its file still with
   `sorry`. Version 1 (constant 3) was refuted by both provers, version 2 (constant 4) judged true
   but not proved.
@@ -1600,7 +1625,8 @@ used here is measured again first.
   2(d + 1)·ue·Σ p|v − o| + 64n(D + 2d + 2)·u²·max|v| + 8n·η(1 + max|v|) + 8n(d + 1)·ηe·max|v|
   (in the grammar: V11zero + Lout, X1top1out, V11out, Lv) is proved for every merge tree of
   (score, value) pairs, every in-block sum along a tree of depth at most D, scores in [lo, hi]
-  with (hi − lo)·u ≤ 1/16, n(η + ηe) ≤ u and the depth hypothesis of version 4. Both provers
+  with (hi − lo)·u ≤ 1/16, `small F` (float32 and bfloat16, not float16), n(η + ηe) ≤ u and the
+  depth hypothesis of version 4. Both provers
   proved it (70 and 71 minutes, 47 and 38 turns, $19.01 and $19.94; 1,387 lines). The exp's and
   the subtraction's errors are centred on the output, as in Yang's Theorem 1; the additions' are
   not; the centred terms carry a constant 2. Round 2's three other candidates were refuted (no

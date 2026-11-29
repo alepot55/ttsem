@@ -1,30 +1,45 @@
 # Conditional rescaling: the overflow rule in closed form (N5)
 
-## 29 Nov: split-KV as a theorem, and what changed (T3 of the plan of 29 Nov)
+## 29 Nov: split-KV's combine as a theorem, and what changed (T3 of the plan of 29 Nov)
 
 - **The combine is proved** (`results/t3/T3-combine-*`, `kfold.py --kind combine`). FlashAttention-4
   combines the splits' finalized LSEs L_s (`flash_fwd_combine.py`, commit 6de69f35): M = max L_s,
-  weights exp2(fl(L_s·c) − fl(M·c)) with c the float of log2 e, their sum (sequential per lane,
-  then a butterfly: a tree of depth ≤ D), out = fl(log(sum) + M), the weights renormalised by the
-  reciprocal of the sum. In the rounding model, for every T ≤ 2^D splits:
+  weights exp2(fl(fl(L_s·c) − fl(M·c))) with c the float of log2 e (the two products and their
+  difference rounded, the exp2 with relative error ue), their sum (sequential per lane, then a
+  butterfly: a tree of depth ≤ D), out = fl(log(sum) + M). The source then multiplies each weight
+  by fl(1/sum) for the combined output O, which the model does not cover: its quantity is the
+  combined LSE. In the rounding model, for every T ≤ 2^D splits:
   |out − log Σ_s e^(L_s)| ≤ u + 4u·max|L_s| + 2u·(max L − min L) + 4η + (9/8)((2D + 2)·u + ue + ul·ln T),
   under `small F`, (D + 4)(u + ue + ul) ≤ 1/16, u(max|L| + 1) ≤ 1/16 and |c·ln 2 − 1| ≤ u. Since
-  log Σ exp is 1-Lipschitz in the largest coordinate, with each split's own error ε_s the whole
-  LSE is within max_s ε_s plus this. The level term 4u·max|L| is the combine's own: |L| is about the
-  logits' level, so it is the term the review found in the kernel (`results/t3/kernel-review.json`).
-  A first version without η was refuted by both provers.
+  log Σ exp is 1-Lipschitz in the max norm, with each split's own error ε_s the whole LSE is within
+  max_s ε_s plus this bound taken at the computed L_s: an argument, not a theorem in Lean. The level
+  term 4u·max|L| is the combine's own (|L| is about the logits' level) and comes on top of the
+  splits' own level term; the level term the review found in the kernel (`results/t3/kernel-review.json`:
+  668 u at level 400, on a whole row with one rescale and no combine) belongs to the forward loop,
+  2u·max|logit| in the kernel's theorem (`results/t3/T3-kernel-*`). A first version without η was
+  refuted by both provers.
 - **The loop below is a fold after FlashAttention-4's rule, not its kernel**: the logits exact, a
   natural exp of libm grade, the carried sum added once. The kernel's own order of summation, its
   base-2 exponents and its polynomial exp2 are modelled in `kfold.py` (`KFold`) and emulated in
   `fa4kernel.py`.
-- **"The error stays at 10 to 12 u for every τ"** (below) was an artifact of that adversary, whose
-  worst rows had no lag; see `results/t1/fold-tau.json` for the error with the lag held near τ.
-- **The threshold's price, with the rescales counted** (`results/t3/T3-nd-k-*`): for every schedule
-  that may rescale at any block and must when the lag exceeds τ, the error is at most
-  u·G + n·u² + 2u·τ + ((17/16)(D + d) + 3K + 3)·u + (17/16)(K + 1)·ue, K the rescales. With
-  K ≤ Δ/τ (Δ the row's maximum less the first block's) the threshold's part is smallest at
-  τ* = sqrt((3u + (17/16)·ue)·Δ/(2u)), sqrt(3.625·Δ) in float32: FlashAttention-4's 5.545 is the
-  optimum at Δ ≈ 8.5 (`results/t3/threshold.json`).
+- **"The error stays at 10 to 12 u for every τ"** (below) was the level of that adversary, not the
+  loop's: the constructive adversary reaches 43–46 u for τ from 1 to 16 (62 u at τ = 0) on rows
+  with one heavy key and lag 0, still flat in τ; rows with the lag held near τ and its roundings
+  tied on one side grow with τ, from 17.0 u at τ = 0 to 37.6 u at τ = 16, below those rows
+  (`results/t1/fold-tau.json`). The old adversary's worst row at τ = 16 did lag, by 9.4
+  (`results/n3/fa4-tau.json`).
+- **The threshold's price, with the rescales counted** (`results/t3/T3-nd-k-*`): for every τ ≥ 0 and
+  every schedule that may rescale at any block and must when the lag exceeds τ, the error of the
+  log of the normalizer is at most u·G + n·u² + 2u·τ + ((17/16)(D + d) + 3K + 3)·u + (17/16)(K + 1)·ue,
+  K the rescales, D the depth of a block's sum and d the number of blocks less one, under version
+  4's `small F` (not float16), u·τ ≤ 1/16, n·e^τ(η + ηe) ≤ u and (blocks + D)(u + ue + ul) ≤ 1/16.
+  Under FlashAttention-4's rule every rescale is forced, so K ≤ min(d, Δ/τ), Δ the row's maximum
+  less the first block's. The threshold's part 2u·τ + K(3u + (17/16)·ue) is then smallest at
+  τ* = sqrt((3u + (17/16)·ue)·Δ/(2u)), sqrt(3.625·Δ) in float32 with numpy's exp (ue = 4u), as long
+  as 4u·τ* ≤ d(3u + (17/16)·ue) (Δ ≲ 0.9·d² in float32): FlashAttention-4's 5.545 is that optimum
+  at Δ ≈ 8.5. Beyond, τ = 0 (K = d) is smaller: at Δ = 1000 and d = 31, τ* gives 240.8 u,
+  FlashAttention-4's τ 235.8 u and τ = 0 224.75 u (`results/t3/threshold.json`). τ* is a property
+  of the bound, not of the loop's measured error.
 
 A page of formulas, no model: what threshold τ an accumulator can afford, per format and row
 length n, under the overflow theorem proved in Lean. Numbers: `results/n5/splitkv.json`

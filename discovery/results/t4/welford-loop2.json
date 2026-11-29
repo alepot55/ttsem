@@ -245,6 +245,52 @@
        "B_u": 78.33671107168313
       },
       "cells": 48
+     },
+     "proof": {
+      "proved": {
+       "model": "claude-fable-5-2",
+       "index": 0,
+       "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+       ],
+       "B": "6*(D+d+2)*u*W12avg + 2*d*(2*d+1)*(D+d+2)*u*Rng*Labs + 144*(d+1)^3*(D+d+2)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs",
+       "statements_sha256": "08c7b28a41feab20df178fe8718c9f03f103446c0fbc03b67b0a6c61d7eb7aa7",
+       "proof_sha256": "82896e07d978bb9ca8c9f135ab9ccd5de0f976de722beb9b555802f37dad9645"
+      },
+      "cost_usd": 11.53
+     },
+     "lower_face": {
+      "proved": null,
+      "cost_usd": 0.0,
+      "skipped": "no lower-face template yet"
+     },
+     "outcome": "proved",
+     "attack": {
+      "max_ratio": 0.07933466047360191,
+      "worst": {
+       "n": 256,
+       "R": 30.0,
+       "order": "left",
+       "template": "t_uniform",
+       "sign": -1,
+       "ratio": 0.07933466047360191,
+       "error_u": 333.29199028015137,
+       "B_u": 4201.089235710347
+      },
+      "tightness_by_R": {
+       "4.0": 13.083073674638895,
+       "30.0": 12.6048311548865,
+       "1000.0": 13.461671015216037
+      },
+      "tightness_by_n": {
+       "256": 12.6048311548865,
+       "1024": 234.7381823421585,
+       "4096": 818.2427305577307
+      },
+      "worst_tightness": 818.2427305577307,
+      "cells": 108
      }
     },
     {
@@ -262,7 +308,13 @@
        "B_u": 33.94216158272544
       },
       "cells": 48
-     }
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 42.6874
+     },
+     "outcome": "not proved",
+     "prover_said": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue."
     },
     {
      "B": "(D+2*d+10)*u*W12avg + d*u*Rng*Labs + 4*(D+d+1)^2*u^2*Labs*Labs + 8*(n+d)^2*eta + 8*(n+d)^2*eta*Labs*Labs",
@@ -279,7 +331,13 @@
        "B_u": 23.498482691492153
       },
       "cells": 48
-     }
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 1.0886
+     },
+     "outcome": "not proved",
+     "prover_said": "`, `lmax |X| = 1` and `η = 0`, is `13·u·Δ²/4 + u·Δ + 36u² = 0.1325·u + 36u² < 0.1326·u`.\n\nSince `0.19·u > 0.1326·u`, the inequality fails.\n\n**Why it fails.** Each leaf mean carries an error of about `(D+1)·u·lmax|X|` from the in-block sum and the division. The merge's `(R.mu − L.mu)²` term turns that into a cross term of about `(D+1)·u·(lmax X − lmin X)·lmax|X|`. The bound's only term of that shape is `depth·u·(lmax X − lmin X)·lmax|X|`, with no factor of `D`, so it only covers the case `D = 0`."
     }
    ]
   }

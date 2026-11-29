@@ -225,6 +225,123 @@
     },
     "reply": "[\"1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta\", \"1.001*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.001*W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta\", \"(D + 2*d)*u + 1.01*d*ue + 1.01*ue + W11top*u + 2*W12top*u^2 + (D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta\", \"(D + 2*d)*u + 1.008*d*ue + 1.008*ue + W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta\"]"
    },
+   "candidates": [
+    {
+     "B": "1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "attack_light": {
+      "max_ratio": 0.47538971812996056,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.47538971812996056,
+       "error_u": 6.084994122385979,
+       "B_u": 12.800012053947036
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 9.9907
+     },
+     "outcome": "not proved",
+     "prover_said": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue."
+    },
+    {
+     "B": "1.001*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.001*W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "attack_light": {
+      "max_ratio": 0.478306584353752,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.478306584353752,
+       "error_u": 6.084994122385979,
+       "B_u": 12.721953494760093
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 11.7949
+     },
+     "outcome": "not proved",
+     "prover_said": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue."
+    },
+    {
+     "B": "(D + 2*d)*u + 1.01*d*ue + 1.01*ue + W11top*u + 2*W12top*u^2 + (D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "attack_light": {
+      "max_ratio": 0.4786329135710878,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.4786329135710878,
+       "error_u": 6.084994122385979,
+       "B_u": 12.71327973871613
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 10.5528
+     },
+     "outcome": "not proved",
+     "prover_said": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue."
+    },
+    {
+     "B": "(D + 2*d)*u + 1.008*d*ue + 1.008*ue + W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "attack_light": {
+      "max_ratio": 0.4789342713541238,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.4789342713541238,
+       "error_u": 6.084994122385979,
+       "B_u": 12.705280215553287
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 10.1342
+     },
+     "outcome": "not proved",
+     "prover_said": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "proposer": {
+    "tag": "softmax-loop2-r3",
+    "candidates": [],
+    "run": {
+     "seconds": 67.3,
+     "cost_usd": 0.0,
+     "turns": 1,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\softmax-proposer-softmax-loop2-r3.jsonl.gz",
+     "transcript_sha256": "6b97c43dc6a33d11a1d4126051db3951842b34e254a74f294d5a16d1d8d705c6",
+     "audit": {
+      "calls": 0,
+      "by_tool": {},
+      "outside": [],
+      "leaks": []
+     }
+    },
+    "reply": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue."
+   },
    "candidates": []
   }
  ]
