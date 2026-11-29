@@ -1,0 +1,36 @@
+{
+ "u": {
+  "rows": 300,
+  "rows_left_out_negligible": 0,
+  "atoms": 45,
+  "exact_fit": {
+   "E[1*a]": 1.0,
+   "E[1*d]": 2.0,
+   "E[|z-top|*1]": 1.0
+  },
+  "exact_fit_largest_relative_residual": 1.004282795797234e-15,
+  "closed_form_in_span": true,
+  "nnls_bound": {
+   "E[1*a]": 1.0,
+   "E[1*d]": 2.0,
+   "E[|z-top|*1]": 1.0
+  },
+  "nnls_bound_tightness": 1.000000000000002
+ },
+ "ue": {
+  "rows": 300,
+  "rows_left_out_negligible": 0,
+  "atoms": 45,
+  "exact_fit": {
+   "E[1*1]": 1.0,
+   "E[1*d]": 1.0
+  },
+  "exact_fit_largest_relative_residual": 1.0366514708819036e-15,
+  "closed_form_in_span": true,
+  "nnls_bound": {
+   "E[1*1]": 1.0,
+   "E[1*d]": 1.0
+  },
+  "nnls_bound_tightness": 1.0000000000000013
+ }
+}

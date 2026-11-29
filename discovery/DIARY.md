@@ -1812,3 +1812,36 @@ change W11top); `blind` (the atoms renamed A01–A23 in a random order, their de
 columns in the order of their names; `discmcp.py` maps the names back from a file outside the
 sandbox). Dry runs build the sandboxes as described; the runs need the prover's model, whose credits
 are out. One command runs all sixteen: `python -m discovery.ablate --all --runs 2`.
+
+## 29 Nov 2026, 17:35 UTC: T3's grammar of atoms, version 2, fixed before any loop
+
+Written here before the oracle data, the mechanical baseline or any proposer ran (`odisc.py`): element
+atoms E[g·φ] = Σ_i w_i·g_i·φ_i (w the softmax weights, or 1/n for the variance; g ∈ {1, |z − c|,
+|z − c|² for c the top, the mean, the weighted mean; for the variance |z| and |z|·|z − mean|; for the
+attention |v|, |v − mean v|, |v − out| and their products with |z − top|}; φ ∈ {1, a_i, d_i, a_i·d_i,
+d_i²}), node atoms N[h] = Σ_v P_v·h_v over the merge nodes (h ∈ {1, |c_v − c|, |c_v|,
+|c_v − c|·|c_v|}, c_v the node's weighted mean of the main variable, the values for the attention),
+and the counts 1, D, d, n. The closed forms I know (the plan's for the softmax, mine for Welford and
+the attention, 16:55 and 16:59 UTC) are not written into it as atoms: the softmax's is a sum of
+three of them (E[|z − top|·1], E[1·a], E[1·d]); the attention's exact one needs signed partial sums
+over subtrees and Welford's needs block-centred moments and node splits, which the grammar does not
+generate.
+
+## 29 Nov 2026, 17:40 UTC: T3's data and its mechanical baseline
+
+- **The data** (`odisc.py`, `results/o3/{softmax,attention,welford}-oracle.json`): the exact
+  first-order oracle, S_u and S_ue, on 300 rows per target (n = 64, 128, 256; blocks of 8 to 32;
+  balanced, left, right and two random trees; R = 4, 30, 1000, or levels 5, 100, 1000 for the
+  variance; the mass spread, or on one key in the first, last or a middle block), with the 45 to 86
+  atoms of grammar version 2 on each row.
+- **The mechanical baseline, no model** (`results/o3/*-baseline.json`): a sequentially thresholded
+  least-squares fit of each S on the atoms, then a nonnegative least-squares fit scaled to cover
+  every row. **The softmax: the closed form comes out by itself**, S_u = E[|z − top|·1] + E[1·a] +
+  2·E[1·d] = G + Σ p_i a_i + 2·Σ p_i d_i and S_ue = 1 + Σ p_i d_i, residual 10⁻¹⁵ on every row: the
+  plan's hypothesis, found by a regression on generic atoms. **The attention: not in the span**
+  (residual 0.61 on u); the best covering fit is 2.9 times the oracle at worst on u and 17 on ue (222
+  rows; 78 rows where a key carries all the mass have S_ue ≈ 0 and are left out). **Welford: not in
+  the span** (residual 1.7); the covering fit, 7.68·Var + 2.28·E[(z − mean)²·d] +
+  2.14·E[|z|·|z − mean|·(1 + a)] + 2.01·N[|c_v − c|·|c_v|] + …, is at worst 4.29 times the oracle;
+  its node term is the merge-node level term of my closed form with its coefficient 2. A covering fit
+  holds on the grid's rows only: it is not a bound for every input until proved.
