@@ -24,64 +24,79 @@ rows (†).
    of summation as D·(blocks)·u: on that row 1,248 u with every exp2 on the hardware (ueE = 4u;
    tightness 2.06) and 2,898 u (4.77) with the kernel's default polynomial positions (frequency 16,
    ueE = 1,471 u), under `small F`, u(τ₂ + max|logit| + 1) ≤ 1/16, (blocks·(D + 2) + 2)(u + ueE +
-   ueR) ≤ 1/16 and n·e^(2τ₂ + 1)(η + ηe) ≤ u.
+   ueR) ≤ 1/16 and n·e^(2τ₂ + 1)(η + ηe) ≤ u. With the polynomial's ueE = 1,471 u and D = 19 the
+   last hypothesis admits at most 33 blocks of 128 (n ≤ 4,224†): beyond that the theorem says
+   nothing (the oracle plan's T2.3 is to take ueE out of it).
 2. **Is the logits' level term proved?** Yes: (9/8)·2u·max|logit| in the kernel's theorem (the
    residuals of fl(m·c) of two references); 668 u at level 400 against 1,710 u (2.56, every exp2 on
    the hardware), where N3's bound stays at 297 u at every level.
 3. **Does the bound with K hold?** Yes, as the plan wrote it, for the open schedule (may rescale at
    any block, must past τ): the error of the log of the normalizer (the logits and their maximum
    exact) is at most u·G + n·u² + 2u·τ + ((17/16)(D + d) + 3K + 3)·u + (17/16)(K + 1)·ue, under
-   `small F` (float32 and bfloat16, not float16), u·τ ≤ 1/16, n·e^τ(η + ηe) ≤ u and
-   (blocks + D)(u + ue + ul) ≤ 1/16. Under FlashAttention-4's rule K ≤ min(d, Δ/τ), Δ the row's
-   maximum less the first block's; the threshold's part 2u·τ + K(3u + (17/16)·ue) is then smallest
-   at τ* = sqrt((3u + (17/16)·ue)·Δ/(2u)) (sqrt(3.625·Δ) in float32 with numpy's exp, ue = 4u) while
-   Δ ≲ 0.9·d²†, and at τ = 0 beyond (at Δ = 1000 and d = 31: 224.75 u, against 240.8 u at τ* and
-   235.8 u at 8·ln 2). FlashAttention-4's 8·ln 2 is τ* at Δ ≈ 8.5.
+   `small F` (float32 and bfloat16, not float16), u·τ ≤ 1/16, n·e^τ(η + ηe) ≤ u and (blocks + D)(u +
+   ue + ul) ≤ 1/16. Under FlashAttention-4's rule K ≤ min(d, Δ/τ), Δ the row's maximum less the
+   first block's; the threshold's part 2u·τ + K(3u + (17/16)·ue) is then smallest at τ* = sqrt((3u +
+   (17/16)·ue)·Δ/(2u)) (sqrt(3.625·Δ) in float32 with numpy's exp, ue = 4u) while Δ ≲ 0.9·d²†, and
+   at τ = 0 beyond (at Δ = 1000 and d = 31: 224.75 u, against 240.8 u at τ* and 235.8 u at 8·ln 2).
+   FlashAttention-4's 8·ln 2 is τ* at Δ ≈ 8.5.
 4. **Is the lower face closed?** Yes: every tree reaches u·G; perfect trees with blocks of exactly
    2^D reach u·G + (D + 2d)·u + (d + 1)·ue less second-order terms (a = b = 1), so the ratio of the
-   proved bound (B_GAP) to the proved face is 1.05–1.13 in the model (float32, ue = 4u, D = 6–8,
-   d = 0–6). In the variant where exp(0) = 1 and a product by 1 are exact, rows whose block maxima
-   rise reach u·G + (D + d)·u + w·(ue + d·(u + ue)), the same face as w → 1 (w the first block's share
-   of terms below its maximum); on every row the variant guarantees only u·G + (D + d)·u (ratio
+   proved bound (B_GAP) to the proved face is 1.05–1.13 in the model (float32, ue = 4u, D = 6–8, d =
+   0–6). In the variant where exp(0) = 1 and a product by 1 are exact, rows whose block maxima rise
+   reach u·G + (D + d)·u + w·(ue + d·(u + ue)), the same face as w → 1 (w the first block's share of
+   terms below its maximum); on every row the variant guarantees only u·G + (D + d)·u (ratio
    1.39–4.06).
-5. **Did the loop find G, and Yang's form?** G, yes: the isolated proposer put W11top·u (W11top =
-   Σ p_i|x_i − max| = G, one unnamed atom among 23 of a grammar fixed beforehand) in every candidate
-   of its first round. Against the plan's rule of no example, its prompt held one example of syntax,
-   `(D + 2*d)*u + d*ue + 3*n*u^2`, with counts and rounding units and no data atom; its first
-   candidates reuse those depth terms, so what the loop found is the data term, not the depth terms.
-   Lean proved that the error of the log of the normalizer (the logits and their maximum exact) is at
-   most 1.01·(D + 2d)·u + 1.01·(d + 1)·ue + 1.01·u·G + 2u²·Σ p_i(max − x_i)² + 2n(d + 1)·ηe + 4n·η for
-   every merge tree of non-empty blocks, under `small F` (float32 and bfloat16, not float16),
-   n(η + ηe) ≤ u and (d + D + 1)(u + ue + ul) ≤ 1/16: tighter than the conjecture as instantiated by
-   hand (B_GAP) wherever D + 2d + G < 100, every cell of the loop's grid. On perfect trees with blocks
-   of exactly 2^D a run reaches half of its first-order part (proved). On the loop's full attack grid
-   (n = 256, 1,024 and 4,096; R = 4, 30 and 1000; both orders; blocks of 256) its worst tightness is
-   2.26 (2.06, 2.04 and 2.14 at R = 4, 30 and 1000), B_GAP's 2.38: the plan's test of success (under
-   10 at every R, a lower face) is met, on a target whose answer was written. Yang's form, yes: the
-   proposer wrote it in six of its eight attention candidates (the exp's and the subtraction's errors
-   centred on the output, Σ p|v − o| and Σ p(m − s)|v − o|, the additions' errors not); the provers
-   refuted the four of round 1 and three of round 2 (no η or ηe; no u² for the final division; no
-   ue², as the shared exp's error moves the normalizer too; a constant 1 where |v − o| reaches 2V),
-   and both proved round 2's second: (D + 2d + 1)·u·(Σ p|v| + |o|) + 2u·Σ p(m − s)|v − o| +
-   2(d + 1)·ue·Σ p|v − o| + 64n(D + 2d + 2)·u²·max|v| + 8n·η(1 + max|v|) + 8n(d + 1)·ηe·max|v|, for
-   every merge tree, with one exp per key shared by the normalizer and the numerator, scores in a
-   range R with R·u ≤ 1/16, under `small F`, n(η + ηe) ≤ u and (d + D + 1)(u + ue + ul) ≤ 1/16 (70
-   and 71 minutes, $38.95 for both). On the loop's full grid its worst tightness is 1.93 (1.79, 1.69
-   and 1.74 at R = 4, 30 and 1000; 1.93, 1.69 and 1.80 at n = 256, 1,024 and 4,096), where N6's bound, written by hand, has 6.06 on the same grid (4.97, 4.83 and 4.89 by R). No lower face was asked: the loop has a lower-face template for the softmax only.
-6. **The targets with no written answer.** Welford's variance, for every merge tree, under
-   `small F` (float32 and bfloat16, not float16), n(η + ηe) ≤ u, n·u ≤ 1 and
-   (d + D + 1)(u + ue + ul) ≤ 1/16: proved in the second round, 6(D + d + 2)·u·Var +
-   2d(2d + 1)(D + d + 2)·u·Rng·Labs + 144(d + 1)³(D + d + 2)²·u²·Labs² + 8(n + d)²·η·(1 + Labs²) (Var
-   the variance, Rng the range, Labs the largest |x|, d the tree's depth). It is not the first such
-   bound: M3's of 28 Nov (a model's proposal, with the variance's atoms offered in its prompt) holds
-   for every merge tree too, and is tighter: on the loop's full grid its worst tightness is 123 (5.88
-   at n = 256, 59.2 at 1,024, 123 at 4,096) against the loop's 818 (12.6, 235, 818: the level term
-   grows as d³ where M3's grows as d²); M6's (also a model's) gives 2,377. In the model the loop's
-   first-order part is 4.50–4.91 times what any run reaches on one block and up to 2,289 times on
-   perfect trees of depth 5, so no lower face at half exists. The plan's success (tightness under 10
-   at every R and a lower face) is not met. The kernel's three terms were not given to the loop (they
-   were written by hand before the loop and proved by Fable 5.2 in T3); the 2-norm and the streaming
-   LSE were not run.
+5. **Did the loop find G, and Yang's form?** It wrote both, and Lean proved both, but the two checks
+   do not show that the loop finds them from the data (corrected the evening of 29 Nov, after the
+   oracle plan's §1, measured again here): the proposer's first `check` call, right after it read
+   its four files, already held W11top·u in every softmax run and X1top1out and V11out in the three
+   attention runs of `loop2` (`results/t4/transcripts/*proposer*`); the softmax table cannot tell G
+   apart (with the depth terms alone, (D + 2d)·u + d·ue + 3n·u² at ue = 4u, no row exceeds the
+   bound: B/error 1.23–13.14 over its 216 rows, `results/t4/softmax-table.csv`); and the grammar
+   held the answers as atoms (W11top is G; X1top1out and V11out are the centred form, which the plan
+   of 29 Nov named). The checks measured what the model already knows (the weighted form is in an
+   intermediate step of Blanchard, Higham and Higham; the centred one is Yang's), not the method.
+   The ablation that would tell (the proposer with no table, with the table's atoms shuffled across
+   rows, with blind atoms) waits for the account's credits. What happened: the isolated proposer put
+   W11top·u (W11top = Σ p_i|x_i − max| = G, one unnamed atom among 23 of a grammar fixed beforehand)
+   in every candidate of its first round. Against the plan's rule of no example, its prompt held one
+   example of syntax, `(D + 2*d)*u + d*ue + 3*n*u^2`, with counts and rounding units and no data
+   atom; its first candidates reuse those depth terms. Lean proved that the error of the log of the
+   normalizer (the logits and their maximum exact) is at most 1.01·(D + 2d)·u + 1.01·(d + 1)·ue +
+   1.01·u·G + 2u²·Σ p_i(max − x_i)² + 2n(d + 1)·ηe + 4n·η for every merge tree of non-empty blocks,
+   under `small F` (float32 and bfloat16, not float16), n(η + ηe) ≤ u and (d + D + 1)(u + ue + ul) ≤
+   1/16: tighter than the conjecture as instantiated by hand (B_GAP) wherever D + 2d + G < 100,
+   every cell of the loop's grid. On perfect trees with blocks of exactly 2^D a run reaches half of
+   its first-order part (proved). On the loop's full attack grid (n = 256, 1,024 and 4,096; R = 4,
+   30 and 1000; both orders; blocks of 256) its worst tightness is 2.26 (2.06, 2.04 and 2.14 at R =
+   4, 30 and 1000), B_GAP's 2.38: the plan's test of success (under 10 at every R, a lower face) is
+   met, on a target whose answer was written. Yang's form, yes: the proposer wrote it in six of its
+   eight attention candidates (the exp's and the subtraction's errors centred on the output, Σ p|v −
+   o| and Σ p(m − s)|v − o|, the additions' errors not); the provers refuted the four of round 1 and
+   three of round 2 (no η or ηe; no u² for the final division; no ue², as the shared exp's error
+   moves the normalizer too; a constant 1 where |v − o| reaches 2V), and both proved round 2's
+   second: (D + 2d + 1)·u·(Σ p|v| + |o|) + 2u·Σ p(m − s)|v − o| + 2(d + 1)·ue·Σ p|v − o| + 64n(D +
+   2d + 2)·u²·max|v| + 8n·η(1 + max|v|) + 8n(d + 1)·ηe·max|v|, for every merge tree, with one exp
+   per key shared by the normalizer and the numerator, scores in a range R with R·u ≤ 1/16, under
+   `small F`, n(η + ηe) ≤ u and (d + D + 1)(u + ue + ul) ≤ 1/16 (70 and 71 minutes, $38.95 for
+   both). On the loop's full grid its worst tightness is 1.93 (1.79, 1.69 and 1.74 at R = 4, 30 and
+   1000; 1.93, 1.69 and 1.80 at n = 256, 1,024 and 4,096), where N6's bound, written by hand, has
+   6.06 on the same grid (4.97, 4.83 and 4.89 by R). No lower face was asked: the loop has a lower-
+   face template for the softmax only.
+6. **The targets with no written answer.** The falsifier fires: on Welford, the only one run, the
+   loop did not beat the bound written before it. Welford's variance, for every merge tree, under
+   `small F` (float32 and bfloat16, not float16), n(η + ηe) ≤ u, n·u ≤ 1 and (d + D + 1)(u + ue +
+   ul) ≤ 1/16: proved in the second round, 6(D + d + 2)·u·Var + 2d(2d + 1)(D + d + 2)·u·Rng·Labs +
+   144(d + 1)³(D + d + 2)²·u²·Labs² + 8(n + d)²·η·(1 + Labs²) (Var the variance, Rng the range, Labs
+   the largest |x|, d the tree's depth). It is not the first such bound: M3's of 28 Nov (a model's
+   proposal, with the variance's atoms offered in its prompt) holds for every merge tree too, and is
+   tighter: on the loop's full grid its worst tightness is 123 (5.88 at n = 256, 59.2 at 1,024, 123
+   at 4,096) against the loop's 818 (12.6, 235, 818: the level term grows as d³ where M3's grows as
+   d²); M6's (also a model's) gives 2,377. In the model the loop's first-order part is 4.50–4.91
+   times what any run reaches on one block and up to 2,289 times on perfect trees of depth 5, so no
+   lower face at half exists. The plan's success (tightness under 10 at every R and a lower face) is
+   not met. The kernel's three terms were not given to the loop (they were written by hand before
+   the loop and proved by Fable 5.2 in T3); the 2-norm and the streaming LSE were not run.
 7. **Tightness with the constructive adversary, by R** (n = 4,096; G at R = 30 beside):
 
    | program and bound | order, block | R = 4 | R = 30 | R = 100 | R = 1000 | G | file |
@@ -99,12 +114,12 @@ rows (†).
    make them, not G. On N3's fold with the lag held near τ and every τ-scaled rounding on one side,
    the error goes from 17.0 u at τ = 0 and 24.1 u at τ = 1 to 37.6 u at τ = 16, 0.9–1.3 u per unit
    of τ (the review's 1–1.4 u†), inside the bound's 2u·τ; the worst rows at τ > 0 remain one heavy
-   key with lag 0, 43–46 u (`results/t1/fold-tau.json`). At τ = 8 ln 2 the worst rows rescale at no R
-   (rescales 0 in both runs), so B_FA4's rescale terms go unused throughout; at R = 4, the range
-   below τ, the worst row (rising block maxima, G = 2.17) reaches 23.1 u against 294.3 u (12.74), and
-   from R = 30 one heavy key with lag 0 reaches 45.1–46.4 u against 292.1 u (6.3–6.5). These two rows
-   are the smaller of two runs of the adversary: the main tables' (ten sweeps; the fold's rows measured again,
-   `rescored.json`, as its run stopped on a MemoryError before writing them) and one
+   key with lag 0, 43–46 u (`results/t1/fold-tau.json`). At τ = 8 ln 2 the worst rows rescale at no
+   R (rescales 0 in both runs), so B_FA4's rescale terms go unused throughout; at R = 4, the range
+   below τ, the worst row (rising block maxima, G = 2.17) reaches 23.1 u against 294.3 u (12.74),
+   and from R = 30 one heavy key with lag 0 reaches 45.1–46.4 u against 292.1 u (6.3–6.5). These two
+   rows are the smaller of two runs of the adversary: the main tables' (ten sweeps; the fold's rows
+   measured again, `rescored.json`, as its run stopped on a MemoryError before writing them) and one
    apart with three sweeps† (12.77, 6.66, 6.52, 6.52 and 7.12, 5.95, 6.27, 5.68).
 
 ### T0–T6
@@ -115,7 +130,7 @@ rows (†).
 | T1 the adversary | constructed starts (the mass on the deepest paths, block maxima rising, the reference lagging near τ with its roundings tied on one side, G large) and every element's candidates tried at once (an ulp ladder up to 2^12 ulps, the arguments where numpy's exp errs most on the wanted side); the softmax's tightness from 8–15 to 2.3–3.5 | `results/t1/` |
 | T2 the lower face | four lower faces proved (every tree; perfect trees with the depth terms; the exp(0) = 1 variant for every row and on rising rows); model ratio 1.05–1.13 | `results/t2/` |
 | T3 the kernel | read from the source (`results/t3/fa4-source.json`) and emulated (`fa4kernel.py`): the review's numbers measured again (607 u, 93/344/668 u at levels 50/250/400, 1,459 u for a lagging heavy key, the polynomial's 1,471 u); the kernel's model proved with its three terms; N3's fold with an open schedule and K proved; the fold and its sum under version 5's hypotheses proved; the split-KV combine of finalized LSEs proved (after a refutation: the products' η); the attention under version 5's hypotheses proved with constant 5 (version 1's 3 refuted, version 2's 4 not proved; 88 minutes, 75 turns, $23.18; the other attempt stopped on an API error after 62 minutes) | `results/t3/` |
-| T4 the loop | a grammar of moments fixed before any run (`grammar.py` version 1: 23 atoms for the softmax, 52 for the attention, 12 for the variance); a proposer given the program, the grammar, a data table and the history of its earlier candidates (and, against the plan's rule, one example of syntax with depth terms and no data atom), in a closed sandbox (its reads audited: none outside); a light attack, provers in parallel, then the full attack on what is proved and, for the softmax only, a lower face. First check passed (G, round 1); second check passed (Yang's centred form, round 2); Welford proved for every tree, looser than M3's bound of 28 Nov; the account's usage credits ran out at about 12:55 UTC, which stopped the softmax loop's round 2 | `results/t4/` |
+| T4 the loop | a grammar of moments fixed before any run (`grammar.py` version 1: 23 atoms for the softmax, 52 for the attention, 12 for the variance); a proposer given the program, the grammar, a data table and the history of its earlier candidates (and, against the plan's rule, one example of syntax with depth terms and no data atom), in a closed sandbox (its reads audited: none outside); a light attack, provers in parallel, then the full attack on what is proved and, for the softmax only, a lower face. First and second checks passed as defined (G, round 1; Yang's centred form, round 2), but neither shows discovery from the data: the functional was in the first `check` call, the table could not tell it apart, the base held it as an atom (answer 5); Welford proved for every tree, looser than M3's bound of 28 Nov; the account's usage credits ran out at about 12:55 UTC, which stopped the softmax loop's round 2 | `results/t4/` |
 | T5 the texts | the quantity named (the log of the normalizer, logits and maximum exact); N3 renamed and its "every schedule" corrected; domain hypotheses beside the claims; bfloat16 meets `small F` only; "the low formats" removed from the additions; the telescoping attributed to Yang (Lemma 2, in its proof) and TorchLean's module doc; ELSA and Tekriwal et al. cited; `ex2.approx` stated as not covered; tightness per R with G beside | this file, `README.md`, `SPLITKV.md`, `results/t5/` |
 | T6 the replay | `replay.sh` (the Lean build and the four rejudge sets) and `TRUSTED.md` (the definitions and hypotheses a reader must trust) written; the shared lemmas not extracted | `replay.sh`, `TRUSTED.md` |
 
