@@ -12,7 +12,9 @@ lane is longest), keys all equal, and block maxima rising past the threshold (a 
 block at τ₂ = 0 and 8). These are a lower end of the worst case over inputs, not the worst case: the
 level enters through the two roundings of p, so the sink is also run at level 400. Beside it, the
 bound the kernel's theorem (``kfold.KERNEL``, proved in T3) gives on the same row, where its
-hypotheses hold: the oracle reaches it from below, the theorem covers it from above. The variants:
+hypotheses hold (with the polynomial, KFold's single ueE set to its 1,471 u at every position, where
+the oracle keeps 4u on the hardware's): the oracle reaches it from below, the theorem covers it from
+above. The variants:
 the carried sum added once after the block's reduction (the same number of additions; as the
 quantized row sum of native MXFP8 PV on sm_100/sm_103 does for O's normalization, Path B in
 ``results/t3/fa4-source.json``, while the LSE's sum and tensor-wise FP8 keep it in lane 0; and as the

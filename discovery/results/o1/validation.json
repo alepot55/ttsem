@@ -645,6 +645,7 @@
     "ueE": 1.0
    },
    "rounding_sites": 45,
+   "rescales": 0,
    "direct_over_oracle_minus_1_u24": 8.51846368998821e-08,
    "direct_over_oracle_minus_1_u44": 8.126832540256146e-14
   },
@@ -664,6 +665,7 @@
     "ueR": 0.10855098382554955
    },
    "rounding_sites": 49,
+   "rescales": 1,
    "direct_over_oracle_minus_1_u24": 8.84801143463676e-08,
    "direct_over_oracle_minus_1_u44": 8.43769498715119e-14
   },
@@ -682,8 +684,28 @@
     "ueP": 0.06856345518813216
    },
    "rounding_sites": 72,
+   "rescales": 0,
    "direct_over_oracle_minus_1_u24": 1.6662233814912497e-09,
    "direct_over_oracle_minus_1_u44": 1.5543122344752192e-15
+  },
+  {
+   "model": "kernel-FA4",
+   "problem": "kernel",
+   "n": 384,
+   "block": 128,
+   "tau2": 0.0,
+   "freq": 0,
+   "carried": "outside",
+   "R_or_level": 4.0,
+   "S": {
+    "u": 16.67229941819632,
+    "ueE": 1.0000000000000002,
+    "ueR": 0.3052628661877922
+   },
+   "rounding_sites": 73,
+   "rescales": 2,
+   "direct_over_oracle_minus_1_u24": 9.712523896254766e-09,
+   "direct_over_oracle_minus_1_u44": 9.103828801926284e-15
   }
  ],
  "perfect_trees": [
@@ -693,14 +715,14 @@
    "n": 64,
    "R": 30.0,
    "S": {
-    "u": 10.002910249552182,
-    "ue": 4.0
+    "u": 9.747692922126244,
+    "ue": 3.9999999999999996
    },
-   "face_u": 10.002910249552183,
+   "face_u": 9.747692922126244,
    "face_ue": 4.0,
    "rel": {
-    "u": 1.7758400256363148e-16,
-    "ue": 0.0
+    "u": 0.0,
+    "ue": 1.1102230246251565e-16
    }
   },
   {
@@ -709,13 +731,13 @@
    "n": 64,
    "R": 4.0,
    "S": {
-    "u": 8.931317100630029,
+    "u": 8.915890737916559,
     "ue": 3.0
    },
-   "face_u": 8.931317100630029,
+   "face_u": 8.915890737916556,
    "face_ue": 3.0,
    "rel": {
-    "u": 0.0,
+    "u": 3.984698537961997e-16,
     "ue": 0.0
    }
   },
@@ -725,14 +747,14 @@
    "n": 64,
    "R": 1000.0,
    "S": {
-    "u": 10.000000600023178,
-    "ue": 5.0
+    "u": 10.194657313148397,
+    "ue": 4.999999999999999
    },
-   "face_u": 10.000000600023178,
+   "face_u": 10.194657313148397,
    "face_ue": 5.0,
    "rel": {
     "u": 0.0,
-    "ue": 0.0
+    "ue": 1.7763568394002506e-16
    }
   }
  ],
@@ -742,78 +764,78 @@
    "blocks": 6,
    "depth_at_most": 5,
    "trees": 42,
-   "brute_force_max_u": 30.08447627098154,
-   "dp_tree_oracle_u": 30.08447627098154,
+   "brute_force_max_u": 36.710543662928444,
+   "dp_tree_oracle_u": 36.710543662928444,
    "rel": 0.0,
-   "dp_tree": "((0 (1 (2 (3 4)))) 5)"
+   "dp_tree": "((0 (1 ((2 3) 4))) 5)"
   },
   {
    "program": "SoftmaxOnline",
    "blocks": 6,
    "depth_at_most": 3,
    "trees": 6,
-   "brute_force_max_u": 25.27620351536855,
-   "dp_tree_oracle_u": 25.27620351536855,
+   "brute_force_max_u": 25.960915250512038,
+   "dp_tree_oracle_u": 25.960915250512038,
    "rel": 0.0,
-   "dp_tree": "(((0 1) 2) ((3 4) 5))"
+   "dp_tree": "((0 (1 2)) ((3 4) 5))"
   },
   {
    "program": "SoftmaxOnline",
    "blocks": 7,
    "depth_at_most": 6,
    "trees": 132,
-   "brute_force_max_u": 39.90714960796314,
-   "dp_tree_oracle_u": 39.90714960796314,
+   "brute_force_max_u": 40.937608976829324,
+   "dp_tree_oracle_u": 40.937608976829324,
    "rel": 0.0,
-   "dp_tree": "((0 (1 (2 (3 (4 5))))) 6)"
+   "dp_tree": "(0 (((1 (2 (3 4))) 5) 6))"
   },
   {
    "program": "SoftmaxOnline",
    "blocks": 7,
    "depth_at_most": 3,
    "trees": 4,
-   "brute_force_max_u": 25.992394092454248,
-   "dp_tree_oracle_u": 25.992394092454248,
+   "brute_force_max_u": 25.80735714515042,
+   "dp_tree_oracle_u": 25.80735714515042,
    "rel": 0.0,
-   "dp_tree": "(((0 1) (2 3)) ((4 5) 6))"
+   "dp_tree": "(((0 1) 2) ((3 4) (5 6)))"
   },
   {
    "program": "VarianceWelford",
    "blocks": 6,
    "depth_at_most": 5,
    "trees": 42,
-   "brute_force_max_u": 2861.6270304288646,
-   "dp_tree_oracle_u": 2861.6270304288646,
+   "brute_force_max_u": 1295.5178742430533,
+   "dp_tree_oracle_u": 1295.5178742430533,
    "rel": 0.0,
-   "dp_tree": "((0 (1 (2 3))) (4 5))"
+   "dp_tree": "(0 (((1 (2 3)) 4) 5))"
   },
   {
    "program": "VarianceWelford",
    "blocks": 6,
    "depth_at_most": 3,
    "trees": 6,
-   "brute_force_max_u": 2768.188039201741,
-   "dp_tree_oracle_u": 2768.188039201741,
+   "brute_force_max_u": 1263.190375254527,
+   "dp_tree_oracle_u": 1263.190375254527,
    "rel": 0.0,
-   "dp_tree": "(((0 1) (2 3)) (4 5))"
+   "dp_tree": "(((0 1) 2) ((3 4) 5))"
   },
   {
    "program": "VarianceWelford",
    "blocks": 7,
    "depth_at_most": 6,
    "trees": 132,
-   "brute_force_max_u": 2564.706708652294,
-   "dp_tree_oracle_u": 2564.706708652294,
+   "brute_force_max_u": 2182.1473473368324,
+   "dp_tree_oracle_u": 2182.1473473368324,
    "rel": 0.0,
-   "dp_tree": "(0 (((1 (2 (3 4))) 5) 6))"
+   "dp_tree": "((0 1) (((2 (3 4)) 5) 6))"
   },
   {
    "program": "VarianceWelford",
    "blocks": 7,
    "depth_at_most": 3,
    "trees": 4,
-   "brute_force_max_u": 2517.054824626478,
-   "dp_tree_oracle_u": 2517.054824626478,
+   "brute_force_max_u": 2027.3185680719162,
+   "dp_tree_oracle_u": 2027.3185680719162,
    "rel": 0.0,
    "dp_tree": "(((0 1) (2 3)) ((4 5) 6))"
   }

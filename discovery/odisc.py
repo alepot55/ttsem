@@ -3,8 +3,11 @@
 mechanical baseline.
 
 The data are the exact first-order oracle (``oracle.py``), per rounding unit: S_u and S_ue, the
-dimensionless functionals the error's first order is made of, on a grid of row lengths, block
-sizes, merge-tree shapes, logit ranges and positions of the mass. No float32 adversary.
+functionals the error's first order is made of (dimensionless for the softmax, with the dimension
+of v for the attention and of x² for the variance), on a grid of row lengths, block sizes,
+merge-tree shapes, logit ranges and positions of the largest logit (on the sink rows it carries the
+mass at R = 30 and 1000, not at R = 4) or, for the variance, of the block whose mean is 40 apart. No
+float32 adversary.
 
 The atoms (grammar version 2; diary, 29 Nov 17:26 UTC), written after the softmax's closed form was
 known (from outside, 16:55 UTC) and checked to contain it, so a fit that returns that form checks it
@@ -27,9 +30,11 @@ The grid's blocks include sizes that are not powers of two and a sequential in-b
 
 The mechanical baseline, no model: per unit, a sequentially thresholded least-squares fit of S on
 the atoms; if the residual vanishes (relative 10⁻⁸ on every row) S lies in the atoms' span and the
-fit returns it. Otherwise a nonnegative least-squares fit, scaled up to cover every row, is a
-first-order bound on the grid's rows (not the tightest covering combination, and not a bound for
-every input); its tightness is its largest ratio to the oracle.
+fit returns it. Otherwise two first-order bounds on the grid's rows (not bounds for every input):
+a nonnegative least-squares fit scaled up to cover every row, and the tightest covering combination
+of the same atoms, the linear program min t subject to S ≤ A·x ≤ t·S on every row, x ≥ 0, which is
+the plan's fitness (the largest ratio to the oracle, the smallest at least 1) at its optimum over
+the atoms' nonnegative span. The tightness of each is its largest ratio to the oracle.
 
     python -m discovery.odisc --target softmax      # results/o3/softmax-oracle.json, baseline
 """
@@ -258,6 +263,80 @@ def nnls(A: np.ndarray, b: np.ndarray, tol: float = 1e-12, maxiter: int = 500) -
     return x
 
 
+def _step(x: np.ndarray, dx: np.ndarray) -> float:
+    neg = dx < 0
+    return float(np.min(-x[neg] / dx[neg])) if neg.any() else math.inf
+
+
+def _newton(M, K, rp, rd, v, s, rc) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """One Newton step of the interior-point method: M·dv = rp, Mᵀ·dl + ds = rd, s·dv + v·ds = rc."""
+    dl = np.linalg.solve(K, rp - M @ ((rc - v * rd) / s))
+    ds = rd - M.T @ dl
+    return (rc - v * ds) / s, dl, ds
+
+
+def minimax_cover(A: np.ndarray, b: np.ndarray, iters: int = 400, gap: float = 1e-9) -> dict:
+    """The tightest nonnegative combination of the atoms that covers every row: the linear program
+    min t subject to b_i ≤ (A·x)_i ≤ t·b_i, x ≥ 0. With Ã = A with each row divided by b_i its dual
+    is max Σ y subject to Ãᵀ(y − z) ≤ 0, Σ z ≤ 1, y, z ≥ 0; a primal-dual interior-point method
+    (Mehrotra's predictor and corrector) solves the dual in standard form, whose multipliers are
+    −(x, t). Both ends are then made exact: x, scaled so that its smallest ratio is 1, covers every
+    row, so its largest ratio is an upper end of t*; the dual point, scaled and shrunk until it is
+    feasible, gives Σ y ≤ t* (weak duality), a lower end. It stops when the two agree to ``gap``,
+    which certifies the optimum."""
+    At = A / b[:, None]
+    cs = np.max(At, axis=0)
+    cs[cs == 0] = 1.0
+    At = At / cs  # columns scaled to a largest entry of 1
+    N, m = At.shape
+    # the dual in standard form: v = (y, z, w, w') ≥ 0, M v = q, min c·v
+    M = np.zeros((m + 1, 2 * N + m + 1))
+    M[:m, :N] = At.T
+    M[:m, N : 2 * N] = -At.T
+    M[:m, 2 * N : 2 * N + m] = np.eye(m)
+    M[m, N : 2 * N] = 1.0
+    M[m, -1] = 1.0
+    q = np.zeros(m + 1)
+    q[m] = 1.0
+    c = np.zeros(2 * N + m + 1)
+    c[:N] = -1.0
+    n = M.shape[1]
+
+    def bracket(v: np.ndarray, lam: np.ndarray) -> tuple[float, float, np.ndarray, np.ndarray]:
+        x = np.maximum(-lam[:m], 0.0) / cs
+        r = (A @ x) / b
+        lo = float(r.min())
+        if lo <= 0:
+            return math.inf, 0.0, x, r
+        x, r = x / lo, r / lo  # covers every row, its smallest ratio exactly 1
+        y, z = np.maximum(v[:N], 0.0), np.maximum(v[N : 2 * N], 0.0)
+        y, z = y / max(1.0, z.sum()), z / max(1.0, z.sum())
+        g, gy = At.T @ (y - z), At.T @ y
+        bad = g > 0
+        shrink = float(np.max(g[bad] / gy[bad])) if bad.any() else 0.0
+        return float(r.max()), float(max(0.0, 1.0 - shrink) * y.sum()), x, r
+
+    v, s, lam = np.ones(n), np.ones(n), np.zeros(m + 1)
+    it = 0
+    hi, low, x, r = bracket(v, lam)
+    while it < iters and not (math.isfinite(hi) and hi - low <= gap * hi):
+        rp, rd = q - M @ v, c - M.T @ lam - s
+        mu = float(v @ s) / n
+        K = (M * (v / s)) @ M.T
+        dv, dl, ds = _newton(M, K, rp, rd, v, s, -v * s)  # the predictor
+        mu_aff = float((v + min(1.0, _step(v, dv)) * dv) @ (s + min(1.0, _step(s, ds)) * ds)) / n
+        rc = -v * s - dv * ds + (mu_aff / mu) ** 3 * mu
+        dv, dl, ds = _newton(M, K, rp, rd, v, s, rc)  # the corrector
+        ap, ad = min(1.0, 0.995 * _step(v, dv)), min(1.0, 0.995 * _step(s, ds))
+        v, lam, s = v + ap * dv, lam + ad * dl, s + ad * ds
+        it += 1
+        hi, low, x, r = bracket(v, lam)
+    return {
+        "x": x, "tightness": hi, "ratio_median": float(np.median(r)), "dual_bound": low,
+        "iterations": it,
+    }  # fmt: skip
+
+
 def stlsq(
     A: np.ndarray, b: np.ndarray, names: list[str], thresh: float = 1e-6
 ) -> tuple[dict[str, float], float]:
@@ -312,6 +391,7 @@ def baseline(rec: dict) -> dict:
         ok = f > 0
         scale = float(np.max(b[ok] / f[ok])) if np.all(ok) else math.inf
         tight = float(np.max(scale * f / b)) if math.isfinite(scale) else math.inf
+        med = float(np.median(scale * f / b)) if math.isfinite(scale) else math.inf
         out[unit] = {
             "rows": int(live.sum()),
             "rows_left_out_negligible": int((~live).sum()),
@@ -323,8 +403,17 @@ def baseline(rec: dict) -> dict:
                 names[j]: float(scale * x[j]) for j in range(len(names)) if x[j] > 0
             },  # unrounded: it covers every row
             "nnls_bound_tightness": tight,
-            "nnls_bound_ratio_median": float(np.median(scale * f / b)) if math.isfinite(scale) else math.inf,
+            "nnls_bound_ratio_median": med,
         }
+        # the tightest covering combination of the same atoms on the same rows (a linear program)
+        lp = minimax_cover(A_u, b)
+        xs = lp["x"]
+        out[unit]["lp_cover"] = {names[j]: float(xs[j]) for j in range(len(names)) if xs[j] > 0}
+        out[unit]["lp_cover_tightness"] = lp["tightness"]
+        out[unit]["lp_cover_ratio_median"] = lp["ratio_median"]
+        # no nonnegative combination of these atoms covers these rows more tightly
+        out[unit]["lp_cover_dual_bound"] = lp["dual_bound"]
+        out[unit]["lp_iterations"] = lp["iterations"]
         if all("centred_path_weighted" in r for r in rows):
             cp = np.array([r["centred_path_weighted"][unit] for r in rows])[live]
             out[unit]["centred_path_weighted_over_oracle"] = {
@@ -352,6 +441,10 @@ def main(argv: list[str] | None = None) -> int:
             r["exact_fit"] if r["closed_form_in_span"] else "",
             "| NNLS bound tightness",
             round(r["nnls_bound_tightness"], 3),
+            "| LP cover tightness",
+            round(r["lp_cover_tightness"], 4),
+            "dual",
+            round(r["lp_cover_dual_bound"], 4),
         )
     return 0
 

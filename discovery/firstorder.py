@@ -6,13 +6,15 @@ The oracle (``oracle.py``) gives, for the online softmax in the rounding model, 
 error u·G + u·Σ p_i a_i + (2u + ue)·Σ p_i d_i + ue, with a_i the additions on element i's path in its
 block and d_i its block's depth in the merge tree. Two statements carry it to Lean for every tree t:
 
-* ``upper``: |log Ẑ − log Z| ≤ u·G + u·D + (2u + ue)·PW + ue + a second-order rest, PW = Σ p_i·d_i
-  (``pathw t X``), D the in-block depth (a_i ≤ D), under version 4's hypotheses;
+* ``upper``: |log Ẑ − log Z| ≤ u·G + u·D + (2u + ue)·PW + ue + a second-order rest
+  2n(D + 2d + 2)·u(u + ue) + 2(D + 2d + 2)²(u + ue)² and the subnormal term 4n(d + 2)(η + ηe)
+  (linear in η, ηe, not second order), PW = Σ p_i·d_i (``pathw t X``), D the in-block depth
+  (a_i ≤ D), d the tree's depth, under version 4's hypotheses;
 * ``lower``: on blocks of exactly 2^D, some admissible evaluation reaches
   u·G + (D + 2·PW)(u − u²) + (1 + PW)(ue − ue²), for every tree, not only the perfect ones.
 
-Together: the model's worst error is known in closed form, to second order, for every input and
-every tree.
+Together: the model's worst error is known in closed form, to second order and the subnormal term,
+for every input and every tree.
 
     python -m discovery.firstorder --check            # results/o2/check.json
     python -m discovery.firstorder --prove upper      # needs the prover's model

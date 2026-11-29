@@ -925,18 +925,24 @@ def validate(seed: int = 0) -> dict:
     from discovery import fa4kernel
 
     for n, N, tau2, R, freq, carried in ((256, 128, 8.0, 30.0, 0, "lane"), (256, 128, 0.0, 4.0, 16, "lane"),
-                                         (384, 128, 8.0, 100.0, 16, "outside")):  # fmt: skip
+                                         (384, 128, 8.0, 100.0, 16, "outside"), (384, 128, 0.0, 4.0, 0, "outside")):  # fmt: skip
         (S,) = _rows("kernel", n, R, rng)
-        S = (np.sort(S)[::-1] if tau2 == 0.0 else S) / (c * math.log(2.0))  # rising in the visiting order (last block first): rescales
+        # at τ₂ = 0 the row falls, so its maxima rise in the visiting order (last block first)
+        S = (np.sort(S)[::-1] if tau2 == 0.0 else S) / (c * math.log(2.0))
         emu = fa4kernel.emulated_positions(N, freq) if freq else None
         kw = {"emu": emu, "carried": carried}
         orc = oracle(kernel_fa4, S, N, c, tau2, **kw)
         cases.append({
             "model": "kernel-FA4", "problem": "kernel", "n": n, "block": N, "tau2": tau2, "freq": freq,
             "carried": carried, "R_or_level": R, "S": orc.S, "rounding_sites": orc.count,
+            "rescales": orc.units.count("ueR"),
             "direct_over_oracle_minus_1_u24": direct(kernel_fa4, orc, units(U24), S, N, c, tau2, **kw) / orc.value(units(U24)) - 1,
             "direct_over_oracle_minus_1_u44": direct(kernel_fa4, orc, units(U44), S, N, c, tau2, **kw) / orc.value(units(U44)) - 1,
         })  # fmt: skip
+    # the rescale's branch must be checked, with the carried sum in lane 0 and added outside
+    for carried in ("lane", "outside"):
+        rows = [r for r in cases if r["model"] == "kernel-FA4" and r["carried"] == carried]
+        assert any(r["rescales"] for r in rows), carried
     # perfect trees: the softmax's oracle is T2's face u·G + (D + 2d)·u + (d + 1)·ue
     perfect = []
     prog = library("SoftmaxOnline")[1]

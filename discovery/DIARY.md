@@ -1751,20 +1751,26 @@ its interval and split only, so the maximum over trees is an interval dynamic pr
 
 - **The oracle against the model** (`oracle.py --validate`, `results/o1/validation.json`): 42 cases,
   every program of the library (11: the softmax states, the attentions, the variances) and the three
-  hand models (N3's fold at τ = 0, 8 ln 2 and on rising rows; the kernel with and without
-  polynomial positions; the attention with one shared exp), on rows of 64 and 96 elements with
-  balanced, left and random trees. An mpmath run (220 bits) with δ_k = unit_k·sign(s_k) reaches the
-  oracle to |direct/oracle − 1| ≤ 4·10⁻⁷ (softmax), 3·10⁻⁶ (attention), 5·10⁻⁸ (fold), 3·10⁻⁷
-  (kernel) and 7·10⁻⁵ (variance at level 1,000) at u = 2⁻²⁴, and ≤ 7·10⁻¹¹ at u = 2⁻⁴⁴: the gap
-  shrinks by 2²⁰ with u, so it is the second order and the oracle is the exact first order. The
-  plan asked for 10⁻⁶ at u = 2⁻²⁴; the attention's and the variance's second-order terms are larger
-  than that there, so the check is made in the limit instead.
+  hand models (N3's fold at τ = 0, 8 ln 2 and on rising rows; the kernel with and without polynomial
+  positions; the attention with one shared exp), on rows of 64 and 96 elements with balanced, left
+  and random trees. An mpmath run (220 bits) with δ_k = unit_k·sign(s_k) reaches the oracle to
+  |direct/oracle − 1| ≤ 4·10⁻⁷ (softmax), 3·10⁻⁶ (attention), 5·10⁻⁸ (fold), 3·10⁻⁷ (kernel) and
+  7·10⁻⁵ (variance at level 1,000) at u = 2⁻²⁴, and ≤ 7·10⁻¹¹ at u = 2⁻⁴⁴: the gap shrinks by 2²⁰
+  with u, so it is the second order and the oracle is the exact first order. The plan asked for 10⁻⁶
+  at u = 2⁻²⁴; the attention's and the variance's second-order terms are larger than that there, so
+  the check is made in the limit instead. (Corrected at 19:33 UTC: these figures are T1's file,
+  commit 6baeafe, whose kernel was T1's model, each block summed pairwise with the carried sum as a
+  leaf and the blocks visited first to last; rounded up they are 4.2·10⁻⁷, 2.7·10⁻⁶, 5.1·10⁻⁸,
+  3.3·10⁻⁷ and 7.2·10⁻⁵, and 16 of the 42 cases miss the plan's 10⁻⁶. The file was regenerated at
+  18:20 UTC with the sheet's kernel model and again at 19:33 UTC; see those entries.)
 - **The closed forms against the oracle**: the plan's form for the online softmax (a hypothesis
   given from outside), my form for Welford (16:55 UTC) and my exact form for the attention with one
   shared exp (signed partial sums over subtrees) equal the oracle to 7·10⁻¹⁶. The path-weighted
   centred form bounds the attention's exact oracle by 1.03–1.46 on u and 1.42–3.24 on ue on these
   rows: the shared roundings' coefficients are signed sums that cancel.
-- **Perfect trees**: the softmax's oracle is T2's face u·G + (D + 2d)·u + (d + 1)·ue to 5·10⁻¹⁶.
+- **Perfect trees**: the softmax's oracle is T2's face u·G + (D + 2d)·u + (d + 1)·ue to 5·10⁻¹⁶
+  (corrected at 19:33 UTC: 5.2·10⁻¹⁶ in T1's file, rounded up; 4.0·10⁻¹⁶ in the file regenerated at
+  19:33 UTC).
 - **The maximum over trees** (`dp_max`, an interval dynamic program over a node's interval and
   split): on 6 and 7 blocks, for the softmax and for Welford, with depth at most 3 and unbounded, the
   tree it returns reaches the largest oracle among all trees exactly (42 and 132 trees unbounded, 6
@@ -1772,25 +1778,28 @@ its interval and split only, so the maximum over trees is an interval dynamic pr
 
 ## 29 Nov 2026, 17:20 UTC: T4's sheet in first order; T2's statements written and checked
 
-- **FlashAttention-4's row, first order** (`fa4sheet.py`, `results/o4/fa4-sheet.json`, 168 rows:
-  n = 4,096 to 131,072, blocks of 128 visited from the last one down, τ₂ = 0, 8 and the bound's τ*,
-  the polynomial's frequency 0 and 16, the carried sum in lane 0 or added once outside the
-  reduction; rows: a sink in the block visited first, keys all equal, block maxima rising past the
-  threshold; level 0, R = 30; units u = 2⁻²⁴, 4u for the hardware's exp2 and its rescale, 1,471 u
-  for the polynomial). The kernel model first: the oracle is checked against the float32 emulator
-  on the review's rows (607.0 u emulated, 611.5 u oracle on the order-of-summation row; 668 and
-  1,068 u at level 400; 1,459 and 1,786 u for the lagging key on a polynomial position; console, †).
-  The worst row at every n is the sink: 611, 1,219, 2,435, 4,867, 9,731 and 19,459 u with every exp2
-  on the hardware, about 19 u per block (the carried sum's additions in `fadd_reduce`); with the
-  sink on a polynomial position 2,074 u at n = 4,096 and 20,922 u at 131,072. The kernel's theorem
-  (`kfold.KERNEL`, proved in T3) gives 829 to 24,265 u on the same rows, its hypotheses holding at
-  every n with the hardware's exp2 and only at n = 4,096 with the polynomial: there the oracle
-  reaches 0.74–0.80 of the certified bound. **The variant with the carried sum added once after the
-  reduction** brings the sink to 53, 85, 149, 277, 533 and 1,045 u (11.5 to 18.6 times less); with the
-  polynomial 1,516 to 2,508 u. The threshold barely matters to the worst rows: the sink and equal
-  rows never rescale, and the rising rows stay at 23 u for τ₂ = 0 and 8 and 23–76 u at τ*. The
-  variant has no theorem yet (T2.3's statement), so its numbers are the model's first order, not
-  certified.
+- **FlashAttention-4's row, first order** (`fa4sheet.py`, `results/o4/fa4-sheet.json`, 168 rows, 216
+  since 18:20 UTC with the sink at level 400: n = 4,096 to 131,072, blocks of 128 visited from the
+  last one down, τ₂ = 0, 8 and the bound's τ*, the polynomial's frequency 0 and 16, the carried sum
+  in lane 0 or added once outside the reduction; rows: a sink in the block visited first, keys all
+  equal, block maxima rising past the threshold; level 0, R = 30; units u = 2⁻²⁴, 4u for the
+  hardware's exp2 and its rescale, 1,471 u for the polynomial). The kernel model first: the oracle
+  is checked against the float32 emulator on the review's rows (607.0 u emulated, 611.5 u oracle on
+  the order-of-summation row; 668 and 1,068 u at level 400; 1,459 and 1,786 u for the lagging key on
+  a polynomial position; console, †). The worst row at every n is the sink: 611, 1,219, 2,435,
+  4,867, 9,731 and 19,459 u with every exp2 on the hardware, about 19 u per block (the carried sum's
+  additions in `fadd_reduce`); with the sink on a polynomial position 2,074 u at n = 4,096 and
+  20,922 u at 131,072. The kernel's theorem (`kfold.KERNEL`, proved in T3) gives 829 to 24,265 u on
+  the same rows, its hypotheses holding at every n with the hardware's exp2 and only at n = 4,096
+  with the polynomial: there the oracle reaches 0.74–0.80 of the certified bound (corrected at 19:28
+  UTC: 829 to 24,265 u is the bound at τ₂ = 0, 848 to 24,284 u at τ₂ = 8; where its hypotheses hold
+  the oracle reaches 0.72–0.84 of it at level 0: 0.74–0.80 with the hardware's exp2 at τ₂ = 0,
+  0.72–0.80 at τ₂ = 8, 0.83–0.84 with the polynomial at n = 4,096). **The variant with the carried
+  sum added once after the reduction** brings the sink to 53, 85, 149, 277, 533 and 1,045 u (11.5 to
+  18.6 times less); with the polynomial 1,516 to 2,508 u. The threshold barely matters to the worst
+  rows: the sink and equal rows never rescale, and the rising rows stay at 23 u for τ₂ = 0 and 8 and
+  23–76 u at τ*. The variant has no theorem yet (T2.3's statement), so its numbers are the model's
+  first order, not certified.
 - **T2's statements** (`firstorder.py`, `results/o2/FO-softmax-{upper,lower}-statements.lean`, both
   compile in Lean): upper, |log Ẑ − log Z| ≤ u·G + u·D + (2u + ue)·PW + ue + 2n(D + 2d + 2)·u(u + ue)
   + 2(D + 2d + 2)²(u + ue)² + 4n(d + 2)(η + ηe) for every merge tree, PW = Σ p_i·d_i (`pathw`), under
@@ -1816,38 +1825,54 @@ are out. One command runs all sixteen: `python -m discovery.ablate --all --runs 
 
 ## 29 Nov 2026, 17:26 UTC: T3's grammar of atoms, version 2, fixed before any loop
 
-Written here before the oracle data, the mechanical baseline or any proposer ran (`odisc.py`): element
-atoms E[g·φ] = Σ_i w_i·g_i·φ_i (w the softmax weights, or 1/n for the variance; g ∈ {1, |z − c|,
-|z − c|² for c the top, the mean, the weighted mean; for the variance |z| and |z|·|z − mean|; for the
-attention |v|, |v − mean v|, |v − out| and their products with |z − top|}; φ ∈ {1, a_i, d_i, a_i·d_i,
-d_i²}), node atoms N[h] = Σ_v P_v·h_v over the merge nodes (h ∈ {1, |c_v − c|, |c_v|,
-|c_v − c|·|c_v|}, c_v the node's weighted mean of the main variable, the values for the attention),
-and the counts 1, D, d, n (corrected at 18:20 UTC: the code also generates, for the variance, the
-factors |z| and |z|·|z − mean|; D·E[g·1] and d·E[g·1] for every g; and for the attention |o|, |o|·E[1·a],
-|o|·E[1·d], |o|·D and |o|·d). The closed forms I know (the plan's for the softmax, mine for Welford and
-the attention, 16:55 and 16:59 UTC) are not written into it as atoms: the softmax's is a sum of
-three of them (E[|z − top|·1], E[1·a], E[1·d]); the attention's exact one needs signed partial sums
-over subtrees and Welford's needs block-centred moments and node splits, which the grammar does not
-generate.
+Written here before the oracle data, the mechanical baseline or any proposer ran (`odisc.py`;
+corrected at 19:33 UTC: but after the softmax's form was known and checked against the oracle, 16:55
+and 16:59 UTC; the grammar, the data and the baseline were committed together, 745753b, so the order
+rests on this entry): element atoms E[g·φ] = Σ_i w_i·g_i·φ_i (w the softmax weights, or 1/n for the
+variance; g ∈ {1, |z − c|, |z − c|² for c the top, the mean, the weighted mean; for the variance |z|
+and |z|·|z − mean|; for the attention |v|, |v − mean v|, |v − out| and their products with |z −
+top|}; φ ∈ {1, a_i, d_i, a_i·d_i, d_i²}), node atoms N[h] = Σ_v P_v·h_v over the merge nodes (h ∈
+{1, |c_v − c|, |c_v|, |c_v − c|·|c_v|}, c_v the node's weighted mean of the main variable, the
+values for the attention), and the counts 1, D, d, n (corrected at 18:20 UTC: the code also
+generates, for the variance, the factors |z| and |z|·|z − mean|; D·E[g·1] and d·E[g·1] for every g;
+and for the attention |o|, |o|·E[1·a], |o|·E[1·d], |o|·D and |o|·d). The closed forms I know (the
+plan's for the softmax, mine for Welford and the attention, 16:55 and 16:59 UTC) are not written
+into it as atoms: the softmax's is a sum of three of them (E[|z − top|·1], E[1·a], E[1·d])
+(corrected at 19:33 UTC: on u, with E[1·d] twice; on ue E[1·1] + E[1·d], a fourth; and E[|z −
+top|·1] is G itself, version 1's W11top, so the form is in the span by construction and a fit that
+returns it checks it, 18:20 UTC); the attention's exact one needs signed partial sums over subtrees
+and Welford's needs block-centred moments and node splits, which the grammar does not generate.
 
 ## 29 Nov 2026, 17:29 UTC: T3's data and its mechanical baseline
 
 - **The data** (`odisc.py`, `results/o3/{softmax,attention,welford}-oracle.json`): the exact
   first-order oracle, S_u and S_ue, on 300 rows per target (n = 64, 128, 256; blocks of 8 to 32;
   balanced, left, right and two random trees; R = 4, 30, 1000, or levels 5, 100, 1000 for the
-  variance; the mass spread, or on one key in the first, last or a middle block), with the 45 to 86
-  atoms of grammar version 2 on each row.
+  variance; the mass spread, or on one key in the first, last or a middle block; corrected at 19:28
+  UTC: the largest logit on a random key, or a sink in the first, last or a middle block with the
+  other keys at least R/3 below, which carries the mass at R = 30 and 1000, not at R = 4; for the
+  variance the block means random, or one block's mean raised by 40), with the 45 to 86 atoms of
+  grammar version 2 on each row (corrected at 19:33 UTC: the rows carry 56 to 103 atoms, 56 for the
+  softmax and Welford and 103 for the attention; 45 to 86 are the distinct columns the baseline
+  keeps on this grid, 52 to 100 on the grid of 18:20 UTC).
 - **The mechanical baseline, no model** (`results/o3/*-baseline.json`): a sequentially thresholded
   least-squares fit of each S on the atoms, then a nonnegative least-squares fit scaled to cover
   every row. **The softmax: the closed form comes out by itself**, S_u = E[|z − top|·1] + E[1·a] +
   2·E[1·d] = G + Σ p_i a_i + 2·Σ p_i d_i and S_ue = 1 + Σ p_i d_i, residual 10⁻¹⁵ on every row: the
-  plan's hypothesis, found by a regression on generic atoms. **The attention: not in the span**
-  (residual 0.61 on u); the best covering fit is 2.9 times the oracle at worst on u and 17 on ue (222
-  rows; 78 rows where a key carries all the mass have S_ue ≈ 0 and are left out). **Welford: not in
-  the span** (residual 1.7); the covering fit, 7.68·Var + 2.28·E[(z − mean)²·d] +
-  2.14·E[|z|·|z − mean|·(1 + a)] + 2.01·N[|c_v − c|·|c_v|] + …, is at worst 4.29 times the oracle;
-  its node term is the merge-node level term of my closed form with its coefficient 2. A covering fit
-  holds on the grid's rows only: it is not a bound for every input until proved.
+  plan's hypothesis, found by a regression on generic atoms (corrected at 19:33 UTC, as the 18:20
+  UTC entry says: a check, not a discovery; grammar version 2 was written after the form was known
+  and holds each of its terms as an atom, G = E[|z − top|·1] among them, and on this first grid Σ
+  p_i a_i = D on every row). **The attention (the hand model with one exp per key shared by both
+  sums, `oracle.attention_shared`): not in the span** (residual 0.61 on u); the best covering fit is
+  2.9 times the oracle at worst on u and 17 on ue (222 rows; 78 rows where a key carries all the
+  mass have S_ue ≈ 0 and are left out; corrected at 19:33 UTC: not the best covering fit but one
+  nonnegative least-squares fit scaled to cover the rows; the tightest covering combination of the
+  same atoms, a linear program, gives 1.68 on u and 1.95 on ue on the grid of 18:20 UTC). **Welford:
+  not in the span** (residual 1.7); the covering fit, 7.68·Var + 2.28·E[(z − mean)²·d] +
+  2.14·E[|z|·|z − mean|·(1 + a)] + 2.01·N[|c_v − c|·|c_v|] + …, is at worst 4.29 times the oracle
+  (that fit only: the tightest covering combination gives 1.60 on the grid of 18:20 UTC, 19:33 UTC);
+  its node term is the merge-node level term of my closed form with its coefficient 2. A covering
+  fit holds on the grid's rows only: it is not a bound for every input until proved.
 
 ## 29 Nov 2026, 18:20 UTC: the third review (the oracle plan's texts and code), and what it changed
 
@@ -1856,28 +1881,60 @@ per finding). What it found, and what changed:
 
 - **The validation file was stale**: `results/o1/validation.json` came from T1's kernel model;
   `kernel_fa4` was rewritten for the sheet (`fadd_reduce`, the last block first, the carried sum in
-  lane 0 or outside) and its τ₂ = 0 case never rescaled. Regenerated at HEAD with a row that rescales
-  in the visiting order: |direct/oracle − 1| ≤ 4.12·10⁻⁷ (softmax), 2.68·10⁻⁶ (attention), 5.00·10⁻⁸
-  (fold), 8.85·10⁻⁸ (kernel), 7.14·10⁻⁵ (variance) at u = 2⁻²⁴, ≤ 6.81·10⁻¹¹ at u = 2⁻⁴⁴; perfect
-  trees 1.8·10⁻¹⁶. The 16:59 entry's figures were rounded down; these replace them.
+  lane 0 or outside) and its τ₂ = 0 case never rescaled. Regenerated at HEAD with a row that
+  rescales in the visiting order: |direct/oracle − 1| ≤ 4.12·10⁻⁷ (softmax), 2.68·10⁻⁶ (attention),
+  5.01·10⁻⁸ (fold), 8.85·10⁻⁸ (kernel), 7.14·10⁻⁵ (variance) at u = 2⁻²⁴, ≤ 6.81·10⁻¹¹ at u = 2⁻⁴⁴;
+  perfect trees 1.8·10⁻¹⁶. The 16:59 entry's figures were rounded down; these replace them.
 - **T3's softmax result is a check, not a discovery**: grammar version 2 was written after the form
   was known and holds each of its terms as an atom (G among them), and on the first grid (blocks of
-  8, 16, 32, pairwise) Σ p_i a_i equalled D on every row. The grid now has blocks of 12, 24 and 48 and
-  a sequential in-block tree; the fit still returns G + Σ p_i a_i + 2·Σ p_i d_i and 1 + Σ p_i d_i
-  exactly (residual 1.6·10⁻¹⁵, 360 rows), which checks the plan's form. The attention's scaled
+  8, 16, 32, pairwise) Σ p_i a_i equalled D on every row. The grid now has blocks of 12, 24 and 48
+  and a sequential in-block tree; the fit still returns G + Σ p_i a_i + 2·Σ p_i d_i and 1 + Σ p_i
+  d_i exactly (residual 1.6·10⁻¹⁵, 360 rows), which checks the plan's form. The attention's scaled
   nonnegative fit was no measure (its worst ratio, 12.6 on u and 7.6·10⁵ on ue, is set by rows where
-  the ue part nearly vanishes): the path-weighted centred form is reported instead, 1.00–3.87 times
-  the exact oracle on u, 1.00–8.00 on ue. Welford's covering fit is 1.74 at worst (median 1.08) on
-  the new grid, on the grid only.
+  the ue part nearly vanishes; corrected at 19:33 UTC: by the rows with the smallest S, which a fit
+  of absolute residuals ignores; the tightest covering combination of the same atoms covers every
+  row at 1.68 on u and 1.95 on ue): the path-weighted centred form is reported instead, 1.00–3.87
+  times the exact oracle on u, 1.00–8.00 on ue. Welford's covering fit is 1.74 at worst (median
+  1.08) on the new grid, on the grid only.
 - **The sheet's rows are a lower end, not the worst case**: the level enters through p = fl(m·c);
   the sink is now also run at level 400, where it reaches 1,411 to 20,259 u (the theorem 1,662 to
-  25,098 u). "At equal cost" was not measured: only the carried-sum variant keeps the number of
-  additions. The FP8 path adds the carried sum once only for O's normalization on native MXFP8 PV
-  (Path B); the LSE's sum keeps it in lane 0. The τ* of the rising rows is N3's fold bound's, not the
-  kernel theorem's. The ratios to the kernel's theorem: 0.72–0.84 over τ₂ = 0 and 8 and both
-  frequencies where its hypotheses hold.
+  25,098 u at τ₂ = 0, 1,680 to 25,116 u at τ₂ = 8). "At equal cost" was not measured: only the
+  carried-sum variant keeps the number of additions. The FP8 path adds the carried sum once only for
+  O's normalization on native MXFP8 PV (Path B); the LSE's sum keeps it in lane 0. The τ* of the
+  rising rows is N3's fold bound's, not the kernel theorem's. The ratios to the kernel's theorem:
+  0.72–0.84 over τ₂ = 0 and 8 and both frequencies where its hypotheses hold, at level 0 (0.81–0.87
+  at level 400).
 - **The docstring of `oracle.py`** now says what the oracle is: exact for one evaluation order (the
   in-block tree and the kernel's schedule fixed), dimensionless only for the logs, and its kernel
   unit ueP finer than KFold's single ueE.
 - **EVALUATION's answer 5 of the afternoon** no longer states as fact what the ablation must decide:
   the checks cannot tell what the model knew from what the method found.
+
+## 29 Nov 2026, 19:33 UTC: the third review's last findings; the tightest cover by a linear program
+
+The review of 18:20 UTC ended (51 findings, 38 held by both skeptics; `results/t5/review-oracle.json`,
+each finding with what was done). Its last findings, and what changed:
+
+- **The validation now checks the rescale with the carried sum outside too**: a fourth kernel row
+  (n = 384, τ₂ = 0, the carried sum added once after the reduction, every exp2 on the hardware, two
+  rescales) reaches the oracle to 9.7·10⁻⁹ at u = 2⁻²⁴ and 9.1·10⁻¹⁵ at 2⁻⁴⁴; `validate()` fails if
+  no kernel row rescales with the carried sum in lane 0 and outside. 43 cases; the other maxima are
+  unchanged (4.12·10⁻⁷, 2.68·10⁻⁶, 5.01·10⁻⁸, 8.85·10⁻⁸, 7.14·10⁻⁵ at 2⁻²⁴, 6.81·10⁻¹¹ at 2⁻⁴⁴); the
+  random draws after the kernel rows moved, so the perfect trees give 4.0·10⁻¹⁶ and the dynamic
+  program is still exact. 16 of the 43 cases miss the plan's 10⁻⁶ at 2⁻²⁴: 7 of the 12 attention
+  cases and the 9 of Welford's three programs.
+- **T3's baseline, at the plan's fitness**: the tightest covering combination of the grammar's atoms,
+  the linear program min t with S ≤ A·x ≤ t·S, x ≥ 0 (`odisc.minimax_cover`: an interior-point
+  method, its two ends made exact, the cover's largest ratio from above and a feasible dual point
+  from below, agreeing to 10⁻⁹). The softmax: 1, exact. The attention: 1.676 on u (median 1.013) and
+  1.950 on ue (median 1.586, 268 rows). Welford: 1.598 (median 1.130). The scaled nonnegative fits
+  gave 12.6, 7.6·10⁵ and 1.74. The oracle data came out byte for byte the same. So at its optimum over
+  this grammar the baseline stays 1.60–1.95 times above the exact first order of the attention and
+  of Welford somewhere on the grid: it does not reach their closed forms.
+- **Texts**: the 16:59, 17:20, 17:26, 17:29 and 18:20 entries corrected in place (marked). EVALUATION:
+  the intro names what needs no model and is not done (T2.2's and T2.3's statements, T3's kernel and
+  split-KV combine); answer 2 the 16 misses and the fourth kernel row; answer 4 the linear program;
+  answer 5 the theorem's ratio at level 400 and with the polynomial, 1.15–1.24; in the plan of
+  29 Nov, the half face's subtracted terms (answer 5) and Welford's ratios by depth (answer 6). PR
+  13's text the same. `firstorder.py`'s docstring names the subnormal term of the upper statement,
+  which is linear in η and ηe, not second order.
