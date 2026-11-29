@@ -416,46 +416,88 @@ def fold_n3(A, x, cuts, tau: float, inner: str = "pairwise"):
     return A.log(d) + (m - M)  # log of d·e^m relative to e^M (m and M exact)
 
 
-def kernel_fa4(A, S, cuts, c: float, tau2: float, poly: set[int] | None = None,
-               inner: str = "pairwise", rescale: str = "rule"):  # fmt: skip
-    """The kernel's model (``kfold.KFold``), base 2: p = fl(m·c); each score's exponent fl(S·c − p)
-    and its exp2 (unit ueE; with ``poly`` given, the polynomial's positions get their own unit
-    'ueP'); the rescale's exponent a = fl(fl(m_old − m_new)·c), a rescale when a < −τ₂
-    (``rescale='rule'``, the fewest the open schedule allows; 'always' at every block),
-    the carried sum a leaf of the block's tree. Returns ln2·p + log l relative to the exact
-    log Σ exp(S·c·ln 2) at its maximum."""
-    ln2 = math.log(2.0)
-    blocks = [(s, e) for s, e in cuts]
+def fa4_reduce(A, P, init=None, unit: str = "u"):
+    """``utils.fadd_reduce`` with every addition rounded: lane L (L < 8) starts at P[L] (lane 0 at
+    fl(init + P[0]) when a carried sum is given) and adds P[8m + L] for m = 1, …; then
+    ((l0 + l2) + (l4 + l6)) + ((l1 + l3) + (l5 + l7)). The carried sum meets N/8 + 3 additions."""
+    n = A.size(P)
+    assert n % 8 == 0, n
+    if init is None:
+        lanes = P[0:8]
+    else:
+        first = A.rnd(A.full(init, 1) + P[0:1], unit, "add")
+        lanes = A.cat([first, P[1:8]])
+    for m in range(1, n // 8):
+        lanes = A.rnd(lanes + P[8 * m : 8 * m + 8], unit, "add")
+    idx_a, idx_b = [0, 4, 1, 5], [2, 6, 3, 7]
+    pairs = A.rnd(_take(A, lanes, idx_a) + _take(A, lanes, idx_b), unit, "add")
+    ab = A.rnd(_take(A, pairs, [0, 2]) + _take(A, pairs, [1, 3]), unit, "add")
+    return A.rnd(ab[0] + ab[1], unit, "add")
 
-    def term(i0: int, Sb):
+
+def _take(A, x, idx: list[int]):
+    if isinstance(A, TorchArith):
+        return x[torch.as_tensor(idx)]
+    return x[np.asarray(idx)]
+
+
+def kernel_fa4(A, S, N: int, c: float, tau2: float, emu: np.ndarray | None = None,
+               inner: str = "fa4", carried: str = "lane", rescale: str = "rule",
+               reverse: bool = True):  # fmt: skip
+    """The kernel's model (``kfold.KFold``), base 2, on a row of scores S in blocks of N, visited
+    from the last block down when ``reverse`` (as the kernel does): p = fl(m·c) at every block; each
+    score's exponent fl(S·c − p) and its exp2, with unit 'ueE' on the hardware's positions and 'ueP'
+    on the polynomial's (``emu``, a mask over a block's N columns); the rescale's exponent
+    a = fl(fl(m_old − m_new)·c), a rescale when a < −τ₂ (``rescale='rule'``, the fewest the open
+    schedule allows; 'always': at every block), its exp2 with unit 'ueR' and the product rounded.
+    The block's terms add along ``fadd_reduce`` (``inner='fa4'``) or pairwise; the carried sum is
+    a leaf of that tree (``carried='lane'``, the kernel: it enters lane 0) or is added once after it
+    (``carried='outside'``, the variant). Returns ln2·p + log l relative to the exact log of
+    Σ exp(S·c·ln 2) at its maximum."""
+    ln2 = math.log(2.0)
+    n = A.size(S)
+    order = list(range(0, n, N))
+    if reverse:
+        order = order[::-1]
+
+    def reduce(P, init):
+        if inner == "fa4":
+            if carried == "outside" and init is not None:
+                return A.rnd(init + fa4_reduce(A, P, None), "u", "carry")
+            return fa4_reduce(A, P, init)
+        if init is None:
+            return tree_sum(A, P, "pairwise")
+        if carried == "outside":
+            return A.rnd(init + tree_sum(A, P, "pairwise"), "u", "carry")
+        return tree_sum(A, A.cat([A.full(init, 1), P]), "pairwise")
+
+    def term(Sb, p):
         ex = A.rnd(Sb * c - p, "u", "fma")
         e2 = A.exp(ex * ln2)
-        if poly is None:
+        if emu is None:
             return A.rnd(e2, "ueE", "exp2")
-        mask = np.array([(i0 + j) in poly for j in range(A.size(Sb))])
         hw = A.rnd(e2, "ueE", "exp2-hw")
         pl = A.rnd(e2, "ueP", "exp2-poly")
-        return A.where(_mask(A, mask), pl, hw)
+        return A.where(_mask(A, np.asarray(emu, dtype=bool)), pl, hw)
 
-    s0, e0 = blocks[0]
-    m = A.rmax(S[s0:e0])
+    s0 = order[0]
+    m = A.rmax(S[s0 : s0 + N])
     p = A.rnd(m * c, "u", "p")
-    lsum = tree_sum(A, term(s0, S[s0:e0]), inner)
-    for s, e in blocks[1:]:
-        Sb = S[s:e]
+    lsum = reduce(term(S[s0 : s0 + N], p), None)
+    for s in order[1:]:
+        Sb = S[s : s + N]
         mn = A.maximum(m, A.rmax(Sb))
         a1 = A.rnd(m - mn, "u", "sub")
         a = A.rnd(a1 * c, "u", "*c")
         a_exact = (A.value(m) - A.value(mn)) * c
-        do = {"rule": a_exact < -tau2, "always": True}[rescale]
-        if do:
+        if {"rule": a_exact < -tau2, "always": True}[rescale]:
             alpha = A.rnd(A.exp(a * ln2), "ueR", "exp2-r")
             init = A.rnd(lsum * alpha, "u", "*")
             m = mn
         else:
             init = lsum
         p = A.rnd(m * c, "u", "p")
-        lsum = tree_sum(A, A.cat([A.full(init, 1), term(s, Sb)]), inner)
+        lsum = reduce(term(Sb, p), init)
     nat = S * (c * ln2)
     Mn = A.rmax(nat)
     return p * ln2 + A.log(lsum) - Mn
@@ -873,20 +915,20 @@ def validate(seed: int = 0) -> dict:
             "direct_over_oracle_minus_1_u44": direct(fold_n3, orc, units(U44), x, cuts, tau) / orc.value(units(U44)) - 1,
         })  # fmt: skip
     c = float(np.float32(0.125 * 1.4426950408889634))
-    for n, b, tau2, R, poly in (
-        (64, 8, 8.0, 30.0, None),
-        (64, 8, 0.0, 4.0, {3, 11, 19}),
-        (96, 16, 8.0, 100.0, None),
-    ):
+    from discovery import fa4kernel
+
+    for n, N, tau2, R, freq, carried in ((256, 128, 8.0, 30.0, 0, "lane"), (256, 128, 0.0, 4.0, 16, "lane"),
+                                         (384, 128, 8.0, 100.0, 16, "outside")):  # fmt: skip
         (S,) = _rows("kernel", n, R, rng)
-        S = np.sort(S) / 0.125 if tau2 == 0.0 else S / 0.125  # scores, natural logits S·c·ln2 ≈ x
-        cuts = [(i, min(i + b, n)) for i in range(0, n, b)]
-        orc = oracle(kernel_fa4, S, cuts, c, tau2, poly)
+        S = (np.sort(S) if tau2 == 0.0 else S) / (c * math.log(2.0))  # natural logits S·c·ln 2 = x
+        emu = fa4kernel.emulated_positions(N, freq) if freq else None
+        kw = {"emu": emu, "carried": carried}
+        orc = oracle(kernel_fa4, S, N, c, tau2, **kw)
         cases.append({
-            "model": "kernel-FA4", "problem": "kernel", "n": n, "block": b, "tau2": tau2,
-            "poly_positions": sorted(poly) if poly else [], "R_or_level": R, "S": orc.S, "roundings": orc.count,
-            "direct_over_oracle_minus_1_u24": direct(kernel_fa4, orc, units(U24), S, cuts, c, tau2, poly) / orc.value(units(U24)) - 1,
-            "direct_over_oracle_minus_1_u44": direct(kernel_fa4, orc, units(U44), S, cuts, c, tau2, poly) / orc.value(units(U44)) - 1,
+            "model": "kernel-FA4", "problem": "kernel", "n": n, "block": N, "tau2": tau2, "freq": freq,
+            "carried": carried, "R_or_level": R, "S": orc.S, "roundings": orc.count,
+            "direct_over_oracle_minus_1_u24": direct(kernel_fa4, orc, units(U24), S, N, c, tau2, **kw) / orc.value(units(U24)) - 1,
+            "direct_over_oracle_minus_1_u44": direct(kernel_fa4, orc, units(U44), S, N, c, tau2, **kw) / orc.value(units(U44)) - 1,
         })  # fmt: skip
     # perfect trees: the softmax's oracle is T2's face u·G + (D + 2d)·u + (d + 1)·ue
     perfect = []

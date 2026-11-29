@@ -1768,3 +1768,35 @@ its interval and split only, so the maximum over trees is an interval dynamic pr
 - **The maximum over trees** (`dp_max`, an interval dynamic program over a node's interval and
   split): on 6 and 7 blocks, for the softmax and for Welford, with depth at most 3 and unbounded, the
   tree it returns reaches the largest oracle among all trees exactly (42 and 132 trees).
+
+## 29 Nov 2026, 17:45 UTC: T4's sheet in first order; T2's statements written and checked
+
+- **FlashAttention-4's row, first order** (`fa4sheet.py`, `results/o4/fa4-sheet.json`, 168 rows:
+  n = 4,096 to 131,072, blocks of 128 visited from the last one down, τ₂ = 0, 8 and the bound's τ*,
+  the polynomial's frequency 0 and 16, the carried sum in lane 0 or added once outside the
+  reduction; rows: a sink in the block visited first, keys all equal, block maxima rising past the
+  threshold; level 0, R = 30; units u = 2⁻²⁴, 4u for the hardware's exp2 and its rescale, 1,471 u
+  for the polynomial). The kernel model first: the oracle is checked against the float32 emulator
+  on the review's rows (607.0 u emulated, 611.5 u oracle on the order-of-summation row; 668 and
+  1,068 u at level 400; 1,459 and 1,786 u for the lagging key on a polynomial position; console, †).
+  The worst row at every n is the sink: 611, 1,219, 2,435, 4,867, 9,731 and 19,459 u with every exp2
+  on the hardware, about 19 u per block (the carried sum's additions in `fadd_reduce`); with the
+  sink on a polynomial position 2,074 u at n = 4,096 and 20,922 u at 131,072. The kernel's theorem
+  (`kfold.KERNEL`, proved in T3) gives 829 to 24,265 u on the same rows, its hypotheses holding at
+  every n with the hardware's exp2 and only at n = 4,096 with the polynomial: there the oracle
+  reaches 0.74–0.80 of the certified bound. **The variant with the carried sum added once after the
+  reduction** brings the sink to 53, 85, 149, 277, 533 and 1,045 u (11.5 to 18.6 times less); with the
+  polynomial 1,516 to 2,508 u. The threshold barely matters to the worst rows: the sink and equal
+  rows never rescale, and the rising rows stay at 23 u for τ₂ = 0 and 8 and 23–76 u at τ*. The
+  variant has no theorem yet (T2.3's statement), so its numbers are the model's first order, not
+  certified.
+- **T2's statements** (`firstorder.py`, `results/o2/FO-softmax-{upper,lower}-statements.lean`, both
+  compile in Lean): upper, |log Ẑ − log Z| ≤ u·G + u·D + (2u + ue)·PW + ue + 2n(D + 2d + 2)·u(u + ue)
+  + 2(D + 2d + 2)²(u + ue)² + 4n(d + 2)(η + ηe) for every merge tree, PW = Σ p_i·d_i (`pathw`), under
+  version 4's hypotheses; lower, on blocks of exactly 2^D and for every merge tree, some admissible
+  run reaches u·G + (D + 2·PW)(u − u²) + (1 + PW)(ue − ue²). Checked in the model before any prover
+  (`results/o2/check.json`, 162 rows, D = 2–4, 3–8 blocks, balanced, left and random trees,
+  R = 4–1000, u = 2⁻⁸ and 2⁻²⁴, ue = u): the run that reaches the oracle stays under the upper
+  bound everywhere (upper/oracle 1.0000–1.0001 at 2⁻²⁴), and the run rounding every addition,
+  product and exp up and every subtraction toward zero reaches the lower face everywhere. That is a
+  check on chosen runs, not a proof; the proofs wait for the credits.
