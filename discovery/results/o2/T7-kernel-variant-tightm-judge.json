@@ -1,0 +1,17 @@
+{
+ "statement": "results/o2/T7-kernel-variant-tightm-statements.lean (kfold.statement('kernel-variant-tightm'))",
+ "proof": "results/o2/T7-kernel-variant-tightm-proof.lean",
+ "written_by": "hand, in the session, no model (night of 29-30 Nov 2026): the kernel-variant-tight proof with the same running-maxima change as kernel-tightm; its final declaration needs 12,000,000 heartbeats (4,000,000 timed out, not an error)",
+ "judge": "fpbound.judge (fresh statements compile, proof compile, kernel checker, axioms)",
+ "verdict": {
+  "ok": true,
+  "stage": "ok",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "seconds": 358.8
+ },
+ "lines": 1799
+}
