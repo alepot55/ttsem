@@ -1,0 +1,1387 @@
+import FPStatements
+
+namespace Discovery.FP.AttShared
+
+open Discovery
+
+theorem sum_abs_le {α : Type*} (l : List α) (f h : α → ℝ) (H : ∀ x ∈ l, |f x| ≤ h x) :
+    |(l.map f).sum| ≤ (l.map h).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.sum_cons]
+    have h1 := H a (by simp)
+    have h2 := ih (fun x hx => H x (List.mem_cons_of_mem _ hx))
+    exact (abs_add_le _ _).trans (add_le_add h1 h2)
+
+theorem sum_map_nonneg {α : Type*} (l : List α) (f : α → ℝ) (H : ∀ x ∈ l, 0 ≤ f x) :
+    0 ≤ (l.map f).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.sum_cons]
+    have h1 := H a (by simp)
+    have h2 := ih (fun x hx => H x (List.mem_cons_of_mem _ hx))
+    linarith
+
+theorem sum_affine {α : Type*} (l : List α) (f : α → ℝ) (u η : ℝ) :
+    (l.map fun x => u * f x + η).sum = u * (l.map f).sum + (l.length : ℝ) * η := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.sum_cons, List.length_cons, ih]
+    push_cast
+    ring
+
+theorem sum_scale {α : Type*} (l : List α) (f : α → ℝ) (w : ℝ) :
+    (l.map fun x => f x * w).sum = w * (l.map f).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.sum_cons, ih]
+    ring
+
+theorem comb (u δ x1 x2 c1 c2 a1 a2 f j1 j2 : ℝ) (hu : 0 ≤ u) (hδ : |δ| ≤ u)
+    (h1 : |x1 - c1| ≤ f * a1 + j1) (h2 : |x2 - c2| ≤ f * a2 + j2)
+    (hc1 : |c1| ≤ a1) (hc2 : |c2| ≤ a2) :
+    |(x1 + x2) * (1 + δ) - (c1 + c2)| ≤ ((1 + u) * (1 + f) - 1) * (a1 + a2) + (1 + u) * (j1 + j2) := by
+  obtain ⟨h1a, h1b⟩ := abs_le.mp h1
+  obtain ⟨h2a, h2b⟩ := abs_le.mp h2
+  obtain ⟨c1a, c1b⟩ := abs_le.mp hc1
+  obtain ⟨c2a, c2b⟩ := abs_le.mp hc2
+  have hs : |x1 + x2| ≤ (f * a1 + j1) + (f * a2 + j2) + a1 + a2 := by
+    rw [abs_le]; constructor <;> linarith
+  have hp : |δ * (x1 + x2)| ≤ u * ((f * a1 + j1) + (f * a2 + j2) + a1 + a2) := by
+    rw [abs_mul]; exact mul_le_mul hδ hs (abs_nonneg _) hu
+  obtain ⟨hpa, hpb⟩ := abs_le.mp hp
+  have e : (x1 + x2) * (1 + δ) - (c1 + c2) = (x1 - c1) + (x2 - c2) + δ * (x1 + x2) := by ring
+  rw [e, abs_le]; constructor <;> linarith
+
+theorem half (u η δ e wl X C Aa f J : ℝ) (hu : 0 ≤ u) (hwl : 0 ≤ wl) (hδ : |δ| ≤ u)
+    (he : |e| ≤ η) (h : |X - C| ≤ f * Aa + J) (hC : |C| ≤ Aa) :
+    |X * wl * (1 + δ) + e - wl * C| ≤ ((1 + u) * (1 + f) - 1) * (wl * Aa) + (1 + u) * (wl * J) + η := by
+  obtain ⟨h1a, h1b⟩ := abs_le.mp h
+  obtain ⟨c1a, c1b⟩ := abs_le.mp hC
+  have hs : |X| ≤ f * Aa + J + Aa := by
+    rw [abs_le]; constructor <;> linarith
+  have hp : |δ * X| ≤ u * (f * Aa + J + Aa) := by
+    rw [abs_mul]; exact mul_le_mul hδ hs (abs_nonneg _) hu
+  obtain ⟨hpa, hpb⟩ := abs_le.mp hp
+  have hq : |(X - C) + δ * X| ≤ (1 + u) * (f * Aa + J) + u * Aa := by
+    rw [abs_le]; constructor <;> linarith
+  have hw : |wl * ((X - C) + δ * X)| ≤ wl * ((1 + u) * (f * Aa + J) + u * Aa) := by
+    rw [abs_mul, abs_of_nonneg hwl]; exact mul_le_mul_of_nonneg_left hq hwl
+  have e2 : X * wl * (1 + δ) + e - wl * C = wl * ((X - C) + δ * X) + e := by ring
+  rw [e2]
+  calc |wl * ((X - C) + δ * X) + e| ≤ wl * ((1 + u) * (f * Aa + J) + u * Aa) + η :=
+        (abs_add_le _ _).trans (add_le_add hw he)
+    _ = _ := by ring
+
+theorem prod_lower (p q γ e g w : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
+    (hγ : 0 ≤ γ) (he : 0 ≤ e) (hg : 0 ≤ g) (hw : 0 ≤ w) (h1 : p - γ ≤ g) (h2 : q - e ≤ w) :
+    p * q - γ - e ≤ g * w := by
+  by_cases c1 : p ≤ γ
+  · nlinarith [mul_nonneg hg hw, mul_nonneg hp0 (sub_nonneg.2 hq1)]
+  · by_cases c2 : q ≤ e
+    · nlinarith [mul_nonneg hg hw, mul_nonneg hq0 (sub_nonneg.2 hp1)]
+    · rw [not_le] at c1 c2
+      nlinarith [mul_le_mul h1 h2 (by linarith) hg, mul_nonneg hγ (sub_nonneg.2 hq1),
+        mul_nonneg he (sub_nonneg.2 hp1), mul_nonneg hγ he]
+
+theorem prod_upper (P Q κ e g w Wk W : ℝ) (hP0 : 0 ≤ P) (hκ : 0 ≤ κ) (he : 0 ≤ e)
+    (hw : 0 ≤ w) (hWk : 0 ≤ Wk) (hW : 1 ≤ W) (hPW : P ≤ Wk) (hQW : Q + e ≤ W)
+    (h1 : g ≤ P + κ * e * Wk) (h2 : w ≤ Q + e) :
+    g * w ≤ P * Q + (κ + 1) * e * (Wk * W) := by
+  have h := mul_le_mul h1 h2 hw (by positivity : 0 ≤ P + κ * e * Wk)
+  have a0 : Wk ≤ Wk * W := le_mul_of_one_le_right hWk hW
+  have a1 : P * e ≤ Wk * W * e := mul_le_mul_of_nonneg_right (hPW.trans a0) he
+  have a2 : κ * e * Wk * (Q + e) ≤ κ * e * Wk * W :=
+    mul_le_mul_of_nonneg_left hQW (by positivity)
+  nlinarith [h, a1, a2]
+
+theorem wl_bounds (F : Rounding) (m m' a wl : ℝ) (hmm : m ≤ m') (ha : F.add (m - m') a)
+    (hw : F.exp a wl) : 0 ≤ wl ∧ wl ≤ 1 + F.ue + F.ηe := by
+  obtain ⟨δ, hδ, rfl⟩ := ha
+  obtain ⟨_, hwu, hw0⟩ := F.exp_bounds hw
+  have hδ' := abs_le.mp hδ
+  have hu1 := F.hu1
+  have hx := mul_nonneg (sub_nonneg.2 hmm) (by linarith : (0:ℝ) ≤ 1 + δ)
+  have he : Real.exp ((m - m') * (1 + δ)) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+  have hue := F.hue
+  refine ⟨hw0, ?_⟩
+  nlinarith [mul_le_mul_of_nonneg_right he (by linarith : (0:ℝ) ≤ 1 + F.ue)]
+
+theorem key_step (F : Rounding) (k : ℕ) (s m m' a wl g : ℝ) (hsm : s ≤ m) (hmm : m ≤ m')
+    (hg : 0 ≤ g)
+    (hlo : Real.exp ((s - m) * (1 + F.u)) * (1 - F.ue) ^ (k + 1) - ((k : ℝ) + 1) * F.ηe ≤ g)
+    (hhi : g ≤ Real.exp ((s - m) * (1 - F.u)) * (1 + F.ue) ^ (k + 1)
+      + ((k : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k + 1))
+    (ha : F.add (m - m') a) (hw : F.exp a wl) :
+    Real.exp ((s - m') * (1 + F.u)) * (1 - F.ue) ^ (k + 1 + 1) - (((k + 1 : ℕ) : ℝ) + 1) * F.ηe
+        ≤ g * wl ∧
+    g * wl ≤ Real.exp ((s - m') * (1 - F.u)) * (1 + F.ue) ^ (k + 1 + 1)
+      + (((k + 1 : ℕ) : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k + 1 + 1) := by
+  obtain ⟨δ, hδ, rfl⟩ := ha
+  obtain ⟨hwl, hwu, hw0⟩ := F.exp_bounds hw
+  have hδ' := abs_le.mp hδ
+  have hu := F.hu
+  have hu1 := F.hu1
+  have hue := F.hue
+  have hue1 := F.hue1
+  have hηe := F.hηe
+  have hk : (0:ℝ) ≤ (k:ℝ) := Nat.cast_nonneg k
+  push_cast
+  have hx := mul_nonneg (sub_nonneg.2 hmm) (by linarith : (0:ℝ) ≤ 1 + δ)
+  have hx1 := mul_nonneg (sub_nonneg.2 hmm) (by linarith : (0:ℝ) ≤ F.u - δ)
+  have hx2 := mul_nonneg (sub_nonneg.2 hmm) (by linarith : (0:ℝ) ≤ F.u + δ)
+  have hy1 := mul_nonneg (sub_nonneg.2 hsm) (by linarith : (0:ℝ) ≤ 1 + F.u)
+  have hy2 := mul_nonneg (sub_nonneg.2 hsm) (by linarith : (0:ℝ) ≤ 1 - F.u)
+  have ea0 : 0 < Real.exp ((m - m') * (1 + δ)) := Real.exp_pos _
+  have ea1 : Real.exp ((m - m') * (1 + δ)) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+  constructor
+  · have hE1 : Real.exp ((s - m) * (1 + F.u)) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+    have hpw0 : 0 ≤ (1 - F.ue) ^ (k + 1) := pow_nonneg (by linarith) _
+    have hpw1 : (1 - F.ue) ^ (k + 1) ≤ 1 := pow_le_one₀ (by linarith) (by linarith)
+    have hp0 : 0 ≤ Real.exp ((s - m) * (1 + F.u)) * (1 - F.ue) ^ (k + 1) :=
+      mul_nonneg (Real.exp_pos _).le hpw0
+    have hp1 : Real.exp ((s - m) * (1 + F.u)) * (1 - F.ue) ^ (k + 1) ≤ 1 :=
+      le_of_le_of_eq (mul_le_mul hE1 hpw1 hpw0 zero_le_one) (one_mul 1)
+    have hq0 : 0 ≤ Real.exp ((m - m') * (1 + δ)) * (1 - F.ue) :=
+      mul_nonneg ea0.le (by linarith)
+    have hq1 : Real.exp ((m - m') * (1 + δ)) * (1 - F.ue) ≤ 1 :=
+      le_of_le_of_eq (mul_le_mul ea1 (by linarith : 1 - F.ue ≤ 1) (by linarith) zero_le_one)
+        (one_mul 1)
+    have key := prod_lower _ _ (((k:ℝ) + 1) * F.ηe) F.ηe g wl hp0 hp1 hq0 hq1 (by positivity)
+      hηe hg hw0 hlo hwl
+    have htgt : Real.exp ((s - m') * (1 + F.u)) * (1 - F.ue) ^ (k + 1 + 1)
+        ≤ (Real.exp ((s - m) * (1 + F.u)) * (1 - F.ue) ^ (k + 1))
+          * (Real.exp ((m - m') * (1 + δ)) * (1 - F.ue)) := by
+      calc Real.exp ((s - m') * (1 + F.u)) * (1 - F.ue) ^ (k + 1 + 1)
+          ≤ Real.exp ((s - m) * (1 + F.u) + (m - m') * (1 + δ)) * (1 - F.ue) ^ (k + 1 + 1) :=
+            mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (by linarith))
+              (pow_nonneg (by linarith) _)
+        _ = _ := by rw [Real.exp_add]; ring
+    linarith
+  · have hE1 : Real.exp ((s - m) * (1 - F.u)) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+    have hW1 : 1 ≤ 1 + F.ue + F.ηe := by linarith
+    have hpw0 : 0 ≤ (1 + F.ue) ^ (k + 1) := pow_nonneg (by linarith) _
+    have hpw1 : (1 + F.ue) ^ (k + 1) ≤ (1 + F.ue + F.ηe) ^ (k + 1) :=
+      pow_le_pow_left₀ (by linarith) (by linarith) _
+    have hP0 : 0 ≤ Real.exp ((s - m) * (1 - F.u)) * (1 + F.ue) ^ (k + 1) :=
+      mul_nonneg (Real.exp_pos _).le hpw0
+    have hPW : Real.exp ((s - m) * (1 - F.u)) * (1 + F.ue) ^ (k + 1)
+        ≤ (1 + F.ue + F.ηe) ^ (k + 1) := (mul_le_of_le_one_left hpw0 hE1).trans hpw1
+    have hQW : Real.exp ((m - m') * (1 + δ)) * (1 + F.ue) + F.ηe ≤ 1 + F.ue + F.ηe := by
+      nlinarith [mul_le_mul_of_nonneg_right ea1 (by linarith : (0:ℝ) ≤ 1 + F.ue)]
+    have key := prod_upper _ _ ((k:ℝ) + 1) F.ηe g wl _ _ hP0 (by positivity) hηe hw0
+      (pow_nonneg (by linarith) _) hW1 hPW hQW hhi hwu
+    have htgt : (Real.exp ((s - m) * (1 - F.u)) * (1 + F.ue) ^ (k + 1))
+          * (Real.exp ((m - m') * (1 + δ)) * (1 + F.ue))
+        ≤ Real.exp ((s - m') * (1 - F.u)) * (1 + F.ue) ^ (k + 1 + 1) := by
+      calc (Real.exp ((s - m) * (1 - F.u)) * (1 + F.ue) ^ (k + 1))
+          * (Real.exp ((m - m') * (1 + δ)) * (1 + F.ue))
+          = Real.exp ((s - m) * (1 - F.u) + (m - m') * (1 + δ)) * (1 + F.ue) ^ (k + 1 + 1) := by
+            rw [Real.exp_add]; ring
+        _ ≤ _ := mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (by linarith))
+              (pow_nonneg (by linarith) _)
+    rw [pow_succ (1 + F.ue + F.ηe) (k + 1)]
+    linarith
+
+theorem feval_sum_err {E : Type*} (F : Rounding) (term : E → ℝ → Prop) (cf bf : E → ℝ)
+    (hb : ∀ x, 0 ≤ bf x) :
+    ∀ (t : Tree E) (w : ℝ), (∀ l ∈ t.leaves, ∃ x, l = [x]) →
+    (∀ x ∈ t.flat, ∀ y, term x y → |y - cf x| ≤ bf x) →
+    Tree.FEval (fun l y => ∃ x, l = [x] ∧ term x y) (fun a c y => F.add (a + c) y) t w →
+    |w - (t.flat.map cf).sum| ≤ ((1 + F.u) ^ t.depth - 1) * (t.flat.map (fun x => |cf x|)).sum
+        + (1 + F.u) ^ t.depth * (t.flat.map bf).sum ∧ t.depth + 1 ≤ t.flat.length := by
+  intro t
+  induction t with
+  | leaf l =>
+    intro w _ hterm h
+    cases h with
+    | leaf h =>
+      obtain ⟨x, rfl, hx⟩ := h
+      have := hterm x (by simp [Tree.flat]) w hx
+      simp only [Tree.flat, Tree.depth, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+        pow_zero, sub_self, zero_mul, one_mul, add_zero, zero_add, List.length_cons,
+        List.length_nil, le_refl, and_true]
+      exact this
+  | node l r ihl ihr =>
+    intro w hl hterm h
+    cases h with
+    | @node _ _ a c' _ ha hc hadd =>
+      obtain ⟨h1, d1⟩ := ihl a (fun b hb' => hl b (by simp [Tree.leaves, hb']))
+        (fun x hx => hterm x (by simp [Tree.flat, hx])) ha
+      obtain ⟨h2, d2⟩ := ihr c' (fun b hb' => hl b (by simp [Tree.leaves, hb']))
+        (fun x hx => hterm x (by simp [Tree.flat, hx])) hc
+      obtain ⟨δ, hδ, rfl⟩ := hadd
+      have hu := F.hu
+      have h1u : (1:ℝ) ≤ 1 + F.u := by linarith
+      have hAl : 0 ≤ (l.flat.map (fun x => |cf x|)).sum :=
+        sum_map_nonneg _ _ (fun x _ => abs_nonneg _)
+      have hAr : 0 ≤ (r.flat.map (fun x => |cf x|)).sum :=
+        sum_map_nonneg _ _ (fun x _ => abs_nonneg _)
+      have hBl : 0 ≤ (l.flat.map bf).sum := sum_map_nonneg _ _ (fun x _ => hb x)
+      have hBr : 0 ≤ (r.flat.map bf).sum := sum_map_nonneg _ _ (fun x _ => hb x)
+      have hCl : |(l.flat.map cf).sum| ≤ (l.flat.map (fun x => |cf x|)).sum :=
+        sum_abs_le _ _ _ (fun x _ => le_refl _)
+      have hCr : |(r.flat.map cf).sum| ≤ (r.flat.map (fun x => |cf x|)).sum :=
+        sum_abs_le _ _ _ (fun x _ => le_refl _)
+      have pl : (1 + F.u) ^ l.depth ≤ (1 + F.u) ^ (max l.depth r.depth) :=
+        pow_le_pow_right₀ h1u (le_max_left _ _)
+      have pr : (1 + F.u) ^ r.depth ≤ (1 + F.u) ^ (max l.depth r.depth) :=
+        pow_le_pow_right₀ h1u (le_max_right _ _)
+      have h1' : |a - (l.flat.map cf).sum| ≤ ((1 + F.u) ^ (max l.depth r.depth) - 1)
+          * (l.flat.map (fun x => |cf x|)).sum
+          + (1 + F.u) ^ (max l.depth r.depth) * (l.flat.map bf).sum := by
+        have := mul_le_mul_of_nonneg_right pl hAl
+        have := mul_le_mul_of_nonneg_right pl hBl
+        linarith
+      have h2' : |c' - (r.flat.map cf).sum| ≤ ((1 + F.u) ^ (max l.depth r.depth) - 1)
+          * (r.flat.map (fun x => |cf x|)).sum
+          + (1 + F.u) ^ (max l.depth r.depth) * (r.flat.map bf).sum := by
+        have := mul_le_mul_of_nonneg_right pr hAr
+        have := mul_le_mul_of_nonneg_right pr hBr
+        linarith
+      have key := comb F.u δ a c' _ _ _ _ _ _ _ hu hδ h1' h2' hCl hCr
+      refine ⟨?_, ?_⟩
+      · simp only [Tree.flat, Tree.depth, List.map_append, List.sum_append, pow_succ]
+        linarith
+      · simp only [Tree.flat, Tree.depth, List.length_append]
+        have := le_max_left l.depth r.depth
+        have := le_max_right l.depth r.depth
+        omega
+
+theorem fsum_err {E : Type*} (F : Rounding) (D D₀ : ℕ) (term : E → ℝ → Prop) (cf bf : E → ℝ)
+    (hb : ∀ x, 0 ≤ bf x) (A : List E) (w : ℝ) (hD : min D A.length ≤ D₀)
+    (hterm : ∀ x ∈ A, ∀ y, term x y → |y - cf x| ≤ bf x) (h : fsum F D term A w) :
+    |w - (A.map cf).sum| ≤ ((1 + F.u) ^ D₀ - 1) * (A.map (fun x => |cf x|)).sum
+        + (1 + F.u) ^ D₀ * (A.map bf).sum := by
+  obtain ⟨t, rfl, hl, hD', hE⟩ := h
+  obtain ⟨h1, h2⟩ := feval_sum_err F term cf bf hb t w hl hterm hE
+  have hd : t.depth ≤ D₀ := le_trans (le_min hD' (by omega)) hD
+  have hu := F.hu
+  have hp : (1 + F.u) ^ t.depth ≤ (1 + F.u) ^ D₀ := pow_le_pow_right₀ (by linarith) hd
+  have hA : 0 ≤ (t.flat.map (fun x => |cf x|)).sum :=
+    sum_map_nonneg _ _ (fun x _ => abs_nonneg _)
+  have hB : 0 ≤ (t.flat.map bf).sum := sum_map_nonneg _ _ (fun x _ => hb x)
+  have := mul_le_mul_of_nonneg_right hp hA
+  have := mul_le_mul_of_nonneg_right hp hB
+  linarith
+
+theorem zip_lemma {R : (ℝ × ℝ) → ℝ → Prop} {A : List (ℝ × ℝ)} {E : List ℝ}
+    (h : List.Forall₂ R A E) :
+    ∃ B : List ((ℝ × ℝ) × ℝ), B.map Prod.fst = A ∧ B.map Prod.snd = E ∧
+      E.zip (A.map Prod.snd) = B.map (fun b => (b.2, b.1.2)) ∧ ∀ b ∈ B, R b.1 b.2 := by
+  induction h with
+  | nil => exact ⟨[], by simp⟩
+  | @cons a b l1 l2 hab _ ih =>
+    obtain ⟨B, h1, h2, h3, h4⟩ := ih
+    refine ⟨(a, b) :: B, by simp [h1], by simp [h2], ?_, ?_⟩
+    · simp only [List.map_cons, List.zip_cons_cons, h3]
+    · intro x hx
+      rcases List.mem_cons.1 hx with rfl | hx
+      · exact hab
+      · exact h4 x hx
+
+theorem leaf_inv (F : Rounding) (D D₀ : ℕ) (A : List (ℝ × ℝ)) (st : AState) (hA : A ≠ [])
+    (hD : min D A.length ≤ D₀) (h : sblock F D A st) :
+    ∃ B : List ((ℝ × ℝ) × ℝ), B ≠ [] ∧ B.map Prod.fst = A ∧
+      st.m = lmax (B.map fun b => b.1.1) ∧
+      (∀ b ∈ B, b.1.1 ≤ st.m ∧ 0 ≤ b.2 ∧
+        Real.exp ((b.1.1 - st.m) * (1 + F.u)) * (1 - F.ue) ^ (0 + 1) - (((0 : ℕ) : ℝ) + 1) * F.ηe ≤ b.2 ∧
+        b.2 ≤ Real.exp ((b.1.1 - st.m) * (1 - F.u)) * (1 + F.ue) ^ (0 + 1)
+          + (((0 : ℕ) : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (0 + 1)) ∧
+      |st.d - (B.map Prod.snd).sum| ≤ ((1 + F.u) ^ (D₀ + 2 * 0) - 1) * (B.map Prod.snd).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ 0 * (1 + F.u) ^ (D₀ + 2 * 0) ∧
+      |st.o - (B.map fun b => b.2 * b.1.2).sum| ≤
+        ((1 + F.u) ^ (D₀ + 2 * 0 + 1) - 1) * (B.map fun b => b.2 * |b.1.2|).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ 0 * (1 + F.u) ^ (D₀ + 2 * 0) := by
+  obtain ⟨hm, E, hF, hd, ho⟩ := h
+  obtain ⟨B, rfl, rfl, hz, hR⟩ := zip_lemma hF
+  have hB : B ≠ [] := by rintro rfl; simp at hA
+  have hn : (1:ℝ) ≤ (B.length : ℝ) := by
+    exact_mod_cast List.length_pos_iff.mpr hB
+  have hu := F.hu
+  have hu1 := F.hu1
+  have hue := F.hue
+  have hue1 := F.hue1
+  have hηe := F.hηe
+  have hη := F.hη
+  have hK : ∀ b ∈ B, b.1.1 ≤ st.m ∧ 0 ≤ b.2 ∧
+        Real.exp ((b.1.1 - st.m) * (1 + F.u)) * (1 - F.ue) - F.ηe ≤ b.2 ∧
+        b.2 ≤ Real.exp ((b.1.1 - st.m) * (1 - F.u)) * (1 + F.ue)
+          + F.ηe * (1 + F.ue + F.ηe) := by
+    intro b hb
+    obtain ⟨t, ht, he⟩ := hR b hb
+    have hsm : b.1.1 ≤ st.m := by
+      rw [hm]
+      exact le_lmax (List.mem_map.2 ⟨b.1, List.mem_map.2 ⟨b, hb, rfl⟩, rfl⟩)
+    obtain ⟨δ, hδ, rfl⟩ := ht
+    obtain ⟨h1, h2, h3⟩ := F.exp_bounds he
+    have hδ' := abs_le.mp hδ
+    have hy1 := mul_nonneg (sub_nonneg.2 hsm) (by linarith : (0:ℝ) ≤ F.u - δ)
+    have hy2 := mul_nonneg (sub_nonneg.2 hsm) (by linarith : (0:ℝ) ≤ F.u + δ)
+    have e1 : Real.exp ((b.1.1 - st.m) * (1 + F.u)) ≤ Real.exp ((b.1.1 - st.m) * (1 + δ)) :=
+      Real.exp_le_exp.2 (by linarith)
+    have e2 : Real.exp ((b.1.1 - st.m) * (1 + δ)) ≤ Real.exp ((b.1.1 - st.m) * (1 - F.u)) :=
+      Real.exp_le_exp.2 (by linarith)
+    have := mul_le_mul_of_nonneg_right e1 (by linarith : (0:ℝ) ≤ 1 - F.ue)
+    have := mul_le_mul_of_nonneg_right e2 (by linarith : (0:ℝ) ≤ 1 + F.ue)
+    have := mul_nonneg hηe (by linarith : (0:ℝ) ≤ F.ue + F.ηe)
+    refine ⟨hsm, h3, by linarith, by linarith⟩
+  have hSg : ∀ b ∈ B, 0 ≤ b.2 := fun b hb => (hK b hb).2.1
+  refine ⟨B, hB, rfl, ?_, ?_, ?_, ?_⟩
+  · rw [hm, List.map_map]; rfl
+  · simpa using hK
+  · have h := fsum_err F D D₀ (fun e y => y = e) (fun e => e) (fun _ => 0) (fun _ => le_refl _)
+      (B.map Prod.snd) st.d (by simpa using hD) (by intro x _ y hy; simp [hy]) hd
+    have e1 : ((B.map Prod.snd).map fun x => |x|) = B.map Prod.snd := by
+      rw [List.map_map]
+      apply List.map_congr_left
+      intro b hb
+      simp [abs_of_nonneg (hSg b hb)]
+    have e0 : ((B.map Prod.snd).map fun _ => (0:ℝ)).sum = 0 := by
+      apply List.sum_eq_zero
+      intro x hx
+      obtain ⟨_, _, rfl⟩ := List.mem_map.1 hx
+      rfl
+    have e2 : ((B.map Prod.snd).map fun e => e) = B.map Prod.snd := List.map_id' _
+    rw [e1, e0, e2] at h
+    simp only [mul_zero, add_zero, pow_zero, mul_one]
+    have : 0 ≤ (3 * (B.length : ℝ) - 2) * F.η * (1 + F.u) ^ D₀ :=
+      mul_nonneg (mul_nonneg (by linarith) hη) (pow_nonneg (by linarith) _)
+    linarith
+  · rw [hz] at ho
+    have h := fsum_err F D D₀ (fun ev y => F.mul (ev.1 * ev.2) y) (fun ev => ev.1 * ev.2)
+      (fun ev => F.u * |ev.1 * ev.2| + F.η)
+      (fun _ => add_nonneg (mul_nonneg hu (abs_nonneg _)) hη)
+      (B.map (fun b => (b.2, b.1.2))) st.o (by simpa using hD)
+      (by intro x _ y hy; exact F.mul_err hy) ho
+    have e1 : ((B.map (fun b : (ℝ × ℝ) × ℝ => (b.2, b.1.2))).map fun ev => |ev.1 * ev.2|)
+        = B.map (fun b => b.2 * |b.1.2|) := by
+      rw [List.map_map]
+      apply List.map_congr_left
+      intro b hb
+      simp [abs_mul, abs_of_nonneg (hSg b hb)]
+    have e2 : ((B.map (fun b : (ℝ × ℝ) × ℝ => (b.2, b.1.2))).map fun ev => ev.1 * ev.2)
+        = B.map (fun b => b.2 * b.1.2) := by
+      rw [List.map_map]; rfl
+    have e3 := sum_affine (B.map (fun b : (ℝ × ℝ) × ℝ => (b.2, b.1.2)))
+      (fun ev => |ev.1 * ev.2|) F.u F.η
+    rw [e3, e1, e2] at h
+    simp only [List.length_map] at h
+    simp only [mul_zero, add_zero, pow_zero, mul_one, pow_succ]
+    have hp : 0 ≤ (1 + F.u) ^ D₀ := pow_nonneg (by linarith) _
+    have : 0 ≤ (2 * (B.length : ℝ) - 2) * F.η * (1 + F.u) ^ D₀ :=
+      mul_nonneg (mul_nonneg (by linarith) hη) hp
+    linarith
+
+theorem half_inv (F : Rounding) (D₀ k : ℕ) (B : List ((ℝ × ℝ) × ℝ)) (L : AState)
+    (m' a wl d1 o1 : ℝ) (hB : B ≠ [])
+    (hK : ∀ b ∈ B, b.1.1 ≤ L.m ∧ 0 ≤ b.2 ∧
+        Real.exp ((b.1.1 - L.m) * (1 + F.u)) * (1 - F.ue) ^ (k + 1) - ((k : ℝ) + 1) * F.ηe ≤ b.2 ∧
+        b.2 ≤ Real.exp ((b.1.1 - L.m) * (1 - F.u)) * (1 + F.ue) ^ (k + 1)
+          + ((k : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k + 1))
+    (hD : |L.d - (B.map Prod.snd).sum| ≤ ((1 + F.u) ^ (D₀ + 2 * k) - 1) * (B.map Prod.snd).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k))
+    (hO : |L.o - (B.map fun b => b.2 * b.1.2).sum| ≤
+        ((1 + F.u) ^ (D₀ + 2 * k + 1) - 1) * (B.map fun b => b.2 * |b.1.2|).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k))
+    (hmm : L.m ≤ m') (ha : F.add (L.m - m') a) (hw : F.exp a wl)
+    (hd1 : F.mul (L.d * wl) d1) (ho1 : F.mul (L.o * wl) o1) :
+    (∀ b ∈ B, b.1.1 ≤ m' ∧ 0 ≤ b.2 * wl ∧
+        Real.exp ((b.1.1 - m') * (1 + F.u)) * (1 - F.ue) ^ (k + 1 + 1)
+          - (((k + 1 : ℕ) : ℝ) + 1) * F.ηe ≤ b.2 * wl ∧
+        b.2 * wl ≤ Real.exp ((b.1.1 - m') * (1 - F.u)) * (1 + F.ue) ^ (k + 1 + 1)
+          + (((k + 1 : ℕ) : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k + 1 + 1)) ∧
+    |d1 - wl * (B.map Prod.snd).sum| ≤
+      ((1 + F.u) ^ (D₀ + 2 * k + 1) - 1) * (wl * (B.map Prod.snd).sum)
+      + ((3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ (k + 1)
+          * (1 + F.u) ^ (D₀ + 2 * k + 1) + F.η) ∧
+    |o1 - wl * (B.map fun b => b.2 * b.1.2).sum| ≤
+      ((1 + F.u) ^ (D₀ + 2 * k + 2) - 1) * (wl * (B.map fun b => b.2 * |b.1.2|).sum)
+      + ((3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ (k + 1)
+          * (1 + F.u) ^ (D₀ + 2 * k + 1) + F.η) := by
+  obtain ⟨hwl0, hwlW⟩ := wl_bounds F L.m m' a wl hmm ha hw
+  have hn : (1:ℝ) ≤ (B.length : ℝ) := by
+    exact_mod_cast List.length_pos_iff.mpr hB
+  have hu := F.hu
+  have hue := F.hue
+  have hηe := F.hηe
+  have hη := F.hη
+  have hSg : 0 ≤ (B.map Prod.snd).sum := sum_map_nonneg _ _ (fun b hb => (hK b hb).2.1)
+  have hCo : |(B.map fun b => b.2 * b.1.2).sum| ≤ (B.map fun b => b.2 * |b.1.2|).sum :=
+    sum_abs_le _ _ _ (fun b hb => by rw [abs_mul, abs_of_nonneg (hK b hb).2.1])
+  have hW0 : 0 ≤ (1 + F.ue + F.ηe) ^ k := pow_nonneg (by linarith) _
+  have hP0 : 0 ≤ (1 + F.u) ^ (D₀ + 2 * k) := pow_nonneg (by linarith) _
+  have hJ0 : 0 ≤ (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k
+      * (1 + F.u) ^ (D₀ + 2 * k) :=
+    mul_nonneg (mul_nonneg (mul_nonneg (by linarith) hη) hW0) hP0
+  have hJ : (1 + F.u) * (wl * ((3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k
+      * (1 + F.u) ^ (D₀ + 2 * k))) ≤ (1 + F.u) * ((1 + F.ue + F.ηe)
+      * ((3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k))) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hwlW hJ0) (by linarith)
+  have e1 : (1 + F.u) ^ (D₀ + 2 * k + 1) = (1 + F.u) ^ (D₀ + 2 * k) * (1 + F.u) := by ring
+  have e2 : (1 + F.u) ^ (D₀ + 2 * k + 2) = (1 + F.u) ^ (D₀ + 2 * k) * (1 + F.u) * (1 + F.u) := by
+    ring
+  have e3 : (1 + F.ue + F.ηe) ^ (k + 1) = (1 + F.ue + F.ηe) ^ k * (1 + F.ue + F.ηe) := by ring
+  refine ⟨?_, ?_, ?_⟩
+  · intro b hb
+    obtain ⟨h1, h2, h3, h4⟩ := hK b hb
+    obtain ⟨k1, k2⟩ := key_step F k b.1.1 L.m m' a wl b.2 h1 hmm h2 h3 h4 ha hw
+    exact ⟨h1.trans hmm, mul_nonneg h2 hwl0, k1, k2⟩
+  · obtain ⟨δ, e, hδ, he, rfl, -⟩ := hd1
+    have h := half F.u F.η δ e wl L.d _ _ _ _ hu hwl0 hδ he hD (abs_of_nonneg hSg).le
+    rw [e1, e3]
+    linarith
+  · obtain ⟨δ, e, hδ, he, rfl, -⟩ := ho1
+    have h := half F.u F.η δ e wl L.o _ _ _ _ hu hwl0 hδ he hO hCo
+    rw [e1] at h
+    rw [e2, e1, e3]
+    linarith
+
+theorem merge_inv (F : Rounding) (D₀ k : ℕ) (B1 B2 : List ((ℝ × ℝ) × ℝ)) (L R st : AState)
+    (hB1 : B1 ≠ []) (hB2 : B2 ≠ [])
+    (h1 : L.m = lmax (B1.map fun b => b.1.1) ∧
+      (∀ b ∈ B1, b.1.1 ≤ L.m ∧ 0 ≤ b.2 ∧
+        Real.exp ((b.1.1 - L.m) * (1 + F.u)) * (1 - F.ue) ^ (k + 1) - ((k : ℝ) + 1) * F.ηe ≤ b.2 ∧
+        b.2 ≤ Real.exp ((b.1.1 - L.m) * (1 - F.u)) * (1 + F.ue) ^ (k + 1)
+          + ((k : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k + 1)) ∧
+      |L.d - (B1.map Prod.snd).sum| ≤ ((1 + F.u) ^ (D₀ + 2 * k) - 1) * (B1.map Prod.snd).sum
+        + (3 * (B1.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k) ∧
+      |L.o - (B1.map fun b => b.2 * b.1.2).sum| ≤
+        ((1 + F.u) ^ (D₀ + 2 * k + 1) - 1) * (B1.map fun b => b.2 * |b.1.2|).sum
+        + (3 * (B1.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k))
+    (h2 : R.m = lmax (B2.map fun b => b.1.1) ∧
+      (∀ b ∈ B2, b.1.1 ≤ R.m ∧ 0 ≤ b.2 ∧
+        Real.exp ((b.1.1 - R.m) * (1 + F.u)) * (1 - F.ue) ^ (k + 1) - ((k : ℝ) + 1) * F.ηe ≤ b.2 ∧
+        b.2 ≤ Real.exp ((b.1.1 - R.m) * (1 - F.u)) * (1 + F.ue) ^ (k + 1)
+          + ((k : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k + 1)) ∧
+      |R.d - (B2.map Prod.snd).sum| ≤ ((1 + F.u) ^ (D₀ + 2 * k) - 1) * (B2.map Prod.snd).sum
+        + (3 * (B2.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k) ∧
+      |R.o - (B2.map fun b => b.2 * b.1.2).sum| ≤
+        ((1 + F.u) ^ (D₀ + 2 * k + 1) - 1) * (B2.map fun b => b.2 * |b.1.2|).sum
+        + (3 * (B2.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k))
+    (hm : smerge F L R st) :
+    ∃ B : List ((ℝ × ℝ) × ℝ), B ≠ [] ∧ B.map Prod.fst = B1.map Prod.fst ++ B2.map Prod.fst ∧
+      st.m = lmax (B.map fun b => b.1.1) ∧
+      (∀ b ∈ B, b.1.1 ≤ st.m ∧ 0 ≤ b.2 ∧
+        Real.exp ((b.1.1 - st.m) * (1 + F.u)) * (1 - F.ue) ^ (k + 1 + 1)
+          - (((k + 1 : ℕ) : ℝ) + 1) * F.ηe ≤ b.2 ∧
+        b.2 ≤ Real.exp ((b.1.1 - st.m) * (1 - F.u)) * (1 + F.ue) ^ (k + 1 + 1)
+          + (((k + 1 : ℕ) : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k + 1 + 1)) ∧
+      |st.d - (B.map Prod.snd).sum| ≤ ((1 + F.u) ^ (D₀ + 2 * (k + 1)) - 1) * (B.map Prod.snd).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ (k + 1)
+          * (1 + F.u) ^ (D₀ + 2 * (k + 1)) ∧
+      |st.o - (B.map fun b => b.2 * b.1.2).sum| ≤
+        ((1 + F.u) ^ (D₀ + 2 * (k + 1) + 1) - 1) * (B.map fun b => b.2 * |b.1.2|).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ (k + 1)
+          * (1 + F.u) ^ (D₀ + 2 * (k + 1)) := by
+  obtain ⟨a1, wl, a2, wr, d1, d2, o1, o2, hm', ha1, hwl, ha2, hwr, hd1, hd2, hd, ho1, ho2, ho⟩ := hm
+  obtain ⟨m1, K1, D1, O1⟩ := h1
+  obtain ⟨m2, K2, D2, O2⟩ := h2
+  have hL : L.m ≤ st.m := by rw [hm']; exact le_max_left _ _
+  have hR : R.m ≤ st.m := by rw [hm']; exact le_max_right _ _
+  obtain ⟨wl0, -⟩ := wl_bounds F L.m st.m a1 wl hL ha1 hwl
+  obtain ⟨wr0, -⟩ := wl_bounds F R.m st.m a2 wr hR ha2 hwr
+  obtain ⟨KL, DL, OL⟩ := half_inv F D₀ k B1 L st.m a1 wl d1 o1 hB1 K1 D1 O1 hL ha1 hwl hd1 ho1
+  obtain ⟨KR, DR, OR⟩ := half_inv F D₀ k B2 R st.m a2 wr d2 o2 hB2 K2 D2 O2 hR ha2 hwr hd2 ho2
+  have hu := F.hu
+  have hue := F.hue
+  have hηe := F.hηe
+  have hη := F.hη
+  have hS1 : 0 ≤ (B1.map Prod.snd).sum := sum_map_nonneg _ _ (fun b hb => (K1 b hb).2.1)
+  have hS2 : 0 ≤ (B2.map Prod.snd).sum := sum_map_nonneg _ _ (fun b hb => (K2 b hb).2.1)
+  have hC1 : |(B1.map fun b => b.2 * b.1.2).sum| ≤ (B1.map fun b => b.2 * |b.1.2|).sum :=
+    sum_abs_le _ _ _ (fun b hb => by rw [abs_mul, abs_of_nonneg (K1 b hb).2.1])
+  have hC2 : |(B2.map fun b => b.2 * b.1.2).sum| ≤ (B2.map fun b => b.2 * |b.1.2|).sum :=
+    sum_abs_le _ _ _ (fun b hb => by rw [abs_mul, abs_of_nonneg (K2 b hb).2.1])
+  have s1 : ∀ (B : List ((ℝ × ℝ) × ℝ)) (w : ℝ),
+      ((B.map fun b => (b.1, b.2 * w)).map Prod.snd).sum = w * (B.map Prod.snd).sum := by
+    intro B w
+    rw [List.map_map]
+    exact sum_scale B Prod.snd w
+  have s2 : ∀ (B : List ((ℝ × ℝ) × ℝ)) (w : ℝ),
+      ((B.map fun b => (b.1, b.2 * w)).map fun b => b.2 * b.1.2).sum
+        = w * (B.map fun b => b.2 * b.1.2).sum := by
+    intro B w
+    rw [List.map_map, ← sum_scale B (fun b => b.2 * b.1.2) w]
+    congr 1
+    apply List.map_congr_left
+    intro b _
+    simp only [Function.comp]
+    ring
+  have s3 : ∀ (B : List ((ℝ × ℝ) × ℝ)) (w : ℝ),
+      ((B.map fun b => (b.1, b.2 * w)).map fun b => b.2 * |b.1.2|).sum
+        = w * (B.map fun b => b.2 * |b.1.2|).sum := by
+    intro B w
+    rw [List.map_map, ← sum_scale B (fun b => b.2 * |b.1.2|) w]
+    congr 1
+    apply List.map_congr_left
+    intro b _
+    simp only [Function.comp]
+    ring
+  have s4 : ∀ (B : List ((ℝ × ℝ) × ℝ)) (w : ℝ),
+      ((B.map fun b => (b.1, b.2 * w)).map fun b => b.1.1) = B.map fun b => b.1.1 := by
+    intro B w
+    rw [List.map_map]; rfl
+  have hn1 : (1:ℝ) ≤ (B1.length : ℝ) := by
+    exact_mod_cast List.length_pos_iff.mpr hB1
+  have hn2 : (1:ℝ) ≤ (B2.length : ℝ) := by
+    exact_mod_cast List.length_pos_iff.mpr hB2
+  have hWP : 1 ≤ (1 + F.ue + F.ηe) ^ (k + 1) * (1 + F.u) ^ (D₀ + 2 * k + 1) :=
+    one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith)) (one_le_pow₀ (by linarith))
+  have hjunk : F.η * (1 + F.u) * 1 ≤ F.η * (1 + F.u)
+      * ((1 + F.ue + F.ηe) ^ (k + 1) * (1 + F.u) ^ (D₀ + 2 * k + 1)) :=
+    mul_le_mul_of_nonneg_left hWP (mul_nonneg hη (by linarith))
+  have e1 : (1 + F.u) ^ (D₀ + 2 * (k + 1)) = (1 + F.u) ^ (D₀ + 2 * k + 1) * (1 + F.u) := by ring
+  have e2 : (1 + F.u) ^ (D₀ + 2 * (k + 1) + 1) = (1 + F.u) ^ (D₀ + 2 * k + 2) * (1 + F.u) := by
+    ring
+  refine ⟨B1.map (fun b => (b.1, b.2 * wl)) ++ B2.map (fun b => (b.1, b.2 * wr)), ?_, ?_, ?_, ?_,
+    ?_, ?_⟩
+  · simp [hB1]
+  · simp only [List.map_append, List.map_map]
+    rfl
+  · rw [lmax_map_append (fun b : (ℝ × ℝ) × ℝ => b.1.1) (by simpa using hB1) (by simpa using hB2),
+      s4, s4, ← m1, ← m2]
+    exact hm'
+  · intro b hb
+    rcases List.mem_append.1 hb with h | h
+    · obtain ⟨b', hb', rfl⟩ := List.mem_map.1 h
+      exact KL b' hb'
+    · obtain ⟨b', hb', rfl⟩ := List.mem_map.1 h
+      exact KR b' hb'
+  · obtain ⟨δ, hδ, hd'⟩ := hd
+    have key := comb F.u δ d1 d2 _ _ _ _ _ _ _ hu hδ DL DR
+      (abs_of_nonneg (mul_nonneg wl0 hS1)).le (abs_of_nonneg (mul_nonneg wr0 hS2)).le
+    rw [hd', List.map_append, List.sum_append, s1, s1, List.length_append, List.length_map,
+      List.length_map, e1]
+    push_cast
+    linarith
+  · obtain ⟨δ, hδ, ho'⟩ := ho
+    have key := comb F.u δ o1 o2 _ _ _ _ _ _ _ hu hδ OL OR
+      (by rw [abs_mul, abs_of_nonneg wl0]; exact mul_le_mul_of_nonneg_left hC1 wl0)
+      (by rw [abs_mul, abs_of_nonneg wr0]; exact mul_le_mul_of_nonneg_left hC2 wr0)
+    rw [ho', List.map_append, List.sum_append, List.map_append, List.sum_append, s2, s2, s3, s3,
+      List.length_append, List.length_map, List.length_map, e2, e1]
+    push_cast
+    linarith
+
+theorem mono_inv (F : Rounding) (D₀ k k' : ℕ) (B : List ((ℝ × ℝ) × ℝ)) (st : AState)
+    (hk : k ≤ k') (hB : B ≠ [])
+    (h : st.m = lmax (B.map fun b => b.1.1) ∧
+      (∀ b ∈ B, b.1.1 ≤ st.m ∧ 0 ≤ b.2 ∧
+        Real.exp ((b.1.1 - st.m) * (1 + F.u)) * (1 - F.ue) ^ (k + 1) - ((k : ℝ) + 1) * F.ηe ≤ b.2 ∧
+        b.2 ≤ Real.exp ((b.1.1 - st.m) * (1 - F.u)) * (1 + F.ue) ^ (k + 1)
+          + ((k : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k + 1)) ∧
+      |st.d - (B.map Prod.snd).sum| ≤ ((1 + F.u) ^ (D₀ + 2 * k) - 1) * (B.map Prod.snd).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k) ∧
+      |st.o - (B.map fun b => b.2 * b.1.2).sum| ≤
+        ((1 + F.u) ^ (D₀ + 2 * k + 1) - 1) * (B.map fun b => b.2 * |b.1.2|).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k)) :
+    st.m = lmax (B.map fun b => b.1.1) ∧
+      (∀ b ∈ B, b.1.1 ≤ st.m ∧ 0 ≤ b.2 ∧
+        Real.exp ((b.1.1 - st.m) * (1 + F.u)) * (1 - F.ue) ^ (k' + 1) - ((k' : ℝ) + 1) * F.ηe ≤ b.2 ∧
+        b.2 ≤ Real.exp ((b.1.1 - st.m) * (1 - F.u)) * (1 + F.ue) ^ (k' + 1)
+          + ((k' : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k' + 1)) ∧
+      |st.d - (B.map Prod.snd).sum| ≤ ((1 + F.u) ^ (D₀ + 2 * k') - 1) * (B.map Prod.snd).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k' * (1 + F.u) ^ (D₀ + 2 * k') ∧
+      |st.o - (B.map fun b => b.2 * b.1.2).sum| ≤
+        ((1 + F.u) ^ (D₀ + 2 * k' + 1) - 1) * (B.map fun b => b.2 * |b.1.2|).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k' * (1 + F.u) ^ (D₀ + 2 * k') := by
+  obtain ⟨hm, hK, hD, hO⟩ := h
+  have hn : (1:ℝ) ≤ (B.length : ℝ) := by
+    exact_mod_cast List.length_pos_iff.mpr hB
+  have hu := F.hu
+  have hue := F.hue
+  have hue1 := F.hue1
+  have hηe := F.hηe
+  have hη := F.hη
+  have hkr : (k:ℝ) ≤ (k':ℝ) := Nat.cast_le.2 hk
+  have hk0 : (0:ℝ) ≤ (k:ℝ) := Nat.cast_nonneg k
+  have hW1 : 1 ≤ 1 + F.ue + F.ηe := by linarith
+  have hSg : 0 ≤ (B.map Prod.snd).sum := sum_map_nonneg _ _ (fun b hb => (hK b hb).2.1)
+  have hA : 0 ≤ (B.map fun b => b.2 * |b.1.2|).sum :=
+    sum_map_nonneg _ _ (fun b hb => mul_nonneg (hK b hb).2.1 (abs_nonneg _))
+  have hc : 0 ≤ (3 * (B.length : ℝ) - 2) * F.η := mul_nonneg (by linarith) hη
+  have q : (1 + F.ue + F.ηe) ^ k ≤ (1 + F.ue + F.ηe) ^ k' := pow_le_pow_right₀ hW1 hk
+  have p : (1 + F.u) ^ (D₀ + 2 * k) ≤ (1 + F.u) ^ (D₀ + 2 * k') :=
+    pow_le_pow_right₀ (by linarith) (by omega)
+  have p1 : (1 + F.u) ^ (D₀ + 2 * k + 1) ≤ (1 + F.u) ^ (D₀ + 2 * k' + 1) :=
+    pow_le_pow_right₀ (by linarith) (by omega)
+  have hJ : (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k)
+      ≤ (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k' * (1 + F.u) ^ (D₀ + 2 * k') :=
+    mul_le_mul (mul_le_mul_of_nonneg_left q hc) p (pow_nonneg (by linarith) _)
+      (mul_nonneg hc (pow_nonneg (by linarith) _))
+  refine ⟨hm, ?_, ?_, ?_⟩
+  · intro b hb
+    obtain ⟨h1, h2, h3, h4⟩ := hK b hb
+    refine ⟨h1, h2, ?_, ?_⟩
+    · have pp : (1 - F.ue) ^ (k' + 1) ≤ (1 - F.ue) ^ (k + 1) :=
+        pow_le_pow_of_le_one (by linarith) (by linarith) (by omega)
+      have := mul_le_mul_of_nonneg_left pp (Real.exp_pos ((b.1.1 - st.m) * (1 + F.u))).le
+      have := mul_le_mul_of_nonneg_right hkr hηe
+      linarith
+    · have pp : (1 + F.ue) ^ (k + 1) ≤ (1 + F.ue) ^ (k' + 1) :=
+        pow_le_pow_right₀ (by linarith) (by omega)
+      have := mul_le_mul_of_nonneg_left pp (Real.exp_pos ((b.1.1 - st.m) * (1 - F.u))).le
+      have qq : (1 + F.ue + F.ηe) ^ (k + 1) ≤ (1 + F.ue + F.ηe) ^ (k' + 1) :=
+        pow_le_pow_right₀ hW1 (by omega)
+      have : ((k:ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k + 1)
+          ≤ ((k':ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k' + 1) :=
+        mul_le_mul (mul_le_mul_of_nonneg_right (by linarith) hηe) qq
+          (pow_nonneg (by linarith) _) (mul_nonneg (by linarith) hηe)
+      linarith
+  · have := mul_le_mul_of_nonneg_right p hSg
+    linarith
+  · have := mul_le_mul_of_nonneg_right p1 hA
+    linarith
+
+theorem tree_inv (F : Rounding) (D D₀ : ℕ) :
+    ∀ (t : Tree (ℝ × ℝ)) (st : AState), (∀ b ∈ t.leaves, b ≠ [] ∧ min D b.length ≤ D₀) →
+    Tree.FEval (sblock F D) (smerge F) t st → ∀ k : ℕ, t.depth ≤ k →
+    ∃ B : List ((ℝ × ℝ) × ℝ), B ≠ [] ∧ B.map Prod.fst = t.flat ∧
+      st.m = lmax (B.map fun b => b.1.1) ∧
+      (∀ b ∈ B, b.1.1 ≤ st.m ∧ 0 ≤ b.2 ∧
+        Real.exp ((b.1.1 - st.m) * (1 + F.u)) * (1 - F.ue) ^ (k + 1) - ((k : ℝ) + 1) * F.ηe ≤ b.2 ∧
+        b.2 ≤ Real.exp ((b.1.1 - st.m) * (1 - F.u)) * (1 + F.ue) ^ (k + 1)
+          + ((k : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (k + 1)) ∧
+      |st.d - (B.map Prod.snd).sum| ≤ ((1 + F.u) ^ (D₀ + 2 * k) - 1) * (B.map Prod.snd).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k) ∧
+      |st.o - (B.map fun b => b.2 * b.1.2).sum| ≤
+        ((1 + F.u) ^ (D₀ + 2 * k + 1) - 1) * (B.map fun b => b.2 * |b.1.2|).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ k * (1 + F.u) ^ (D₀ + 2 * k) := by
+  intro t
+  induction t with
+  | leaf A =>
+    intro st hl h k _
+    cases h with
+    | leaf h =>
+      have hA := hl A (by simp [Tree.leaves])
+      obtain ⟨B, hB, hBA, hP⟩ := leaf_inv F D D₀ A st hA.1 hA.2 h
+      exact ⟨B, hB, hBA, mono_inv F D₀ 0 k B st (Nat.zero_le _) hB hP⟩
+  | node l r ihl ihr =>
+    intro st hl h k hk
+    cases h with
+    | @node _ _ sa sc _ hL hR hm =>
+      simp only [Tree.depth] at hk
+      obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+      have := le_max_left l.depth r.depth
+      have := le_max_right l.depth r.depth
+      obtain ⟨B1, hB1, e1, P1⟩ := ihl sa (fun b hb => hl b (by simp [Tree.leaves, hb])) hL k'
+        (by omega)
+      obtain ⟨B2, hB2, e2, P2⟩ := ihr sc (fun b hb => hl b (by simp [Tree.leaves, hb])) hR k'
+        (by omega)
+      obtain ⟨B, hB, hBA, hP⟩ := merge_inv F D₀ k' B1 B2 sa sc st hB1 hB2 P1 P2 hm
+      exact ⟨B, hB, by rw [hBA, e1, e2]; rfl, hP⟩
+
+theorem pow_bound (x : ℝ) (m : ℕ) (hx : 0 ≤ x) (hm : (m:ℝ) * x ≤ 1) :
+    (1 + x) ^ m ≤ 1 + (m:ℝ) * x + ((m:ℝ) * x) ^ 2 := by
+  have h1 : (1 + x) ^ m ≤ Real.exp x ^ m :=
+    pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp x]) m
+  rw [← Real.exp_nat_mul] at h1
+  have h0 : 0 ≤ (m:ℝ) * x := by positivity
+  have := Real.abs_exp_sub_one_sub_id_le (x := (m:ℝ) * x) (by rw [abs_of_nonneg h0]; exact hm)
+  linarith [(abs_le.mp this).2]
+
+theorem key_final (u ue ηe s M g : ℝ) (k : ℕ) (hu : 0 ≤ u) (hue : 0 ≤ ue) (hue1 : ue < 1)
+    (hηe : 0 ≤ ηe) (hsM : s ≤ M) (huz : u * (M - s) ≤ 1 / 16)
+    (hy : ((k:ℝ) + 1) * ue ≤ 1 / 16) (hW : (1 + ue + ηe) ^ (k + 1) ≤ 5 / 4)
+    (hlo : Real.exp ((s - M) * (1 + u)) * (1 - ue) ^ (k + 1) - ((k : ℝ) + 1) * ηe ≤ g)
+    (hhi : g ≤ Real.exp ((s - M) * (1 - u)) * (1 + ue) ^ (k + 1)
+      + ((k : ℝ) + 1) * ηe * (1 + ue + ηe) ^ (k + 1)) :
+    |g - Real.exp (s - M)| ≤ Real.exp (s - M) * ((23 / 20) * (u * (M - s))
+        + (17 / 16) * (((k:ℝ) + 1) * ue)) + (5 / 4) * (((k:ℝ) + 1) * ηe) ∧
+    Real.exp (s - M) * (15 / 16 - ((k:ℝ) + 1) * ue) - ((k:ℝ) + 1) * ηe ≤ g := by
+  have hz : 0 ≤ u * (M - s) := mul_nonneg hu (by linarith)
+  have hk : (0:ℝ) ≤ (k:ℝ) := Nat.cast_nonneg k
+  have hP : 0 < Real.exp (s - M) := Real.exp_pos _
+  have e1 : Real.exp ((s - M) * (1 - u)) = Real.exp (s - M) * Real.exp (u * (M - s)) := by
+    rw [← Real.exp_add]; congr 1; ring
+  have e2 : Real.exp ((s - M) * (1 + u)) = Real.exp (s - M) * Real.exp (-(u * (M - s))) := by
+    rw [← Real.exp_add]; congr 1; ring
+  have hEX : Real.exp (u * (M - s)) ≤ 1 + u * (M - s) + (u * (M - s)) ^ 2 := by
+    have := Real.abs_exp_sub_one_sub_id_le (x := u * (M - s))
+      (by rw [abs_of_nonneg hz]; linarith)
+    linarith [(abs_le.mp this).2]
+  have hEN : 1 - u * (M - s) ≤ Real.exp (-(u * (M - s))) := by
+    linarith [Real.add_one_le_exp (-(u * (M - s)))]
+  have hY := pow_bound ue (k + 1) hue (by push_cast; linarith)
+  have hYl := one_add_mul_le_pow (show (-2:ℝ) ≤ -ue by linarith) (k + 1)
+  push_cast at hY hYl
+  have hYl' : 1 - ((k:ℝ) + 1) * ue ≤ (1 - ue) ^ (k + 1) := by
+    have e : (1:ℝ) + -ue = 1 - ue := by ring
+    rw [e] at hYl
+    linarith
+  clear hYl
+  rw [e1] at hhi
+  rw [e2] at hlo
+  have hy0 : 0 ≤ ((k:ℝ) + 1) * ue := by positivity
+  have hκ : 0 ≤ ((k:ℝ) + 1) * ηe := by positivity
+  have hpw0 : 0 ≤ (1 + ue) ^ (k + 1) := pow_nonneg (by linarith) _
+  have hpw1 : 0 ≤ (1 - ue) ^ (k + 1) := pow_nonneg (by linarith) _
+  generalize Real.exp (u * (M - s)) = EX at *
+  generalize Real.exp (-(u * (M - s))) = EN at *
+  generalize (1 + ue) ^ (k + 1) = Y at *
+  generalize (1 - ue) ^ (k + 1) = Yl at *
+  generalize (1 + ue + ηe) ^ (k + 1) = Wp at *
+  generalize Real.exp (s - M) = P at *
+  generalize u * (M - s) = a at *
+  generalize ((k:ℝ) + 1) * ue = y at *
+  generalize ((k:ℝ) + 1) * ηe = κ at *
+  have hEX' : EX ≤ 1 + (17 / 16) * a := by nlinarith
+  have hY' : Y ≤ 1 + (17 / 16) * y := by nlinarith
+  have hXY : EX * Y ≤ 1 + (23 / 20) * a + (17 / 16) * y := by
+    have h1 := mul_le_mul hEX' hY' hpw0 (by linarith)
+    have h2 := mul_le_mul_of_nonneg_left hy hz
+    nlinarith
+  have hNY : 1 - a - y ≤ EN * Yl := by
+    have h1 := mul_le_mul hEN hYl' (by linarith) (by linarith : (0:ℝ) ≤ EN)
+    linarith [mul_nonneg hz hy0]
+  have hup := mul_le_mul_of_nonneg_left hXY hP.le
+  have hlow := mul_le_mul_of_nonneg_left hNY hP.le
+  have hWκ := mul_le_mul_of_nonneg_left hW hκ
+  have hPa := mul_nonneg hP.le hz
+  have hPy := mul_nonneg hP.le hy0
+  have hPa' := mul_le_mul_of_nonneg_left huz hP.le
+  constructor
+  · rw [abs_le]
+    constructor
+    · nlinarith
+    · nlinarith
+  · nlinarith
+
+theorem sum_lin2 {α : Type*} (l : List α) (f g : α → ℝ) (a b c : ℝ) :
+    (l.map fun x => a * f x + b * g x + c).sum
+      = a * (l.map f).sum + b * (l.map g).sum + (l.length : ℝ) * c := by
+  induction l with
+  | nil => simp
+  | cons x l ih =>
+    simp only [List.map_cons, List.sum_cons, List.length_cons, ih]
+    push_cast
+    ring
+
+theorem sum_sub_abs_le {α : Type*} (l : List α) (f c h : α → ℝ)
+    (H : ∀ x ∈ l, |f x - c x| ≤ h x) :
+    |(l.map f).sum - (l.map c).sum| ≤ (l.map h).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.sum_cons]
+    have h1 := H a (by simp)
+    have h2 := ih (fun x hx => H x (List.mem_cons_of_mem _ hx))
+    have e : f a + (l.map f).sum - (c a + (l.map c).sum)
+        = (f a - c a) + ((l.map f).sum - (l.map c).sum) := by ring
+    rw [e]
+    exact (abs_add_le _ _).trans (add_le_add h1 h2)
+
+set_option maxHeartbeats 2000000 in
+theorem final_scalar (u η n p y e2 f0 f1 J S Sg G1 N2 d o r A T xm Vm w : ℝ)
+    (hu0 : 0 ≤ u) (hu : u ≤ 1 / 256) (hη : 0 ≤ η) (hn : 1 ≤ n) (hnη : n * η ≤ u)
+    (hp0 : 0 ≤ p) (hp : p ≤ 1 / 8) (hpp : p ^ 2 ≤ 3 * n * u * p) (hy : 0 ≤ y) (he2 : 0 ≤ e2)
+    (hf0 : 0 ≤ f0) (hf01 : f0 ≤ f1 - u) (hf1 : f1 ≤ p + p ^ 2)
+    (hJ0 : 0 ≤ J) (hJ : J ≤ (15 / 4) * (n * η))
+    (hS : 1 ≤ S) (hSg1 : (7 / 8) * S ≤ Sg) (hSg2 : Sg ≤ (5 / 4) * S)
+    (hA0 : 0 ≤ A) (hA : A ≤ Vm) (hr : |r| ≤ A) (hT0 : 0 ≤ T) (hxm : 0 ≤ xm)
+    (A1 : |d - Sg| ≤ f0 * Sg + J)
+    (A2 : |o - G1| ≤ f1 * N2 + J)
+    (A3 : |G1 - r * Sg| ≤ S * ((23 / 20) * (u * xm) + (17 / 16) * (y * T)) + (5 / 2) * (e2 * Vm))
+    (A4 : N2 ≤ A * Sg + S * ((23 / 20) * (n * u * Vm) + (17 / 8) * (y * T)) + (5 / 4) * (e2 * Vm))
+    (hw : |w - o / d| ≤ u * |o / d| + η) :
+    |w - r| ≤ p * (A + |r|) + 2 * (u * xm) + 2 * (y * T) + 64 * (n * u * p * Vm)
+      + 8 * (n * η) * (1 + Vm) + 8 * (e2 * Vm) := by
+  have hVm : 0 ≤ Vm := hA0.trans hA
+  have hr0 := abs_nonneg r
+  have hf1_0 : 0 ≤ f1 := by linarith
+  have hp2 : p ^ 2 ≤ p / 8 := by nlinarith [mul_nonneg hp0 (sub_nonneg.2 hp)]
+  have hf1a : f1 ≤ (9 / 8) * p := by linarith
+  have hf1b : f1 ≤ 9 / 64 := by linarith
+  have hf0a : f0 ≤ (9 / 8) * p := by linarith
+  have hf0b : f0 ≤ 9 / 64 := by linarith
+  have hJb : J ≤ 15 / 1024 := by linarith
+  have hS0 : 0 ≤ S := by linarith
+  have hSg0 : 0 ≤ Sg := by linarith
+  have hn0 : 0 ≤ n := by linarith
+  obtain ⟨A1a, A1b⟩ := abs_le.mp A1
+  have hd : (11 / 15) * S ≤ d := by
+    linarith [mul_nonneg hSg0 (sub_nonneg.2 hf0b)]
+  have hd0 : 0 < d := by linarith
+  have hd1 : 1 ≤ (15 / 11) * d := by linarith
+  have hSd : S ≤ (15 / 11) * d := by linarith
+  have hSgd : Sg ≤ d * (1 + (75 / 44) * f0 + (15 / 11) * J) := by
+    linarith [mul_le_mul_of_nonneg_left hSg2 hf0, mul_le_mul_of_nonneg_left hSd hf0,
+      mul_le_mul_of_nonneg_left hd1 hJ0]
+  have ha1 : 0 ≤ u * xm := mul_nonneg hu0 hxm
+  have ha2 : 0 ≤ y * T := mul_nonneg hy hT0
+  have ha3 : 0 ≤ n * u * p * Vm := by positivity
+  have ha4 : 0 ≤ n * η := by positivity
+  have ha5 : 0 ≤ n * η * Vm := by positivity
+  have ha6 : 0 ≤ e2 * Vm := by positivity
+  have hppV : p ^ 2 * Vm ≤ 3 * (n * u * p * Vm) := by
+    have := mul_le_mul_of_nonneg_right hpp hVm
+    linarith
+  have hM0 : 0 ≤ f1 * A + f0 * |r| := by positivity
+  have hM1 : f1 * A + f0 * |r| ≤ p * (A + |r|) - u * |r| + 2 * (p ^ 2 * Vm) := by
+    have h1 := mul_le_mul_of_nonneg_right hf1 hA0
+    have h2 := mul_le_mul_of_nonneg_right (by linarith : f0 ≤ p + p ^ 2 - u) hr0
+    have h3 := mul_le_mul_of_nonneg_left (by linarith : A + |r| ≤ 2 * Vm) (sq_nonneg p)
+    linarith
+  have hM2 : f1 * A + f0 * |r| ≤ (9 / 4) * (p * Vm) := by
+    have h1 := mul_le_mul hf1a hA hA0 (by positivity : (0:ℝ) ≤ 9 / 8 * p)
+    have h2 := mul_le_mul hf0a (hr.trans hA) hr0 (by positivity : (0:ℝ) ≤ 9 / 8 * p)
+    linarith
+  have hM3 : f1 * A + f0 * |r| ≤ (9 / 32) * Vm := by
+    have := mul_le_mul_of_nonneg_right hp hVm
+    linarith
+  have P1 : (f1 * A + f0 * |r|) * Sg ≤ d * (p * (A + |r|) - u * |r| + 19 * (n * u * p * Vm)
+      + (3 / 2) * (n * η * Vm)) := by
+    have h1 := mul_le_mul_of_nonneg_left hSgd hM0
+    have h2 : (f1 * A + f0 * |r|) * f0 ≤ (81 / 32) * (p ^ 2 * Vm) := by
+      have := mul_le_mul hM2 hf0a hf0 (by positivity : (0:ℝ) ≤ 9 / 4 * (p * Vm))
+      linarith
+    have h3 : (f1 * A + f0 * |r|) * J ≤ (135 / 128) * (n * η * Vm) := by
+      have := mul_le_mul hM3 hJ hJ0 (by positivity : (0:ℝ) ≤ 9 / 32 * Vm)
+      linarith
+    have h4 : (f1 * A + f0 * |r|) * (1 + (75 / 44) * f0 + (15 / 11) * J)
+        ≤ p * (A + |r|) - u * |r| + 19 * (n * u * p * Vm) + (3 / 2) * (n * η * Vm) := by
+      linarith
+    have h5 := mul_le_mul_of_nonneg_left h4 hd0.le
+    linarith
+  have P2 : f1 * (S * ((23 / 20) * (n * u * Vm) + (17 / 8) * (y * T)) + (5 / 4) * (e2 * Vm))
+      ≤ d * ((9 / 5) * (n * u * p * Vm) + (21 / 50) * (y * T) + (1 / 4) * (e2 * Vm)) := by
+    have hnuV : 0 ≤ n * u * Vm := by positivity
+    have h1 : f1 * ((23 / 20) * (n * u * Vm)) ≤ (207 / 160) * (n * u * p * Vm) := by
+      have := mul_le_mul_of_nonneg_right hf1a hnuV
+      linarith
+    have h2 : f1 * ((17 / 8) * (y * T)) ≤ (153 / 512) * (y * T) := by
+      have := mul_le_mul_of_nonneg_right hf1b ha2
+      linarith
+    have h3 : f1 * ((5 / 4) * (e2 * Vm)) ≤ (45 / 256) * (e2 * Vm) := by
+      have := mul_le_mul_of_nonneg_right hf1b ha6
+      linarith
+    have h4 : f1 * ((23 / 20) * (n * u * Vm) + (17 / 8) * (y * T)) * S
+        ≤ f1 * ((23 / 20) * (n * u * Vm) + (17 / 8) * (y * T)) * ((15 / 11) * d) :=
+      mul_le_mul_of_nonneg_left hSd (by positivity)
+    have h5 : (45 / 256) * (e2 * Vm) * 1 ≤ (45 / 256) * (e2 * Vm) * ((15 / 11) * d) :=
+      mul_le_mul_of_nonneg_left hd1 (by positivity)
+    have h6 := mul_le_mul_of_nonneg_left (add_le_add h1 h2) hd0.le
+    have := mul_nonneg hd0.le ha2
+    have := mul_nonneg hd0.le ha3
+    have := mul_nonneg hd0.le ha6
+    linarith
+  have P3 : S * ((23 / 20) * (u * xm) + (17 / 16) * (y * T))
+      ≤ d * ((157 / 100) * (u * xm) + (29 / 20) * (y * T)) := by
+    have := mul_le_mul_of_nonneg_right hSd
+      (by positivity : 0 ≤ (23 / 20) * (u * xm) + (17 / 16) * (y * T))
+    have := mul_nonneg hd0.le ha1
+    have := mul_nonneg hd0.le ha2
+    linarith
+  have P4 : (5 / 2) * (e2 * Vm) ≤ d * ((7 / 2) * (e2 * Vm)) := by
+    have := mul_le_mul_of_nonneg_right hd1 ha6
+    linarith
+  have P5 : J * (1 + |r|) ≤ d * ((26 / 5) * (n * η) + (26 / 5) * (n * η * Vm)) := by
+    have h1 : J * (1 + |r|) ≤ (15 / 4) * (n * η) * (1 + Vm) :=
+      mul_le_mul hJ (by linarith) (by linarith) (by positivity)
+    have h2 := mul_le_mul_of_nonneg_right hd1
+      (by positivity : 0 ≤ (15 / 4) * (n * η) * (1 + Vm))
+    have := mul_nonneg hd0.le ha4
+    have := mul_nonneg hd0.le ha5
+    linarith
+  have B0 : |o - r * d| ≤ (f1 * A + f0 * |r|) * Sg
+      + f1 * (S * ((23 / 20) * (n * u * Vm) + (17 / 8) * (y * T)) + (5 / 4) * (e2 * Vm))
+      + S * ((23 / 20) * (u * xm) + (17 / 16) * (y * T)) + (5 / 2) * (e2 * Vm)
+      + J * (1 + |r|) := by
+    have h1 : |r * (Sg - d)| ≤ |r| * (f0 * Sg + J) := by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left (by rw [abs_sub_comm]; exact A1) hr0
+    have h2 := mul_le_mul_of_nonneg_left A4 hf1_0
+    have e : o - r * d = (o - G1) + (G1 - r * Sg) + r * (Sg - d) := by ring
+    rw [e]
+    have := abs_add_le ((o - G1) + (G1 - r * Sg)) (r * (Sg - d))
+    have := abs_add_le (o - G1) (G1 - r * Sg)
+    linarith
+  have hR : |o / d - r| ≤ p * (A + |r|) - u * |r| + (157 / 100) * (u * xm)
+      + (187 / 100) * (y * T) + (104 / 5) * (n * u * p * Vm) + (26 / 5) * (n * η)
+      + (67 / 10) * (n * η * Vm) + (15 / 4) * (e2 * Vm) := by
+    have e : o / d - r = (o - r * d) / d := by field_simp
+    rw [e, abs_div, abs_of_pos hd0, div_le_iff₀ hd0]
+    linarith
+  have hod : |o / d| ≤ |r| + |o / d - r| := by
+    have := abs_add_le (o / d - r) r
+    simp only [sub_add_cancel] at this
+    linarith
+  have hfin : |w - r| ≤ |w - o / d| + |o / d - r| := by
+    have := abs_add_le (w - o / d) (o / d - r)
+    simp only [sub_add_sub_cancel] at this
+    exact this
+  have hmain : 0 ≤ p * (A + |r|) := by positivity
+  have h2a : u * (p * (A + |r|)) ≤ 2 * (n * u * p * Vm) := by
+    have h1 := mul_le_mul_of_nonneg_left (by linarith : A + |r| ≤ 2 * Vm) (mul_nonneg hu0 hp0)
+    have h2 := mul_le_mul_of_nonneg_right hn (by positivity : 0 ≤ u * p * Vm)
+    linarith
+  have h3 : u * |o / d - r| ≤ u * (p * (A + |r|) - u * |r| + (157 / 100) * (u * xm)
+      + (187 / 100) * (y * T) + (104 / 5) * (n * u * p * Vm) + (26 / 5) * (n * η)
+      + (67 / 10) * (n * η * Vm) + (15 / 4) * (e2 * Vm)) := mul_le_mul_of_nonneg_left hR hu0
+  have h4 : u * ((157 / 100) * (u * xm)
+      + (187 / 100) * (y * T) + (104 / 5) * (n * u * p * Vm) + (26 / 5) * (n * η)
+      + (67 / 10) * (n * η * Vm) + (15 / 4) * (e2 * Vm)) ≤ (1 / 256) * ((157 / 100) * (u * xm)
+      + (187 / 100) * (y * T) + (104 / 5) * (n * u * p * Vm) + (26 / 5) * (n * η)
+      + (67 / 10) * (n * η * Vm) + (15 / 4) * (e2 * Vm)) :=
+    mul_le_mul_of_nonneg_right hu (by linarith)
+  have h5 : 0 ≤ u * (u * |r|) := mul_nonneg hu0 (mul_nonneg hu0 hr0)
+  have h6 : η * 1 ≤ η * n := mul_le_mul_of_nonneg_left hn hη
+  have h7 := mul_le_mul_of_nonneg_left hod hu0
+  linarith
+
+set_option maxHeartbeats 1000000 in
+theorem final_list (B : List ((ℝ × ℝ) × ℝ)) (qf : (ℝ × ℝ) × ℝ → ℝ)
+    (S M r A T xm Vm u y γ γL : ℝ)
+    (hu : 0 ≤ u) (hy0 : 0 ≤ y) (hγ : 0 ≤ γ) (hS : 1 ≤ S)
+    (hq0 : ∀ b ∈ B, 0 ≤ qf b) (hq1 : (B.map qf).sum = 1)
+    (hr : r = (B.map fun b => qf b * b.1.2).sum)
+    (hA : A = (B.map fun b => qf b * |b.1.2|).sum)
+    (hT : T = (B.map fun b => qf b * |b.1.2 - r|).sum)
+    (hxm : xm = (B.map fun b => qf b * |b.1.1 - M| * |b.1.2 - r|).sum)
+    (hV : ∀ b ∈ B, |b.1.2| ≤ Vm)
+    (hK : ∀ b ∈ B, b.1.1 ≤ M ∧ S * qf b * (M - b.1.1) ≤ 1 ∧ u * (M - b.1.1) ≤ 1 / 16 ∧
+      |b.2 - S * qf b| ≤ S * qf b * ((23 / 20) * (u * (M - b.1.1)) + (17 / 16) * y) + γ ∧
+      S * qf b * (15 / 16 - y) - γL ≤ b.2) :
+    (0 ≤ A ∧ A ≤ Vm ∧ |r| ≤ A ∧ 0 ≤ T ∧ 0 ≤ xm) ∧
+    S * (15 / 16 - y) - (B.length : ℝ) * γL ≤ (B.map Prod.snd).sum ∧
+    (B.map Prod.snd).sum ≤ S * (1 + 23 / 320 + (17 / 16) * y) + (B.length : ℝ) * γ ∧
+    |(B.map fun b => b.2 * b.1.2).sum - r * (B.map Prod.snd).sum|
+      ≤ S * ((23 / 20) * (u * xm) + (17 / 16) * (y * T)) + (B.length : ℝ) * (γ * (2 * Vm)) ∧
+    (B.map fun b => b.2 * |b.1.2|).sum ≤ A * (B.map Prod.snd).sum
+      + ((17 / 8) * (S * (y * T)) + (B.length : ℝ) * ((23 / 20) * (u * Vm) + γ * Vm)) := by
+  have hS0 : 0 ≤ S := by linarith
+  have hA0 : 0 ≤ A := by
+    rw [hA]; exact sum_map_nonneg _ _ (fun b hb => mul_nonneg (hq0 b hb) (abs_nonneg _))
+  have hAV : A ≤ Vm := by
+    have l : (B.map fun b => qf b * |b.1.2|).sum ≤ (B.map fun b => qf b * Vm).sum :=
+      List.sum_le_sum (fun b hb => mul_le_mul_of_nonneg_left (hV b hb) (hq0 b hb))
+    rw [sum_scale B qf Vm, hq1] at l
+    rw [hA]; linarith
+  have hrA : |r| ≤ A := by
+    rw [hr, hA]
+    exact sum_abs_le _ _ _ (fun b hb => by rw [abs_mul, abs_of_nonneg (hq0 b hb)])
+  have hT0 : 0 ≤ T := by
+    rw [hT]; exact sum_map_nonneg _ _ (fun b hb => mul_nonneg (hq0 b hb) (abs_nonneg _))
+  have hxm0 : 0 ≤ xm := by
+    rw [hxm]
+    exact sum_map_nonneg _ _ (fun b hb =>
+      mul_nonneg (mul_nonneg (hq0 b hb) (abs_nonneg _)) (abs_nonneg _))
+  have hVm0 : 0 ≤ Vm := hA0.trans hAV
+  have hTA : A ≤ T + |r| := by
+    have e := sum_lin2 B (fun b => qf b * |b.1.2 - r|) qf 1 |r| 0
+    have l : (B.map fun b => qf b * |b.1.2|).sum
+        ≤ (B.map fun b => 1 * (qf b * |b.1.2 - r|) + |r| * qf b + 0).sum :=
+      List.sum_le_sum (fun b hb => by
+        have h : |b.1.2| ≤ |b.1.2 - r| + |r| := by
+          have := abs_add_le (b.1.2 - r) r
+          simp only [sub_add_cancel] at this
+          exact this
+        have := mul_le_mul_of_nonneg_left h (hq0 b hb)
+        linarith)
+    rw [e, hq1, ← hT, ← hA] at l
+    linarith
+  have hw : ∀ b ∈ B, |(|b.1.2| - A)| ≤ Vm ∧ |(|b.1.2| - A)| ≤ |b.1.2 - r| + T := by
+    intro b hb
+    have h1 := hV b hb
+    have h2 := abs_nonneg b.1.2
+    have h3 := abs_sub_abs_le_abs_sub b.1.2 r
+    have h4 := abs_sub_abs_le_abs_sub r b.1.2
+    rw [abs_sub_comm r b.1.2] at h4
+    constructor
+    · rw [abs_le]; constructor <;> linarith
+    · rw [abs_le]; constructor <;> linarith
+  refine ⟨⟨hA0, hAV, hrA, hT0, hxm0⟩, ?_, ?_, ?_, ?_⟩
+  · have e := sum_lin2 B qf qf (S * (15 / 16 - y)) 0 (-γL)
+    have l : (B.map fun b => S * (15 / 16 - y) * qf b + 0 * qf b + -γL).sum
+        ≤ (B.map Prod.snd).sum :=
+      List.sum_le_sum (fun b hb => by
+        have := (hK b hb).2.2.2.2
+        linarith)
+    rw [e, hq1] at l
+    linarith
+  · have e := sum_lin2 B qf qf (S * (1 + 23 / 320 + (17 / 16) * y)) 0 γ
+    have l : (B.map Prod.snd).sum
+        ≤ (B.map fun b => S * (1 + 23 / 320 + (17 / 16) * y) * qf b + 0 * qf b + γ).sum :=
+      List.sum_le_sum (fun b hb => by
+        obtain ⟨h1, h2, h3, h4, h5⟩ := hK b hb
+        have := mul_le_mul_of_nonneg_left h3 (mul_nonneg hS0 (hq0 b hb))
+        have := (abs_le.mp h4).2
+        linarith)
+    rw [e, hq1] at l
+    linarith
+  · have key := sum_sub_abs_le B (fun b => b.2 * (b.1.2 - r)) (fun b => S * qf b * (b.1.2 - r))
+      (fun b => (S * (23 / 20) * u) * (qf b * |b.1.1 - M| * |b.1.2 - r|)
+        + (S * (17 / 16) * y) * (qf b * |b.1.2 - r|) + γ * (2 * Vm))
+      (fun b hb => by
+        obtain ⟨h1, h2, h3, h4, h5⟩ := hK b hb
+        have e : b.2 * (b.1.2 - r) - S * qf b * (b.1.2 - r)
+            = (b.2 - S * qf b) * (b.1.2 - r) := by ring
+        rw [e, abs_mul]
+        have hsM : |b.1.1 - M| = M - b.1.1 := by
+          rw [abs_sub_comm]; exact abs_of_nonneg (by linarith)
+        rw [hsM]
+        have hvr : |b.1.2 - r| ≤ 2 * Vm := by
+          have := abs_sub b.1.2 r
+          have := hV b hb
+          linarith
+        have := mul_le_mul_of_nonneg_right h4 (abs_nonneg (b.1.2 - r))
+        have := mul_le_mul_of_nonneg_left hvr hγ
+        linarith)
+    have ef : (B.map fun b => b.2 * (b.1.2 - r)).sum
+        = (B.map fun b => b.2 * b.1.2).sum - r * (B.map Prod.snd).sum := by
+      have := sum_lin2 B (fun b => b.2 * b.1.2) Prod.snd 1 (-r) 0
+      have e2 : (B.map fun b => b.2 * (b.1.2 - r))
+          = B.map (fun b => 1 * (b.2 * b.1.2) + (-r) * b.2 + 0) :=
+        List.map_congr_left (fun b _ => by ring)
+      rw [e2, this]; ring
+    have ec : (B.map fun b => S * qf b * (b.1.2 - r)).sum = 0 := by
+      have := sum_lin2 B (fun b => qf b * b.1.2) qf S (-(S * r)) 0
+      have e2 : (B.map fun b => S * qf b * (b.1.2 - r))
+          = B.map (fun b => S * (qf b * b.1.2) + (-(S * r)) * qf b + 0) :=
+        List.map_congr_left (fun b _ => by ring)
+      rw [e2, this, ← hr, hq1]; ring
+    have eh := sum_lin2 B (fun b => qf b * |b.1.1 - M| * |b.1.2 - r|)
+      (fun b => qf b * |b.1.2 - r|) (S * (23 / 20) * u) (S * (17 / 16) * y) (γ * (2 * Vm))
+    rw [ef, ec, eh, ← hxm, ← hT, sub_zero] at key
+    linarith
+  · have key := sum_sub_abs_le B (fun b => b.2 * (|b.1.2| - A))
+      (fun b => S * qf b * (|b.1.2| - A))
+      (fun b => (S * (17 / 16) * y) * (qf b * |b.1.2 - r|) + (S * (17 / 16) * y * T) * qf b
+        + ((23 / 20) * (u * Vm) + γ * Vm))
+      (fun b hb => by
+        obtain ⟨h1, h2, h3, h4, h5⟩ := hK b hb
+        obtain ⟨w1, w2⟩ := hw b hb
+        have e : b.2 * (|b.1.2| - A) - S * qf b * (|b.1.2| - A)
+            = (b.2 - S * qf b) * (|b.1.2| - A) := by ring
+        rw [e, abs_mul]
+        have hSq : 0 ≤ S * qf b := mul_nonneg hS0 (hq0 b hb)
+        have t0 := mul_le_mul_of_nonneg_right h4 (abs_nonneg (|b.1.2| - A))
+        have t1 := mul_le_mul_of_nonneg_left
+          (mul_le_mul h2 w1 (abs_nonneg _) zero_le_one) hu
+        have t2 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left w2 hSq) hy0
+        have t3 := mul_le_mul_of_nonneg_left w1 hγ
+        linarith)
+    have ef : (B.map fun b => b.2 * (|b.1.2| - A)).sum
+        = (B.map fun b => b.2 * |b.1.2|).sum - A * (B.map Prod.snd).sum := by
+      have := sum_lin2 B (fun b => b.2 * |b.1.2|) Prod.snd 1 (-A) 0
+      have e2 : (B.map fun b => b.2 * (|b.1.2| - A))
+          = B.map (fun b => 1 * (b.2 * |b.1.2|) + (-A) * b.2 + 0) :=
+        List.map_congr_left (fun b _ => by ring)
+      rw [e2, this]; ring
+    have ec : (B.map fun b => S * qf b * (|b.1.2| - A)).sum = 0 := by
+      have := sum_lin2 B (fun b => qf b * |b.1.2|) qf S (-(S * A)) 0
+      have e2 : (B.map fun b => S * qf b * (|b.1.2| - A))
+          = B.map (fun b => S * (qf b * |b.1.2|) + (-(S * A)) * qf b + 0) :=
+        List.map_congr_left (fun b _ => by ring)
+      rw [e2, this, ← hA, hq1]; ring
+    have eh := sum_lin2 B (fun b => qf b * |b.1.2 - r|) qf (S * (17 / 16) * y)
+      (S * (17 / 16) * y * T) ((23 / 20) * (u * Vm) + γ * Vm)
+    rw [ef, ec, eh, ← hT, hq1, sub_zero] at key
+    have := (abs_le.mp key).2
+    linarith
+
+theorem depth_lt : ∀ t : Tree (ℝ × ℝ), (∀ b ∈ t.leaves, b ≠ []) →
+    t.depth + 1 ≤ t.flat.length ∧ ∀ b ∈ t.leaves, b.length ≤ t.flat.length := by
+  intro t
+  induction t with
+  | leaf A =>
+    intro h
+    have hA := h A (by simp [Tree.leaves])
+    have := List.length_pos_iff.mpr hA
+    refine ⟨by simp only [Tree.depth, Tree.flat]; omega, ?_⟩
+    intro b hb
+    simp only [Tree.leaves, List.mem_singleton] at hb
+    simp [Tree.flat, hb]
+  | node l r ihl ihr =>
+    intro h
+    obtain ⟨h1, h2⟩ := ihl (fun b hb => h b (by simp [Tree.leaves, hb]))
+    obtain ⟨h3, h4⟩ := ihr (fun b hb => h b (by simp [Tree.leaves, hb]))
+    refine ⟨?_, ?_⟩
+    · simp only [Tree.depth, Tree.flat, List.length_append]
+      have := max_le (a := l.depth) (b := r.depth) (c := l.depth + r.depth) (by omega) (by omega)
+      omega
+    · intro b hb
+      simp only [Tree.leaves, List.mem_append] at hb
+      simp only [Tree.flat, List.length_append]
+      rcases hb with hb | hb
+      · have := h2 b hb; omega
+      · have := h4 b hb; omega
+
+set_option maxHeartbeats 4000000 in
+theorem fp_bound_core : ∀ (F : Discovery.Rounding) (D : ℕ) (lo hi : ℝ) (X : List (ℝ × ℝ)), X ≠ [] →
+    (∀ e ∈ X, lo ≤ e.1 ∧ e.1 ≤ hi) →
+    small F → (X.length : ℝ) * (F.η + F.ηe) ≤ F.u → (hi - lo) * F.u ≤ 1 / 16 →
+    ∀ (t : Discovery.Tree (ℝ × ℝ)), t.flat = X → (∀ b ∈ t.leaves, b ≠ []) →
+    ((t.depth : ℝ) + D + 1) * (F.u + F.ue + F.ul) ≤ 1 / 16 →
+    ∀ (st : AState), Discovery.Tree.FEval (sblock F D) (smerge F) t st →
+    ∀ (w : ℝ), F.mul (st.o / st.d) w →
+      |w - attnExact X| ≤ ((((D : ℝ) + ((2 : ℝ) * (t.depth : ℝ)) + (1 : ℝ)) * F.u * ((vmom 1 1 0 X) + |aout X|)) + ((2 : ℝ) * F.u * (xmom (lmax (X.map Prod.fst)) (aout X) X)) + ((2 : ℝ) * ((t.depth : ℝ) + (1 : ℝ)) * F.ue * (vmom 1 1 (aout X) X)) + ((64 : ℝ) * (X.length : ℝ) * ((D : ℝ) + ((2 : ℝ) * (t.depth : ℝ)) + (2 : ℝ)) * (F.u ^ 2) * (lmax ((X.map Prod.snd).map abs))) + ((8 : ℝ) * (X.length : ℝ) * F.η * ((1 : ℝ) + (lmax ((X.map Prod.snd).map abs)))) + ((8 : ℝ) * (X.length : ℝ) * ((t.depth : ℝ) + (1 : ℝ)) * F.ηe * (lmax ((X.map Prod.snd).map abs)))) := by
+  intro F D lo hi X hX hrange hsmall hnη hrng t ht hleaves hdepth st hEv w hw
+  subst ht
+  obtain ⟨hdl, hll⟩ := depth_lt t hleaves
+  obtain ⟨B, hB, hBX, hm, hK, hD, hO⟩ := tree_inv F D (min D t.flat.length) t st
+    (fun b hb => ⟨hleaves b hb, min_le_min_left D (hll b hb)⟩) hEv t.depth le_rfl
+  have hlenB : t.flat.length = B.length := by rw [← hBX, List.length_map]
+  have hD0D : min D t.flat.length ≤ D := min_le_left _ _
+  have hD0n : min D t.flat.length ≤ B.length := by
+    rw [← hlenB]; exact min_le_right _ _
+  have hhn : t.depth + 1 ≤ B.length := by omega
+  generalize min D t.flat.length = D₀ at *
+  rw [← hBX] at hrange hnη ⊢
+  rw [List.length_map] at hnη ⊢
+  clear hBX hX hdl hll hleaves hEv hlenB
+  obtain ⟨hu256, hue64, hul64, hη100, hηe100⟩ := hsmall
+  have hu := F.hu
+  have hue := F.hue
+  have hue1 := F.hue1
+  have hηe := F.hηe
+  have hη := F.hη
+  have hul := F.hul
+  have hn1 : (1:ℝ) ≤ (B.length:ℝ) := by
+    exact_mod_cast List.length_pos_iff.mpr hB
+  have hn0 : (0:ℝ) ≤ (B.length:ℝ) := by linarith
+  have hh0 : (0:ℝ) ≤ (t.depth:ℝ) := Nat.cast_nonneg _
+  have hDr : (0:ℝ) ≤ (D:ℝ) := Nat.cast_nonneg _
+  have hD0r : (D₀:ℝ) ≤ (D:ℝ) := Nat.cast_le.2 hD0D
+  have hD0nr : (D₀:ℝ) ≤ (B.length:ℝ) := Nat.cast_le.2 hD0n
+  have hD00 : (0:ℝ) ≤ (D₀:ℝ) := Nat.cast_nonneg _
+  have hhnr : (t.depth:ℝ) + 1 ≤ (B.length:ℝ) := by exact_mod_cast hhn
+  have hnη' : (B.length:ℝ) * F.η ≤ F.u := by
+    have := mul_nonneg hn0 hηe
+    linarith
+  have hnηe' : (B.length:ℝ) * F.ηe ≤ F.u := by
+    have := mul_nonneg hn0 hη
+    linarith
+  have hηeu : F.ηe ≤ F.u := by
+    have := mul_le_mul_of_nonneg_right hn1 hηe
+    linarith
+  have hdep1 : ((t.depth:ℝ) + 1) * F.ue + ((t.depth:ℝ) + 1) * F.u ≤ 1 / 16 := by
+    have := mul_nonneg hDr (by linarith : 0 ≤ F.u + F.ue + F.ul)
+    have := mul_nonneg (by linarith : (0:ℝ) ≤ (t.depth:ℝ) + 1) hul
+    linarith
+  have hdep2 : ((t.depth:ℝ) + D + 1) * F.u ≤ 1 / 16 := by
+    have := mul_nonneg (by linarith : (0:ℝ) ≤ (t.depth:ℝ) + D + 1)
+      (by linarith : 0 ≤ F.ue + F.ul)
+    linarith
+  have hyu : 0 ≤ ((t.depth:ℝ) + 1) * F.u := by positivity
+  have hy0 : 0 ≤ ((t.depth:ℝ) + 1) * F.ue := by positivity
+  have hy16 : ((t.depth:ℝ) + 1) * F.ue ≤ 1 / 16 := by linarith
+  have hpdef : ((D₀ + 2 * t.depth + 1 : ℕ) : ℝ) * F.u
+      = ((D₀:ℝ) + 2 * (t.depth:ℝ) + 1) * F.u := by push_cast; ring
+  have hp0 : 0 ≤ ((D₀:ℝ) + 2 * (t.depth:ℝ) + 1) * F.u := by positivity
+  have hp8 : ((D₀:ℝ) + 2 * (t.depth:ℝ) + 1) * F.u ≤ 1 / 8 := by
+    have := mul_le_mul_of_nonneg_right hD0r hu
+    have := mul_nonneg hDr hu
+    linarith
+  have hf1 : (1 + F.u) ^ (D₀ + 2 * t.depth + 1) ≤ 1 + ((D₀:ℝ) + 2 * (t.depth:ℝ) + 1) * F.u
+      + (((D₀:ℝ) + 2 * (t.depth:ℝ) + 1) * F.u) ^ 2 := by
+    have := pow_bound F.u (D₀ + 2 * t.depth + 1) hu (by rw [hpdef]; linarith)
+    rw [hpdef] at this
+    exact this
+  have hf0 : 1 ≤ (1 + F.u) ^ (D₀ + 2 * t.depth) := one_le_pow₀ (by linarith)
+  have hf01 : (1 + F.u) ^ (D₀ + 2 * t.depth + 1) = (1 + F.u) ^ (D₀ + 2 * t.depth) * (1 + F.u) :=
+    pow_succ _ _
+  have hc16 : ((t.depth:ℝ) + 1) * (F.ue + F.ηe) ≤ 1 / 16 := by
+    have := mul_le_mul_of_nonneg_left hηeu (by linarith : (0:ℝ) ≤ (t.depth:ℝ) + 1)
+    linarith
+  have hc0 : 0 ≤ ((t.depth:ℝ) + 1) * (F.ue + F.ηe) := by positivity
+  have hWc : (1 + F.ue + F.ηe) ^ (t.depth + 1) ≤ 1 + 1 / 16 + 1 / 256 := by
+    have := pow_bound (F.ue + F.ηe) (t.depth + 1) (by linarith) (by push_cast; linarith)
+    push_cast at this
+    have eW : (1 + F.ue + F.ηe) = 1 + (F.ue + F.ηe) := by ring
+    rw [eW]
+    have := mul_le_mul_of_nonneg_left hc16 hc0
+    linarith
+  have hW : (1 + F.ue + F.ηe) ^ (t.depth + 1) ≤ 5 / 4 := by linarith
+  have hWh : (1 + F.ue + F.ηe) ^ t.depth ≤ (1 + F.ue + F.ηe) ^ (t.depth + 1) :=
+    pow_le_pow_right₀ (by linarith) (Nat.le_succ _)
+  have hWh0 : 0 ≤ (1 + F.ue + F.ηe) ^ t.depth := pow_nonneg (by linarith) _
+  have hJfac : (1 + F.ue + F.ηe) ^ t.depth * (1 + F.u) ^ (D₀ + 2 * t.depth) ≤ 5 / 4 := by
+    have h1 : (1 + F.u) ^ (D₀ + 2 * t.depth) ≤ 1 + 1 / 8 + 1 / 64 := by
+      have := pow_le_pow_right₀ (by linarith : 1 ≤ 1 + F.u)
+        (Nat.le_add_right (D₀ + 2 * t.depth) 1)
+      have := mul_le_mul_of_nonneg_left hp8 hp0
+      linarith
+    have := mul_le_mul (hWh.trans hWc) h1 (by linarith) (by norm_num)
+    linarith
+  have eZ : (B.map Prod.fst).map Prod.fst = B.map (fun b => b.1.1) := by
+    rw [List.map_map]; rfl
+  have eM : lmax ((B.map Prod.fst).map Prod.fst) = st.m := by rw [hm, eZ]
+  rw [eM]
+  have hMmem : st.m ∈ B.map (fun b => b.1.1) := by
+    rw [hm]; exact lmax_mem (by simpa using hB)
+  obtain ⟨bM, hbM, hbMe⟩ := List.mem_map.1 hMmem
+  have hbMe' : bM.1.1 = st.m := hbMe
+  have hMhi : st.m ≤ hi := by
+    rw [← hbMe']; exact (hrange bM.1 (List.mem_map.2 ⟨bM, hbM, rfl⟩)).2
+  obtain ⟨Se, hSe⟩ : ∃ Se, Se = (((B.map Prod.fst).map Prod.fst).map Real.exp).sum := ⟨_, rfl⟩
+  have hSe' : Se = (B.map fun b => Real.exp b.1.1).sum := by
+    rw [hSe, eZ, List.map_map]; rfl
+  have hSeM : Real.exp st.m ≤ Se := by
+    rw [hSe']
+    exact List.single_le_sum (fun x hx => by
+      obtain ⟨_, _, rfl⟩ := List.mem_map.1 hx
+      exact (Real.exp_pos _).le) _
+      (List.mem_map.2 ⟨bM, hbM, by show Real.exp bM.1.1 = Real.exp st.m; rw [hbMe']⟩)
+  have hSe0 : 0 < Se := lt_of_lt_of_le (Real.exp_pos _) hSeM
+  obtain ⟨S, hSdef⟩ : ∃ S, S = Se * Real.exp (-st.m) := ⟨_, rfl⟩
+  have hS1 : 1 ≤ S := by
+    have := mul_le_mul_of_nonneg_right hSeM (Real.exp_pos (-st.m)).le
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at this
+    rw [hSdef]; exact this
+  have hS0 : 0 ≤ S := by linarith
+  obtain ⟨qf, hqf⟩ : ∃ qf : (ℝ × ℝ) × ℝ → ℝ, ∀ b, qf b = Real.exp b.1.1 / Se :=
+    ⟨fun b => Real.exp b.1.1 / Se, fun _ => rfl⟩
+  have hpw : ∀ x : ℝ, pw ((B.map Prod.fst).map Prod.fst) x = Real.exp x / Se := by
+    intro x; rw [hSe]; rfl
+  have hSq : ∀ b, S * qf b = Real.exp (b.1.1 - st.m) := by
+    intro b
+    rw [hqf, hSdef, sub_eq_add_neg, Real.exp_add]
+    field_simp
+  have hq0 : ∀ b ∈ B, 0 ≤ qf b := fun b _ => by
+    rw [hqf]; exact div_nonneg (Real.exp_pos _).le hSe0.le
+  have hq1 : (B.map qf).sum = 1 := by
+    have e : B.map qf = B.map (fun b => Real.exp b.1.1 * Se⁻¹) :=
+      List.map_congr_left (fun b _ => by rw [hqf, div_eq_mul_inv])
+    rw [e, sum_scale B (fun b => Real.exp b.1.1) Se⁻¹, ← hSe']
+    exact inv_mul_cancel₀ hSe0.ne'
+  obtain ⟨r, hrdef⟩ : ∃ r, r = aout (B.map Prod.fst) := ⟨_, rfl⟩
+  have hr_eq : r = (B.map fun b => qf b * b.1.2).sum := by
+    rw [hrdef]; unfold aout; rw [List.map_map]
+    apply congrArg; apply List.map_congr_left; intro b _
+    simp only [Function.comp, hpw, hqf]
+  have hattn : attnExact (B.map Prod.fst) = r := by
+    rw [hr_eq]; unfold attnExact
+    have e1 : ((B.map Prod.fst).map fun e => Real.exp e.1)
+        = B.map (fun b => Real.exp b.1.1) := by rw [List.map_map]; rfl
+    have e2 : ((B.map Prod.fst).map fun e => Real.exp e.1 * e.2)
+        = B.map (fun b => Real.exp b.1.1 * b.1.2) := by rw [List.map_map]; rfl
+    have e3 : (B.map fun b => qf b * b.1.2)
+        = B.map (fun b => (Real.exp b.1.1 * b.1.2) * Se⁻¹) :=
+      List.map_congr_left (fun b _ => by rw [hqf]; ring)
+    rw [e1, e2, e3, sum_scale, ← hSe', div_eq_mul_inv, mul_comm]
+  rw [hattn, ← hrdef]
+  obtain ⟨A, hAdef⟩ : ∃ A, A = vmom 1 1 0 (B.map Prod.fst) := ⟨_, rfl⟩
+  have hA_eq : A = (B.map fun b => qf b * |b.1.2|).sum := by
+    rw [hAdef]; unfold vmom; rw [List.map_map]
+    apply congrArg; apply List.map_congr_left; intro b _
+    simp only [Function.comp, hpw, hqf, pow_one, sub_zero]
+  obtain ⟨T, hTdef⟩ : ∃ T, T = vmom 1 1 r (B.map Prod.fst) := ⟨_, rfl⟩
+  have hT_eq : T = (B.map fun b => qf b * |b.1.2 - r|).sum := by
+    rw [hTdef]; unfold vmom; rw [List.map_map]
+    apply congrArg; apply List.map_congr_left; intro b _
+    simp only [Function.comp, hpw, hqf, pow_one]
+  obtain ⟨xm, hxdef⟩ : ∃ xm, xm = xmom st.m r (B.map Prod.fst) := ⟨_, rfl⟩
+  have hx_eq : xm = (B.map fun b => qf b * |b.1.1 - st.m| * |b.1.2 - r|).sum := by
+    rw [hxdef]; unfold xmom; rw [List.map_map]
+    apply congrArg; apply List.map_congr_left; intro b _
+    simp only [Function.comp, hpw, hqf]
+  obtain ⟨Vm, hVdef⟩ : ∃ Vm, Vm = lmax (((B.map Prod.fst).map Prod.snd).map abs) := ⟨_, rfl⟩
+  rw [← hAdef, ← hTdef, ← hxdef, ← hVdef]
+  have hV : ∀ b ∈ B, |b.1.2| ≤ Vm := by
+    intro b hb; rw [hVdef]
+    exact le_lmax (List.mem_map.2 ⟨b.1.2, List.mem_map.2 ⟨b.1, List.mem_map.2 ⟨b, hb, rfl⟩, rfl⟩,
+      rfl⟩)
+  have hK' : ∀ b ∈ B, b.1.1 ≤ st.m ∧ S * qf b * (st.m - b.1.1) ≤ 1 ∧
+      F.u * (st.m - b.1.1) ≤ 1 / 16 ∧
+      |b.2 - S * qf b| ≤ S * qf b * ((23 / 20) * (F.u * (st.m - b.1.1))
+        + (17 / 16) * (((t.depth:ℝ) + 1) * F.ue)) + (5 / 4) * (((t.depth:ℝ) + 1) * F.ηe) ∧
+      S * qf b * (15 / 16 - ((t.depth:ℝ) + 1) * F.ue) - ((t.depth:ℝ) + 1) * F.ηe ≤ b.2 := by
+    intro b hb
+    obtain ⟨h1, h2, h3, h4⟩ := hK b hb
+    have hlo' := (hrange b.1 (List.mem_map.2 ⟨b, hb, rfl⟩)).1
+    have huz : F.u * (st.m - b.1.1) ≤ 1 / 16 := by
+      have := mul_le_mul_of_nonneg_left (by linarith : st.m - b.1.1 ≤ hi - lo) hu
+      linarith
+    obtain ⟨k1, k2⟩ := key_final F.u F.ue F.ηe b.1.1 st.m b.2 t.depth hu hue hue1 hηe h1 huz
+      hy16 hW h3 h4
+    rw [hSq b]
+    refine ⟨h1, ?_, huz, k1, k2⟩
+    have := Real.add_one_le_exp (st.m - b.1.1)
+    have h5 := mul_le_mul_of_nonneg_left
+      (by linarith : st.m - b.1.1 ≤ Real.exp (st.m - b.1.1)) (Real.exp_pos (b.1.1 - st.m)).le
+    rw [← Real.exp_add] at h5
+    have e : b.1.1 - st.m + (st.m - b.1.1) = 0 := by ring
+    rw [e, Real.exp_zero] at h5
+    exact h5
+  obtain ⟨⟨hA0, hAV, hrA, hT0, hxm0⟩, C2, C3, C4, C5⟩ := final_list B qf S st.m r A T xm Vm F.u
+    (((t.depth:ℝ) + 1) * F.ue) ((5 / 4) * (((t.depth:ℝ) + 1) * F.ηe))
+    (((t.depth:ℝ) + 1) * F.ηe)
+    hu hy0 (by positivity) hS1 hq0 hq1 hr_eq hA_eq hT_eq hx_eq hV hK'
+  have hVm0 : 0 ≤ Vm := hA0.trans hAV
+  have he2 : (B.length:ℝ) * (((t.depth:ℝ) + 1) * F.ηe) ≤ ((t.depth:ℝ) + 1) * F.u := by
+    have := mul_le_mul_of_nonneg_left hnηe' (by linarith : (0:ℝ) ≤ (t.depth:ℝ) + 1)
+    linarith
+  have he20 : 0 ≤ (B.length:ℝ) * (((t.depth:ℝ) + 1) * F.ηe) := by positivity
+  have hSg1 : (7 / 8) * S ≤ (B.map Prod.snd).sum := by
+    have := mul_le_mul_of_nonneg_right hS1
+      (by linarith : (0:ℝ) ≤ 1 / 16 - ((t.depth:ℝ) + 1) * F.ue)
+    linarith
+  have hSg2 : (B.map Prod.snd).sum ≤ (5 / 4) * S := by
+    have := mul_le_mul_of_nonneg_left hy16 hS0
+    linarith
+  have hJe : (3 * (B.length:ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ t.depth
+        * (1 + F.u) ^ (D₀ + 2 * t.depth)
+      = ((3 * (B.length:ℝ) - 2) * F.η)
+        * ((1 + F.ue + F.ηe) ^ t.depth * (1 + F.u) ^ (D₀ + 2 * t.depth)) := by ring
+  have hc : 0 ≤ (3 * (B.length:ℝ) - 2) * F.η := mul_nonneg (by linarith) hη
+  have hJ0 : 0 ≤ (3 * (B.length:ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ t.depth
+        * (1 + F.u) ^ (D₀ + 2 * t.depth) := by
+    rw [hJe]; exact mul_nonneg hc (mul_nonneg hWh0 (by linarith))
+  have hJ : (3 * (B.length:ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ t.depth
+        * (1 + F.u) ^ (D₀ + 2 * t.depth) ≤ (15 / 4) * ((B.length:ℝ) * F.η) := by
+    rw [hJe]
+    have := mul_le_mul_of_nonneg_left hJfac hc
+    linarith
+  have A3 : |(B.map fun b => b.2 * b.1.2).sum - r * (B.map Prod.snd).sum|
+      ≤ S * ((23 / 20) * (F.u * xm) + (17 / 16) * ((((t.depth:ℝ) + 1) * F.ue) * T))
+        + (5 / 2) * (((B.length:ℝ) * (((t.depth:ℝ) + 1) * F.ηe)) * Vm) := by linarith
+  have A4 : (B.map fun b => b.2 * |b.1.2|).sum ≤ A * (B.map Prod.snd).sum
+      + S * ((23 / 20) * ((B.length:ℝ) * F.u * Vm)
+        + (17 / 8) * ((((t.depth:ℝ) + 1) * F.ue) * T))
+      + (5 / 4) * (((B.length:ℝ) * (((t.depth:ℝ) + 1) * F.ηe)) * Vm) := by
+    have := mul_le_mul_of_nonneg_right hS1 (by positivity : 0 ≤ (B.length:ℝ) * F.u * Vm)
+    linarith
+  have hpp : (((D₀:ℝ) + 2 * (t.depth:ℝ) + 1) * F.u) ^ 2
+      ≤ 3 * (B.length:ℝ) * F.u * (((D₀:ℝ) + 2 * (t.depth:ℝ) + 1) * F.u) := by
+    have h3n : (D₀:ℝ) + 2 * (t.depth:ℝ) + 1 ≤ 3 * (B.length:ℝ) := by linarith
+    have := mul_le_mul_of_nonneg_right h3n (mul_nonneg hu hp0)
+    linarith
+  have key := final_scalar F.u F.η (B.length:ℝ) (((D₀:ℝ) + 2 * (t.depth:ℝ) + 1) * F.u)
+    (((t.depth:ℝ) + 1) * F.ue) ((B.length:ℝ) * (((t.depth:ℝ) + 1) * F.ηe))
+    ((1 + F.u) ^ (D₀ + 2 * t.depth) - 1) ((1 + F.u) ^ (D₀ + 2 * t.depth + 1) - 1)
+    ((3 * (B.length:ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ t.depth
+        * (1 + F.u) ^ (D₀ + 2 * t.depth)) S (B.map Prod.snd).sum
+    (B.map fun b => b.2 * b.1.2).sum (B.map fun b => b.2 * |b.1.2|).sum st.d st.o r A T xm Vm w
+    hu hu256 hη hn1 hnη' hp0 hp8 hpp hy0 he20 (by linarith)
+    (by rw [hf01]; linarith [mul_nonneg hu (sub_nonneg.2 hf0)]) (by linarith) hJ0 hJ hS1 hSg1
+    hSg2 hA0 hAV hrA hT0 hxm0 hD hO A3 A4 (F.mul_err hw)
+  have g1 : ((D₀:ℝ) + 2 * (t.depth:ℝ) + 1) * F.u * (A + |r|)
+      ≤ ((D:ℝ) + 2 * (t.depth:ℝ) + 1) * F.u * (A + |r|) :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) hu)
+      (add_nonneg hA0 (abs_nonneg r))
+  have g2 : ((B.length:ℝ) * F.u * Vm) * (((D₀:ℝ) + 2 * (t.depth:ℝ) + 1) * F.u)
+      ≤ ((B.length:ℝ) * F.u * Vm) * (((D:ℝ) + 2 * (t.depth:ℝ) + 2) * F.u) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (by linarith) hu) (by positivity)
+  linarith
+
+theorem fp_bound : ∀ (F : Discovery.Rounding) (D : ℕ) (lo hi : ℝ) (X : List (ℝ × ℝ)), X ≠ [] →
+    (∀ e ∈ X, lo ≤ e.1 ∧ e.1 ≤ hi) →
+    small F → (X.length : ℝ) * (F.η + F.ηe) ≤ F.u → (hi - lo) * F.u ≤ 1 / 16 →
+    ∀ (t : Discovery.Tree (ℝ × ℝ)), t.flat = X → (∀ b ∈ t.leaves, b ≠ []) →
+    ((t.depth : ℝ) + D + 1) * (F.u + F.ue + F.ul) ≤ 1 / 16 →
+    ∀ (st : AState), Discovery.Tree.FEval (sblock F D) (smerge F) t st →
+    ∀ (w : ℝ), F.mul (st.o / st.d) w →
+      |w - attnExact X| ≤ ((((D : ℝ) + ((2 : ℝ) * (t.depth : ℝ)) + (1 : ℝ)) * F.u * ((vmom 1 1 0 X) + |aout X|)) + ((2 : ℝ) * F.u * (xmom (lmax (X.map Prod.fst)) (aout X) X)) + ((2 : ℝ) * ((t.depth : ℝ) + (1 : ℝ)) * F.ue * (vmom 1 1 (aout X) X)) + ((64 : ℝ) * (X.length : ℝ) * ((D : ℝ) + ((2 : ℝ) * (t.depth : ℝ)) + (2 : ℝ)) * (F.u ^ 2) * (lmax ((X.map Prod.snd).map abs))) + ((8 : ℝ) * (X.length : ℝ) * F.η * ((1 : ℝ) + (lmax ((X.map Prod.snd).map abs)))) + ((8 : ℝ) * (X.length : ℝ) * ((t.depth : ℝ) + (1 : ℝ)) * F.ηe * (lmax ((X.map Prod.snd).map abs)))) := by
+  exact fp_bound_core
+
+theorem fp_bound_holds : fp_bound_statement := fp_bound
+
+#print axioms fp_bound_holds
+
+end Discovery.FP.AttShared

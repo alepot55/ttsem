@@ -1592,3 +1592,18 @@ used here is measured again first.
   stopped after 62 minutes and $14.99 on an API error that ended the session, its file still with
   `sorry`. Version 1 (constant 3) was refuted by both provers, version 2 (constant 4) judged true
   but not proved.
+
+## 29 Nov 2026, 13:00 UTC: T4's second check passes: the attention's centred form, proved
+
+- **The attention with one shared exp, round 2, candidate 2** (`results/t4/attention-loop2.json`,
+  `Disc-attention-attention-loop2-r2c2-*`): (D + 2d + 1)·u·(Σ p|v| + |o|) + 2u·Σ p(m − s)|v − o| +
+  2(d + 1)·ue·Σ p|v − o| + 64n(D + 2d + 2)·u²·max|v| + 8n·η(1 + max|v|) + 8n(d + 1)·ηe·max|v|
+  (in the grammar: V11zero + Lout, X1top1out, V11out, Lv) is proved for every merge tree of
+  (score, value) pairs, every in-block sum along a tree of depth at most D, scores in [lo, hi]
+  with (hi − lo)·u ≤ 1/16, n(η + ηe) ≤ u and the depth hypothesis of version 4. Both provers
+  proved it (70 and 71 minutes, 47 and 38 turns, $19.01 and $19.94; 1,387 lines). The exp's and
+  the subtraction's errors are centred on the output, as in Yang's Theorem 1; the additions' are
+  not; the centred terms carry a constant 2. Round 2's three other candidates were refuted (no
+  ue²; |v − o| up to 2V where a candidate charged V). The loop stops here (a round ≥ 2 with a
+  proof); its full attack runs. N6's hand-written bound, in the grammar (V = Lv, S = V11zero, G =
+  W11top), is attacked on the same grid for the falsifier.

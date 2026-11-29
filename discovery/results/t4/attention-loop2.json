@@ -231,7 +231,13 @@
        "B_u": 30.067482340979616
       },
       "cells": 48
-     }
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 1.2884
+     },
+     "outcome": "not proved",
+     "prover_said": " `w = 4/191`.\n- Exact output: `attnExact X = 0`, `aout X = 0`, `vmom 1 1 0 X = 4/3`.\n- Right-hand side: every term carrying `u`, `η` or `ηe` vanishes, leaving `1·(1/64)·(4/3) = 1/48`.\n- Violation: `|w − attnExact X| = 4/191 > 4/192 = 1/48`.\n\nThe same failure occurs for small positive `u`, since the `u²` term is far smaller than the `ue²` excess. A repair would need a second-order term in `ue` (for example of order `((depth+1)·ue)²·vmom`), or a factor like `1/(1 − (depth+1)·ue)` on the `ue` term."
     },
     {
      "B": "(D + 2*d + 1)*u*(V11zero + Lout) + 2*u*X1top1out + 2*(d + 1)*ue*V11out + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
@@ -248,7 +254,28 @@
        "B_u": 30.82718909841066
       },
       "cells": 48
-     }
+     },
+     "proof": {
+      "proved": {
+       "model": "claude-fable-5-2",
+       "index": 0,
+       "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+       ],
+       "B": "(D + 2*d + 1)*u*(V11zero + Lout) + 2*u*X1top1out + 2*(d + 1)*ue*V11out + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+       "statements_sha256": "fce5e7e16166746a9b356be601ab325ff6ceb7b506c0ca48754c22a8e294a432",
+       "proof_sha256": "e3e15bb1f2618182a54fd785a1ef48fe8ceafc7ba99942251b66330001262618"
+      },
+      "cost_usd": 38.9498
+     },
+     "lower_face": {
+      "proved": null,
+      "cost_usd": 0.0,
+      "skipped": "no lower-face template yet"
+     },
+     "outcome": "proved"
     },
     {
      "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 16*(D + 2*d + 2)*u^2*Lv*W02top + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
@@ -265,7 +292,13 @@
        "B_u": 30.365955634119043
       },
       "cells": 48
-     }
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 0.9503
+     },
+     "outcome": "not proved",
+     "prover_said": " `ηe` vanishes, leaving `(0+1)·ue·vmom 1 1 (aout X) X = ue·2a/(1+a)²`.\n\nSince `a < 1`, we have `1 + a - ue(1-a) < 1 + a`, so the left side is strictly larger than the right side.\n\n**Why it fails in general.** The per-key exp errors enter the ratio as `((1+ue)/(1-ue))^(depth+1) - 1`, roughly `2k·ue + 2(k·ue)²` with `k = depth+1`. The bound only carries the first-order part `(depth+1)·ue·vmom`, and all its second-order terms are multiplied by `u²`, `η` or `ηe`, which can be zero while `ue` is not."
     },
     {
      "B": "2*(D + 2*d + 1)*u*Lv + u*Lv*W11top + 2*(d + 1)*ue*Lv + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
@@ -282,7 +315,13 @@
        "B_u": 33.30093127879727
       },
       "cells": 48
-     }
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 2.0604
+     },
+     "outcome": "not proved",
+     "prover_said": "u` is only `0.384·ε₀`, so the true error exceeds the bound.\n\nThe cause is the `u·V·wmom` term. A perturbation of the softmax weights moves the output by `Σ pᵢ·φᵢ·(vᵢ − v̄)`, and `|vᵢ − v̄|` can approach `2V`, not `V`. That gives `40·u·ε₀` here against the `20·u·ε₀` the bound allows. The slack in the first term is only about `6·u·ε₀`, and the `u²` term cannot cover the rest when `u` is much smaller than `exp(-20)`. A coefficient of 2 on the `wmom` term would remove this particular counterexample."
     }
    ]
   }
