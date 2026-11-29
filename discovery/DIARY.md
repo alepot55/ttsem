@@ -1747,7 +1747,7 @@ addition of squares; per merge, 2|Δ_v|·n_R·|mean_v − mean|/n for each of it
 (q_L + q_R)/n and q_v/n for its two q additions; and var for the output. A merge's terms depend on
 its interval and split only, so the maximum over trees is an interval dynamic program.
 
-## 29 Nov 2026, 17:15 UTC: T1 of the oracle plan, the oracle validated
+## 29 Nov 2026, 16:59 UTC: T1 of the oracle plan, the oracle validated
 
 - **The oracle against the model** (`oracle.py --validate`, `results/o1/validation.json`): 42 cases,
   every program of the library (11: the softmax states, the attentions, the variances) and the three
@@ -1769,7 +1769,7 @@ its interval and split only, so the maximum over trees is an interval dynamic pr
   split): on 6 and 7 blocks, for the softmax and for Welford, with depth at most 3 and unbounded, the
   tree it returns reaches the largest oracle among all trees exactly (42 and 132 trees).
 
-## 29 Nov 2026, 17:45 UTC: T4's sheet in first order; T2's statements written and checked
+## 29 Nov 2026, 17:20 UTC: T4's sheet in first order; T2's statements written and checked
 
 - **FlashAttention-4's row, first order** (`fa4sheet.py`, `results/o4/fa4-sheet.json`, 168 rows:
   n = 4,096 to 131,072, blocks of 128 visited from the last one down, τ₂ = 0, 8 and the bound's τ*,
