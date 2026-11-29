@@ -189,6 +189,47 @@ KERNEL = (
           (st.k : ℝ) * ueR + ueE) + 4 * (X.length : ℝ) * F.u ^ 2"""
 )
 
+# T2.3 of the oracle plan (night of 29-30 Nov): the same theorem with ueE taken out of the depth
+# hypothesis. The price is ueE ≤ 1/128 instead of 1/64: the proof's budget of 1/4 for the sum of
+# the exponent's parts was met by the old hypothesis jointly with u, and with ueE up to 1/64 it is
+# exceeded by a hair. With the polynomial's ueE = 1,471 u the depth hypothesis then no longer caps
+# the row at 33 blocks of 128. Proved by hand from the T3 proof (results/o2/T23-kernel-noE-*).
+KERNEL_NOE = KERNEL.replace(
+    "((Bs.length : ℝ) * (D + 2) + 2) * (F.u + ueE + ueR) ≤ 1 / 16",
+    "((Bs.length : ℝ) * (D + 2) + 2) * (F.u + ueR) ≤ 1 / 16",
+).replace("0 ≤ ueE → ueE ≤ 1 / 64 →", "0 ≤ ueE → ueE ≤ 1 / 128 →")
+
+# The variant that adds the carried sum once after the block's reduction (the commented line of
+# `update_row_sum`; Path B of native MXFP8 PV for O's normalization): the block's scores add along
+# a tree of depth at most D, then one rounded addition of the carried sum. Its bound charges the
+# carried sum one addition per block instead of D: (D + 3·blocks + k + 1)·u in place of
+# (D·blocks + k + 2·blocks + 1)·u. A statement, checked against the oracle; not proved.
+KERNEL_V_DEFS = """/-- One later block `A` from `s` in the variant: the block's scores add along a tree of depth
+at most `D`, then the carried sum (rescaled or not) is added once, rounded. -/
+def kstepV (F : Discovery.Rounding) (ueE ueR c tau2 : ℝ) (D : ℕ) (s : KState) (A : List ℝ)
+    (st : KState) : Prop :=
+  ∃ mn a1 a init r,
+    mn = max s.m (lmax A) ∧ F.add (s.m - mn) a1 ∧ F.mul (a1 * c) a ∧
+    ((st.m = mn ∧ st.k = s.k + 1 ∧ ∃ α, fex2 ueR F.ηe a α ∧ F.mul (s.l * α) init) ∨
+      (-tau2 ≤ a ∧ st.m = s.m ∧ st.k = s.k ∧ init = s.l)) ∧
+    F.mul (st.m * c) st.p ∧
+    Discovery.fsum F D (fun S y => kterm F ueE c st.p S y) A r ∧ F.add (init + r) st.l
+
+/-- The variant's loop over the blocks, in the order it visits them. -/
+inductive KFoldV (F : Discovery.Rounding) (ueE ueR c tau2 : ℝ) (D : ℕ) :
+    List (List ℝ) → KState → Prop
+  | first {A : List ℝ} {st : KState} : kfirst F ueE c D A st → KFoldV F ueE ueR c tau2 D [A] st
+  | step {Bs : List (List ℝ)} {A : List ℝ} {s st : KState} :
+      KFoldV F ueE ueR c tau2 D Bs s → kstepV F ueE ueR c tau2 D s A st →
+        KFoldV F ueE ueR c tau2 D (Bs ++ [A]) st
+"""
+KERNEL_V = KERNEL_NOE.replace(
+    "KFold F ueE ueR c tau2 D Bs st", "KFoldV F ueE ueR c tau2 D Bs st"
+).replace(
+    "((D : ℝ) * (Bs.length : ℝ) + (st.k : ℝ) + 2 * (Bs.length : ℝ) + 1) * F.u",
+    "((D : ℝ) + (st.k : ℝ) + 3 * (Bs.length : ℝ) + 1) * F.u",
+)
+
 # --------------------------------------------------------------------------- the combine (split-KV)
 
 COMBINE_DEFS = """/-- The split-KV combine of `flash_fwd_combine.py` on the splits' finalized LSEs `Ls`
@@ -260,6 +301,14 @@ def statement(kind: str):
         defs = KERNEL_DEFS + "\n" + _gapg_def()
         fp = _file("FA4Kernel", defs, KERNEL)
         return fp, bound.parse("u", "policy")  # the whole bound is in the template
+    if kind == "kernel-noE":
+        defs = KERNEL_DEFS + "\n" + _gapg_def()
+        fp = _file("FA4Kernel", defs, KERNEL_NOE)
+        return fp, bound.parse("u", "policy")
+    if kind == "kernel-variant":
+        defs = KERNEL_DEFS + "\n" + KERNEL_V_DEFS + "\n" + _gapg_def()
+        fp = _file("FA4KernelV", defs, KERNEL_V)
+        return fp, bound.parse("u", "policy")
     if kind == "combine":
         fp = _file("FA4Combine", COMBINE_DEFS, COMBINE)
         return fp, bound.parse("u", "policy")
@@ -272,7 +321,16 @@ def _gapg_def() -> str:
     return basis.LEAN_DEFS["G"]
 
 
-KINDS = ("nd-k", "fold-v5", "sum-v5", "attention-v5", "kernel", "combine")
+KINDS = (
+    "nd-k",
+    "fold-v5",
+    "sum-v5",
+    "attention-v5",
+    "kernel",
+    "kernel-noE",
+    "kernel-variant",
+    "combine",
+)
 
 # the context given to the provers: the plan's hypothesis for nd-k, verbatim (from outside)
 NDK_CONTEXT = (
