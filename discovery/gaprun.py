@@ -142,6 +142,15 @@ def prove_lower(out: Path, attempts: int, max_turns: int, timeout: float) -> dic
     )
 
 
+def corollary_file() -> fp_export.FPFile:
+    """The corollary's statement module: version 4's, with G defined (its proof uses G, its
+    bound does not)."""
+    main_fp = main_file()
+    return dataclasses.replace(
+        main_fp, definitions=main_fp.definitions + "\n" + basis.LEAN_DEFS["G"]
+    )
+
+
 def corollary(out: Path) -> dict:
     """|log Ẑ − log Z| ≤ u·ln n + …: the two accepted proofs, as helper theorems, and three lines
     that combine them; judged by the same judge."""
@@ -161,7 +170,7 @@ def corollary(out: Path) -> dict:
 have h1 := gap_main F D lo hi X hX hlo hsmall htiny t hflat hleaves hdeep st hst
 have h2 := mul_le_mul_of_nonneg_left (gap_le_log X hX) F.hu
 exact le_trans h1 (by linarith)"""
-    fp = dataclasses.replace(main_fp, definitions=main_fp.definitions + "\n" + basis.LEAN_DEFS["G"])
+    fp = corollary_file()
     v = fpbound.judge(fp, b_cor, helpers, proof, prove.WORKDIR / "fp-agent" / "gap-corollary")
     rec = {"B": B_COR, "ok": v.ok, "stage": v.stage, "errors": v.errors[:3], "axioms": v.axioms}
     if v.ok:

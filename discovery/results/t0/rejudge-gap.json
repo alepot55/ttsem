@@ -1,0 +1,194 @@
+{
+ "proofs": [
+  {
+   "proof": "n1/GapLog-proof.lean",
+   "statements_sha256": "f7f56e52c6f9504dfb549f0134d7afad9ac7334b06a8de2960355ae8542712df",
+   "proof_sha256": "d32b8609a15c7aa7df01dd5752bf02dbb219b21d15870e89e0b664e10554a819",
+   "generated_statements_sha256": "f7f56e52c6f9504dfb549f0134d7afad9ac7334b06a8de2960355ae8542712df",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 40.7,
+   "proof_lines": 51
+  },
+  {
+   "proof": "n1/SoftmaxOnline-gap-proof.lean",
+   "statements_sha256": "146635a3d1ad7e64f0f00d6428cb556a7ff17c0f8d2e087fed98186c759cafaa",
+   "proof_sha256": "30471e51cbfbc5a3bd1447b1da755a3a3c877e7778bb7b753839184928133ba2",
+   "generated_statements_sha256": "146635a3d1ad7e64f0f00d6428cb556a7ff17c0f8d2e087fed98186c759cafaa",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 31.9,
+   "proof_lines": 882
+  },
+  {
+   "proof": "n1/SoftmaxOnline-gap-lnn-proof.lean",
+   "statements_sha256": "63e52c1622a8c4d0f9fa5923626c0bcc404e02c86ca5ec6a5ad670a86035875d",
+   "proof_sha256": "55c3b97e4ca523ac1fd94cb9e3e9ee7adb6bf33698037bd8bdac015f42fd6f36",
+   "generated_statements_sha256": "63e52c1622a8c4d0f9fa5923626c0bcc404e02c86ca5ec6a5ad670a86035875d",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 32.9,
+   "proof_lines": 932
+  },
+  {
+   "proof": "n2/SoftmaxOnline-gap-lower-proof.lean",
+   "statements_sha256": "f1b2220fd5038f2373e70e76149a79449d2ad68acfe0820d953d0b99b55bdd7c",
+   "proof_sha256": "f05c9eca7c9830da9e51a20d0b553169897e71d00c499bf98b47b8acc43141e8",
+   "generated_statements_sha256": "f1b2220fd5038f2373e70e76149a79449d2ad68acfe0820d953d0b99b55bdd7c",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 26.9,
+   "proof_lines": 122
+  },
+  {
+   "proof": "n3/FA4Loop-error-proof.lean",
+   "statements_sha256": "542ab3b71c910044b901835b4e333b5b3e6b5f958b45c56c3853402a6e921992",
+   "proof_sha256": "e662950a255532462b65425943f30d6a20cc8554013652563bdefab2a2c3af2e",
+   "generated_statements_sha256": "542ab3b71c910044b901835b4e333b5b3e6b5f958b45c56c3853402a6e921992",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 60.3,
+   "proof_lines": 1026
+  },
+  {
+   "proof": "n3/FA4Loop-error-v2-proof.lean",
+   "statements_sha256": "6b779e1eb3dcd37f41578ec90b6fe7469f74ec039d561513d20b3a05b591bfc2",
+   "proof_sha256": "ed6c9a0658e22150e745085be8e110388d78373f1ee728d6476be50d7717f597",
+   "generated_statements_sha256": "6b779e1eb3dcd37f41578ec90b6fe7469f74ec039d561513d20b3a05b591bfc2",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 43.2,
+   "proof_lines": 936
+  },
+  {
+   "proof": "n3/FA4Loop-error-v2b-proof.lean",
+   "statements_sha256": "6b779e1eb3dcd37f41578ec90b6fe7469f74ec039d561513d20b3a05b591bfc2",
+   "proof_sha256": "45747e0d2907981b0616cfcde2628687eecb6b5b01e44d73bb8db80f1af9cf1d",
+   "generated_statements_sha256": "6b779e1eb3dcd37f41578ec90b6fe7469f74ec039d561513d20b3a05b591bfc2",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 42.0,
+   "proof_lines": 921
+  },
+  {
+   "proof": "n3/FA4Loop-sum-v2-proof.lean",
+   "statements_sha256": "496a988e7ff6d3624a1072ccb51a2d92eee33dbacb0e23f34c3cebe08d308be9",
+   "proof_sha256": "16f19f0a050eb45730ceecd2007de1580b0fd7fcf32797a4a0aac79075b33e49",
+   "generated_statements_sha256": "496a988e7ff6d3624a1072ccb51a2d92eee33dbacb0e23f34c3cebe08d308be9",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 37.5,
+   "proof_lines": 296
+  },
+  {
+   "proof": "n4/SoftmaxOnline-gap-v5-proof.lean",
+   "statements_sha256": "208e527d4bdd96360070d3fa6fe6bb38a86eff2dab743089d25242c930d90569",
+   "proof_sha256": "23422439436a5485f792aff43dfa8abbca18efd4529534fa728f7268f25e7a93",
+   "generated_statements_sha256": "208e527d4bdd96360070d3fa6fe6bb38a86eff2dab743089d25242c930d90569",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 41.4,
+   "proof_lines": 814
+  },
+  {
+   "proof": "n6/AttentionOnline-gap-proof.lean",
+   "statements_sha256": "e406085a4b9548a49ce0aefe58675768281c3bba409a7f6433a22df49ea15378",
+   "proof_sha256": "013f7b84bf0dd633c5a65c099426744ef982417353687b45e0be0dd47a9d9150",
+   "generated_statements_sha256": "e406085a4b9548a49ce0aefe58675768281c3bba409a7f6433a22df49ea15378",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 124.4,
+   "proof_lines": 1383
+  }
+ ]
+}

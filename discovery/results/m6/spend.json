@@ -9,10 +9,11 @@
   "N2": 0.69,
   "N3": 43.01,
   "N4": 6.63,
-  "N6": 14.65
+  "N6": 14.65,
+  "T0": 0.0
  },
- "agentic_attempts": 52,
- "agentic_usd": 141.17,
+ "agentic_attempts": 53,
+ "agentic_usd": 141.18,
  "timed_out_attempts_without_cost": 6,
  "stopped_attempts_without_cost": 4,
  "oneshot_usd": 15.42,

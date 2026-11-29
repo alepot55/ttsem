@@ -5,13 +5,18 @@ back for the next round. A long proof never gets written that way: in the first 
 replied with an outline marked INCOMPLETE, and the deny list refuses ``sorry``, so a partial proof
 never reaches Lean. Here ``claude -p`` runs as an agent:
 
-* four tools: ``Read``, ``Write`` and ``Edit``, and ``Bash`` allowed only for commands that
-  start with ``lean``; no web, no MCP, no user settings. Until the review (diary, 12:35 UTC) the
-  first three reached the whole disk and Lean's ``#eval`` could read any file: the prompts held
-  no bound, but nothing stopped an agent from reading one (the sandboxes show no trace of it,
-  and the transcripts were not kept). Since then :data:`DENIED` keeps the tools out of the
-  repository, the home directory and the earlier sandboxes, and the ``lean`` of the sandbox
-  refuses a file that names file or process IO (:data:`GUARD`);
+* four tools: ``Read``, ``Write`` and ``Edit``, and ``lean``, an MCP tool that checks one
+  ``.lean`` file of the sandbox (:mod:`discovery.leanmcp`); no shell, no web, no other MCP, no
+  user settings. Until the review of 28 Nov (diary, 12:35 UTC) the first three reached the whole
+  disk and Lean's ``#eval`` could read any file; then :data:`DENIED` kept them out of the
+  repository, the home directory and the first sandboxes, and a guard refused Lean files naming
+  IO. The outside review of 29 Nov found what that left open: the sandboxes sat side by side in
+  ``C:\\dev\\fpbox2``, which no rule denied (the siblings and the accepted proofs were readable),
+  ``Bash(lean:*)`` was a shell (a prover ran ``ls``), and no transcript was kept. Since T0 of the
+  plan of 29 Nov: each sandbox is a folder named by a random token under ``C:\\dev\\fpbox3`` and
+  every other name there is denied (:func:`sibling_denies`), both earlier roots are denied, the
+  shell is gone, the guard also refuses ``include_str`` and elaborator code, and the whole
+  transcript of every attempt is kept and audited for reads outside the sandbox (:func:`audit`);
 * the sandbox holds the compiled statements module (first on ``LEAN_PATH``), its source for
   reading, and one file to edit, ``FPProofs.lean``, with the statement fixed and ``sorry`` in
   place of the proof. ``sorry`` is allowed while the agent works;
@@ -29,8 +34,12 @@ what the agent did to the statement's text does not count.
 from __future__ import annotations
 
 import argparse
+import gzip
+import hashlib
 import json
 import os
+import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -39,44 +48,46 @@ from pathlib import Path
 
 from discovery import bound, fp_export, fpbound, fptable, llm, problems, prove
 
-SANDBOXES = Path(r"C:\dev\fpbox2")  # outside the repository; a path without spaces
-# The sandboxes of the runs before the review: their files hold the earlier proofs.
-EARLIER = Path(r"C:\dev\fpbox")
+SANDBOXES = Path(r"C:\dev\fpbox3")  # outside the repository; a path without spaces
+SANDBOXES_POSIX = "//c/dev/fpbox3"
+# The roots of the runs before T0 of 29 Nov: their folders hold the earlier proofs.
+EARLIER = (Path(r"C:\dev\fpbox"), Path(r"C:\dev\fpbox2"))
+TOKEN_CHARS = 16  # hex characters of a sandbox's name
 
 # What the agent's Read, Write and Edit may not touch, as Claude Code's permission rules write
 # Windows paths (a deny beats an allow): the projects (the diary, the research notes, the
 # results), the home directory (the session's transcripts and notes, the judge's temporary
-# files), the earlier sandboxes and the personal folders.
+# files), the earlier sandboxes and the personal folders. The other sandboxes of SANDBOXES are
+# denied by :func:`sibling_denies`.
 DENIED = (
     "//c/dev/progetti/**",
     "//c/Users/**",
     "//c/dev/fpbox/**",
+    "//c/dev/fpbox2/**",
     "//c/dev/assistente/**",
     "//c/dev/.claude/**",
+    "//c/dev/.playwright-mcp/**",
     "//c/dev/CLAUDE.md",
 )
 
-# The sandbox's `lean`: Lean's IO reaches the whole disk, so a file that names file or process IO
-# is refused before Lean runs. Printing numbers with `#eval` stays allowed.
-GUARD = r"""import re, subprocess, sys
-BAN = re.compile(r"IO\.FS|readFile|readBinFile|IO\.Process|FilePath|getEnv"
-                 r"|appPath|currentDir|Handle|System\.")
-real, mem, args = sys.argv[1], sys.argv[2], sys.argv[3:]
-for a in args:
-    if a.endswith(".lean"):
-        try:
-            text = open(a, encoding="utf-8", errors="replace").read()
-        except OSError:
-            continue
-        if BAN.search(text):
-            print(f"{a}:1:0: error: file and process IO are not allowed in the sandbox")
-            sys.exit(1)
-sys.exit(subprocess.call([real, "--memory=" + mem, *args]))
-"""
+
+def sibling_denies(token: str) -> list[str]:
+    """A rule for every other entry of SANDBOXES when the agent starts. A deny beats an allow,
+    so the own folder cannot be carved out of a deny of the whole root, and a pattern for "every
+    name but this one" does not work: the sandbox test of T0 (29 Nov) found that Claude Code's
+    file rules read `[!c]` and `[^c]` as no negation, and a rule naming a prefix of the token
+    denied the own folder (a rule is matched as a path prefix). So the siblings are named one by
+    one; the parallel attempts of a statement are all created before any starts; a sandbox made
+    later cannot be found, since its name is a random token, a directory cannot be listed with
+    Read (EISDIR) and there is no shell; and the transcript audit would show a read of it."""
+    names = sorted(p.name for p in SANDBOXES.iterdir()) if SANDBOXES.exists() else []
+    out = [f"{SANDBOXES_POSIX}/{n}" for n in names if n != token]
+    return [p for q in out for p in (q, q + "/**")]
 
 
-def denied_tools() -> str:
-    return ",".join(f"{tool}({path})" for tool in ("Read", "Write", "Edit") for path in DENIED)
+def denied_tools(token: str = "") -> str:
+    paths = [*DENIED, *(sibling_denies(token) if token else [])]
+    return ",".join(f"{tool}({path})" for tool in ("Read", "Write", "Edit") for path in paths)
 
 
 SYSTEM = (
@@ -93,9 +104,11 @@ You work in the current directory, a sandbox. It holds:
   `sorry` in place of the proof. Write helper lemmas where the file says so, and the proof of
   `fp_bound`.
 
-Check your file with the command `lean FPProofs.lean` (the only shell command you may run; it may
-take a minute). You may also create other files here, such as `Scratch.lean` with `#check` or
-`example` lines, and run `lean Scratch.lean`; `exact?` and `apply?` work there.
+Check your file with the `lean` tool, giving it the file name `FPProofs.lean` (there is no shell;
+a check may take a minute or more). You may also create other files here, such as `Scratch.lean`
+(starting with `import FPStatements` or `import Mathlib`) with `#check` or `example` lines, and
+check them with the same tool; `exact?` and `apply?` work there. The tool refuses a file that
+names `#eval`, IO, `include_str` or elaborator code. Use only the files of this directory.
 
 You may use `sorry` while you work, but the final file must have none, and Lean must report no
 error. Helper lemmas are `theorem` or `lemma` declarations only (no `def`, `abbrev`, `instance`,
@@ -104,14 +117,26 @@ command in FPProofs.lean); no `native_decide`, `admit` or `axiom`. Do not change
 `fp_bound`, the `fp_bound_holds` line or the file's first lines: they are restored before judging.
 If the statement is false, say why in your final message instead of proving it.
 
-Work until `lean FPProofs.lean` reports no error and no `sorry`, then reply with one line:
-DONE or FALSE."""
+Work until the `lean` tool reports no error and no `sorry` on `FPProofs.lean`, then reply with
+one line: DONE or FALSE."""
+
+
+def new_root() -> Path:
+    """An empty folder named by a fresh random token under SANDBOXES."""
+    SANDBOXES.mkdir(parents=True, exist_ok=True)
+    while True:
+        root = SANDBOXES / secrets.token_hex(TOKEN_CHARS // 2)
+        try:
+            root.mkdir()
+            return root
+        except FileExistsError:
+            continue
 
 
 def sandbox(fp: fp_export.FPFile, b: bound.Bound, name: str) -> Path:
-    """A fresh sandbox with the compiled statements module and the file to edit."""
-    root = SANDBOXES / f"{name}-{fp.key(b)}-{int(time.time())}"
-    root.mkdir(parents=True, exist_ok=True)
+    """A fresh sandbox with the compiled statements module and the file to edit. ``name`` is
+    recorded, not used in the path: a sibling cannot guess another's folder."""
+    root = new_root()
     src = root / f"{fpbound.STATEMENTS}.lean"
     src.write_text(fp.statements(b), encoding="utf-8")
     out, _ = prove.run_lean(src, olean=root / f"{fpbound.STATEMENTS}.olean")
@@ -123,28 +148,108 @@ def sandbox(fp: fp_export.FPFile, b: bound.Bound, name: str) -> Path:
     return root
 
 
-def _wrapper() -> Path:
-    """A `lean` that runs the toolchain's Lean with the judge's memory limit, first on PATH,
-    through :data:`GUARD`."""
-    bindir = SANDBOXES / "bin"
-    bindir.mkdir(parents=True, exist_ok=True)
-    real = Path(prove.lean_env()["LEAN"])
-    mem = fpbound.LEAN_MEMORY_MB
-    guard = bindir / "guard.py"
-    guard.write_text(GUARD, encoding="utf-8")
-    py = Path(sys.executable)
-    sh = f'#!/bin/sh\nexec "{py.as_posix()}" "{guard.as_posix()}" "{real.as_posix()}" {mem} "$@"\n'
-    cmd = f'@"{py}" "{guard}" "{real}" {mem} %*\r\n'
-    (bindir / "lean").write_text(sh, encoding="utf-8", newline="\n")
-    (bindir / "lean.cmd").write_text(cmd, encoding="utf-8", newline="")
-    return bindir
-
-
 def _env(root: Path) -> dict[str, str]:
     env = dict(prove.lean_env())
     env["LEAN_PATH"] = os.pathsep.join([str(root), env["LEAN_PATH"]])
-    env["PATH"] = str(_wrapper()) + os.pathsep + env.get("PATH", "")
     return env
+
+
+def mcp_config(root: Path) -> Path:
+    """The MCP configuration of one sandbox (outside it, under a name the sibling rules deny):
+    the `lean` tool of :mod:`discovery.leanmcp`, with the toolchain's Lean and the judge's memory
+    limit, LEAN_PATH starting at the sandbox."""
+    env = _env(root)
+    keep = {k: env[k] for k in ("LEAN_PATH", "PATH", "ELAN_HOME", "SYSTEMROOT", "TEMP", "TMP")}
+    cfg = {
+        "mcpServers": {
+            "lean": {
+                "command": sys.executable,
+                "args": [
+                    str(Path(__file__).with_name("leanmcp.py")),
+                    str(root),
+                    env["LEAN"],
+                    str(fpbound.LEAN_MEMORY_MB),
+                ],
+                "env": {k: v for k, v in keep.items() if v},
+            }
+        }
+    }
+    folder = SANDBOXES / "_cfg"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{root.name}.json"
+    path.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
+    return path
+
+
+def _norm(p: str) -> str:
+    return os.path.normcase(os.path.abspath(p)) if p else ""
+
+
+def audit(events: list[dict], root: Path) -> dict:
+    """Every tool call of a transcript: the files read, written or checked, and those outside
+    the sandbox; a call outside it whose result is not an error is a leak."""
+    calls, results = {}, {}
+    for ev in events:
+        msg = ev.get("message") if isinstance(ev, dict) else None
+        content = msg.get("content") if isinstance(msg, dict) else None
+        if not isinstance(content, list):
+            continue
+        for c in content:
+            if not isinstance(c, dict):
+                continue
+            if c.get("type") == "tool_use":
+                calls[c.get("id")] = {"tool": c.get("name"), "input": c.get("input") or {}}
+            elif c.get("type") == "tool_result":
+                results[c.get("tool_use_id")] = bool(c.get("is_error"))
+    home = _norm(str(root))
+    rows, outside, leaks, tools = [], [], [], {}
+    for cid, call in calls.items():
+        inp, tool = call["input"], call["tool"] or "?"
+        tools[tool] = tools.get(tool, 0) + 1
+        path = inp.get("file_path") or inp.get("path") or inp.get("file") or ""
+        if path and not os.path.isabs(path) and not str(path).startswith("\\\\"):
+            path = str(root / path)  # the agent's relative paths are read from its sandbox
+        p = _norm(str(path)) if path else ""
+        inside = bool(p) and (p == home or p.startswith(home + os.sep))
+        row = {"tool": tool, "path": str(path), "error": results.get(cid)}
+        rows.append(row)
+        if path and not inside:
+            outside.append(row)
+            if results.get(cid) is False:
+                leaks.append(row)
+        if not path and tool not in ("TodoWrite",):
+            outside.append(row)  # a call that names no file of the sandbox: shown, not judged
+    return {"calls": len(rows), "by_tool": tools, "outside": outside[:50], "leaks": leaks}
+
+
+_HOME = re.compile(r"[A-Za-z]:(?:\\\\|\\|/)Users(?:\\\\|\\|/)[^\\/\"]+")
+
+
+def redact(text: str) -> str:
+    """A home directory's path names a person: written as ~ (every spelling: backslashes,
+    escaped backslashes in JSON, slashes, the 8.3 short name)."""
+    return _HOME.sub("~", text)
+
+
+def save_transcript(stdout: str, path: Path) -> list[dict]:
+    """The stream-json transcript, with the home directory redacted, gzipped; its events."""
+    stdout = redact(stdout)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as fh:
+        fh.write(stdout)
+    events = []
+    for line in stdout.splitlines():
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                events.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+    return events
+
+
+def sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def extract(text: str) -> tuple[str, str]:
@@ -159,34 +264,46 @@ def extract(text: str) -> tuple[str, str]:
 
 
 def run_agent(
-    prompt: str, root: Path, model: str, max_turns: int, timeout: float, stop=None
+    prompt: str,
+    root: Path,
+    model: str,
+    max_turns: int,
+    timeout: float,
+    stop=None,
+    transcript: Path | None = None,
+    system: str = SYSTEM,
 ) -> dict:
     """One agent in ``root``; ``stop`` (a threading.Event) ends it early, when another attempt
-    of the same statement has already been accepted."""
+    of the same statement has already been accepted. The whole transcript (stream-json) is kept
+    at ``transcript`` (gzipped) and audited."""
     exe = shutil.which("claude") or "claude"
     cmd = [
         exe,
         "-p",
         "--output-format",
-        "json",
+        "stream-json",
+        "--verbose",
         "--model",
         model,
         "--tools",
-        "Read,Write,Edit,Bash",
+        "Read,Write,Edit",
+        "--mcp-config",
+        str(mcp_config(root)),
+        "--strict-mcp-config",
         "--allowedTools",
-        "Read,Write,Edit,Bash(lean:*)",
+        # a bare `Write` let a test agent write outside the sandbox (T0, 29 Nov)
+        "Read,Write(./**),Edit(./**),mcp__lean__lean",
         "--disallowedTools",
-        denied_tools(),
+        denied_tools(root.name),
         "--permission-mode",
         "acceptEdits",
-        "--strict-mcp-config",
         "--no-session-persistence",
         "--setting-sources",
         "",
         "--max-turns",
         str(max_turns),
         "--system-prompt",
-        SYSTEM,
+        system,
     ]
     t0 = time.time()
     proc = subprocess.Popen(
@@ -217,10 +334,11 @@ def run_agent(
                     else (f"timeout after {timeout:.0f} s")
                 )
                 break
-    out = {}
-    if not error:
-        out = json.loads(stdout) if stdout.strip().startswith("{") else {}
-        error = "" if out else (stderr[-500:] or stdout[-500:])
+    path = transcript or (SANDBOXES / "_transcripts" / f"{root.name}.jsonl.gz")
+    events = save_transcript(stdout or "", path)
+    out = next((e for e in reversed(events) if e.get("type") == "result"), {})
+    if not error and not out:
+        error = stderr[-500:] or (stdout or "")[-500:]
     return {
         "seconds": round(time.time() - t0, 1),
         "cost_usd": float(out.get("total_cost_usd") or 0.0),
@@ -228,6 +346,9 @@ def run_agent(
         "result": str(out.get("result", ""))[-1500:],
         "subtype": out.get("subtype"),
         "error": error,
+        "transcript": redact(str(path)),
+        "transcript_sha256": hashlib.sha256(redact(stdout or "").encode("utf-8")).hexdigest(),
+        "audit": audit(events, root),
     }
 
 
@@ -265,9 +386,10 @@ def prove_file(
     (out / "prompts").mkdir(exist_ok=True)
     (out / "prompts" / f"{module}-agent.txt").write_text(prompt, encoding="utf-8")
     record: dict = {"program": module, "B": b.text, "attempts": [], "proved": None}
-    for model in models:
+    for k, model in enumerate(models):
         root = sandbox(fp, b, module)
-        run = run_agent(prompt, root, model, max_turns, timeout)
+        tr = out / "transcripts" / f"{module}-{k}.jsonl.gz"
+        run = run_agent(prompt, root, model, max_turns, timeout, transcript=tr)
         text = (root / f"{fpbound.PROOFS}.lean").read_text(encoding="utf-8")
         attempt = {"model": model, "sandbox": str(root), **run}
         try:
@@ -277,12 +399,21 @@ def prove_file(
         except (ValueError, fp_export.FPExportError) as e:
             attempt.update({"stage": "extract", "ok": False, "errors": [str(e)]})
             v = None
+        if run["audit"]["leaks"]:
+            attempt.update({"ok": False, "stage": "leak"})
+            v = None
         record["attempts"].append(attempt)
         if v is not None and v.ok:
-            record["proved"] = {"model": model, "axioms": v.axioms, "B": b.text, "lean": b.lean()}
-            (out / f"{module}-proof.lean").write_text(
-                fp.proofs(b, helpers, proof, fpbound.STATEMENTS), encoding="utf-8"
-            )
+            proof_text = fp.proofs(b, helpers, proof, fpbound.STATEMENTS)
+            record["proved"] = {
+                "model": model,
+                "axioms": v.axioms,
+                "B": b.text,
+                "lean": b.lean(),
+                "statements_sha256": sha256(fp.statements(b)),
+                "proof_sha256": sha256(proof_text),
+            }
+            (out / f"{module}-proof.lean").write_text(proof_text, encoding="utf-8")
             (out / f"{module}-statements.lean").write_text(fp.statements(b), encoding="utf-8")
             break
     record["cost_usd"] = round(sum(a["cost_usd"] for a in record["attempts"]), 4)
@@ -424,9 +555,9 @@ def prove_parallel(
         path = out / f"{module}-agent.json"
         path.write_text(json.dumps(record, indent=1), encoding="utf-8")
 
-    def one(i: int) -> None:
-        root = sandbox(fp, b, f"{module}-{i}")
-        run = run_agent(prompt, root, model, max_turns, timeout, stop)
+    def one(i: int, root: Path) -> None:
+        tr = out / "transcripts" / f"{module}-{i}.jsonl.gz"
+        run = run_agent(prompt, root, model, max_turns, timeout, stop, transcript=tr)
         text = (root / f"{fpbound.PROOFS}.lean").read_text(encoding="utf-8")
         attempt = {"model": model, "index": i, "sandbox": str(root), **run}
         v = None
@@ -438,21 +569,30 @@ def prove_parallel(
                 attempt.update({"stage": v.stage, "ok": v.ok, "errors": v.errors[:3]})
             except (ValueError, fp_export.FPExportError) as e:
                 attempt.update({"stage": "extract", "ok": False, "errors": [str(e)]})
+        if run["audit"]["leaks"]:
+            attempt.update({"ok": False, "stage": "leak"})
+            v = None
         with lock:
             record["attempts"].append(attempt)
             if v is not None and v.ok and record["proved"] is None:
-                record["proved"] = {"model": model, "index": i, "axioms": v.axioms, "B": b.text}
-                (out / f"{module}-proof.lean").write_text(
-                    fp.proofs(b, helpers, proof, fpbound.STATEMENTS), encoding="utf-8"
-                )
+                proof_text = fp.proofs(b, helpers, proof, fpbound.STATEMENTS)
+                record["proved"] = {
+                    "model": model,
+                    "index": i,
+                    "axioms": v.axioms,
+                    "B": b.text,
+                    "statements_sha256": sha256(fp.statements(b)),
+                    "proof_sha256": sha256(proof_text),
+                }
+                (out / f"{module}-proof.lean").write_text(proof_text, encoding="utf-8")
                 (out / f"{module}-statements.lean").write_text(fp.statements(b), encoding="utf-8")
                 stop.set()
             save()
 
-    threads = [threading.Thread(target=one, args=(i,)) for i in range(attempts)]
+    roots = [sandbox(fp, b, f"{module}-{i}") for i in range(attempts)]  # before any agent starts
+    threads = [threading.Thread(target=one, args=(i, roots[i])) for i in range(attempts)]
     for t in threads:
         t.start()
-        time.sleep(2)  # distinct sandbox names
     for t in threads:
         t.join()
     with lock:

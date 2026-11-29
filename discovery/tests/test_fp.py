@@ -315,3 +315,102 @@ def test_numpy_float32_sum_has_the_depth_fa4_assumes():
             a = (rng.random(n) * np.exp(rng.normal(0, 3, n))).astype(np.float32)
             assert chained(a) == a.sum(dtype=np.float32)
     assert (fa4.numpy_sum_depth(128), fa4.numpy_sum_depth(256)) == (18, 19)
+
+
+# --------------------------------------------------------------------------- T0 and T1 (29 Nov)
+
+
+def test_the_lean_tool_refuses_paths_outside_and_io(tmp_path):
+    from discovery import leanmcp
+
+    root = tmp_path.resolve()
+    (root / "Evil.lean").write_text('#eval IO.FS.readFile "x"\n', encoding="utf-8")
+    (root / "Inc.lean").write_text('def s := include_str "x"\n', encoding="utf-8")
+    for name in ("../x.lean", "C:/dev/x.lean", "x.txt", "Missing.lean"):
+        out, bad = leanmcp.check(root, "lean", "1000", name)
+        assert bad and out.startswith("refused")
+    for name in ("Evil.lean", "Inc.lean"):
+        out, bad = leanmcp.check(root, "lean", "1000", name)
+        assert bad and "refused before Lean ran" in out
+
+
+def test_the_audit_flags_a_successful_read_outside_the_sandbox(tmp_path):
+    from discovery import agentprove
+
+    root = tmp_path / "abc"
+    root.mkdir()
+    use = lambda i, p: {"type": "tool_use", "id": i, "name": "Read", "input": {"file_path": p}}  # noqa: E731
+    events = [
+        {"message": {"content": [
+            use("1", "own.txt"),
+            use("2", str(tmp_path / "other" / "x")),
+            use("3", "C:/dev/progetti/x"),
+        ]}},
+        {"message": {"content": [
+            {"type": "tool_result", "tool_use_id": "1", "is_error": False},
+            {"type": "tool_result", "tool_use_id": "2", "is_error": False},
+            {"type": "tool_result", "tool_use_id": "3", "is_error": True},
+        ]}},
+        {"message": "a string message"},
+    ]  # fmt: skip
+    a = agentprove.audit(events, root)
+    assert [r["path"] for r in a["leaks"]] == [str(tmp_path / "other" / "x")]
+    assert len(a["outside"]) == 2
+
+
+def test_the_sibling_rules_name_every_other_sandbox_and_never_the_own(tmp_path, monkeypatch):
+    from discovery import agentprove
+
+    monkeypatch.setattr(agentprove, "SANDBOXES", tmp_path)
+    for name in ("aaaa1111", "aaaa2222", "_cfg"):
+        (tmp_path / name).mkdir()
+    rules = agentprove.sibling_denies("aaaa1111")
+    assert not any("aaaa1111" in r for r in rules)
+    assert any(r.endswith("/aaaa2222/**") for r in rules) and any("_cfg" in r for r in rules)
+
+
+def test_the_fa4_version_1_statement_is_the_one_saved():
+    from discovery import fa4
+
+    fp, b = fa4.statement("error", 1)
+    saved = fpbound.Path(__file__).parents[1] / "results" / "n3" / "FA4Loop-error-statements.lean"
+    assert fp.statements(b) == saved.read_text(encoding="utf-8")
+    assert "F.u * tau" not in fa4.error_template(1) and "F.u * tau" in fa4.error_template(2)
+
+
+def test_numpy_float32_sum_along_rows_is_its_one_dimensional_sum():
+    rng = np.random.default_rng(0)
+    a = (rng.standard_normal((20, 256)) * np.exp(rng.uniform(-8, 8, (20, 256)))).astype(np.float32)
+    rows = a.sum(axis=1, dtype=np.float32)
+    assert all(rows[k] == a[k].sum(dtype=np.float32) for k in range(20))
+
+
+def test_the_constructive_adversary_evaluates_as_fsem_and_the_fold_as_fa4():
+    import math
+
+    from discovery import construct, fa4
+
+    lib = {m: prog for m, _, prog in fptable.library()}
+    rng = np.random.default_rng(3)
+    x = np.asarray(np.float32(3 * rng.standard_normal(1024)), dtype=np.float64)
+    for order in ("left", "balanced"):
+        t = construct.IRTarget("softmax", lib["SoftmaxOnline"], 256, order)
+        t.load({"x": x})
+        err, env = fpbound.measure("softmax", lib["SoftmaxOnline"], {"x": x[:, None]}, 256, order)
+        assert abs(abs(t.evaluate().signed[0]) - err) < 1e-15
+        assert t.evaluate().env[0]["G"] == pytest.approx(env["G"])
+    f = construct.FoldTarget(128, 8 * math.log(2))
+    f.load({"x": x})
+    got = fa4.run(x, 128, 8 * math.log(2))
+    assert abs(abs(f.evaluate().signed[0]) - got["error"]) < 1e-14
+    over = {
+        "i": 300,
+        "field": "x",
+        "values": np.asarray(construct.ulp_neighbours(x[300], 2), float),
+    }
+    batch = f.evaluate(over).signed
+    y = x.copy()
+    y[300] = over["values"][3]
+    f2 = construct.FoldTarget(128, 8 * math.log(2))
+    f2.load({"x": y})
+    assert batch[3] == f2.evaluate().signed[0]

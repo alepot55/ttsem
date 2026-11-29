@@ -227,21 +227,36 @@ inductive FFold (F : Discovery.Rounding) (D : ℕ) (tau : ℝ) : List (List ℝ)
 
 # Version 2 adds u·τ ≤ 1/16: the prover refuted version 1's sum bound (u = 1/256, τ = 512: the
 # rounding of x − r ≤ τ multiplies a term by e^(uτ)); float32 meets it for every τ ≤ 2^20.
-_HYPS = """  ∀ (F : Discovery.Rounding) (D : ℕ) (tau : ℝ) (Bs : List (List ℝ)) (X : List ℝ),
-    0 ≤ tau → F.u * tau ≤ 1 / 16 → Bs ≠ [] → (∀ b ∈ Bs, b ≠ []) → Bs.flatten = X →
+# Version 1 is kept: its error statement was proved, and the outside review of 29 Nov asked for
+# its generator (T0).
+_UTAU = "F.u * tau ≤ 1 / 16 → "
+
+
+def _hyps(version: int = 2) -> str:
+    return f"""  ∀ (F : Discovery.Rounding) (D : ℕ) (tau : ℝ) (Bs : List (List ℝ)) (X : List ℝ),
+    0 ≤ tau → {_UTAU if version >= 2 else ""}Bs ≠ [] → (∀ b ∈ Bs, b ≠ []) → Bs.flatten = X →
     small F → (X.length : ℝ) * Real.exp tau * (F.η + F.ηe) ≤ F.u →
     ((Bs.length : ℝ) + D) * (F.u + F.ue + F.ul) ≤ 1 / 16 →
     ∀ (st : LoopState), FFold F D tau Bs st →"""
-ERROR = (
-    _HYPS
-    + """
+
+
+def error_template(version: int = 2) -> str:
+    return (
+        _hyps(version)
+        + """
       |Real.log (st.d * Real.exp st.m) - Real.log ((X.map Real.exp).sum)| ≤ {B}"""
-)
-SUM = (
-    _HYPS
-    + """
+    )
+
+
+def sum_template(version: int = 2) -> str:
+    return (
+        _hyps(version)
+        + """
       st.d ≤ 2 * {B} * Real.exp tau"""
-)
+    )
+
+
+ERROR, SUM = error_template(2), sum_template(2)
 OUT3 = Path(__file__).parent / "results" / "n3"
 MODEL = "claude-fable-5-2"
 
@@ -284,13 +299,17 @@ def statement_file(template: str) -> fp_export.FPFile:
     )
 
 
+def statement(kind: str, version: int = 2) -> tuple[fp_export.FPFile, FoldBound]:
+    """The statement module and bound of N3: ``kind`` "error" or "sum", version 1 or 2."""
+    if kind == "error":
+        return statement_file(error_template(version)), FoldBound(bound.parse(B_FA4, "policy"))
+    return statement_file(sum_template(version)), FoldBound(bound.parse("n", "policy"))
+
+
 def prove(kind: str, attempts: int, max_turns: int, timeout: float, tag: str = "") -> dict:
     from discovery import gaprun
 
-    if kind == "error":
-        fp, b = statement_file(ERROR), FoldBound(bound.parse(B_FA4, "policy"))
-    else:
-        fp, b = statement_file(SUM), FoldBound(bound.parse("n", "policy"))
+    fp, b = statement(kind, 2)
     return agentprove.prove_parallel(
         fp,
         b,

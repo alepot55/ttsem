@@ -15,6 +15,8 @@ again, in a fresh directory.
 from __future__ import annotations
 
 import argparse
+import dataclasses
+import hashlib
 import json
 import re
 import time
@@ -102,6 +104,99 @@ AFTER = [
     ),
 ]
 SETS = {"review": (PROOFS, OUT), "after": (AFTER, RESULTS / "m6" / "rejudge-after.json")}
+GAP_OUT = RESULTS / "t0" / "rejudge-gap.json"
+
+
+def gap_entries() -> list[tuple[str, object]]:
+    """The ten proofs of the gap plan (N1–N6), each with the generator of its statement module:
+    the outside review of 29 Nov found that they had one verdict only, taken during the run, and
+    no digest of their text (T0)."""
+    from discovery import fa4, gaprun
+
+    soft = lambda t: bound.parse(t, "softmax")  # noqa: E731
+    return [
+        ("n1/GapLog-proof.lean", lambda: (gaprun.lemma_file(), soft("lnn"))),
+        ("n1/SoftmaxOnline-gap-proof.lean", lambda: (gaprun.main_file(), soft(gaprun.B_GAP))),
+        (
+            "n1/SoftmaxOnline-gap-lnn-proof.lean",
+            lambda: (gaprun.corollary_file(), soft(gaprun.B_COR)),
+        ),
+        (
+            "n2/SoftmaxOnline-gap-lower-proof.lean",
+            lambda: (
+                dataclasses.replace(gaprun.main_file(), statement_template=gaprun.LOWER),
+                soft("u*G"),
+            ),
+        ),
+        ("n3/FA4Loop-error-proof.lean", lambda: fa4.statement("error", 1)),
+        ("n3/FA4Loop-error-v2-proof.lean", lambda: fa4.statement("error", 2)),
+        ("n3/FA4Loop-error-v2b-proof.lean", lambda: fa4.statement("error", 2)),
+        ("n3/FA4Loop-sum-v2-proof.lean", lambda: fa4.statement("sum", 2)),
+        (
+            "n4/SoftmaxOnline-gap-v5-proof.lean",
+            lambda: (gaprun.formats_file(), soft(gaprun.B_FORMATS)),
+        ),
+        (
+            "n6/AttentionOnline-gap-proof.lean",
+            lambda: (gaprun.attention_file(), bound.parse(gaprun.B_ATT, "attention")),
+        ),
+    ]
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def rejudge_gap(only: list[str] | None = None, out: Path = GAP_OUT) -> list[dict]:
+    """Each proof of :func:`gap_entries`: its statements generated again and compared with the
+    saved ones byte for byte, the saved proof judged again in a fresh directory, and the sha256
+    of the saved statements, the generated statements and the saved proof."""
+    rows = []
+    for path, make in gap_entries():
+        if only and not any(s in path for s in only):
+            continue
+        proof_file = RESULTS / path
+        stmts_file = proof_file.with_name(
+            proof_file.name.replace("-proof.lean", "-statements.lean")
+        )
+        saved, proof_text = (f.read_text(encoding="utf-8") for f in (stmts_file, proof_file))
+        row: dict = {
+            "proof": path,
+            "statements_sha256": sha(saved),
+            "proof_sha256": sha(proof_text),
+        }
+        try:
+            fp, b = make()
+            now = fp.statements(b)
+            row["generated_statements_sha256"] = sha(now)
+            row["same_statement_bytes"] = now == saved
+            row["same_statement"] = strip_comments(now) == strip_comments(saved)
+            if not row["same_statement"]:
+                row["difference"] = _first_difference(strip_comments(saved), strip_comments(now))
+            # the saved proof module must be exactly what the generator writes around its text
+            helpers, body = agentprove.extract(proof_text)
+            row["proof_module_regenerates"] = fp.proofs(b, helpers, body, fpbound.STATEMENTS) == (
+                proof_text
+            )
+            t0 = time.time()
+            v = fpbound.judge(fp, b, helpers, body, prove.WORKDIR / "rejudge-gap" / proof_file.stem)
+            row.update(
+                {
+                    "ok": v.ok,
+                    "stage": v.stage,
+                    "errors": v.errors[:3],
+                    "axioms": v.axioms,
+                    "seconds": round(time.time() - t0, 1),
+                    "proof_lines": proof_text.count("\n") + 1,
+                }
+            )
+        except Exception as exc:  # noqa: BLE001  recorded, and the next proof is judged
+            row.update({"ok": False, "stage": "error", "errors": [repr(exc)]})
+        rows.append(row)
+        print(json.dumps({k: row.get(k) for k in ("proof", "ok", "stage", "same_statement")}))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({"proofs": rows}, indent=1, ensure_ascii=False), encoding="utf-8")
+    return rows
 
 
 def strip_comments(text: str) -> str:
@@ -185,10 +280,15 @@ def rejudge_one(proof_path: str, record_path: str, problem: str, kind: str | Non
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--set", choices=sorted(SETS), default="review")
+    ap.add_argument("--set", choices=[*sorted(SETS), "gap"], default="review")
     ap.add_argument("--out", help="default: rejudge.json for the review's set")
     ap.add_argument("--only", nargs="*", help="substrings of the proofs to judge")
     args = ap.parse_args(argv)
+    if args.set == "gap":
+        rows = rejudge_gap(args.only, Path(args.out) if args.out else GAP_OUT)
+        ok = sum(1 for r in rows if r.get("ok") and r.get("same_statement_bytes"))
+        print(f"{ok}/{len(rows)} accepted again, with the statement unchanged byte for byte")
+        return 0
     entries, default_out = SETS[args.set]
     out = Path(args.out) if args.out else default_out
     out.parent.mkdir(parents=True, exist_ok=True)

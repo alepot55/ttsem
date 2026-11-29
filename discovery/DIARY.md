@@ -1283,3 +1283,48 @@ change a claim:
   of earlier entries now name the commit whose `spend.json` they quote.
 - Spend unchanged since 21:25 UTC: $158.45 at list price, a lower bound (`results/m6/spend.json`);
   the review's agents are not counted. Tests: 275† passed, 2 skipped; ruff clean.
+
+## 29 Nov 2026, 08:25 UTC: the plan of 29 Nov; T0, the judge and the sandbox
+
+The plan of 29 Nov (from outside, after an independent check of the branch at `3a4f372`):
+the gap theorem holds, but "FA4's loop" is not the public kernel (the carried sum enters the
+block's reduction, the base-2 exponent leaves a term in the logits' level, two different exps),
+the adversary is weak (rows built by hand reach a tightness of 2.5–2.9 where the tables say
+8–15), the literature is further on than N0 said, and the sandboxes were open to each other.
+Its steps: T0 the judge, T1 a constructive adversary and every table again, T2 the complete
+lower face, T3 the kernel's own model, T4 the machine finds the functional, T5 the texts, T6
+shared lemmas and a replay. Its numbers come from emulations outside this repository: each one
+used here is measured again first.
+
+- **The ten proofs of N1–N6, judged again** (`results/t0/rejudge-gap.json`, `rejudge.py --set
+  gap`): 10/10 accepted, axioms ⊆ {propext, Classical.choice, Quot.sound}, each statement module
+  generated again byte for byte equal to the saved one, each saved proof module equal to what the
+  generator writes around its text; the sha256 of statements and proof is recorded. Version 1 of
+  FA4's statement (without u·τ ≤ 1/16) has its generator back (`fa4.statement("error", 1)`; a
+  test compares it with the saved file).
+- **The sandbox, closed** (`agentprove.py`, `leanmcp.py`): a new root `C:\dev\fpbox3`, each
+  sandbox a folder named by 64 random bits; both earlier roots denied; every other entry of the
+  root denied by name when an agent starts, the parallel attempts of a statement all created
+  before any starts; no shell: the agent checks Lean through one MCP tool that takes a file name
+  of its sandbox and refuses `include_str`, `#eval`, IO and elaborator code; the whole transcript
+  of every attempt kept (gzipped stream-json, the home directory written ~) and audited, and an
+  attempt that read a file outside its sandbox is not accepted; every accepted proof records the
+  sha256 of its statements and proof.
+- **Two holes found by testing the closure, before any prover ran (negative)**: Claude Code's
+  file rules do not read `[!c]` or `[^c]` as a negated class, and a rule naming a prefix of the
+  own folder denied the own folder (rules match as path prefixes), so "every name but this one"
+  cannot be written as a pattern; and a bare `Write` in the allowed tools let a test agent write
+  `C:\dev\fpbox3\escape.txt`, outside its sandbox. Hence the siblings named one by one, and
+  `Write(./**)`, `Edit(./**)`. The recorded test (`results/t0/sandbox-test.json`, `audit.py
+  --sandbox-test`, haiku): of 21 actions the 4 allowed ones work (own file by relative and
+  absolute path, the lean tool on own files), the other 17 fail — a sibling whose name shares
+  the token's first six characters, another sibling, an earlier sandbox, the repository by three
+  spellings and a UNC path, two directory listings (EISDIR), writes outside, `..` for the tool,
+  a Lean file doing IO, one with `include_str`, a shell; no file written outside; the audit finds
+  no leak.
+- **What T0 cannot settle**: the runs of N1–N6 kept no transcript, so whether an agent read a
+  sibling's file then cannot be checked; the judgement does not depend on it, the claim "proved
+  by a model unaided" does.
+- Spend: the sandbox tests cost under $0.02 (three trial runs before the recorded one, †); the
+  ledger is unchanged at $158.45 (`results/m6/spend.json`). Tests: `test_fp.py` 42 passed; ruff
+  clean.
