@@ -84,7 +84,14 @@ $ python -m discovery.spend                                              # the s
 $ python -m discovery.tightr                                             # tightness by logit range R = 4, 30, 100, 1000
 $ python -m discovery.splitkv                                            # the largest safe τ per format, n and right depth
 $ python -m discovery.gaprun --kind attack                               # the gap plan: B_GAP against float32 (also prove, lnn, corollary, lower, table, formats, attention)
-$ python -m discovery.fa4                                                # FlashAttention-4's loop against τ (--prove error|sum: its statements)
+$ python -m discovery.fa4                                                # N3's fold (FA4's rule, exact logits; not the kernel) against τ (--prove error|sum: its statements)
+$ python -m discovery.audit --sandbox-test                               # T0: an agent tries the ways out of a sandbox (results/t0/)
+$ python -m discovery.rejudge --set gap                                  # T0: N1–N6's ten proofs judged again, with digests (--set plan29: T2–T4's)
+$ python -m discovery.construct --table softmax                          # T1: the constructive adversary, tightness by R and n (fold, attention, welford; --tau)
+$ python -m discovery.lowerface --kind perfect                           # T2: the lower faces (every-tree, perfect, exp0, exp0-rising; --ratio)
+$ python -m discovery.fa4kernel --reproduce                              # T3: FA4's kernel emulated, the review's numbers measured again
+$ python -m discovery.kfold --kind kernel                                # T3: the kernel's model, the open schedule (nd-k), formats, the combine
+$ python -m discovery.discover --target softmax --table --loop           # T4: the data table, then the loop (proposer, adversary, provers)
 ```
 
 Run output of `loop` and `experiments` goes under `discovery/runs/` (not versioned); the
@@ -120,7 +127,7 @@ lemma about a known form would put that form in every prompt.
 | `lean/Discovery/Approx.lean` | the rounding model, floating-point evaluation of a merge tree, the depth law, the framework up to a relation |
 | `fp_export.py`, `bound.py` | the floating-point statement of a program with its bound left open; the grammar of the bound |
 | `fpbound.py` | the proposal of a bound, the adversary on error/bound, the judge, one-shot proof rounds |
-| `agentprove.py` | the agentic prover: the model with Lean in a sandbox outside the repository, its tools denied the repository and the home directory, a `lean` that refuses file IO; its proof judged as above |
+| `agentprove.py` | the agentic prover: the model with Lean in a sandbox outside the repository, its tools denied the repository, the home directory and every other sandbox, Lean through `leanmcp.py` (no shell), its whole transcript kept and audited; its proof judged as above |
 | `rejudge.py` | the accepted proofs judged again, against statements generated again |
 | `audit.py` | the review's facts from their sources: findings, the toolchain's files, the sandboxes, the deny rules (`results/m6/audit.json`); with `--final-review`, the last review of the docs (`results/m6/final-review.json`) |
 | `spend.py` | the spend of every model call recorded under `results/`, each call once |
@@ -130,5 +137,12 @@ lemma about a known form would put that form in every prompt.
 | `splitkv.py` | the overflow rule n·e^(τρ) in closed form: the largest safe τ per accumulator format, n and right depth (`results/n5/splitkv.json`) |
 | `basis.py` | the fixed basis of data functionals, the same for every program (n, R, M, G and ln n for logits; S2, Q, S, V kept): G and ln n of a row, G's Lean definition |
 | `gaprun.py` | the gap plan (`conjecture.md`): B_GAP attacked and proved, G ≤ ln n and the corollary (`results/n1/`); the lower face and the float32 table by n and R (`results/n2/`); version 5 for bfloat16 and float16, proved and checked (`results/n4/`); the attention's gap form (`results/n6/`) |
-| `fa4.py` | FlashAttention-4's loop: measured in float32 against τ (`results/n3/fa4-tau.json`); its statements, a left fold whose blocks read the state, generated and proved (`results/n3/`) |
+| `fa4.py` | a fold with conditional rescaling after FlashAttention-4's rule, the logits exact (not the kernel, see `fa4kernel.py`): measured in float32 against τ (`results/n3/fa4-tau.json`); its statements, a left fold whose blocks read the state, generated and proved (`results/n3/`) |
+| `leanmcp.py` | the prover's only way to run Lean since T0: an MCP tool that checks one `.lean` file of the sandbox and refuses IO, `#eval`, `include_str` and elaborator code |
+| `construct.py` | T1's constructive adversary: structured starts, then every element's candidates (an ulp ladder, the arguments where numpy's exp errs most) tried at once and the worst kept; the tables by R and n (`results/t1/`) |
+| `lowerface.py` | T2: the lower faces on every tree and on perfect trees, and the exp(0) = 1 variant (`results/t2/`) |
+| `fa4kernel.py` | T3: FlashAttention-4's forward row as the kernel computes it (commit 6de69f35): exact FMA, the degree-3 polynomial, `fadd_reduce`'s lanes, the threshold on the rounded exponent (`results/t3/kernel-review.json`) |
+| `kfold.py` | T3: the kernel's Lean model; N3's fold with an open schedule and counted rescales; version 5 for the formats; the split-KV combine; the optimal threshold and the safe τ per format (`results/t3/`) |
+| `grammar.py` | T4: the basis of data functionals generated by a grammar (version 1), with Python and Lean definitions |
+| `discover.py`, `discmcp.py` | T4: the loop that finds the functional (data table, an isolated proposer with one check tool, the adversary, the provers, the lower face) (`results/t4/`) |
 | `certsearch.py` | the search with a certified bound as the fitness, and its two baselines |

@@ -273,9 +273,20 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--poly", action="store_true")
     ap.add_argument("--reproduce", action="store_true")
+    ap.add_argument("--tightness", action="store_true", help="the kernel's bound on the built rows")
     args = ap.parse_args(argv)
     if args.poly:
         print(json.dumps(poly_error_scan(), indent=1))
+    if args.tightness:
+        for r in kernel_tightness()["rows"]:
+            print(
+                r["row"],
+                r["freq"],
+                r["threshold_log2"],
+                round(r["error_u"], 1),
+                round(r["B_kernel_u"], 1),
+                round(r["tightness"], 2),
+            )
     if args.reproduce:
         rec = reproduce()
         print(json.dumps({k: v for k, v in rec.items() if k != "peaked"}, indent=1)[:3000])
@@ -516,6 +527,67 @@ def reproduce() -> dict:
                           "median": float(np.median(ratios))}  # fmt: skip
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "kernel-review.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    return rec
+
+
+def kernel_bound(res: dict, k: int, N: int, cfg: Config, ueE: float, ueR: float, D: int) -> float:
+    """The bound proved for the kernel's model (`kfold.py`, kind `kernel`), on row k of a run:
+    (9/8)(2u·G + 3u·τ + 2u·lvl + (D·blocks + K + 2·blocks + 1)·u + K·ueR + ueE) + 4n·u², with G,
+    τ = τ₂·ln 2 and lvl = max |logit| in natural units, K the run's rescales."""
+    x = res["logits"][k]
+    n = x.size
+    nb = n // N
+    G = basis.gap(x)
+    lvl = float(np.abs(x).max())
+    K = int(res["rescales"][k])
+    tau = cfg.tau2 * math.log(2.0)
+    first = 2 * U * G + 3 * U * tau + 2 * U * lvl + (D * nb + K + 2 * nb + 1) * U + K * ueR + ueE
+    return 9 / 8 * first + 4 * n * U * U
+
+
+def kernel_tightness() -> dict:
+    """The kernel's proved bound against the rows built for the review (T3): its tightness where
+    the kernel's own terms are at their largest. ueR = 4u (the hardware's 2 ulp); ueE the
+    polynomial's 1,471 u when the schedule sends positions to it, 4u otherwise; D = 19 (the
+    carried sum's additions per block of 128)."""
+    c = scale_log2(1 / math.sqrt(128))
+    hw = 4 * U
+    poly = 8.768786266874276e-05  # results/t3/kernel-review.json, the polynomial's largest
+    rows = []
+
+    def one(label: str, S: np.ndarray, cfg: Config) -> None:
+        r = run(S[None, :], c, cfg)
+        ueE = poly if cfg.freq > 0 else hw
+        B = kernel_bound(r, 0, cfg.N, cfg, ueE, hw, 19)
+        e = abs(float(r["error"][0]))
+        rows.append(
+            {
+                "row": label,
+                "freq": cfg.freq,
+                "threshold_log2": cfg.tau2,
+                "error_u": e / U,
+                "B_kernel_u": B / U,
+                "tightness": B / e if e > 0 else math.inf,
+                "rescales": int(r["rescales"][0]),
+            }
+        )
+
+    S = sum_order_row()
+    one("sum order", S, Config())
+    one("sum order", S, Config(freq=0))
+    for L in (0.0, 250.0, 400.0):
+        for sign in (1, -1):
+            one(f"level {L:g} ({sign:+d})", level_row(L, sign=sign), Config(freq=0))
+    for lag2, pos in ((7.1007, 44), (3.6, 44)):
+        for tau2 in (8.0, 0.0):
+            one(
+                f"peaked lag {lag2} pos {pos}",
+                peaked_lag_row(lag2=lag2, pos=pos),
+                Config(tau2=tau2),
+            )
+    rec = {"B": "kfold.py KERNEL", "ueR": "4u", "D": 19, "rows": rows}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "kernel-bound.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
     return rec
 
 

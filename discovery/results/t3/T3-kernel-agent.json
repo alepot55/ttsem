@@ -1,0 +1,95 @@
+{
+ "program": "T3-kernel",
+ "B": "u",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\c0cd5d963f89a74e",
+   "seconds": 4091.4,
+   "cost_usd": 13.4425996,
+   "turns": 28,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-kernel-1.jsonl.gz",
+   "transcript_sha256": "fc725e7790631e69258f62fa7cad57390c8df0bec5030a428ebfe50a85c5f5e7",
+   "audit": {
+    "calls": 27,
+    "by_tool": {
+     "Read": 3,
+     "Write": 3,
+     "mcp__lean__lean": 6,
+     "Edit": 15
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 2,
+   "sandbox": "C:\\dev\\fpbox3\\b6d782605bd3d3e6",
+   "seconds": 4881.7,
+   "cost_usd": 0.0,
+   "turns": null,
+   "result": "",
+   "subtype": null,
+   "error": "stopped: another attempt was accepted",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-kernel-2.jsonl.gz",
+   "transcript_sha256": "354aa7fc0feaa643d27c99a8c4f68b63f7fec6b44d1ef9706268ee08edb966e9",
+   "audit": {
+    "calls": 44,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 15,
+     "Edit": 26
+    },
+    "outside": [],
+    "leaks": []
+   }
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\60b7bd262593a093",
+   "seconds": 4881.8,
+   "cost_usd": 0.0,
+   "turns": null,
+   "result": "",
+   "subtype": null,
+   "error": "stopped: another attempt was accepted",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-kernel-0.jsonl.gz",
+   "transcript_sha256": "c1a0d9425df1ce3feff0beaa9705bc3bed8c3cfaa87a17a84ca4f19ca228ae85",
+   "audit": {
+    "calls": 53,
+    "by_tool": {
+     "Read": 6,
+     "Write": 6,
+     "mcp__lean__lean": 15,
+     "Edit": 26
+    },
+    "outside": [],
+    "leaks": []
+   }
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 1,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "u",
+  "statements_sha256": "1ead3faceac4ce656776555b9c474bc1692dfe2efd78d43548560b2ffb40cfaa",
+  "proof_sha256": "39810671d43aba65c63448eae43d543bae9624fe17530805950f8968731185c4"
+ },
+ "cost_usd": 13.4426
+}

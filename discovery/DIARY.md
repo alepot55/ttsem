@@ -1425,3 +1425,43 @@ used here is measured again first.
   transcript's audit shows no read outside its sandbox. The table did not show G's effect (the
   worst float32 errors come from the depths); the proposer took it from the program's semantics.
   The adversary and the provers are now on its candidates.
+
+## 29 Nov 2026, 11:15 UTC: T3, the kernel's theorem; the formats; T1's softmax table
+
+- **The kernel's model, proved** (`kfold.py --kind kernel`, `results/t3/T3-kernel-*`; Fable 5.2,
+  68 minutes, 28 turns, $13.44, the other two attempts stopped; 1,593 lines; transcripts audited):
+  for FlashAttention-4's forward row as read from the source — base 2 with the scale c a float,
+  p = fl(m·c) per block, the exponents fma(S, c, −p), exp2 with relative errors ueE (elements) and
+  ueR (rescale), the rescale's exponent fl(fl(m_old − m_new)·c) with the threshold tested on it,
+  the carried sum a leaf of the block's tree of depth D, the schedule open (may rescale at any
+  block, must when the rounded exponent is below −τ₂), K the rescales:
+  |ln 2·p + log l − log Σ exp(S·c·ln 2)| ≤ (9/8)(2u·G + 3u·τ + 2u·lvl + (D·blocks + K + 2·blocks + 1)·u
+  + K·ueR + ueE) + 4n·u², τ = τ₂·ln 2, lvl = max |logit|. The three new terms are explicit: the
+  order of summation D·blocks·u (the carried sum meets the block's tree at every block, where
+  N3's model added it once), the logits' level 2u·lvl, and the elements' exp apart from the
+  rescale's (ueE once, ueR per rescale). Under `small F`, u(τ₂ + lvl + 1) ≤ 1/16,
+  (blocks·(D + 2) + 2)(u + ueE + ueR) ≤ 1/16 and n·e^(2τ₂ + 1)(η + ηe) ≤ u. The candidate was
+  written at 09:35 UTC, before T4's loop was built.
+- **Against the kernel** (`fa4kernel.py --tightness`, `results/t3/kernel-bound.json`; ueR = 4u,
+  ueE = 1,471 u where the schedule uses the polynomial, D = 19): each of the review's rows reaches
+  its own term: the order of summation 607 u against 1,248 u (2.06, hardware exp only), the level
+  668 u at 400 against 1,710 u (2.56), the heavy key lagging on a polynomial position 1,459 u
+  against 2,493 u (1.71), the negative residual at threshold 0 1,321 u against 2,480 u (1.88).
+  Where it is wide: lvl is the largest |logit| of any key, masked ones included (the references'
+  levels would do), and ueE is charged to every element although a key at its reference on a
+  hardware position, or with a residual ≥ 0, is exact to a few u (2,259 at threshold 0 on the
+  peaked row with a positive residual).
+- **The formats** (`results/t3/T3-fold-v5-*`, `T3-sum-v5-*`): N3's fold under version 5's
+  hypotheses, with 9/8 (36 minutes, $9.66), and its running sum ≤ 2·n·e^τ under the same ($1.48):
+  the safe-τ table (`results/t3/formats-tau.json`) is now certified. The attention under version 5:
+  version 1 (constant 3) refuted; version 2 (constant 4) judged true with 10–14% slack and not
+  proved by either attempt ($20.22); version 3 (constants 5, 10nη, 6) running.
+- **T1's softmax table** (`results/t1/softmax.json`; the constructive adversary, B_GAP, blocks of
+  256 summed along fsem's balanced tree, D = 8; mpmath agrees with float64 to the digits shown):
+  n = 4,096, R = 4, 30, 100, 1000: left fold 3.53, 2.55, 2.65, 2.72; balanced 3.35, 2.53, 2.45,
+  2.33; by n at R = 30, left 2.10 (256), 2.47 (1,024), 2.55, 3.34 (16,384), balanced 2.10, 2.35,
+  2.53, 3.01. The worst rows are `t_rising` (block maxima rising, the mass in the first block, its
+  terms just above 1/2) with G ≈ 0.66; the old adversary's 14.1, 8.4, 15.4, 12.8 become 2.3–3.5.
+  The review's hand-built rows still win two cells: 2.5 at R = 4 (here 3.53) and 1.8–1.9 on one
+  block (here 2.10); on R ≥ 30 and on balanced trees this adversary is the stronger (2.3–2.7
+  against 2.9, and against 4–5).

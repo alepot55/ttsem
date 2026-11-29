@@ -105,7 +105,12 @@ SUM_V5 = FOLD_V5.replace(
     "st.d ≤ 2 * {B} * Real.exp tau",
 )
 
-B_ATT_V5 = gaprun.B_ATT.replace("3*(", "4*(")
+# version 2 (constant 4) was judged true but too tight to prove by both attempts (10–14% slack
+# at the hypothesis' edge, the η term at 86% of 5nη); version 3 widens the constants
+B_ATT_V5 = (
+    "5*(V*u*G + S*u*G + V*n*u^2 + S*((d+1)*ue + (2*d+D+2)*u)) + 10*n*eta"
+    " + 6*(d+1)*n*etae*V + 6*S*n*(eta+(d+1)*etae)"
+)
 
 # --------------------------------------------------------------------------- the kernel's model
 

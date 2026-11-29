@@ -1,0 +1,71 @@
+{
+ "program": "T3-sum-v5",
+ "B": "n",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\42e0346212918768",
+   "seconds": 413.6,
+   "cost_usd": 1.4821844000000002,
+   "turns": 14,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-sum-v5-1.jsonl.gz",
+   "transcript_sha256": "e934c04a572a4e8be1d63b61e49acb4cc326f9a513c55c5a417a11577648b171",
+   "audit": {
+    "calls": 13,
+    "by_tool": {
+     "Read": 1,
+     "Write": 1,
+     "mcp__lean__lean": 3,
+     "Edit": 8
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\1e4395db5789027a",
+   "seconds": 542.6,
+   "cost_usd": 0.0,
+   "turns": null,
+   "result": "",
+   "subtype": null,
+   "error": "stopped: another attempt was accepted",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-sum-v5-0.jsonl.gz",
+   "transcript_sha256": "466f7b725c6eeac1996ad875b08a80fd4f30e09139689bb21f73e89aefe2ca5c",
+   "audit": {
+    "calls": 10,
+    "by_tool": {
+     "Read": 3,
+     "Write": 1,
+     "mcp__lean__lean": 2,
+     "Edit": 4
+    },
+    "outside": [],
+    "leaks": []
+   }
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 1,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "n",
+  "statements_sha256": "383b3ee1c3719fd08207c3b2972c5d8178be2a75ca2b001e5001ca18c65d1662",
+  "proof_sha256": "a7f511dc881685db59fb13d68deaf1bdbbb5358931712d686cedd65a679830a9"
+ },
+ "cost_usd": 1.4822
+}

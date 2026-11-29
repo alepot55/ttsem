@@ -1,5 +1,31 @@
 # Conditional rescaling: the overflow rule in closed form (N5)
 
+## 29 Nov: split-KV as a theorem, and what changed (T3 of the plan of 29 Nov)
+
+- **The combine is proved** (`results/t3/T3-combine-*`, `kfold.py --kind combine`). FlashAttention-4
+  combines the splits' finalized LSEs L_s (`flash_fwd_combine.py`, commit 6de69f35): M = max L_s,
+  weights exp2(fl(L_s·c) − fl(M·c)) with c the float of log2 e, their sum (sequential per lane,
+  then a butterfly: a tree of depth ≤ D), out = fl(log(sum) + M), the weights renormalised by the
+  reciprocal of the sum. In the rounding model, for every T ≤ 2^D splits:
+  |out − log Σ_s e^(L_s)| ≤ u + 4u·max|L_s| + 2u·(max L − min L) + 4η + (9/8)((2D + 2)·u + ue + ul·ln T),
+  under `small F`, (D + 4)(u + ue + ul) ≤ 1/16, u(max|L| + 1) ≤ 1/16 and |c·ln 2 − 1| ≤ u. Since
+  log Σ exp is 1-Lipschitz in the largest coordinate, with each split's own error ε_s the whole
+  LSE is within max_s ε_s plus this. The level term 4u·max|L| is the combine's own: |L| is about the
+  logits' level, so it is the term the review found in the kernel (`results/t3/kernel-review.json`).
+  A first version without η was refuted by both provers.
+- **The loop below is a fold after FlashAttention-4's rule, not its kernel**: the logits exact, a
+  natural exp of libm grade, the carried sum added once. The kernel's own order of summation, its
+  base-2 exponents and its polynomial exp2 are modelled in `kfold.py` (`KFold`) and emulated in
+  `fa4kernel.py`.
+- **"The error stays at 10 to 12 u for every τ"** (below) was an artifact of that adversary, whose
+  worst rows had no lag; see `results/t1/fold-tau.json` for the error with the lag held near τ.
+- **The threshold's price, with the rescales counted** (`results/t3/T3-nd-k-*`): for every schedule
+  that may rescale at any block and must when the lag exceeds τ, the error is at most
+  u·G + n·u² + 2u·τ + ((17/16)(D + d) + 3K + 3)·u + (17/16)(K + 1)·ue, K the rescales. With
+  K ≤ Δ/τ (Δ the row's maximum less the first block's) the threshold's part is smallest at
+  τ* = sqrt((3u + (17/16)·ue)·Δ/(2u)), sqrt(3.625·Δ) in float32: FlashAttention-4's 5.545 is the
+  optimum at Δ ≈ 8.5 (`results/t3/threshold.json`).
+
 A page of formulas, no model: what threshold τ an accumulator can afford, per format and row
 length n, under the overflow theorem proved in Lean. Numbers: `results/n5/splitkv.json`
 (`splitkv.py`); τ is in natural units (the exponent of `exp`); FlashAttention-4's threshold is 8 in
@@ -45,10 +71,10 @@ exact sum stays at most 128 + 128·256 = 32,896†). The kernel accumulates in f
 
 The gap plan's conjecture: the data term of the error grows from u·G to u·(G + 2Λ), Λ the largest
 lag of the reference behind the maximum (Λ ≤ τ in the left fold), so about 2u·τ. Measured on
-FlashAttention-4's loop in float32 (`results/n3/fa4-tau.json`, `fa4.py`): the worst error found
+the fold after FlashAttention-4's rule in float32 (29 Nov: not the kernel) (`results/n3/fa4-tau.json`, `fa4.py`): the worst error found
 stays at 10 to 12 u for every τ from 0 to 16; rows built to make the reference lag (up to 15.8 at
 τ = 16) have errors of 0.4 to 2.4 u before the climb; with no rescale at all (Λ = 34) the error
-reaches 28.7 u. The loop's error bound is proved for every schedule (`results/n3/FA4Loop-error-*`):
+reaches 28.7 u. The fold's error bound is proved for every τ ≥ 0 and every blocking (29 Nov: not "every schedule"; `results/n3/FA4Loop-error-*`):
 u·G + 2u·τ + n·u² + (D + 4d + 3)·u + (17/16)(d + 1)·ue, d the number of blocks less one, under
 version 4's `small F` (not float16), n·e^τ(η + ηe) ≤ u and the depth hypothesis, with no
 hypothesis on u·τ (version 1; version 2 adds u·τ ≤ 1/16 and is proved too). The threshold's price

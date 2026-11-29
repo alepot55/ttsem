@@ -1,0 +1,71 @@
+{
+ "program": "T3-fold-v5",
+ "B": "u*G + 2*u*tau + n*u^2 + (9/8)*(D + 4*d + 3)*u + (9/8)*(d+1)*ue",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\d1d95f9d8497d868",
+   "seconds": 2138.4,
+   "cost_usd": 9.6638278,
+   "turns": 42,
+   "result": "DONE \u2014 `FPProofs.lean` now checks with no errors, no warnings and no `sorry`, and `fp_bound_holds` depends only on `propext`, `Classical.choice` and `Quot.sound`.\n\nThe statement is true as given. The two fenced blocks are not pasted here: the helper lemmas and the `fp_bound` proof are in `FPProofs.lean`, about 1,100 lines in total. The main helper `inv` carries `set_option maxHeartbeats 1600000 in`, which the rules allow.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-fold-v5-0.jsonl.gz",
+   "transcript_sha256": "6637cee1fd36c650e3e2204d586405c2e21a451b7ab8501e891ade88c9fd912b",
+   "audit": {
+    "calls": 41,
+    "by_tool": {
+     "Read": 4,
+     "Write": 1,
+     "mcp__lean__lean": 5,
+     "Edit": 31
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\2883fca3834bf03c",
+   "seconds": 2343.2,
+   "cost_usd": 0.0,
+   "turns": null,
+   "result": "",
+   "subtype": null,
+   "error": "stopped: another attempt was accepted",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-fold-v5-1.jsonl.gz",
+   "transcript_sha256": "b07ee79f372ee0894c1060240210c68900fc0ee4672dac4d04144bbf31b71be7",
+   "audit": {
+    "calls": 13,
+    "by_tool": {
+     "Read": 2,
+     "Write": 4,
+     "mcp__lean__lean": 5,
+     "Edit": 2
+    },
+    "outside": [],
+    "leaks": []
+   }
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "u*G + 2*u*tau + n*u^2 + (9/8)*(D + 4*d + 3)*u + (9/8)*(d+1)*ue",
+  "statements_sha256": "3ba56793d227984f92ef76cc880b9cad69fa3254d625c36ae3101809fe552299",
+  "proof_sha256": "4b73ca0d10dc5871100be76e2aa4a04e7066bae00846f3c77f253290d9343bf2"
+ },
+ "cost_usd": 9.6638
+}

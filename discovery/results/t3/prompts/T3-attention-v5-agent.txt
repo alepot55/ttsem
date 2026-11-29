@@ -460,7 +460,7 @@ def fp_bound_statement : Prop :=
     ((t.depth : ℝ) + D + 1) * (F.u + F.ue + F.ul) ≤ 1 / 4 →
     ∀ (st : (State_a ℝ)), Discovery.Tree.FEval (fblock_a F D) (fmerge_a F) t st →
     ∀ (w : ℝ), fout_o F st w →
-      |w - attn X| ≤ (((4 : ℝ) * ((Vmax * F.u * (gapG (X.map Prod.fst))) + ((attnScale X) * F.u * (gapG (X.map Prod.fst))) + (Vmax * (X.length : ℝ) * (F.u ^ 2)) + ((attnScale X) * ((((t.depth : ℝ) + (1 : ℝ)) * F.ue) + ((((2 : ℝ) * (t.depth : ℝ)) + (D : ℝ) + (2 : ℝ)) * F.u))))) + ((5 : ℝ) * (X.length : ℝ) * F.η) + ((4 : ℝ) * ((t.depth : ℝ) + (1 : ℝ)) * (X.length : ℝ) * F.ηe * Vmax) + ((3 : ℝ) * (attnScale X) * (X.length : ℝ) * (F.η + (((t.depth : ℝ) + (1 : ℝ)) * F.ηe))))
+      |w - attn X| ≤ (((5 : ℝ) * ((Vmax * F.u * (gapG (X.map Prod.fst))) + ((attnScale X) * F.u * (gapG (X.map Prod.fst))) + (Vmax * (X.length : ℝ) * (F.u ^ 2)) + ((attnScale X) * ((((t.depth : ℝ) + (1 : ℝ)) * F.ue) + ((((2 : ℝ) * (t.depth : ℝ)) + (D : ℝ) + (2 : ℝ)) * F.u))))) + ((10 : ℝ) * (X.length : ℝ) * F.η) + ((6 : ℝ) * ((t.depth : ℝ) + (1 : ℝ)) * (X.length : ℝ) * F.ηe * Vmax) + ((6 : ℝ) * (attnScale X) * (X.length : ℝ) * (F.η + (((t.depth : ℝ) + (1 : ℝ)) * F.ηe))))
 
 end Discovery.FP.AttentionOnline
 
@@ -476,7 +476,7 @@ theorem fp_bound : ∀ (F : Discovery.Rounding) (D : ℕ) (lo hi : ℝ) (X : Lis
     ((t.depth : ℝ) + D + 1) * (F.u + F.ue + F.ul) ≤ 1 / 4 →
     ∀ (st : (State_a ℝ)), Discovery.Tree.FEval (fblock_a F D) (fmerge_a F) t st →
     ∀ (w : ℝ), fout_o F st w →
-      |w - attn X| ≤ (((4 : ℝ) * ((Vmax * F.u * (gapG (X.map Prod.fst))) + ((attnScale X) * F.u * (gapG (X.map Prod.fst))) + (Vmax * (X.length : ℝ) * (F.u ^ 2)) + ((attnScale X) * ((((t.depth : ℝ) + (1 : ℝ)) * F.ue) + ((((2 : ℝ) * (t.depth : ℝ)) + (D : ℝ) + (2 : ℝ)) * F.u))))) + ((5 : ℝ) * (X.length : ℝ) * F.η) + ((4 : ℝ) * ((t.depth : ℝ) + (1 : ℝ)) * (X.length : ℝ) * F.ηe * Vmax) + ((3 : ℝ) * (attnScale X) * (X.length : ℝ) * (F.η + (((t.depth : ℝ) + (1 : ℝ)) * F.ηe)))) := by
+      |w - attn X| ≤ (((5 : ℝ) * ((Vmax * F.u * (gapG (X.map Prod.fst))) + ((attnScale X) * F.u * (gapG (X.map Prod.fst))) + (Vmax * (X.length : ℝ) * (F.u ^ 2)) + ((attnScale X) * ((((t.depth : ℝ) + (1 : ℝ)) * F.ue) + ((((2 : ℝ) * (t.depth : ℝ)) + (D : ℝ) + (2 : ℝ)) * F.u))))) + ((10 : ℝ) * (X.length : ℝ) * F.η) + ((6 : ℝ) * ((t.depth : ℝ) + (1 : ℝ)) * (X.length : ℝ) * F.ηe * Vmax) + ((6 : ℝ) * (attnScale X) * (X.length : ℝ) * (F.η + (((t.depth : ℝ) + (1 : ℝ)) * F.ηe)))) := by
   ...
 ```
 

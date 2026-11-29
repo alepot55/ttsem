@@ -282,6 +282,8 @@ def rejudge_one(proof_path: str, record_path: str, problem: str, kind: str | Non
         "kind": kind or "library",
         "B": record["B"],
         "digest_matches": prog.digest().startswith(digest),
+        "statements_sha256": sha(saved),
+        "proof_sha256": sha(proof_file.read_text(encoding="utf-8")),
     }
     if kind is None:
         fp = fp_export.export(prog, problems.PROBLEMS[problem], ns)
@@ -313,7 +315,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--set", choices=[*sorted(SETS), "gap", "plan29"], default="review")
     ap.add_argument("--out", help="default: rejudge.json for the review's set")
     ap.add_argument("--only", nargs="*", help="substrings of the proofs to judge")
+    ap.add_argument("--table", nargs="*", help="print the table of these rejudge records")
     args = ap.parse_args(argv)
+    if args.table is not None:
+        print(f"{'proof':58s} {'ok':5s} {'same':5s} {'statements':16s} {'proof':16s} axioms")
+        for f in args.table:
+            for r in json.loads(Path(f).read_text(encoding="utf-8"))["proofs"]:
+                same = r.get("same_statement_bytes", r.get("same_statement"))
+                ax = ",".join(a.split(".")[-1] for a in r.get("axioms") or [])
+                print(
+                    f"{r['proof'][:58]:58s} {str(r.get('ok')):5s} {str(same):5s} "
+                    f"{(r.get('statements_sha256') or '')[:16]:16s} "
+                    f"{(r.get('proof_sha256') or '')[:16]:16s} {ax}"
+                )
+        return 0
     if args.set in ("gap", "plan29"):
         default = GAP_OUT if args.set == "gap" else RESULTS / "t6" / "rejudge-plan29.json"
         entries = gap_entries() if args.set == "gap" else plan29_entries()
