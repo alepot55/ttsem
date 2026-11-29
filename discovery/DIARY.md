@@ -1426,7 +1426,7 @@ used here is measured again first.
   worst float32 errors come from the depths); the proposer took it from the program's semantics.
   The adversary and the provers are now on its candidates.
 
-## 29 Nov 2026, 11:15 UTC: T3, the kernel's theorem; the formats; T1's softmax table
+## 29 Nov 2026, 11:10 UTC: T3, the kernel's theorem; the formats; T1's softmax table
 
 - **The kernel's model, proved** (`kfold.py --kind kernel`, `results/t3/T3-kernel-*`; Fable 5.2,
   68 minutes, 28 turns, $13.44, the other two attempts stopped; 1,593 lines; transcripts audited):

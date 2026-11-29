@@ -334,8 +334,13 @@ def parse_candidates(text: str) -> list[str]:
 # --------------------------------------------------------------------------- (c) the refutation
 
 
+STOP_FORM1 = OUT / "STOP-form1"  # the first form of the loop stops at its next attack (29 Nov)
+
+
 def attack_cell(args: tuple) -> dict:
-    key, text, n, R, order, block, tname, sign, sweeps = args
+    if len(args) == 9 and STOP_FORM1.exists():
+        raise RuntimeError("the first form of the loop was stopped (results/t4/STOP-form1)")
+    key, text, n, R, order, block, tname, sign, sweeps = args[:9]
     t = TARGETS[key]
     register()
     b = bound.parse(text, t.bkey)
@@ -359,7 +364,7 @@ def attack_cell(args: tuple) -> dict:
 def refute(t: Target, text: str, workers: int = 12, sweeps: int = 4) -> dict:
     names = [f.__name__ for f in construct.TEMPLATES[t.problem]]
     cells = [
-        (t.key, text, n, R, order, 256, tn, sign, sweeps)
+        (t.key, text, n, R, order, 256, tn, sign, sweeps, 2)
         for n in (256, 1024, 4096)
         for R in (4.0, 30.0, 1000.0)
         for order in ("left", "balanced")
@@ -561,9 +566,9 @@ def loop(t: Target, rounds: int = 3, workers: int = 12) -> dict:
 
 # The loop's second form (29 Nov, 10:15 UTC): the first runs attacked every candidate on 216 cells
 # before proving it, one after the other (about 40 minutes a candidate on a loaded machine). Here a
-# round's candidates are attacked together on a lighter grid (the strongest templates, n and R at
-# their ends), the survivors proved in parallel, and the full grid run on the proved ones only,
-# for their tightness.
+# round's candidates are attacked together on a lighter grid (the strongest templates, n = 256 and
+# 1024, R at its ends, two sweeps), the survivors proved in parallel, and the full grid run on the
+# proved ones only, for their tightness.
 STRONG = {
     "softmax": ("t_rising", "t_dense", "t_gap2"),
     "attention": ("values-t_rising", "values-t_dense", "values-t_gap"),
@@ -571,10 +576,10 @@ STRONG = {
 }
 
 
-def _light_cells(t: Target, text: str, sweeps: int = 3) -> list[tuple]:
+def _light_cells(t: Target, text: str, sweeps: int = 2) -> list[tuple]:
     return [
-        (t.key, text, n, R, order, 256, tn, sign, sweeps)
-        for n in (256, 4096)
+        (t.key, text, n, R, order, 256, tn, sign, sweeps, 2)
+        for n in (256, 1024)
         for R in (4.0, 1000.0)
         for order in ("left", "balanced")
         for tn in STRONG[t.problem]
