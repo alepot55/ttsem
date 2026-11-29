@@ -713,8 +713,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--fast", action="store_true", help="the loop's second form (loop2)")
     ap.add_argument("--name", default="", help="the record's name for --fast")
+    ap.add_argument(
+        "--attack",
+        default="",
+        help="a bound in the grammar, attacked on the full grid the loop gives a proved one "
+        "(the falsifier's comparison with the hand-written bounds); writes <name>-attack.json",
+    )
     args = ap.parse_args(argv)
     t = TARGETS[args.target]
+    if args.attack:
+        rec = {"target": t.key, "B": args.attack, "attack": refute(t, args.attack, args.workers)}
+        name = args.name or f"{t.key}-handwritten"
+        (OUT / f"{name}-attack.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+        print(json.dumps({k: rec["attack"][k] for k in ("worst_tightness", "tightness_by_R")}))
+        return 0
     if args.table:
         data_table(t, args.workers)
     if args.loop and args.fast:

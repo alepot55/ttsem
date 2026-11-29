@@ -26,6 +26,7 @@ once by hand and read here, and on the hypotheses each statement carries.
 | `LoopState`, `ffirst`, `fstep`, `FFold` | generated (`fa4.py`, `kfold.py`) | N3's fold: the reference, the running sum, a rescale when the block's maximum exceeds the reference by more than τ (or, in `nd-k`, whenever the loop chooses, and then counted) | not FA4's kernel: the logits exact, one subtraction rounded, a natural exp |
 | `KState`, `kfirst`, `kstep`, `KFold`, `fex2`, `kterm`, `nat`, `lvl` | generated (`kfold.py`) | the kernel read from the source: p = fl(m·c), exponents fma(S, c, −p), exp2 with errors ueE (elements) and ueR (rescale), the rescale's exponent fl(fl(m_old − m_new)·c) and the threshold tested on it, the carried sum a leaf of the block's tree | `results/t3/fa4-source.json` (commit 6de69f35); the hardware's ex2.approx is modelled by its relative error, not bit for bit |
 | `fcombine` | generated (`kfold.py`) | the split-KV combine: weights exp2(fl(L·c) − fl(M·c)), their sum along a tree, fl(log(sum) + M) | `flash_fwd_combine.py` at 6de69f35; it renormalises the weights, as modelled |
+| `vr`, `fout_var` | generated (`fp_export.py`) | the exact population variance of a row (1/n); the output q/n rounded once | T4's Welford statement: the variance with 1/n, not 1/(n − 1) |
 | `AState`, `sblock`, `smerge`, `attnExact` | generated (`discover.py`) | the attention with one exp per key shared by the normalizer and the numerator | what a machine computes |
 | `perfect`, `fexp0`, `fmul1`, `fblock_e`, `fmerge_e`, `wfirst` | generated (`lowerface.py`) | T2's perfect trees and the variant in which exp(0) = 1 and a product by 1 are exact | — |
 
@@ -40,7 +41,8 @@ once by hand and read here, and on the hypotheses each statement carries.
 | n(η + ηe) ≤ u | the softmax and attention statements | n ≤ 2^124 | yes | n ≤ 2^13 |
 | n·e^τ(η + ηe) ≤ u, u·τ ≤ 1/16 | the folds (N3 v2, T3) | τ ≤ 77 (n = 4096) | τ ≤ 16 | τ ≤ 0.69 at n = 4096 (`results/t3/formats-tau.json`) |
 | u·(τ₂ + max\|logit\| + 1) ≤ 1/16; (blocks·(D + 2) + 2)(u + ueE + ueR) ≤ 1/16 | T3 `kernel` | logits up to ~10^6 | — | — |
-| perfect tree, blocks of exactly 2^D | T2 L2–L4 | the lower faces' rows | | |
+| n·u ≤ 1 | T4 Welford | n ≤ 2^24 | n ≤ 256 | n ≤ 2,048 |
+| perfect tree, blocks of exactly 2^D | T2 L2–L4, T4's lower face | the lower faces' rows | | |
 | overflow | every theorem | not modelled: a theorem speaks of the runs that stay finite | | |
 
 ## What the statements do not say

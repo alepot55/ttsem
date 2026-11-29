@@ -1549,4 +1549,23 @@ used here is measured again first.
   means differ, and up to 2,289 at d = 5 on rows of random elements, whose block means are
   equal (no merge sees the spread the bound charges). So no lower face at half exists for it: a
   face reaching B₁/2 fails already on one block. The bound is sound and holds for every tree; its
-  level term grows as d³ where the model's grows about as d.
+  level term grows as d³ where the model's grows at most about linearly in d (two halves at D = 4:
+  5,005 u at d = 1 to 9,007 u at d = 5; alternate blocks: 5,005 u at every d).
+
+## 29 Nov 2026, 12:35 UTC: the softmax bound's fitness; the hand-written bounds on the same grid
+
+- **The fitness of the softmax bound the loop found** (`results/t4/softmax-loop2.json`, round 1,
+  candidate 2, the full grid: n = 256, 1,024, 4,096; R = 4, 30, 1000; left and balanced; the six
+  softmax templates; both signs; 216 cells, four sweeps): worst tightness 2.26; by R 2.06 (R =
+  4), 2.04 (R = 30), 2.14 (R = 1000); by n 2.04, 2.24, 2.26. The worst cell is n = 256, R = 30,
+  left fold, rising block maxima: 6.28 u against 12.80 u. With its first-order lower face, the
+  plan's test of success (tightness under 10 at every R, a lower face) is met on this target,
+  whose answer (G) was written before.
+- **Round 2 of the softmax loop** proposed four candidates: the proved one again, and three that
+  lower the constants on (D + 2d)·u and u·G to 1.001 or 1 with an explicit u² term. They are with
+  the adversary and the provers.
+- **The falsifier's comparison on the same grid** (`discover.py --attack`): B_GAP with W11top for G,
+  M6's second Welford bound written in the variance grammar (S2 = W12avg, M = Labs, R = Rng), and
+  the loop's Welford bound (its own attack waits for the round's last prover) are attacked on the
+  loop's full grid, four workers each. The fold at τ = 8 ln 2 and the balanced attention by R
+  (`construct.py --extra`) run too.

@@ -88,10 +88,12 @@ $ python -m discovery.fa4                                                # N3's 
 $ python -m discovery.audit --sandbox-test                               # T0: an agent tries the ways out of a sandbox (results/t0/)
 $ python -m discovery.rejudge --set gap                                  # T0: N1–N6's ten proofs judged again, with digests (--set plan29: T2–T4's)
 $ python -m discovery.construct --table softmax                          # T1: the constructive adversary, tightness by R and n (fold, attention, welford; --tau)
+$ python -m discovery.construct --extra fold-fa4tau --sweeps 3           # T1: the fold at τ = 8 ln 2 by R (or attention-balanced), in its own file
 $ python -m discovery.lowerface --kind perfect                           # T2: the lower faces (every-tree, perfect, exp0, exp0-rising; --ratio)
 $ python -m discovery.fa4kernel --reproduce                              # T3: FA4's kernel emulated, the review's numbers measured again
 $ python -m discovery.kfold --kind kernel                                # T3: the kernel's model, the open schedule (nd-k), formats, the combine
-$ python -m discovery.discover --target softmax --table --loop           # T4: the data table, then the loop (proposer, adversary, provers)
+$ python -m discovery.discover --target softmax --table --loop --fast --name softmax-loop2  # T4: the data table, then the loop's second form
+$ python -m discovery.welfordmodel                                       # T4: the proved Welford bound against the model's first-order worst case
 ```
 
 Run output of `loop` and `experiments` goes under `discovery/runs/` (not versioned); the
