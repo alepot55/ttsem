@@ -1529,3 +1529,24 @@ used here is measured again first.
   rescale's exponent a tie too) gives, before any search, 4.77 u at τ = 1, 7.46 at 2, 7.04 at 4,
   12.0 at 8 ln 2, 11.2 at 8, 23.0 at 12 and 22.9 at 16 (checked at the console, †): about 1.65 u
   per unit of τ from τ = 1 to 12, the order of the review's 1–1.4 u. The sweep with it is running.
+
+## 29 Nov 2026, 12:15 UTC: the lag near τ, measured again; Welford's bound in the model
+
+- **The fold against τ, with the ties** (`results/t1/fold-tau.json`, `construct.py --tau`, n =
+  4,096, blocks of 128, R = 30, three sweeps): the rows that hold the lag near τ with every
+  τ-scaled rounding on one side (`t_lagtie`, then the search) reach 24.1 u at τ = 1, 23.7 at 2,
+  22.4 at 4, 27.3 at 8 ln 2, 25.3 at 8, 34.8 at 12 and 37.6 at 16, against 17.0 u for the
+  lagging rows at τ = 0: about 1.3 u per unit of τ over 0–16 (0.9 over 1–16), the review's
+  1–1.4 u reproduced. The worst rows at every τ > 0 stay the one-heavy-key rows with lag 0
+  (43.4–45.9 u), so the worst case is flat in τ while the lagging rows are not; B_FA4's 2u·τ
+  (32 u over 0–16) covers the 20.6 u the lagging rows gain.
+- **Welford's proved bound in the model** (`welfordmodel.py`, `results/t4/welford-model-ratio.json`):
+  at first order the model's largest error on a row is u·Σ|∂w/∂δ| (each rounding free in
+  [−u, u]; reverse mode in float64, on perfect trees of blocks of 2^D, the only trees of depth D
+  over 2^D leaves). The first-order part of the bound the loop proved, 6(D + d + 2)·u·Var +
+  2d(2d + 1)(D + d + 2)·u·Rng·Labs, is 4.50 (D = 4) and 4.91 (D = 7) times that largest error
+  on one block (d = 0); 7.5–17,088 times at d = 1; 24–260 times at d = 2–5 on rows whose block
+  means differ, and up to 2,289 at d = 5 on rows of random elements, whose block means are
+  equal (no merge sees the spread the bound charges). So no lower face at half exists for it: a
+  face reaching B₁/2 fails already on one block. The bound is sound and holds for every tree; its
+  level term grows as d³ where the model's grows about as d.
