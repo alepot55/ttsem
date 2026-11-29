@@ -1,0 +1,18 @@
+{
+ "statement": "results/o2/T7-kernel-variant-tight-statements.lean (kfold.statement('kernel-variant-tight'))",
+ "proof": "results/o2/T7-kernel-variant-tight-proof.lean",
+ "written_by": "hand, in the session, no model (night of 29-30 Nov 2026): the kernel-variant proof with the tight theorem's final constants (64/63; P4, P2 with 128/63; hk with 64/21) and D + blocks + 3k + 1 in place of D + k + 3 blocks + 1",
+ "why": "the variant's exponent c1 + Dv + (blocks - 1)v + kq + nw: (D + blocks)u covers Dv + (blocks - 1)v, 3k the rescales' q, the +1 the constants",
+ "judge": "fpbound.judge (fresh statements compile, proof compile, kernel checker, axioms)",
+ "verdict": {
+  "ok": true,
+  "stage": "ok",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "seconds": 454.5
+ },
+ "lines": 1754
+}
