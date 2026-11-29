@@ -13,3 +13,4 @@ Decisioni reversibili prese da me:
 |---|---|---|---|---|
 | 21:10 | – | inizio; enunciato inferiore di T2 compilato in 400 s | ok | `results/o2/FO-softmax-lower-statements.lean` |
 | 21:22 | 1 | prova a mano dell'enunciato inferiore di T2 (ogni albero, blocchi di 2^D): la corsa che arrotonda tutto verso l'alto, il fattore di ogni elemento con la profondità del suo blocco, Jensen elemento per elemento (353 righe) | **dimostrato**: giudice del repo ok, assiomi propext, Classical.choice, Quot.sound | `results/o2/FO-softmax-lower-proof.lean`, `FO-softmax-lower-judge.json` |
+| 21:52 | 1 | enunciato superiore di T2: la direzione dal basso (log Ẑ − log Z ≥ −B, ogni corsa, errori assoluti, limiti grezzi) scritta e compilata; la direzione dall'alto ancora `sorry` | parziale: metà dimostrata | `results/o2/FO-softmax-upper-partial.lean` (compila; il giudice non si applica finché resta il `sorry`) |
