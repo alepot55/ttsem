@@ -1698,7 +1698,7 @@ used here is measured again first, except the tightness of the review's hand-bui
   plan of 29 Nov (T2 $6.63, T3 $97.71, T4 $171.42, with $42.47 of the softmax loop's round 2 that the
   credit stop cut off); the workflows' agents (readings, reviews) are not in it.
 
-## 29 Nov 2026, 17:10 UTC: T1's main runs ended
+## 29 Nov 2026, 16:23 UTC: T1's main runs ended
 
 - **The attention's main table finished** at 16:05 UTC (`results/t1/attention.json`, all 14 cells,
   ten sweeps): by R at n = 4,096 left 9.87, 7.06, 7.10, 6.79 and balanced 7.10, 6.02, 5.94, 6.05; by
