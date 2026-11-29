@@ -6,24 +6,30 @@ The data are the exact first-order oracle (``oracle.py``), per rounding unit: S_
 dimensionless functionals the error's first order is made of, on a grid of row lengths, block
 sizes, merge-tree shapes, logit ranges and positions of the mass. No float32 adversary.
 
-The atoms (grammar version 2, fixed here before any loop ran; diary, 29 Nov 17:26 UTC), all
-generated, none written for one program:
+The atoms (grammar version 2; diary, 29 Nov 17:26 UTC), written after the softmax's closed form was
+known (from outside, 16:55 UTC) and checked to contain it, so a fit that returns that form checks it
+on the grid; it does not discover it:
 
 * element atoms ``E[g·φ]`` = Σ_i w_i·g_i·φ_i, with w the softmax weights (the softmax, the
-  attention) or 1/n (the variance); g a data factor (1 and the first and second moments of the
-  main variable about its top, mean and weighted mean; for the attention the values about zero,
-  their mean and the output, and the products of one of each); φ a path functional of the trees:
-  1, a_i (the additions on i's path in its block), d_i (its block's depth in the merge tree),
-  a_i·d_i, d_i²;
+  attention) or 1/n (the variance); g a data factor: 1 and |z − c|, |z − c|² for c the top, the mean
+  and (not for the variance) the weighted mean; for the variance also |z| and |z|·|z − mean|; for
+  the attention |v|, |v − mean v|, |v − out| and their products with |z − top|; φ a path functional
+  of the trees: 1, a_i (the additions on i's path in its block), d_i (its block's depth in the merge
+  tree), a_i·d_i, d_i²;
 * node atoms ``N[h]`` = Σ_v P_v·h_v over the merge nodes v, P_v the node's weight (Σ of w over its
   elements), h_v ∈ {1, |c_v − c|, |c_v|, |c_v − c|·|c_v|}, c_v the node's weighted mean of the main
   variable (the values for the attention), c the row's;
-* counts: 1, D, d, n.
+* counts: 1, D, d, n; and products a term may carry: D·E[g·1] and d·E[g·1] for every g; for the
+  attention |o| (``Lout``), |o|·E[1·a], |o|·E[1·d], |o|·D, |o|·d.
+
+The grid's blocks include sizes that are not powers of two and a sequential in-block tree, so that
+Σ p_i a_i differs from D.
 
 The mechanical baseline, no model: per unit, a sequentially thresholded least-squares fit of S on
-the atoms; if the residual vanishes (relative 10⁻⁸ on every row) the closed form is in the atoms'
-span and the fit has found it. Otherwise a nonnegative least-squares fit, scaled up to cover every
-row, is a valid first-order bound on the grid; its tightness is its largest ratio to the oracle.
+the atoms; if the residual vanishes (relative 10⁻⁸ on every row) S lies in the atoms' span and the
+fit returns it. Otherwise a nonnegative least-squares fit, scaled up to cover every row, is a
+first-order bound on the grid's rows (not the tightest covering combination, and not a bound for
+every input); its tightness is its largest ratio to the oracle.
 
     python -m discovery.odisc --target softmax      # results/o3/softmax-oracle.json, baseline
 """
@@ -47,12 +53,23 @@ VERSION = 2
 
 def grid(target: str) -> list[dict]:
     cells = []
-    for n, b in ((64, 8), (64, 16), (128, 16), (128, 32), (256, 32)):
+    for n, b, inner in ((64, 8, "pairwise"), (96, 12, "pairwise"), (128, 16, "sequential"),
+                        (144, 24, "pairwise"), (240, 48, "pairwise"), (256, 32, "pairwise")):  # fmt: skip
         nb = n // b
         for tree in ("balanced", "left", "right", "random0", "random1"):
-            for R in ((4.0, 30.0, 1000.0) if target != "welford" else (5.0, 100.0, 1000.0)):
+            for R in (4.0, 30.0, 1000.0) if target != "welford" else (5.0, 100.0, 1000.0):
                 for mass in ("random", "sink-first", "sink-last", "sink-middle"):
-                    cells.append({"n": n, "block": b, "blocks": nb, "tree": tree, "R": R, "mass": mass})
+                    cells.append(
+                        {
+                            "n": n,
+                            "block": b,
+                            "blocks": nb,
+                            "inner": inner,
+                            "tree": tree,
+                            "R": R,
+                            "mass": mass,
+                        }
+                    )
     return cells
 
 
@@ -72,7 +89,9 @@ def _data(target: str, cell: dict, rng: np.random.Generator) -> tuple:
     if target in ("softmax", "attention"):
         x = -cell["R"] * rng.random(n)
         if cell["mass"] in pos:
-            x = np.minimum(x, -cell["R"] / 3)  # the rest well below: the sink carries the mass
+            # the rest at least R/3 below: the sink carries the mass at R = 30 and 1000, not at
+            # R = 4 (the other keys are within 4/3 of it there)
+            x = np.minimum(x, -cell["R"] / 3)
             x[pos[cell["mass"]]] = 0.0
         else:
             x[int(rng.integers(n))] = 0.0
@@ -92,17 +111,17 @@ def _data(target: str, cell: dict, rng: np.random.Generator) -> tuple:
 # --------------------------------------------------------------------------- the atoms (version 2)
 
 
-def _paths(cuts, t, n: int) -> tuple[np.ndarray, np.ndarray]:
+def _paths(cuts, t, n: int, inner: str = "pairwise") -> tuple[np.ndarray, np.ndarray]:
     dep = O.leaf_depths(t)
     a = np.zeros(n)
     d = np.zeros(n)
     for k, (s, e) in enumerate(cuts):
-        a[s:e] = O.additions_on_path(e - s)
+        a[s:e] = O.additions_on_path(e - s, inner)
         d[s:e] = dep[k]
     return a, d
 
 
-def atoms(target: str, data: tuple, cuts, t) -> dict[str, float]:
+def atoms(target: str, data: tuple, cuts, t, inner: str = "pairwise") -> dict[str, float]:
     if target == "attention":
         z, vals = data
     else:
@@ -129,12 +148,16 @@ def atoms(target: str, data: tuple, cuts, t) -> dict[str, float]:
         g["|z|*|z-avg|"] = np.abs(z) * np.abs(z - avg)
     if vals is not None:
         out = float(np.sum(w * vals))
-        vfac = {"|v|": np.abs(vals), "|v-avg|": np.abs(vals - vals.mean()), "|v-out|": np.abs(vals - out)}
+        vfac = {
+            "|v|": np.abs(vals),
+            "|v-avg|": np.abs(vals - vals.mean()),
+            "|v-out|": np.abs(vals - out),
+        }
         g.update(vfac)
         for zk in ("|z-top|",):
             for vk, vv in vfac.items():
                 g[f"{zk}*{vk}"] = g[zk] * vv
-    a, d = _paths(cuts, t, n)
+    a, d = _paths(cuts, t, n, inner)
     phis = {"1": np.ones(n), "a": a, "d": d, "a*d": a * d, "d^2": d * d}
     A: dict[str, float] = {}
     for gk, gv in g.items():
@@ -173,26 +196,33 @@ def atoms(target: str, data: tuple, cuts, t) -> dict[str, float]:
 # --------------------------------------------------------------------------- the dataset
 
 
-def model_for(target: str):
+def model_for(target: str, inner: str = "pairwise"):
     if target == "softmax":
         prob, prog = O.library("SoftmaxOnline")
-        return O.ir_model(prob, prog), "ir"
+        return O.ir_model(prob, prog, inner), "ir"
     if target == "welford":
         prob, prog = O.library("VarianceWelford")
-        return O.ir_model(prob, prog), "ir"
+        return O.ir_model(prob, prog, inner), "ir"
     return O.attention_shared, "hand"
 
 
 def dataset(target: str, seed: int = 0) -> dict:
     rng = np.random.default_rng(seed)
-    model, kind = model_for(target)
     rows = []
     for k, cell in enumerate(grid(target)):
+        model, kind = model_for(target, cell["inner"])
         data = _data(target, cell, rng)
         cuts = [(i, i + cell["block"]) for i in range(0, cell["n"], cell["block"])]
         t = _tree(cell["tree"], cell["blocks"], seed + k)
-        orc = O.oracle(model, *data, cuts=cuts, t=t) if kind == "ir" else O.oracle(model, *data, cuts, t)
-        rows.append({**cell, "S": orc.S, "atoms": atoms(target, data, cuts, t)})
+        if kind == "ir":
+            orc = O.oracle(model, *data, cuts=cuts, t=t)
+        else:
+            orc = O.oracle(model, *data, cuts, t, cell["inner"])
+        row = {**cell, "S": orc.S, "atoms": atoms(target, data, cuts, t, cell["inner"])}
+        if target == "attention":
+            cf = O.attention_shared_closed(*data, cuts, t, cell["inner"])
+            row["centred_path_weighted"] = {"u": cf["upper_u"], "ue": cf["upper_ue"]}
+        rows.append(row)
     return {"target": target, "grammar_version": VERSION, "rows": rows}
 
 
@@ -228,7 +258,9 @@ def nnls(A: np.ndarray, b: np.ndarray, tol: float = 1e-12, maxiter: int = 500) -
     return x
 
 
-def stlsq(A: np.ndarray, b: np.ndarray, names: list[str], thresh: float = 1e-6) -> tuple[dict[str, float], float]:
+def stlsq(
+    A: np.ndarray, b: np.ndarray, names: list[str], thresh: float = 1e-6
+) -> tuple[dict[str, float], float]:
     """Sequentially thresholded least squares on normalized columns; the support, its exact
     coefficients and the largest relative residual over the rows."""
     norms = np.linalg.norm(A, axis=0)
@@ -287,9 +319,17 @@ def baseline(rec: dict) -> dict:
             "exact_fit": {k: round(v, 9) for k, v in exact.items() if abs(v) > 1e-9},
             "exact_fit_largest_relative_residual": res,
             "closed_form_in_span": res < 1e-8,
-            "nnls_bound": {names[j]: round(float(scale * x[j]), 6) for j in range(len(names)) if x[j] > 0},
+            "nnls_bound": {
+                names[j]: float(scale * x[j]) for j in range(len(names)) if x[j] > 0
+            },  # unrounded: it covers every row
             "nnls_bound_tightness": tight,
+            "nnls_bound_ratio_median": float(np.median(scale * f / b)) if math.isfinite(scale) else math.inf,
         }
+        if all("centred_path_weighted" in r for r in rows):
+            cp = np.array([r["centred_path_weighted"][unit] for r in rows])[live]
+            out[unit]["centred_path_weighted_over_oracle"] = {
+                "min": float(np.min(cp / b)), "median": float(np.median(cp / b)), "max": float(np.max(cp / b)),
+            }  # fmt: skip
     return out
 
 
@@ -303,7 +343,16 @@ def main(argv: list[str] | None = None) -> int:
     base = baseline(rec)
     (OUT / f"{args.target}-baseline.json").write_text(json.dumps(base, indent=1), encoding="utf-8")
     for unit, r in base.items():
-        print(args.target, unit, "in span:", r["closed_form_in_span"], f"residual {r['exact_fit_largest_relative_residual']:.1e}", r["exact_fit"] if r["closed_form_in_span"] else "", "| NNLS bound tightness", round(r["nnls_bound_tightness"], 3))
+        print(
+            args.target,
+            unit,
+            "in span:",
+            r["closed_form_in_span"],
+            f"residual {r['exact_fit_largest_relative_residual']:.1e}",
+            r["exact_fit"] if r["closed_form_in_span"] else "",
+            "| NNLS bound tightness",
+            round(r["nnls_bound_tightness"], 3),
+        )
     return 0
 
 

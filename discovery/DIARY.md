@@ -1712,7 +1712,7 @@ used here is measured again first, except the tightness of the review's hand-bui
 ## 29 Nov 2026, 16:55 UTC: the oracle plan; the credits still out; the oracle works on the softmax
 
 A second plan, given from outside the same evening ("the oracle plan", its steps T0–T5, results
-under `results/o0`–`results/o5`): the two checks of the afternoon do not show that the loop finds
+under `results/o0`–`results/o4`; T5 is EVALUATION's section): the two checks of the afternoon do not show that the loop finds
 from the data (the functional is in the proposer's first `check` call, before any fitting; the
 softmax table cannot tell G apart; the base held the answers as atoms); replace the float32 adversary
 by the exact first-order oracle and make the discovery a well-posed problem. Its numbers come from
@@ -1767,7 +1767,8 @@ its interval and split only, so the maximum over trees is an interval dynamic pr
 - **Perfect trees**: the softmax's oracle is T2's face u·G + (D + 2d)·u + (d + 1)·ue to 5·10⁻¹⁶.
 - **The maximum over trees** (`dp_max`, an interval dynamic program over a node's interval and
   split): on 6 and 7 blocks, for the softmax and for Welford, with depth at most 3 and unbounded, the
-  tree it returns reaches the largest oracle among all trees exactly (42 and 132 trees).
+  tree it returns reaches the largest oracle among all trees exactly (42 and 132 trees unbounded, 6
+  and 4 of depth at most 3).
 
 ## 29 Nov 2026, 17:20 UTC: T4's sheet in first order; T2's statements written and checked
 
@@ -1807,8 +1808,8 @@ its interval and split only, so the maximum over trees is an interval dynamic pr
 and records each run's first `check` call and its candidates (`results/o0/`): `base` (as on 29 Nov,
 the syntax example replaced by `2*P*u + Q*ue`, placeholders outside the grammar); `notable` (no table
 and no `check`: the program and the grammar only); `shuffled` (one permutation of the rows applied
-to every atom column: the errors and configurations stay, the atoms' values move; 215 of 216 rows
-change W11top); `blind` (the atoms renamed A01–A23 in a random order, their definitions hidden, the
+to every atom column: the errors and configurations stay, the atoms' values move; 215 of the softmax's 216 rows
+change W11top in the first run, 213 in the second); `blind` (the atoms renamed A01–A23 for the softmax and A01–A52 for the attention, in a random order, their definitions hidden, the
 columns in the order of their names; `discmcp.py` maps the names back from a file outside the
 sandbox). Dry runs build the sandboxes as described; the runs need the prover's model, whose credits
 are out. One command runs all sixteen: `python -m discovery.ablate --all --runs 2`.
@@ -1821,7 +1822,9 @@ atoms E[g·φ] = Σ_i w_i·g_i·φ_i (w the softmax weights, or 1/n for the vari
 attention |v|, |v − mean v|, |v − out| and their products with |z − top|}; φ ∈ {1, a_i, d_i, a_i·d_i,
 d_i²}), node atoms N[h] = Σ_v P_v·h_v over the merge nodes (h ∈ {1, |c_v − c|, |c_v|,
 |c_v − c|·|c_v|}, c_v the node's weighted mean of the main variable, the values for the attention),
-and the counts 1, D, d, n. The closed forms I know (the plan's for the softmax, mine for Welford and
+and the counts 1, D, d, n (corrected at 18:25 UTC: the code also generates, for the variance, the
+factors |z| and |z|·|z − mean|; D·E[g·1] and d·E[g·1] for every g; and for the attention |o|, |o|·E[1·a],
+|o|·E[1·d], |o|·D and |o|·d). The closed forms I know (the plan's for the softmax, mine for Welford and
 the attention, 16:55 and 16:59 UTC) are not written into it as atoms: the softmax's is a sum of
 three of them (E[|z − top|·1], E[1·a], E[1·d]); the attention's exact one needs signed partial sums
 over subtrees and Welford's needs block-centred moments and node splits, which the grammar does not
@@ -1845,3 +1848,36 @@ generate.
   2.14·E[|z|·|z − mean|·(1 + a)] + 2.01·N[|c_v − c|·|c_v|] + …, is at worst 4.29 times the oracle;
   its node term is the merge-node level term of my closed form with its coefficient 2. A covering fit
   holds on the grid's rows only: it is not a bound for every input until proved.
+
+## 29 Nov 2026, 18:25 UTC: the third review (the oracle plan's texts and code), and what it changed
+
+A workflow read the oracle plan's texts and code (one reader per document or module, two skeptics
+per finding). What it found, and what changed:
+
+- **The validation file was stale**: `results/o1/validation.json` came from T1's kernel model;
+  `kernel_fa4` was rewritten for the sheet (`fadd_reduce`, the last block first, the carried sum in
+  lane 0 or outside) and its τ₂ = 0 case never rescaled. Regenerated at HEAD with a row that rescales
+  in the visiting order: |direct/oracle − 1| ≤ 4.12·10⁻⁷ (softmax), 2.68·10⁻⁶ (attention), 5.00·10⁻⁸
+  (fold), 8.85·10⁻⁸ (kernel), 7.14·10⁻⁵ (variance) at u = 2⁻²⁴, ≤ 6.81·10⁻¹¹ at u = 2⁻⁴⁴; perfect
+  trees 1.8·10⁻¹⁶. The 16:59 entry's figures were rounded down; these replace them.
+- **T3's softmax result is a check, not a discovery**: grammar version 2 was written after the form
+  was known and holds each of its terms as an atom (G among them), and on the first grid (blocks of
+  8, 16, 32, pairwise) Σ p_i a_i equalled D on every row. The grid now has blocks of 12, 24 and 48 and
+  a sequential in-block tree; the fit still returns G + Σ p_i a_i + 2·Σ p_i d_i and 1 + Σ p_i d_i
+  exactly (residual 1.6·10⁻¹⁵, 360 rows), which checks the plan's form. The attention's scaled
+  nonnegative fit was no measure (its worst ratio, 12.6 on u and 7.6·10⁵ on ue, is set by rows where
+  the ue part nearly vanishes): the path-weighted centred form is reported instead, 1.00–3.87 times
+  the exact oracle on u, 1.00–8.00 on ue. Welford's covering fit is 1.74 at worst (median 1.08) on
+  the new grid, on the grid only.
+- **The sheet's rows are a lower end, not the worst case**: the level enters through p = fl(m·c);
+  the sink is now also run at level 400, where it reaches 1,411 to 20,259 u (the theorem 1,662 to
+  25,098 u). "At equal cost" was not measured: only the carried-sum variant keeps the number of
+  additions. The FP8 path adds the carried sum once only for O's normalization on native MXFP8 PV
+  (Path B); the LSE's sum keeps it in lane 0. The τ* of the rising rows is N3's fold bound's, not the
+  kernel theorem's. The ratios to the kernel's theorem: 0.72–0.84 over τ₂ = 0 and 8 and both
+  frequencies where its hypotheses hold.
+- **The docstring of `oracle.py`** now says what the oracle is: exact for one evaluation order (the
+  in-block tree and the kernel's schedule fixed), dimensionless only for the logs, and its kernel
+  unit ueP finer than KFold's single ueE.
+- **EVALUATION's answer 5 of the afternoon** no longer states as fact what the ablation must decide:
+  the checks cannot tell what the model knew from what the method found.

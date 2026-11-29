@@ -13,76 +13,93 @@ adversary by the exact first-order oracle, so that the discovery has an exact ta
 and its closed form for the softmax came from scripts outside this repository and were measured
 again here first. The prover's model could not run: the account's usage credits ran out at about
 12:55 UTC and were still out at 16:45 UTC (a probe), so T0, the proofs of T2 and the model's side of
-T3 wait; everything else ran. Results under `results/o0`–`results/o4`.
+T3 wait, and T2.3's statement (the kernel's theorem without ueE in its depth hypothesis, and one for
+the carried-sum variant) is not written yet. Results under `results/o0`–`results/o4`.
 
 1. **Without a table, does the proposer write G and the centred form?** Not run (no credits). The
    ablation is ready (`ablate.py`: as before with the syntax example replaced by placeholders; no
-   table and no `check`; the atoms' values shuffled across rows; blind atoms A01–A23 with their
-   definitions hidden; two runs each), one command away.
-2. **Does the oracle equal the direct evaluation, and to what error?** Yes. In the rounding model,
-   for a fixed input, blocking and tree, the error is linear in the δ at first order, so its largest
-   value is Σ_k |s_k|·unit_k, the s_k by reverse mode (`oracle.py`). On 42 cases (the 11 programs of
-   the library and the three hand models: N3's fold, the kernel with `fadd_reduce`'s order and the
-   polynomial's positions, the attention with one shared exp) an mpmath run with
-   δ_k = unit_k·sign(s_k) reaches it to |direct/oracle − 1| ≤ 4·10⁻⁷ (softmax), 3·10⁻⁶
-   (attention), 5·10⁻⁸ (fold), 3·10⁻⁷ (kernel), 7·10⁻⁵ (the variance at level 1,000) at u = 2⁻²⁴,
-   and ≤ 7·10⁻¹¹ at u = 2⁻⁴⁴: the gap shrinks with u, so it is the second order
-   (`results/o1/validation.json`). The plan's closed form for the online softmax, u·G +
-   u·Σ p_i(a_i + 2d_i) + ue·(1 + Σ p_i·d_i), and mine for Welford and for the attention with one
-   shared exp, equal the oracle to 7·10⁻¹⁶; on perfect trees the oracle is T2's face; the maximum
-   over trees by an interval dynamic program equals brute force over all trees on 6 and 7 blocks.
+   table and no `check`; the atoms' values shuffled across rows; blind atoms, A01–A23 for the
+   softmax and A01–A52 for the attention, their definitions hidden; two runs each).
+2. **Does the oracle equal the direct evaluation, and to what error?** Yes, to second order. In the
+   rounding model, for a fixed input, blocking and tree, a fixed order inside the blocks and, for
+   the kernel, a fixed rescale schedule, the error is linear in the δ at first order, so its largest
+   value is Σ_k |s_k|·unit_k, the s_k by reverse mode (`oracle.py`); the model's largest is the
+   maximum over those choices (over merge trees an interval dynamic program takes it). On 42 cases
+   (the 11 programs of the library and the three hand models: N3's fold, the kernel with
+   `fadd_reduce`'s order, the polynomial's positions, the last block visited first and a rescaling
+   row, and the attention with one shared exp) an mpmath run with δ_k = unit_k·sign(s_k) reaches it
+   to |direct/oracle − 1| ≤ 5·10⁻⁷ (softmax), 3·10⁻⁶ (attention), 6·10⁻⁸ (fold), 9·10⁻⁸ (kernel),
+   8·10⁻⁵ (the variance at level 1,000) at u = 2⁻²⁴, and ≤ 7·10⁻¹¹ at u = 2⁻⁴⁴: the gap shrinks as
+   u, so it is the second order (`results/o1/validation.json`). The plan's own test, 10⁻⁶ at
+   u = 2⁻²⁴, is missed by the attention and the variance, whose second-order terms are larger there;
+   the check was made in the limit instead. The plan's closed form for the online softmax,
+   u·G + u·Σ p_i(a_i + 2d_i) + ue·(1 + Σ p_i·d_i), and mine for Welford and for the attention with
+   one shared exp equal the oracle to 7·10⁻¹⁶; on perfect trees the oracle is T2's face (2·10⁻¹⁶);
+   the interval dynamic program's tree reaches the largest oracle among all trees on 6 and 7 blocks.
    The kernel's oracle is at least the float32 emulator's error on the review's rows (611.5 against
    607.0 u, 1,068 against 668 u, 1,786 against 1,459 u; †).
 3. **Is the softmax's exact first order for every tree proved, above and below?** No. The statements
    are generated and compile (`results/o2/FO-softmax-{upper,lower}-statements.lean`): above,
-   |log Ẑ − log Z| ≤ u·G + u·D + (2u + ue)·PW + ue + a second-order rest, PW = Σ p_i·d_i, for every
-   merge tree under version 4's hypotheses; below, on blocks of exactly 2^D, an admissible run
-   reaching u·G + (D + 2·PW)(u − u²) + (1 + PW)(ue − ue²), for every merge tree. On 162 checked runs
-   the upper bound holds (1.0000–1.0001 times the oracle at u = 2⁻²⁴) and the lower face is reached
-   (`results/o2/check.json`); the proofs wait for the credits.
+   |log Ẑ − log Z| ≤ u·G + u·D + (2u + ue)·PW + ue + a second-order rest and the subnormal term
+   4n(d + 2)(η + ηe), PW = Σ p_i·d_i, for every merge tree under version 4's hypotheses; below, on
+   blocks of exactly 2^D, an admissible run reaching u·G + (D + 2·PW)(u − u²) + (1 + PW)(ue − ue²),
+   for every merge tree. On 162 checked runs the upper bound holds (1.0000–1.0001 times the oracle at
+   u = 2⁻²⁴, 1.39–4.29 at u = 2⁻⁸, ue = u in the check) and the lower face is reached
+   (`results/o2/check.json`); a check on chosen runs, not a proof. The proofs wait for the credits.
 4. **With blind atoms and exact data, does the loop find the closed forms of the softmax and the
    attention? Does the mechanical baseline get there alone?** The loop was not run (no credits). The
-   mechanical baseline, with no model (`odisc.py`: a sparse least-squares fit of the exact oracle on
-   the generic atoms of grammar version 2, fixed before it ran): for the softmax **yes**, exactly,
-   S_u = G + Σ p_i a_i + 2·Σ p_i d_i and S_ue = 1 + Σ p_i d_i, residual 10⁻¹⁵ on 300 rows; for the
-   attention **no**, its exact first order has signed partial sums over subtrees that the grammar
-   does not generate (the best covering fit is 2.9 times the oracle at worst on u, 17 on ue); for
-   Welford **no** (covering fit 4.29 times the oracle at worst). So for the softmax the class does
-   not need a model; for the attention and Welford the grammar would have to generate subtree and
-   block terms.
+   mechanical baseline, with no model (`odisc.py`, 360 rows per target with block sizes that are not
+   powers of two and a sequential in-block tree, so that Σ p_i a_i differs from D): for the softmax a
+   sparse least-squares fit on the atoms of grammar version 2 returns S_u = G + Σ p_i a_i + 2·Σ p_i
+   d_i and S_ue = 1 + Σ p_i d_i exactly (residual 2·10⁻¹⁵ on every row). That checks the plan's form
+   on the grid; it is not a discovery: grammar version 2 was written after the form was known and
+   holds each of its terms as an atom (G among them), the very fault answer 5 below finds in the
+   afternoon's grammar. For the attention (the hand model with one shared exp) the exact first order
+   is not in the span (residual 7.1): it has signed partial sums over subtrees, which the grammar
+   does not generate; the path-weighted centred form, its bound by the triangle inequality, is
+   1.00–3.87 times it on u (median 1.003) and 1.00–8.00 on ue (median 2.22, on the 268 rows where
+   the ue part does not vanish). For Welford it is not in the span either (residual 3.2); a
+   nonnegative least-squares fit scaled to cover the grid's rows is at most 1.74 times the oracle
+   there (median 1.08), which holds on the grid only (`results/o3/*-baseline.json`).
 5. **Welford and the kernel: closed form found and proved, and its tightness against the oracle?**
    Welford's first order is found in closed form, by a derivation (each node's adjoint is
    2(n_v/n)(mean_v − mean) for its mean and 1/n for its sum of squares, as the merge is exact and
    associative), equal to the oracle to 7·10⁻¹⁶; not found by a loop, not proved. The kernel's
    first order is computed exactly by the oracle, not written in closed form, not proved. Against
    the oracle, the bounds proved so far: the kernel's theorem is 1.25–1.36 times it on the sink rows
-   of n = 4,096 to 131,072 (hardware exp2); the loop's Welford bound is 4.50–4.91 times the model's
-   largest first-order error on one block and up to 2,289 times on perfect trees of depth 5.
-6. **FlashAttention-4's sheet** (`fa4sheet.py`, `results/o4/fa4-sheet.json`, first order, logits at
-   level 0, range 30): the worst row is one key carrying the mass in the block visited first; with
-   every exp2 on the hardware it reaches 611, 1,219, 2,435, 4,867, 9,731 and 19,459 u at n = 4,096,
-   8,192, …, 131,072, about 19 u per block of 128, the carried sum's additions in `fadd_reduce`. The
-   kernel's theorem certifies 829 to 24,265 u on the same rows (its hypotheses hold at every n with
-   the hardware's exp2, and only at n = 4,096 with the polynomial). **The best variant, at equal
-   cost: the carried sum added once after the block's reduction**, 53 to 1,045 u, 11.5 to 18.6
-   times less (first order; no theorem yet). The polynomial adds its 1,471 u when the key sits on one
-   of its positions (2,074 u at n = 4,096); the threshold barely matters to the worst rows (they
-   never rescale; rows rising past it stay under 80 u at any τ).
+   at τ₂ = 0 (1.25–1.39 at τ₂ = 8), n = 4,096 to 131,072, hardware exp2 (`results/o4/fa4-sheet.json`);
+   the loop's Welford bound is 4.50–4.91 times the model's largest first-order error on one block,
+   7.5–17,088 times at depth 1 and up to 2,289 at depth 5 (`results/t4/welford-model-ratio.json`).
+6. **FlashAttention-4's sheet** (`fa4sheet.py`, `results/o4/fa4-sheet.json`; first order, on three
+   built rows, which are a lower end of the worst case over inputs, not the worst case): at level 0
+   the sink row (one key carrying the mass in the block visited first) reaches 611, 1,219, 2,435,
+   4,867, 9,731 and 19,459 u at n = 4,096, 8,192, …, 131,072 with every exp2 on the hardware, about
+   19 u per block of 128, the carried sum's additions in `fadd_reduce`; at level 400 the logits'
+   level adds about 800 u (1,411 to 20,259 u). The kernel's theorem certifies 829 to 24,265 u on the
+   level-0 rows at τ₂ = 0 (848 to 24,284 u at τ₂ = 8; its hypotheses hold at every n with the
+   hardware's exp2 and only at n = 4,096 with the polynomial): the oracle reaches 0.72–0.84 of it.
+   **The best variant: the carried sum added once after the block's reduction** (the same number of
+   additions), 53 to 1,045 u at level 0 with the hardware's exp2, 11.5 to 18.6 times less; with the
+   kernel's default polynomial (frequency 16) 1,516 to 2,508 u against 2,074 to 20,922 u, 1.4 to 8.3
+   times less; first order, no theorem yet, cost not measured. The polynomial adds its 1,471 u when
+   the key sits on one of its positions; the threshold barely matters to these rows (the sink and
+   equal rows never rescale; rows rising past it stay under 80 u at any τ).
 
 | step | outcome | evidence |
 |---|---|---|
 | T0 the ablation | ready, not run (credits) | `ablate.py`, `results/o0/prompts/` |
 | T1 the oracle | reverse mode over the IR and the hand models; validated on 42 cases; closed forms; the max over trees by an interval DP | `oracle.py`, `results/o1/` |
-| T2 the first order in Lean | the softmax's statements, every tree, above and below: generated, compiling, checked on 162 runs; not proved | `firstorder.py`, `results/o2/` |
-| T3 the discovery | the oracle's data (300 rows per target), grammar version 2 fixed first, the mechanical baseline; the loop not run | `odisc.py`, `results/o3/` |
-| T4 the sheet | 168 configurations, first order; certified where the kernel's theorem applies | `fa4sheet.py`, `results/o4/` |
+| T2 the first order in Lean | the softmax's statements, every tree, above and below: generated, compiling, checked on 162 runs; not proved; T2.3's statement not written | `firstorder.py`, `results/o2/` |
+| T3 the discovery | the oracle's data (360 rows per target), grammar version 2 (written after the softmax's form was known), the mechanical baseline; the loop not run | `odisc.py`, `results/o3/` |
+| T4 the sheet | 216 configurations, first order, three built rows; certified where the kernel's theorem applies | `fa4sheet.py`, `results/o4/` |
 | T5 the texts | answer 5 of the next section corrected, the falsifier stated first on Welford, the kernel theorem's limit in n | this file, PR 13 |
 
 Limits: the oracle is first order (the second order is measured, not bounded, except where a
-theorem covers it); it ignores the absolute errors η, ηe of subnormal results; the kernel's model
-takes the hardware's exp2 as one relative error (not bit for bit); the sheet's worst rows are
-built, not searched for, so its worst case is a lower end where no theorem covers it; the covering
-fits of T3 hold on the grid only.
+theorem covers it); it ignores the absolute errors η, ηe of subnormal results; it fixes the order
+inside the blocks and the kernel's schedule; the kernel's model takes the hardware's exp2 as one
+relative error (not bit for bit) and keeps the polynomial's error apart, a finer model than KFold's
+single ueE; the sheet's rows are built, not searched for; the covering fits of T3 hold on the grid
+only.
 
 ## The plan of 29 Nov 2026 (branch `discovery-fp`)
 
@@ -134,35 +151,35 @@ rows (†).
    apart (with the depth terms alone, (D + 2d)·u + d·ue + 3n·u² at ue = 4u, no row exceeds the
    bound: B/error 1.23–13.14 over its 216 rows, `results/t4/softmax-table.csv`); and the grammar
    held the answers as atoms (W11top is G; X1top1out and V11out are the centred form, which the plan
-   of 29 Nov named). The checks measured what the model already knows (the weighted form is in an
-   intermediate step of Blanchard, Higham and Higham; the centred one is Yang's), not the method.
-   The ablation that would tell (the proposer with no table, with the table's atoms shuffled across
-   rows, with blind atoms) waits for the account's credits. What happened: the isolated proposer put
-   W11top·u (W11top = Σ p_i|x_i − max| = G, one unnamed atom among 23 of a grammar fixed beforehand)
-   in every candidate of its first round. Against the plan's rule of no example, its prompt held one
-   example of syntax, `(D + 2*d)*u + d*ue + 3*n*u^2`, with counts and rounding units and no data
-   atom; its first candidates reuse those depth terms. Lean proved that the error of the log of the
-   normalizer (the logits and their maximum exact) is at most 1.01·(D + 2d)·u + 1.01·(d + 1)·ue +
-   1.01·u·G + 2u²·Σ p_i(max − x_i)² + 2n(d + 1)·ηe + 4n·η for every merge tree of non-empty blocks,
-   under `small F` (float32 and bfloat16, not float16), n(η + ηe) ≤ u and (d + D + 1)(u + ue + ul) ≤
-   1/16: tighter than the conjecture as instantiated by hand (B_GAP) wherever D + 2d + G < 100,
-   every cell of the loop's grid. On perfect trees with blocks of exactly 2^D a run reaches half of
-   its first-order part (proved). On the loop's full attack grid (n = 256, 1,024 and 4,096; R = 4,
-   30 and 1000; both orders; blocks of 256) its worst tightness is 2.26 (2.06, 2.04 and 2.14 at R =
-   4, 30 and 1000), B_GAP's 2.38: the plan's test of success (under 10 at every R, a lower face) is
-   met, on a target whose answer was written. Yang's form, yes: the proposer wrote it in six of its
-   eight attention candidates (the exp's and the subtraction's errors centred on the output, Σ p|v −
-   o| and Σ p(m − s)|v − o|, the additions' errors not); the provers refuted the four of round 1 and
-   three of round 2 (no η or ηe; no u² for the final division; no ue², as the shared exp's error
-   moves the normalizer too; a constant 1 where |v − o| reaches 2V), and both proved round 2's
-   second: (D + 2d + 1)·u·(Σ p|v| + |o|) + 2u·Σ p(m − s)|v − o| + 2(d + 1)·ue·Σ p|v − o| + 64n(D +
-   2d + 2)·u²·max|v| + 8n·η(1 + max|v|) + 8n(d + 1)·ηe·max|v|, for every merge tree, with one exp
-   per key shared by the normalizer and the numerator, scores in a range R with R·u ≤ 1/16, under
-   `small F`, n(η + ηe) ≤ u and (d + D + 1)(u + ue + ul) ≤ 1/16 (70 and 71 minutes, $38.95 for
-   both). On the loop's full grid its worst tightness is 1.93 (1.79, 1.69 and 1.74 at R = 4, 30 and
-   1000; 1.93, 1.69 and 1.80 at n = 256, 1,024 and 4,096), where N6's bound, written by hand, has
-   6.06 on the same grid (4.97, 4.83 and 4.89 by R). No lower face was asked: the loop has a lower-
-   face template for the softmax only.
+   of 29 Nov named). The checks cannot tell what the model already knew (the weighted form is in an
+   intermediate step of Blanchard, Higham and Higham; the centred one is Yang's) from what the
+   method found. The ablation that would tell (the proposer with no table, with the table's atoms
+   shuffled across rows, with blind atoms) waits for the account's credits. What happened: the
+   isolated proposer put W11top·u (W11top = Σ p_i|x_i − max| = G, one unnamed atom among 23 of a
+   grammar fixed beforehand) in every candidate of its first round. Against the plan's rule of no
+   example, its prompt held one example of syntax, `(D + 2*d)*u + d*ue + 3*n*u^2`, with counts and
+   rounding units and no data atom; its first candidates reuse those depth terms. Lean proved that
+   the error of the log of the normalizer (the logits and their maximum exact) is at most 1.01·(D +
+   2d)·u + 1.01·(d + 1)·ue + 1.01·u·G + 2u²·Σ p_i(max − x_i)² + 2n(d + 1)·ηe + 4n·η for every merge
+   tree of non-empty blocks, under `small F` (float32 and bfloat16, not float16), n(η + ηe) ≤ u and
+   (d + D + 1)(u + ue + ul) ≤ 1/16: tighter than the conjecture as instantiated by hand (B_GAP)
+   wherever D + 2d + G < 100, every cell of the loop's grid. On perfect trees with blocks of exactly
+   2^D a run reaches half of its first-order part (proved). On the loop's full attack grid (n = 256,
+   1,024 and 4,096; R = 4, 30 and 1000; both orders; blocks of 256) its worst tightness is 2.26
+   (2.06, 2.04 and 2.14 at R = 4, 30 and 1000), B_GAP's 2.38: the plan's test of success (under 10
+   at every R, a lower face) is met, on a target whose answer was written. Yang's form, yes: the
+   proposer wrote it in six of its eight attention candidates (the exp's and the subtraction's
+   errors centred on the output, Σ p|v − o| and Σ p(m − s)|v − o|, the additions' errors not); the
+   provers refuted the four of round 1 and three of round 2 (no η or ηe; no u² for the final
+   division; no ue², as the shared exp's error moves the normalizer too; a constant 1 where |v − o|
+   reaches 2V), and both proved round 2's second: (D + 2d + 1)·u·(Σ p|v| + |o|) + 2u·Σ p(m − s)|v −
+   o| + 2(d + 1)·ue·Σ p|v − o| + 64n(D + 2d + 2)·u²·max|v| + 8n·η(1 + max|v|) + 8n(d + 1)·ηe·max|v|,
+   for every merge tree, with one exp per key shared by the normalizer and the numerator, scores in
+   a range R with R·u ≤ 1/16, under `small F`, n(η + ηe) ≤ u and (d + D + 1)(u + ue + ul) ≤ 1/16 (70
+   and 71 minutes, $38.95 for both). On the loop's full grid its worst tightness is 1.93 (1.79, 1.69
+   and 1.74 at R = 4, 30 and 1000; 1.93, 1.69 and 1.80 at n = 256, 1,024 and 4,096), where N6's
+   bound, written by hand, has 6.06 on the same grid (4.97, 4.83 and 4.89 by R). No lower face was
+   asked: the loop has a lower- face template for the softmax only.
 6. **The targets with no written answer.** The falsifier fires: on Welford, the only one run, the
    loop did not beat the bound written before it. Welford's variance, for every merge tree, under
    `small F` (float32 and bfloat16, not float16), n(η + ηe) ≤ u, n·u ≤ 1 and (d + D + 1)(u + ue +

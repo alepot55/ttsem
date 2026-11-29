@@ -1,18 +1,24 @@
 # ruff: noqa: E501
-"""FlashAttention-4's forward row: the first-order worst case of its model, per row length, threshold,
-polynomial frequency and variant (the oracle plan of 29 Nov, evening; T4).
+"""FlashAttention-4's forward row: the exact first-order error of its model on built rows, per row
+length, threshold, polynomial frequency, variant and logits' level (the oracle plan of 29 Nov,
+evening; T4).
 
 For each configuration the exact first-order oracle of the kernel's model (``oracle.kernel_fa4``:
 p = fl(m·c) per block, the exponents fma(S, c, −p), exp2 with 4u on the hardware's positions and the
 polynomial's 1,471 u on its own, the rescale's exponent fl(fl(m_old − m_new)·c) and its exp2 with 4u,
 ``fadd_reduce`` with the carried sum in lane 0, blocks visited from the last one down) is computed on
-rows built to make it large: a sink (one key at the maximum, in the block visited first, at the
-position whose lane is longest), keys all equal, and block maxima rising past the threshold (a
-rescale at every block). Beside it, the bound the kernel's theorem (``kfold.KERNEL``, proved in T3)
-gives on the same row, where its hypotheses hold: the oracle reaches it from below, the theorem
-covers it from above. The variants, at equal cost: the carried sum added once after the block's
-reduction (as the FP8 path does, and the commented line in ``update_row_sum``), the threshold τ*,
-and no polynomial.
+three built rows: a sink (one key at the maximum, in the block visited first, at the position whose
+lane is longest), keys all equal, and block maxima rising past the threshold (a rescale at every
+block at τ₂ = 0 and 8). These are a lower end of the worst case over inputs, not the worst case: the
+level enters through the two roundings of p, so the sink is also run at level 400. Beside it, the
+bound the kernel's theorem (``kfold.KERNEL``, proved in T3) gives on the same row, where its
+hypotheses hold: the oracle reaches it from below, the theorem covers it from above. The variants:
+the carried sum added once after the block's reduction (the same number of additions; as the
+quantized row sum of native MXFP8 PV on sm_100/sm_103 does for O's normalization, Path B in
+``results/t3/fa4-source.json``, while the LSE's sum and tensor-wise FP8 keep it in lane 0; and as the
+commented line in ``update_row_sum`` would), the threshold τ* (fewer rescales) and no polynomial
+(every exp2 on the hardware). Their cost is not measured here. τ* is the optimum of N3's fold bound
+(sqrt(3.625·Δ), ``kfold.threshold_table``), not of the kernel's theorem.
 
     python -m discovery.fa4sheet       # results/o4/fa4-sheet.json
 """
@@ -141,7 +147,9 @@ def plan() -> list[tuple]:
                 for family in ("sink", "equal"):
                     for tau2, lab in ((0.0, "0"), (8.0, "8 ln 2")):
                         cells.append((family, n, 0.0, tau2, freq, carried, lab))
-                # rising maxima: the threshold 0, 8 and the bound's τ* for the row's Δ
+                for tau2, lab in ((0.0, "0"), (8.0, "8 ln 2")):  # the level, through p = fl(m·c)
+                    cells.append(("sink", n, 400.0, tau2, freq, carried, lab))
+                # rising maxima: the threshold 0, 8 and N3's fold bound's τ* for the row's Δ
                 nb = n // N
                 delta = (nb - 1) * (8.0 + 0.5) * math.log(2.0)
                 tau_star = math.sqrt(3.625 * delta) / math.log(2.0)

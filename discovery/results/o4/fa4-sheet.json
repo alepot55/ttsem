@@ -77,6 +77,40 @@
    "theorem_hypotheses_hold": true
   },
   {
+   "family": "sink",
+   "n": 4096,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 1407.0000068956513,
+    "ueE": 1.0000000000000464
+   },
+   "oracle_u": 1411.0000068956515,
+   "rescales": 0,
+   "theorem_u": 1661.6259844736003,
+   "theorem_hypotheses_hold": true
+  },
+  {
+   "family": "sink",
+   "n": 4096,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 1407.0000068956513,
+    "ueE": 1.0000000000000464
+   },
+   "oracle_u": 1411.0000068956515,
+   "rescales": 0,
+   "theorem_u": 1680.340958348719,
+   "theorem_hypotheses_hold": true
+  },
+  {
    "family": "rising",
    "n": 4096,
    "level": 0.0,
@@ -194,6 +228,40 @@
     "ueE": 1.0
    },
    "oracle_u": 31.90625,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 4096,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 849.0000070029292,
+    "ueE": 0.9999999999999981
+   },
+   "oracle_u": 853.0000070029292,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 4096,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 849.0000070029292,
+    "ueE": 0.9999999999999981
+   },
+   "oracle_u": 853.0000070029292,
    "rescales": 0,
    "theorem_u": null,
    "theorem_hypotheses_hold": null
@@ -322,6 +390,42 @@
    "oracle_u": 493.3398449308542,
    "rescales": 0,
    "theorem_u": 2430.8939395809316,
+   "theorem_hypotheses_hold": true
+  },
+  {
+   "family": "sink",
+   "n": 4096,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 1403.000006897184,
+    "ueE": 3.353807375260559e-10,
+    "ueP": 0.9999999996646658
+   },
+   "oracle_u": 2874.1582189770297,
+   "rescales": 0,
+   "theorem_u": 3312.178973616913,
+   "theorem_hypotheses_hold": true
+  },
+  {
+   "family": "sink",
+   "n": 4096,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 1403.000006897184,
+    "ueE": 3.353807375260559e-10,
+    "ueP": 0.9999999996646658
+   },
+   "oracle_u": 2874.1582189770297,
+   "rescales": 0,
+   "theorem_u": 3330.893947492032,
    "theorem_hypotheses_hold": true
   },
   {
@@ -454,6 +558,42 @@
    "theorem_hypotheses_hold": null
   },
   {
+   "family": "sink",
+   "n": 4096,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 845.0000070044622,
+    "ueE": 3.3538073752603955e-10,
+    "ueP": 0.9999999996646176
+   },
+   "oracle_u": 2316.158219084237,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 4096,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 845.0000070044622,
+    "ueE": 3.3538073752603955e-10,
+    "ueP": 0.9999999996646176
+   },
+   "oracle_u": 2316.158219084237,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
    "family": "rising",
    "n": 4096,
    "level": 0.0,
@@ -579,6 +719,40 @@
    "theorem_hypotheses_hold": true
   },
   {
+   "family": "sink",
+   "n": 8192,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 2015.0000065587776,
+    "ueE": 1.0000000000000926
+   },
+   "oracle_u": 2019.000006558778,
+   "rescales": 0,
+   "theorem_u": 2417.626961061973,
+   "theorem_hypotheses_hold": true
+  },
+  {
+   "family": "sink",
+   "n": 8192,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 2015.0000065587776,
+    "ueE": 1.0000000000000926
+   },
+   "oracle_u": 2019.000006558778,
+   "rescales": 0,
+   "theorem_u": 2436.3419349370906,
+   "theorem_hypotheses_hold": true
+  },
+  {
    "family": "rising",
    "n": 8192,
    "level": 0.0,
@@ -696,6 +870,40 @@
     "ueE": 1.0
    },
    "oracle_u": 47.921875,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 8192,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 881.000006994093,
+    "ueE": 0.9999999999999946
+   },
+   "oracle_u": 885.000006994093,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 8192,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 881.000006994093,
+    "ueE": 0.9999999999999946
+   },
+   "oracle_u": 885.000006994093,
    "rescales": 0,
    "theorem_u": null,
    "theorem_hypotheses_hold": null
@@ -824,6 +1032,42 @@
    "oracle_u": 797.3399670011668,
    "rescales": 0,
    "theorem_u": 3186.8949161434316,
+   "theorem_hypotheses_hold": false
+  },
+  {
+   "family": "sink",
+   "n": 8192,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 2011.0000065618435,
+    "ueE": 6.707614747950456e-10,
+    "ueP": 0.9999999993293323
+   },
+   "oracle_u": 3482.158218149702,
+   "rescales": 0,
+   "theorem_u": 4068.1799502052854,
+   "theorem_hypotheses_hold": false
+  },
+  {
+   "family": "sink",
+   "n": 8192,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 2011.0000065618435,
+    "ueE": 6.707614747950456e-10,
+    "ueP": 0.9999999993293323
+   },
+   "oracle_u": 3482.158218149702,
+   "rescales": 0,
+   "theorem_u": 4086.8949240804036,
    "theorem_hypotheses_hold": false
   },
   {
@@ -956,6 +1200,42 @@
    "theorem_hypotheses_hold": null
   },
   {
+   "family": "sink",
+   "n": 8192,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 877.0000069971592,
+    "ueE": 6.707614747949805e-10,
+    "ueP": 0.9999999993292343
+   },
+   "oracle_u": 2348.1582185848733,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 8192,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 877.0000069971592,
+    "ueE": 6.707614747949805e-10,
+    "ueP": 0.9999999993292343
+   },
+   "oracle_u": 2348.1582185848733,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
    "family": "rising",
    "n": 8192,
    "level": 0.0,
@@ -1081,6 +1361,40 @@
    "theorem_hypotheses_hold": true
   },
   {
+   "family": "sink",
+   "n": 16384,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 3231.00000518599,
+    "ueE": 1.000000000000185
+   },
+   "oracle_u": 3235.000005185991,
+   "rescales": 0,
+   "theorem_u": 3929.628914238717,
+   "theorem_hypotheses_hold": true
+  },
+  {
+   "family": "sink",
+   "n": 16384,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 3231.00000518599,
+    "ueE": 1.000000000000185
+   },
+   "oracle_u": 3235.000005185991,
+   "rescales": 0,
+   "theorem_u": 3948.3438881138354,
+   "theorem_hypotheses_hold": true
+  },
+  {
    "family": "rising",
    "n": 16384,
    "level": 0.0,
@@ -1198,6 +1512,40 @@
     "ueE": 1.0
    },
    "oracle_u": 79.9296875,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 16384,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 945.0000069396148,
+    "ueE": 0.9999999999999875
+   },
+   "oracle_u": 949.0000069396148,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 16384,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 945.0000069396148,
+    "ueE": 0.9999999999999875
+   },
+   "oracle_u": 949.0000069396148,
    "rescales": 0,
    "theorem_u": null,
    "theorem_hypotheses_hold": null
@@ -1326,6 +1674,42 @@
    "oracle_u": 1405.340028036323,
    "rescales": 0,
    "theorem_u": 4698.896869268431,
+   "theorem_hypotheses_hold": false
+  },
+  {
+   "family": "sink",
+   "n": 16384,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 3227.000005192122,
+    "ueE": 1.3415229485618276e-09,
+    "ueP": 0.9999999986586652
+   },
+   "oracle_u": 4698.1582157960065,
+   "rescales": 0,
+   "theorem_u": 5580.18190338203,
+   "theorem_hypotheses_hold": false
+  },
+  {
+   "family": "sink",
+   "n": 16384,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 3227.000005192122,
+    "ueE": 1.3415229485618276e-09,
+    "ueP": 0.9999999986586652
+   },
+   "oracle_u": 4698.1582157960065,
+   "rescales": 0,
+   "theorem_u": 5598.896877257149,
    "theorem_hypotheses_hold": false
   },
   {
@@ -1458,6 +1842,42 @@
    "theorem_hypotheses_hold": null
   },
   {
+   "family": "sink",
+   "n": 16384,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 941.0000069457484,
+    "ueE": 1.341522948561563e-09,
+    "ueP": 0.9999999986584678
+   },
+   "oracle_u": 2412.1582175493418,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 16384,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 941.0000069457484,
+    "ueE": 1.341522948561563e-09,
+    "ueP": 0.9999999986584678
+   },
+   "oracle_u": 2412.1582175493418,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
    "family": "rising",
    "n": 16384,
    "level": 0.0,
@@ -1583,6 +2003,40 @@
    "theorem_hypotheses_hold": true
   },
   {
+   "family": "sink",
+   "n": 32768,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 5662.99999964425,
+    "ueE": 1.0000000000003697
+   },
+   "oracle_u": 5666.999999644252,
+   "rescales": 0,
+   "theorem_u": 6953.6328205922055,
+   "theorem_hypotheses_hold": true
+  },
+  {
+   "family": "sink",
+   "n": 32768,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 5662.99999964425,
+    "ueE": 1.0000000000003697
+   },
+   "oracle_u": 5666.999999644252,
+   "rescales": 0,
+   "theorem_u": 6972.347794467325,
+   "theorem_hypotheses_hold": true
+  },
+  {
    "family": "rising",
    "n": 32768,
    "level": 0.0,
@@ -1700,6 +2154,40 @@
     "ueE": 1.0
    },
    "oracle_u": 143.93359375,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 32768,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 1073.0000066834552,
+    "ueE": 0.9999999999999732
+   },
+   "oracle_u": 1077.0000066834552,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 32768,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 1073.0000066834552,
+    "ueE": 0.9999999999999732
+   },
+   "oracle_u": 1077.0000066834552,
    "rescales": 0,
    "theorem_u": null,
    "theorem_hypotheses_hold": null
@@ -1828,6 +2316,42 @@
    "oracle_u": 2621.340058553901,
    "rescales": 0,
    "theorem_u": 7722.90077551843,
+   "theorem_hypotheses_hold": false
+  },
+  {
+   "family": "sink",
+   "n": 32768,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 5658.999999656516,
+    "ueE": 2.6830458930106035e-09,
+    "ueP": 0.999999997317331
+   },
+   "oracle_u": 7130.1582082924515,
+   "rescales": 0,
+   "theorem_u": 8604.18580973552,
+   "theorem_hypotheses_hold": false
+  },
+  {
+   "family": "sink",
+   "n": 32768,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 5658.999999656516,
+    "ueE": 2.6830458930106035e-09,
+    "ueP": 0.999999997317331
+   },
+   "oracle_u": 7130.1582082924515,
+   "rescales": 0,
+   "theorem_u": 8622.900783610638,
    "theorem_hypotheses_hold": false
   },
   {
@@ -1960,6 +2484,42 @@
    "theorem_hypotheses_hold": null
   },
   {
+   "family": "sink",
+   "n": 32768,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 1069.0000066957216,
+    "ueE": 2.6830458930095112e-09,
+    "ueP": 0.9999999973169347
+   },
+   "oracle_u": 2540.1582153310737,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 32768,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 1069.0000066957216,
+    "ueE": 2.6830458930095112e-09,
+    "ueP": 0.9999999973169347
+   },
+   "oracle_u": 2540.1582153310737,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
    "family": "rising",
    "n": 32768,
    "level": 0.0,
@@ -2085,6 +2645,40 @@
    "theorem_hypotheses_hold": true
   },
   {
+   "family": "sink",
+   "n": 65536,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 10526.99997737624,
+    "ueE": 1.0000000000007392
+   },
+   "oracle_u": 10530.999977376243,
+   "rescales": 0,
+   "theorem_u": 13001.640633299183,
+   "theorem_hypotheses_hold": true
+  },
+  {
+   "family": "sink",
+   "n": 65536,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 10526.99997737624,
+    "ueE": 1.0000000000007392
+   },
+   "oracle_u": 10530.999977376243,
+   "rescales": 0,
+   "theorem_u": 13020.355607174302,
+   "theorem_hypotheses_hold": true
+  },
+  {
    "family": "rising",
    "n": 65536,
    "level": 0.0,
@@ -2202,6 +2796,40 @@
     "ueE": 1.0
    },
    "oracle_u": 271.935546875,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 65536,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 1329.0000055823941,
+    "ueE": 0.9999999999999448
+   },
+   "oracle_u": 1333.000005582394,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 65536,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 1329.0000055823941,
+    "ueE": 0.9999999999999448
+   },
+   "oracle_u": 1333.000005582394,
    "rescales": 0,
    "theorem_u": null,
    "theorem_hypotheses_hold": null
@@ -2330,6 +2958,42 @@
    "oracle_u": 5053.34007381269,
    "rescales": 0,
    "theorem_u": 13770.908588018432,
+   "theorem_hypotheses_hold": false
+  },
+  {
+   "family": "sink",
+   "n": 65536,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 10522.999977400767,
+    "ueE": 5.366091769569e-09,
+    "ueP": 0.9999999946346627
+   },
+   "oracle_u": 11994.158182100804,
+   "rescales": 0,
+   "theorem_u": 14652.193622442497,
+   "theorem_hypotheses_hold": false
+  },
+  {
+   "family": "sink",
+   "n": 65536,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 10522.999977400767,
+    "ueE": 5.366091769569e-09,
+    "ueP": 0.9999999946346627
+   },
+   "oracle_u": 11994.158182100804,
+   "rescales": 0,
+   "theorem_u": 14670.908596317615,
    "theorem_hypotheses_hold": false
   },
   {
@@ -2462,6 +3126,42 @@
    "theorem_hypotheses_hold": null
   },
   {
+   "family": "sink",
+   "n": 65536,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 1325.000005606926,
+    "ueE": 5.366091769564632e-09,
+    "ueP": 0.9999999946338685
+   },
+   "oracle_u": 2796.1582103057954,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 65536,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 1325.000005606926,
+    "ueE": 5.366091769564632e-09,
+    "ueP": 0.9999999946338685
+   },
+   "oracle_u": 2796.1582103057954,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
    "family": "rising",
    "n": 65536,
    "level": 0.0,
@@ -2587,6 +3287,40 @@
    "theorem_hypotheses_hold": true
   },
   {
+   "family": "sink",
+   "n": 131072,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 20254.999888101964,
+    "ueE": 1.0000000000014782
+   },
+   "oracle_u": 20258.99988810197,
+   "rescales": 0,
+   "theorem_u": 25097.65625871314,
+   "theorem_hypotheses_hold": true
+  },
+  {
+   "family": "sink",
+   "n": 131072,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "lane",
+   "S": {
+    "u": 20254.999888101964,
+    "ueE": 1.0000000000014782
+   },
+   "oracle_u": 20258.99988810197,
+   "rescales": 0,
+   "theorem_u": 25116.37123258826,
+   "theorem_hypotheses_hold": true
+  },
+  {
    "family": "rising",
    "n": 131072,
    "level": 0.0,
@@ -2704,6 +3438,40 @@
     "ueE": 1.0
    },
    "oracle_u": 527.9365234375,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 131072,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 1841.0000010254953,
+    "ueE": 0.9999999999998881
+   },
+   "oracle_u": 1845.0000010254948,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 131072,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 0,
+   "carried": "outside",
+   "S": {
+    "u": 1841.0000010254953,
+    "ueE": 0.9999999999998881
+   },
+   "oracle_u": 1845.0000010254948,
    "rescales": 0,
    "theorem_u": null,
    "theorem_hypotheses_hold": null
@@ -2835,6 +3603,42 @@
    "theorem_hypotheses_hold": false
   },
   {
+   "family": "sink",
+   "n": 131072,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 20250.99988815102,
+    "ueE": 1.0732183473328916e-08,
+    "ueP": 0.9999999892693262
+   },
+   "oracle_u": 21722.158084979263,
+   "rescales": 0,
+   "theorem_u": 26748.209247856452,
+   "theorem_hypotheses_hold": false
+  },
+  {
+   "family": "sink",
+   "n": 131072,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "lane",
+   "S": {
+    "u": 20250.99988815102,
+    "ueE": 1.0732183473328916e-08,
+    "ueP": 0.9999999892693262
+   },
+   "oracle_u": 21722.158084979263,
+   "rescales": 0,
+   "theorem_u": 26766.924221731573,
+   "theorem_hypotheses_hold": false
+  },
+  {
    "family": "rising",
    "n": 131072,
    "level": 0.0,
@@ -2959,6 +3763,42 @@
     "ueP": 0.125
    },
    "oracle_u": 711.3313000089793,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 131072,
+   "level": 400.0,
+   "tau2": 0.0,
+   "tau": "0",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 1837.0000010745562,
+    "ueE": 1.0732183473311946e-08,
+    "ueP": 0.9999999892677361
+   },
+   "oracle_u": 3308.1581979004604,
+   "rescales": 0,
+   "theorem_u": null,
+   "theorem_hypotheses_hold": null
+  },
+  {
+   "family": "sink",
+   "n": 131072,
+   "level": 400.0,
+   "tau2": 8.0,
+   "tau": "8 ln 2",
+   "freq": 16,
+   "carried": "outside",
+   "S": {
+    "u": 1837.0000010745562,
+    "ueE": 1.0732183473311946e-08,
+    "ueP": 0.9999999892677361
+   },
+   "oracle_u": 3308.1581979004604,
    "rescales": 0,
    "theorem_u": null,
    "theorem_hypotheses_hold": null

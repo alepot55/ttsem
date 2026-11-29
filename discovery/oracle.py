@@ -3,16 +3,23 @@
 
 In ``Discovery.Rounding`` every rounded operation returns its exact result times (1 + δ_k), with
 |δ_k| ≤ u for + − × /, ue for exp and ul for log; the absolute errors η, ηe of subnormal results are
-left out here (they are not first order in the units). For a fixed input, blocking and merge tree
-the quantity a statement bounds is, at first order, linear in the δ:
+left out here (they are not first order in the units). For a fixed input, blocking and merge tree,
+and a fixed evaluation order inside the blocks (``inner``: the Lean ``fsum`` admits any tree of
+depth at most D) and, for the kernel, a fixed rescale schedule, the quantity a statement bounds is,
+at first order, linear in the δ:
 
     Q(δ) − Q(0) = Σ_k s_k·δ_k + O(δ²),
 
-so the largest first-order error the model allows is exact and computable, Σ_k |s_k|·unit_k: no
-search, no noise. The s_k are taken by reverse mode in float64 (torch). Grouped by unit the oracle
-is u·S_u + ue·S_ue + ul·S_ul (and ueE, ueR for the kernel), each S a sum of |s_k|: dimensionless
-functionals of the input and the trees. The validation evaluates the same model in mpmath with
-δ_k = unit_k·sign(s_k): the error it reaches must equal the oracle up to second order.
+so the largest first-order error of that evaluation is exact and computable, Σ_k |s_k|·unit_k: no
+search, no noise; the model's largest is the maximum over those choices (``dp_max`` takes it over
+merge trees). The s_k are taken by reverse mode in float64 (torch). Grouped by unit the oracle is
+u·S_u + ue·S_ue + ul·S_ul (for the kernel ueE, ueP and ueR: the hardware's exp2, the polynomial's,
+the rescale's; ``kfold.KFold`` has one ueE for every position, so with ueP ≠ ueE the kernel's oracle
+is that of a finer model, which KFold covers with ueE = max(ueE, ueP)), each S a sum of |s_k|: a
+functional of the input and the trees, dimensionless for the logs (the softmax, the fold, the
+kernel), with the dimension of v for the attention and of x² for the variance. The validation
+evaluates the same model in mpmath with δ_k = unit_k·sign(s_k): the error it reaches must equal
+the oracle up to second order.
 
 The quantities are the statements': for the softmax the log of the normalizer the final state
 encodes, read exactly (the logits and their maximum exact); for the attention its output, the final
@@ -543,7 +550,7 @@ class Oracle:
     S: dict[str, float]  # Σ|s_k| per unit
     signs: list[np.ndarray]  # sign(s_k) per rounding, in order
     units: list[str]
-    count: int  # number of roundings
+    count: int  # rounding sites (leaves; a leaf of shape k holds k roundings)
 
     def value(self, units: dict[str, float]) -> float:
         return sum(units.get(k, 0.0) * v for k, v in self.S.items())
@@ -870,7 +877,7 @@ def validate(seed: int = 0) -> dict:
             d44 = direct(model, orc, units(U44), *args, cuts=cuts, t=t)
             row = {
                 "model": module, "problem": problem, "n": n, "block": b, "tree": tname,
-                "R_or_level": R, "S": orc.S, "roundings": orc.count,
+                "R_or_level": R, "S": orc.S, "rounding_sites": orc.count,
                 "direct_over_oracle_minus_1_u24": d24 / orc.value(units(U24)) - 1,
                 "direct_over_oracle_minus_1_u44": d44 / orc.value(units(U44)) - 1,
             }  # fmt: skip
@@ -897,7 +904,7 @@ def validate(seed: int = 0) -> dict:
         cf = attention_shared_closed(s, v, cuts, t)
         cases.append({
             "model": "attention-shared", "problem": "attention", "n": n, "block": b, "tree": tname,
-            "R_or_level": R, "S": orc.S, "roundings": orc.count,
+            "R_or_level": R, "S": orc.S, "rounding_sites": orc.count,
             "direct_over_oracle_minus_1_u24": direct(attention_shared, orc, units(U24), s, v, cuts, t) / orc.value(units(U24)) - 1,
             "direct_over_oracle_minus_1_u44": direct(attention_shared, orc, units(U44), s, v, cuts, t) / orc.value(units(U44)) - 1,
             "closed_form_rel": {"u": _rel(cf["u"], orc.S["u"]), "ue": _rel(cf["ue"], orc.S["ue"])},
@@ -910,7 +917,7 @@ def validate(seed: int = 0) -> dict:
         orc = oracle(fold_n3, x, cuts, tau)
         cases.append({
             "model": "fold-N3", "problem": "fold", "n": n, "block": b, "tau": tau, "R_or_level": R,
-            "S": orc.S, "roundings": orc.count,
+            "S": orc.S, "rounding_sites": orc.count,
             "direct_over_oracle_minus_1_u24": direct(fold_n3, orc, units(U24), x, cuts, tau) / orc.value(units(U24)) - 1,
             "direct_over_oracle_minus_1_u44": direct(fold_n3, orc, units(U44), x, cuts, tau) / orc.value(units(U44)) - 1,
         })  # fmt: skip
@@ -920,13 +927,13 @@ def validate(seed: int = 0) -> dict:
     for n, N, tau2, R, freq, carried in ((256, 128, 8.0, 30.0, 0, "lane"), (256, 128, 0.0, 4.0, 16, "lane"),
                                          (384, 128, 8.0, 100.0, 16, "outside")):  # fmt: skip
         (S,) = _rows("kernel", n, R, rng)
-        S = (np.sort(S) if tau2 == 0.0 else S) / (c * math.log(2.0))  # natural logits S·c·ln 2 = x
+        S = (np.sort(S)[::-1] if tau2 == 0.0 else S) / (c * math.log(2.0))  # rising in the visiting order (last block first): rescales
         emu = fa4kernel.emulated_positions(N, freq) if freq else None
         kw = {"emu": emu, "carried": carried}
         orc = oracle(kernel_fa4, S, N, c, tau2, **kw)
         cases.append({
             "model": "kernel-FA4", "problem": "kernel", "n": n, "block": N, "tau2": tau2, "freq": freq,
-            "carried": carried, "R_or_level": R, "S": orc.S, "roundings": orc.count,
+            "carried": carried, "R_or_level": R, "S": orc.S, "rounding_sites": orc.count,
             "direct_over_oracle_minus_1_u24": direct(kernel_fa4, orc, units(U24), S, N, c, tau2, **kw) / orc.value(units(U24)) - 1,
             "direct_over_oracle_minus_1_u44": direct(kernel_fa4, orc, units(U44), S, N, c, tau2, **kw) / orc.value(units(U44)) - 1,
         })  # fmt: skip
