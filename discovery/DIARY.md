@@ -1607,3 +1607,21 @@ used here is measured again first.
   ue²; |v − o| up to 2V where a candidate charged V). The loop stops here (a round ≥ 2 with a
   proof); its full attack runs. N6's hand-written bound, in the grammar (V = Lv, S = V11zero, G =
   W11top), is attacked on the same grid for the falsifier.
+
+## 29 Nov 2026, 14:00 UTC: T1's saved rows measured again; the extra run's rows apart
+
+- **The extra run of 12:15 UTC overwrote eight saved rows** of the main tables' run (the same
+  file names): its rows are now `rows/extra-*.npz` (cited by `fold-fa4tau.json` and
+  `attention-balanced.json`), the main run's eight are restored from commit 50e310c, and
+  `construct.py` prefixes the rows of a run apart (`--extra`).
+- **`construct.py --rescore`** measures every saved worst row again with its table's target
+  (`results/t1/rescored.json`): it reproduces the written tables (the softmax's 3.53 … 2.33, the
+  fold's 5.55 and 4.62, the attention's 9.87 where the table has 9.88, Welford's 8,497 … 2,207),
+  and it reads the cells the main run finished but has not written (it writes in order and still
+  waits on its n = 16,384 cells). The fold at τ = 8 ln 2 (ten sweeps): 12.74, 6.47, 6.29, 6.34 at
+  R = 4, 30, 100, 1000; the balanced attention: 7.10, 6.02, 5.94, 6.05. Against the run apart (three
+  sweeps) the tables now give the smaller of the two per cell.
+- **The account ran out of usage credits** at about 12:55 UTC: the softmax loop's round 2 (eight
+  attempts, about 20 minutes each, $42.47) and Welford's round-2 candidate 2 stopped on "You're out
+  of usage credits", and the softmax loop's round-3 proposer could not run. No prover or proposer
+  can run until credits are added.

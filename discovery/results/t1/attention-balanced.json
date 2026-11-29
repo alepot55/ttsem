@@ -89,7 +89,7 @@
     }
    ],
    "seconds": 1011.0,
-   "row_file": "rows/attention-n4096-R4-b256-balanced.npz"
+   "row_file": "rows/extra-attention-n4096-R4-b256-balanced.npz"
   },
   {
    "table": "attention",
@@ -172,7 +172,7 @@
     }
    ],
    "seconds": 993.7,
-   "row_file": "rows/attention-n4096-R30-b256-balanced.npz"
+   "row_file": "rows/extra-attention-n4096-R30-b256-balanced.npz"
   },
   {
    "table": "attention",
@@ -255,7 +255,7 @@
     }
    ],
    "seconds": 1001.9,
-   "row_file": "rows/attention-n4096-R100-b256-balanced.npz"
+   "row_file": "rows/extra-attention-n4096-R100-b256-balanced.npz"
   },
   {
    "table": "attention",
@@ -338,7 +338,7 @@
     }
    ],
    "seconds": 967.5,
-   "row_file": "rows/attention-n4096-R1000-b256-balanced.npz"
+   "row_file": "rows/extra-attention-n4096-R1000-b256-balanced.npz"
   }
  ]
 }

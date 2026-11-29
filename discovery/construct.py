@@ -34,6 +34,7 @@ import argparse
 import dataclasses
 import json
 import math
+import re
 import time
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
@@ -847,8 +848,11 @@ def make_target(spec: Spec, block: int, order: str, tau: float | None = None):
 
 
 def cell(args: tuple) -> dict:
-    """One cell of a table: every template, both signs, the worst kept; measured again."""
-    spec_name, n, R, block, order, tau, sweeps, seed = args
+    """One cell of a table: every template, both signs, the worst kept; measured again. A ninth
+    element of ``args``, if given, prefixes the worst row's file name (runs apart from the main
+    tables keep their own rows)."""
+    spec_name, n, R, block, order, tau, sweeps, seed = args[:8]
+    prefix = args[8] if len(args) > 8 else ""
     spec = SPECS[spec_name]
     b = bound.parse(spec.bound_text, spec.bound_problem)
     target = make_target(spec, block, order, tau)
@@ -895,7 +899,7 @@ def cell(args: tuple) -> dict:
     }
     rows = OUT / "rows"
     rows.mkdir(parents=True, exist_ok=True)
-    tag = f"{spec_name}-n{n}-R{int(R)}-b{block}-{order}" + (
+    tag = f"{prefix}{spec_name}-n{n}-R{int(R)}-b{block}-{order}" + (
         f"-tau{tau:.3f}" if tau is not None else ""
     )
     np.savez_compressed(
@@ -958,6 +962,51 @@ def plan(spec_name: str, sweeps: int = 3) -> list[tuple]:
     return cells
 
 
+def rescore() -> dict:
+    """Every saved worst row (``rows/<table>-n<n>-R<R>-b<block>-<order>[-tau<τ>].npz``) measured
+    again against its table's bound: the error, B and the tightness the cell found, for the cells
+    a table run has finished but not yet written (``table`` writes its results in order). Writes
+    ``rescored.json``."""
+    out = []
+    pat = re.compile(r"^(?P<prefix>extra-)?(?P<spec>[a-z]+)-n(?P<n>\d+)-R(?P<R>\d+)-b(?P<b>\d+)-"
+                     r"(?P<order>left|balanced)(?:-tau(?P<tau>[0-9.]+))?\.npz$")  # fmt: skip
+    for f in sorted((OUT / "rows").glob("*.npz")):
+        m = pat.match(f.name)
+        if not m:
+            continue
+        spec = SPECS[m["spec"]]
+        tau = None if m["tau"] is None else float(m["tau"])
+        if tau is not None and abs(tau - 8 * math.log(2.0)) < 1e-3:
+            tau = 8 * math.log(2.0)
+        b = bound.parse(spec.bound_text, spec.bound_problem)
+        target = make_target(spec, int(m["b"]), m["order"], tau)
+        with np.load(f) as z:
+            row = {k: np.asarray(z[k], dtype=np.float64) for k in z.files}
+        target.load(row)
+        res = target.evaluate()
+        signed, env = float(res.signed[0]), res.env[0]
+        B = b.value(env)
+        out.append(
+            {
+                "row_file": f"rows/{f.name}",
+                "table": m["spec"],
+                "n": int(m["n"]),
+                "R": float(m["R"]),
+                "block": int(m["b"]),
+                "order": m["order"],
+                "tau": tau,
+                "error_u": abs(signed) / U,
+                "B_u": B / U,
+                "tightness": B / abs(signed) if signed else math.inf,
+                "G": env.get("G"),
+                "extra": (res.extra[0] if res.extra else {}),
+            }
+        )
+    rec = {"method": "each saved worst row evaluated again by its table's target", "rows": out}
+    (OUT / "rescored.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    return rec
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--table", choices=sorted(SPECS))
@@ -966,6 +1015,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--extremes", action="store_true", help="build the exp table only")
     ap.add_argument("--tau", action="store_true", help="the fold's error against τ")
     ap.add_argument("--summary", action="store_true", help="the tables by R and n in one file")
+    ap.add_argument(
+        "--rescore",
+        action="store_true",
+        help="measure every saved worst row again (rows/*.npz): the cells a table run finished "
+        "but has not written yet (its results are written in order)",
+    )
     ap.add_argument(
         "--extra",
         choices=("fold-fa4tau", "attention-balanced"),
@@ -978,8 +1033,13 @@ def main(argv: list[str] | None = None) -> int:
             tau, spec, block, order = 8 * math.log(2.0), "fold", 128, "left"
         else:
             tau, spec, block, order = None, "attention", 256, "balanced"
-        cells = [(spec, 4096, R, block, order, tau, args.sweeps, 0) for R in RANGES]
+        cells = [(spec, 4096, R, block, order, tau, args.sweeps, 0, "extra-") for R in RANGES]
         table(spec, cells, args.workers, out=OUT / f"{args.extra}.json")
+        return 0
+    if args.rescore:
+        rec = rescore()
+        for r in rec["rows"]:
+            print(r["row_file"], round(r["tightness"], 2), round(r["error_u"], 2), r["G"])
         return 0
     if args.summary:
         for name, t in summary().items():

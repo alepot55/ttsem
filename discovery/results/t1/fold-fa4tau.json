@@ -119,7 +119,7 @@
     }
    ],
    "seconds": 963.7,
-   "row_file": "rows/fold-n4096-R4-b128-left-tau5.545.npz"
+   "row_file": "rows/extra-fold-n4096-R4-b128-left-tau5.545.npz"
   },
   {
    "table": "fold",
@@ -229,7 +229,7 @@
     }
    ],
    "seconds": 980.2,
-   "row_file": "rows/fold-n4096-R30-b128-left-tau5.545.npz"
+   "row_file": "rows/extra-fold-n4096-R30-b128-left-tau5.545.npz"
   },
   {
    "table": "fold",
@@ -339,7 +339,7 @@
     }
    ],
    "seconds": 985.1,
-   "row_file": "rows/fold-n4096-R100-b128-left-tau5.545.npz"
+   "row_file": "rows/extra-fold-n4096-R100-b128-left-tau5.545.npz"
   },
   {
    "table": "fold",
@@ -449,7 +449,7 @@
     }
    ],
    "seconds": 979.3,
-   "row_file": "rows/fold-n4096-R1000-b128-left-tau5.545.npz"
+   "row_file": "rows/extra-fold-n4096-R1000-b128-left-tau5.545.npz"
   }
  ]
 }
