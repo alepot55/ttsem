@@ -154,14 +154,15 @@ def _env(root: Path) -> dict[str, str]:
     return env
 
 
-def mcp_config(root: Path) -> Path:
+def mcp_config(root: Path, servers: dict | None = None) -> Path:
     """The MCP configuration of one sandbox (outside it, under a name the sibling rules deny):
-    the `lean` tool of :mod:`discovery.leanmcp`, with the toolchain's Lean and the judge's memory
-    limit, LEAN_PATH starting at the sandbox."""
-    env = _env(root)
-    keep = {k: env[k] for k in ("LEAN_PATH", "PATH", "ELAN_HOME", "SYSTEMROOT", "TEMP", "TMP")}
-    cfg = {
-        "mcpServers": {
+    by default the `lean` tool of :mod:`discovery.leanmcp`, with the toolchain's Lean and the
+    judge's memory limit, LEAN_PATH starting at the sandbox; ``servers`` replaces it (the
+    proposer of T4 gets its own tool, :mod:`discovery.discmcp`)."""
+    if servers is None:
+        env = _env(root)
+        keep = {k: env[k] for k in ("LEAN_PATH", "PATH", "ELAN_HOME", "SYSTEMROOT", "TEMP", "TMP")}
+        servers = {
             "lean": {
                 "command": sys.executable,
                 "args": [
@@ -173,7 +174,7 @@ def mcp_config(root: Path) -> Path:
                 "env": {k: v for k, v in keep.items() if v},
             }
         }
-    }
+    cfg = {"mcpServers": servers}
     folder = SANDBOXES / "_cfg"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{root.name}.json"
@@ -272,6 +273,8 @@ def run_agent(
     stop=None,
     transcript: Path | None = None,
     system: str = SYSTEM,
+    servers: dict | None = None,
+    allowed: str = "Read,Write(./**),Edit(./**),mcp__lean__lean",
 ) -> dict:
     """One agent in ``root``; ``stop`` (a threading.Event) ends it early, when another attempt
     of the same statement has already been accepted. The whole transcript (stream-json) is kept
@@ -288,11 +291,11 @@ def run_agent(
         "--tools",
         "Read,Write,Edit",
         "--mcp-config",
-        str(mcp_config(root)),
+        str(mcp_config(root, servers)),
         "--strict-mcp-config",
         "--allowedTools",
         # a bare `Write` let a test agent write outside the sandbox (T0, 29 Nov)
-        "Read,Write(./**),Edit(./**),mcp__lean__lean",
+        allowed,
         "--disallowedTools",
         denied_tools(root.name),
         "--permission-mode",

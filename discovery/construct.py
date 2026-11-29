@@ -157,10 +157,13 @@ class IRTarget:
     on one row, with the block summaries cached: a batch of candidates for one element costs
     that block's summary and the merges."""
 
-    def __init__(self, problem: str, prog: ir.Program, block: int, order: str):
+    def __init__(
+        self, problem: str, prog: ir.Program, block: int, order: str, gatoms: tuple = ()
+    ):
         if len(prog.passes) != 1:
             raise ValueError("one pass only")
         self.problem, self.prog, self.block, self.order = problem, prog, block, order
+        self.gatoms = tuple(gatoms)  # atoms of the grammar (T4) the bound needs, per column
         self.p = prog.passes[0]
         self.F = fsem.FORMATS["float32"]
         self.cols = ("s", "v") if problem == "attention" else ("x",)
@@ -228,6 +231,7 @@ class IRTarget:
             states[b] = self._block_state(s, t, over)
             refs[b] = self._ref_part(s, t, over)
         k = 1 if over is None else len(over["values"])
+        self._over = over
         F = self.F
         with np.errstate(all="ignore"):
             rng = np.random.default_rng(0)
@@ -255,13 +259,19 @@ class IRTarget:
         lo, hi = float(main.min()), float(main.max())
         base.update({"R": hi - lo, "M": max(abs(lo), abs(hi))})
         envs, extra = [], []
+        gvals = self._grammar_atoms(k)
+        if gvals:
+            base_cols = [{a: float(gvals[a][j]) for a in gvals} for j in range(k)]
+        else:
+            base_cols = [{} for _ in range(k)]
+        base = dict(base)
         if self.problem == "softmax":
             with np.errstate(all="ignore"):
                 zhat = self._normalizer(fin, k)
             signed = np.log(zhat) - np.log(ref["Z"])
             G = ref["W"] / ref["Z"]
             for j in range(k):
-                envs.append({**base, "G": float(G[j]), "lnn": math.log(self.n)})
+                envs.append({**base, **base_cols[j], "G": float(G[j]), "lnn": math.log(self.n)})
                 extra.append({})
             return Result(np.where(np.isfinite(signed), signed, np.nan), envs, extra)
         if self.problem == "attention":
@@ -284,9 +294,31 @@ class IRTarget:
         var_ref = ref["S2"] / n - mean_c**2
         signed = var - var_ref
         for j in range(k):
-            envs.append({**base, "S2": float(var_ref[j]), "Q": float(ref["Q"][j] / n)})
+            envs.append(
+                {**base, **base_cols[j], "S2": float(var_ref[j]), "Q": float(ref["Q"][j] / n)}
+            )
             extra.append({})
         return Result(signed, envs, extra)
+
+    def _grammar_atoms(self, k: int) -> dict:
+        """The grammar's atoms the bound needs, on each of the k rows of the batch."""
+        if not self.gatoms:
+            return {}
+        from discovery import grammar
+
+        cols = {}
+        over = getattr(self, "_over", None)
+        for f in self.cols:
+            a = np.repeat(self.row[f][:, None], k, axis=1)
+            if over is not None and over["field"] == f:
+                a[over["i"], :] = over["values"]
+            cols[f] = a
+        kind = {"softmax": "softmax", "attention": "attention", "variance": "variance"}[
+            self.problem
+        ]
+        z = cols[self.cols[0]]
+        v = cols.get("v")
+        return grammar.evaluate(kind, z, v, names=self.gatoms)
 
     def _normalizer(self, fin: dict, k: int) -> np.ndarray:
         F64 = fsem.Format("float64", 53, -1022, np.float64)

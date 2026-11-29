@@ -143,16 +143,46 @@ def gap_entries() -> list[tuple[str, object]]:
     ]
 
 
+def plan29_entries() -> list[tuple[str, object]]:
+    """The proofs of the plan of 29 Nov (T2 lower faces, T3 kernel and fold statements, T4
+    discovered bounds), found by their saved records, each with its statement's generator."""
+    import json as _json
+
+    from discovery import discover, kfold, lowerface
+
+    out = []
+    for f in sorted(RESULTS.glob("t2/Lower-*-proof.lean")):
+        kind = f.name[len("Lower-") : -len("-proof.lean")]
+        out.append((f"t2/{f.name}", lambda k=kind: lowerface.statement(k)))
+    for f in sorted(RESULTS.glob("t3/T3-*-proof.lean")):
+        kind = f.name[len("T3-") : -len("-proof.lean")]
+        out.append((f"t3/{f.name}", lambda k=kind: kfold.statement(k)))
+    for f in sorted(RESULTS.glob("t4/Disc-*-proof.lean")):
+        rec = _json.loads(
+            f.with_name(f.name.replace("-proof.lean", "-agent.json")).read_text("utf-8")
+        )
+        key = f.name.split("-")[1]
+        t = discover.TARGETS[key]
+        b = bound.parse(rec["B"], t.bkey)
+        make = (
+            discover.lower_file if f.name.endswith("-lower-proof.lean") else discover.statement_file
+        )
+        out.append((f"t4/{f.name}", lambda t=t, b=b, make=make: (make(t), b)))
+    return out
+
+
 def sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def rejudge_gap(only: list[str] | None = None, out: Path = GAP_OUT) -> list[dict]:
+def rejudge_gap(
+    only: list[str] | None = None, out: Path = GAP_OUT, entries: list | None = None
+) -> list[dict]:
     """Each proof of :func:`gap_entries`: its statements generated again and compared with the
     saved ones byte for byte, the saved proof judged again in a fresh directory, and the sha256
     of the saved statements, the generated statements and the saved proof."""
     rows = []
-    for path, make in gap_entries():
+    for path, make in entries if entries is not None else gap_entries():
         if only and not any(s in path for s in only):
             continue
         proof_file = RESULTS / path
@@ -280,12 +310,14 @@ def rejudge_one(proof_path: str, record_path: str, problem: str, kind: str | Non
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--set", choices=[*sorted(SETS), "gap"], default="review")
+    ap.add_argument("--set", choices=[*sorted(SETS), "gap", "plan29"], default="review")
     ap.add_argument("--out", help="default: rejudge.json for the review's set")
     ap.add_argument("--only", nargs="*", help="substrings of the proofs to judge")
     args = ap.parse_args(argv)
-    if args.set == "gap":
-        rows = rejudge_gap(args.only, Path(args.out) if args.out else GAP_OUT)
+    if args.set in ("gap", "plan29"):
+        default = GAP_OUT if args.set == "gap" else RESULTS / "t6" / "rejudge-plan29.json"
+        entries = gap_entries() if args.set == "gap" else plan29_entries()
+        rows = rejudge_gap(args.only, Path(args.out) if args.out else default, entries)
         ok = sum(1 for r in rows if r.get("ok") and r.get("same_statement_bytes"))
         print(f"{ok}/{len(rows)} accepted again, with the statement unchanged byte for byte")
         return 0

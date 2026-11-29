@@ -20,6 +20,8 @@ public kernel (see `fa4kernel.py`). This module states, for provers:
   fl(fl(m_old − m_new)·c) and the threshold tested on it, the carried sum as one leaf of the
   block's addition tree (FA4's lane 0: N/8 + 3 additions); the schedule open as in ``nd-k``.
 * ``combine`` (T3.7): the split-KV combine of finalized LSEs, as `flash_fwd_combine.py` does it.
+  Version 1 had no term for the products' absolute error η: two provers refuted it (u = 0,
+  η = 2^-100 makes its right side 0; diary, 29 Nov); version 2 adds 4η.
 
     python -m discovery.kfold --kind nd-k --attempts 3
     python -m discovery.kfold --check           # compile every statement module
@@ -195,7 +197,7 @@ COMBINE = """  ∀ (F : Discovery.Rounding) (c : ℝ) (D : ℕ) (Ls : List ℝ),
     F.u * (lmax (Ls.map abs) + 1) ≤ 1 / 16 →
     ∀ out, fcombine F c D Ls out →
       |out - Real.log ((Ls.map Real.exp).sum)| ≤
-        {B} + 4 * F.u * lmax (Ls.map abs) + 2 * F.u * (lmax Ls - lmin Ls) +
+        {B} + 4 * F.u * lmax (Ls.map abs) + 2 * F.u * (lmax Ls - lmin Ls) + 4 * F.η +
           (9 / 8) * ((2 * (D : ℝ) + 2) * F.u + F.ue + F.ul * Real.log (Ls.length : ℝ))"""
 
 
