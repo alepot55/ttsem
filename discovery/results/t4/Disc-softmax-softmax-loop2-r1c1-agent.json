@@ -1,0 +1,36 @@
+{
+ "program": "Disc-softmax-softmax-loop2-r1c1",
+ "B": "(D + 2*d)*u + d*ue + ue + W11top*u + W12top*u^2 + (D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\5b3e96eae3045d69",
+   "seconds": 146.0,
+   "cost_usd": 0.5900540000000001,
+   "turns": 3,
+   "result": "FALSE \u2014 the statement cannot be proved; `Scratch.lean` contains a Lean-checked proof of `\u00ac fp_bound_statement` (no errors, no `sorry`).\n\nThe counterexample is a single element in a single block:\n\n- **Rounding:** `u = 0`, `\u03b7 = 0`, `ue = 1/64`, `\u03b7e = 0`, `ul = 0`. This satisfies `small F`, `n\u00b7(\u03b7+\u03b7e) \u2264 u`, and `(0+0+1)\u00b7(u+ue+ul) = 1/64 \u2264 1/16`.\n- **Input:** `X = [0]`, `t = leaf [0]`, `D = 0`.\n- **Float state:** the block computes `m = 0` and `d = exp(0)\u00b7(1 \u2212 1/64) = 63/64`, which `F.exp` allows (`\u03b4 = \u22121/64`, `e = 0`). So `st = \u27e80, 63/64\u27e9` and `znorm st = 63/64`.\n- **Left side:** `|log(63/64) \u2212 log(exp 0)| = log(64/63) \u2248 0.015748`.\n- **Right side:** every term vanishes except `F.ue`, because `D = 0`, depth is 0, `wmom` at the maximum is 0, and `\u03b7 = \u03b7e = 0`. So the bound is exactly `1/64 = 0.015625`.\n\nSince `log(63/64) < 63/64 \u2212 1 = \u22121/64` strictly, the left side exceeds the right.\n\nThe cause is that the bound charges `ue` only to first order, while a downward relative error of `ue` moves the log by `\u2212log(1 \u2212 ue) > ue`. The `u` terms have a `u\u00b2` correction for this; the `ue` terms have none.\n\n`FPProofs.lean` is unchanged and still has its `sorry`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c1-1.jsonl.gz",
+   "transcript_sha256": "e1c931c6bb5e0a3eb032526cfe934d24dff6cd2e9d6d6f5e574dd3e8e867020e",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.5901
+}

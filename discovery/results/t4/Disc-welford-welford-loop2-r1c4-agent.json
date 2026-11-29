@@ -1,0 +1,64 @@
+{
+ "program": "Disc-welford-welford-loop2-r1c4",
+ "B": "(D + 2*d + 10)*u*W12avg + d*Rng*Labs*u + 4*D*D*u^2*Labs*Labs",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\cd8d26d80e4b79b9",
+   "seconds": 110.6,
+   "cost_usd": 0.3901606,
+   "turns": 3,
+   "result": "FALSE \u2014 the statement fails at `D = 0`, and Lean accepts a proof of `\u00ac fp_bound_statement` in `Scratch.lean` (no errors, no `sorry`).\n\nThe counterexample is a single-element row with one leaf:\n\n- **Setup:** `X = [1]`, `t = leaf [1]`, `D = 0`, `lo = hi = 1`, and `F` with `u = 1/256`, `\u03b7 = ue = \u03b7e = ul = 0`. All hypotheses hold.\n- **Float run:** `n = 1` and the sum is exactly `1`, but the division `1/1` may round to `mu = 1 + u`. Then each `x - mu = -u`, so `q = u\u00b2`, and the output is `w = u\u00b2`.\n- **Right-hand side:** `vr [1] = 0`, `umom 1 2 (amean X) X = 0`, `t.depth = 0` and `D = 0`, so every term of the bound is `0`.\n- **Conclusion:** the claim would need `|u\u00b2 - 0| \u2264 0`, which is false.\n\nThe bound has no term covering the rounding of the block mean when both `D` and the tree depth are zero: the third term carries a factor `D\u00b2` and the other two vanish with the variance and the depth.\n\n```lean helpers\n-- none: the statement is false (counterexample above, checked in Scratch.lean)\n```\n\n```lean fp_bound\n-- no proof exists: fp_bound_statement is false at D = 0, X = [1], u = 1/256\n```",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r1c4-1.jsonl.gz",
+   "transcript_sha256": "f00e4ea4096320a5da4d4a5ad030ce6170bb4974d5c8243ef908a520ee870527",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\c7bd8d29012a3c1c",
+   "seconds": 123.4,
+   "cost_usd": 0.2560682,
+   "turns": 4,
+   "result": "FALSE \u2014 the statement is refutable, and I checked the refutation in Lean (`Scratch.lean` proves `\u00ac fp_bound_statement` with no errors).\n\n**Why it fails:** the bound has no term for the rounding of the mean's division when `D = 0`. Take `X = [1]`, `t = leaf [1]`, `D = 0`, and `F` with `u = 1/256` and `\u03b7 = ue = \u03b7e = ul = 0`. All hypotheses hold.\n\n- The block's sum is exactly `1`, but the division `1 / 1` may round to `v_mu = 1 + u`.\n- Then each `x - v_mu` is `-u`, their product is `u\u00b2`, so `v_q = u\u00b2` and the output is `w = u\u00b2 = 1/65536`.\n- The exact variance `vr [1]` is `0`, so `|w - vr X| = u\u00b2 > 0`.\n- The right-hand side is `0`: `umom 1 2 (amean X) X = 0`, `t.depth = 0`, and the last term carries the factor `D * D = 0`.\n\nSo the claim would need `u\u00b2 \u2264 0`, which is false. `FPProofs.lean` is left with its `sorry`, since no proof exists.\n\n```lean helpers\n-- none: the statement is false (counterexample X = [1], t = leaf [1], D = 0, u = 1/256, \u03b7 = 0)\n```\n\n```lean fp_bound\n-- no proof exists: fp_bound_statement is refuted in Scratch.lean\nsorry\n```",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r1c4-0.jsonl.gz",
+   "transcript_sha256": "73fe5dfaf264dea269cf95fbdf78d0a0980c74492dcafdb02564fb26a15c47fc",
+   "audit": {
+    "calls": 3,
+    "by_tool": {
+     "Read": 1,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.6462
+}

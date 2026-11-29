@@ -1,0 +1,65 @@
+{
+ "program": "Disc-welford-welford-loop2-r1c1",
+ "B": "(D + 2*d + 12)*u*W12avg + d*(D + d + 2)*u*Rng*Labs + 3*d*d*u*Rng*Rng + 2*(d+1)*(D + 7*d + 2)^2*u^2*Labs*Labs",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\3957f165482db7d7",
+   "seconds": 123.0,
+   "cost_usd": 0.25082720000000003,
+   "turns": 5,
+   "result": "FALSE \u2014 the statement has no additive `\u03b7` term on the right, so it fails on a constant row. Lean confirms the negation: `Scratch.lean` proves `\u00ac fp_bound_statement` with no errors, so `FPProofs.lean` still has its `sorry`.\n\nThe counterexample:\n\n- **Rounding:** `u = \u03b7 = 2\u207b\u00b9\u2070\u2070`, `ue = \u03b7e = ul = 0`, with `D = 0`, `lo = hi = 0`.\n- **Input:** `X = [0]`, `t = leaf [0]`. All hypotheses hold.\n- **Block:** `v_n = 1`, the sum is `0`, and `v_mu = 0`. In the `q` sum, `q1 = q2 = 0`, and `F.mul (0 * 0) q3` allows `q3 = 0\u00b7(1+\u03b4) + e` with `e = \u03b7`; the sign condition `0 \u2264 0 \u00b7 q3` is trivial. So `st = \u27e81, 0, 2\u207b\u00b9\u2070\u2070\u27e9` is a valid float summary.\n- **Output:** `F.mul (2\u207b\u00b9\u2070\u2070 / 1) w` allows `w = 2\u207b\u00b9\u2070\u2070`.\n- **Bound:** `vr [0] = 0`, while every term on the right is zero (`umom 1 2 (amean X) X = 0`, `lmax X \u2212 lmin X = 0`, `lmax (X.map abs) = 0`). The claim would be `2\u207b\u00b9\u2070\u2070 \u2264 0`.\n\nThe underflow error of the multiplications is absolute, and nothing in the right-hand side absorbs it when the data-dependent factors vanish.\n\n```lean helpers\n-- none: the statement is false (see the counterexample above)\n```\n\n```lean fp_bound\n-- no proof exists: fp_bound_statement is refuted by F.u = F.\u03b7 = 2\u207b\u00b9\u2070\u2070, D = 0, X = [0], t = leaf [0], st = \u27e81, 0, 2\u207b\u00b9\u2070\u2070\u27e9, w = 2\u207b\u00b9\u2070\u2070\n```",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r1c1-0.jsonl.gz",
+   "transcript_sha256": "bb9c9863d52c611a0ed299ec83bba11264494530ed2264884b3a787d08a40a21",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\c4c2cdf4fafc1e2d",
+   "seconds": 126.0,
+   "cost_usd": 0.5074878,
+   "turns": 5,
+   "result": "FALSE \u2014 the statement cannot be proved; `Scratch.lean` holds a Lean-checked proof of `\u00ac fp_bound_statement` (no errors, no `sorry`), and `FPProofs.lean` is left with its `sorry`.\n\nThe bound has no term for the absolute error `\u03b7` of `F.mul`, so it fails whenever the right-hand side is zero and `\u03b7 > 0`.\n\nCounterexample: `X = [0]`, `t = leaf [0]`, `D = 0`, `lo = hi = 0`, with `F.u = 1/256`, `F.\u03b7 = 1/2^100`, `F.ue = F.\u03b7e = F.ul = 0`. All hypotheses hold.\n\n- **Float run:** in the block, `n = 1` and `mu = 0` exactly, and `q1 = q2 = 0`. The product `q1 * q2 = 0` may round to `\u03b7`, since `F.mul 0 \u03b7` is allowed (`\u03b4 = 0`, `e = \u03b7`, and the sign condition `0 \u2264 0 * \u03b7` holds). So `q = \u03b7`, and the output `w = q / n = \u03b7`.\n- **Exact side:** `vr [0] = 0`.\n- **Right-hand side:** `umom 1 2 (amean [0]) [0] = 0`, `lmax [0] - lmin [0] = 0`, `lmax ([0].map abs) = 0` and `t.depth = 0`, so every term is zero.\n\nThe claim would then read `|2^-100 - 0| \u2264 0`, which is false.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r1c1-1.jsonl.gz",
+   "transcript_sha256": "414a2f74f1bb2ba10305f4fe1cae5f01c4cad7e21ce10c2f27f8a28e7e3db6ce",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.7583
+}

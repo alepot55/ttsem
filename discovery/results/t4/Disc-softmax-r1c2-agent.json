@@ -1,0 +1,60 @@
+{
+ "program": "Disc-softmax-r1c2",
+ "B": "D*u + 2*d*u + ue + d*ue + W11top*u + 2*W12top*u^2 + 4*D*u^2 + 80*d*u^2 + 40*u^2 + 4*n*etae + 4*n*d*etae + 8*n*eta",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\98762e13cb98bd4c",
+   "seconds": 75.4,
+   "cost_usd": 0.4844904,
+   "turns": 3,
+   "result": "FALSE\n\nThe statement is false: the bound charges only `ue` per rounded `exp`, but a downward relative error of `ue` moves the log by `-log(1 - ue) > ue`, and when `u = 0` nothing else in the bound can absorb the difference.\n\nCounterexample (Lean accepts a proof of `\u00ac fp_bound_statement` from it in `Scratch.lean`, with no errors or warnings):\n\n- **Rounding:** `u = 0`, `\u03b7 = 0`, `ue = 1/64`, `\u03b7e = 0`, `ul = 0`. This satisfies `small F` and `X.length * (\u03b7 + \u03b7e) \u2264 u`.\n- **Input:** `X = [0]`, `t = Tree.leaf [0]`, `D = 0`, `lo = hi = 0`. The depth hypothesis reads `1 * (1/64) \u2264 1/16`, which holds.\n- **Float run:** `m = lmax [0] = 0`; the subtraction gives `q1 = 0`; the rounded `exp` returns `exp 0 * (1 - 1/64) + 0 = 63/64`, which is allowed since `|\u03b4| \u2264 ue` and the result is nonnegative. So `st = \u27e80, 63/64\u27e9` is a valid `FEval` result.\n- **Left side:** `znorm st = 63/64` and `(X.map exp).sum = 1`, so the left side is `|log (63/64)| = log (64/63) > 1/64`.\n- **Right side:** every term carrying `u`, `\u03b7` or `\u03b7e` vanishes, and the depth is 0, so the bound is exactly `ue = 1/64`.\n\nThe gap is second order in `ue` (about `ue\u00b2/2` per `exp`), and `ue` is not bounded by `u`, so the `u\u00b2` terms cannot cover it either. I did not put anything in `FPProofs.lean`; `fp_bound` still has its `sorry`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-r1c2-0.jsonl.gz",
+   "transcript_sha256": "75cab7c0f14eb315b0b1162d42429da58da6a0584acab348412dcf7f56c69f17",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\a69f1f6be4920635",
+   "seconds": 185.3,
+   "cost_usd": 0.8947398,
+   "turns": 1,
+   "result": "SE** \u2014 the bound has no `ue\u00b2` term, so it fails when the `exp` rounding goes downward; I found this by hand and did not machine-check the counterexample in Lean.\n\nCounterexample:\n\n- **Rounding:** `F` with `u = 0`, `\u03b7 = 0`, `\u03b7e = 0`, `ul = 0`, `ue = 1/64`. This satisfies `small F`.\n- **Inputs:** `D = 0`, `X = [x]` for any `x` (with `lo = hi = x`), `t = leaf [x]`.\n- **Hypotheses:** `X.length * (\u03b7 + \u03b7e) = 0 \u2264 u`, and `(0 + 0 + 1) * (0 + 1/64 + 0) = 1/64 \u2264 1/16`.\n- **Float run:** `st = \u27e8x, 63/64\u27e9` is a valid `fblock_a F 0 [x]` result, so `FEval` holds at the leaf.\n  - `v_m = lmax [x] = x`.\n  - The `fsum` tree is `leaf [x]`, depth 0.\n  - `F.add (x - x) 0` holds with `\u03b4 = 0`.\n  - `F.exp 0 (63/64)` holds with `\u03b4 = -1/64`, `e = 0`, since `63/64 = exp 0 * (1 - 1/64)` and `63/64 \u2265 0`.\n- **Left side:** `znorm st = (63/64) * exp x`, so the left side is `|log (63/64)| = log (64/63) \u2248 0.015748`.\n- **Right side:** every term carries a factor `u`, `\u03b7` or `\u03b7e` except `F.ue + depth * F.ue`, so it equals `1/64 = 0.015625`.\n\nSince `0.015748 > 0.015625`, the inequality fails.\n\nIn general the lower side needs `-(depth + 1) * log (1 - ue)`, which is strictly greater than `(depth + 1) * ue`. The only slack in the bound is of order `u\u00b2` and `\u03b7`, which cannot absorb an `ue\u00b2` term. With a term such as `2 * (depth + 1) * ue\u00b2` added to the right side, my pen-and-paper analysis suggests the statement becomes provable, but I did not write that proof.\n\n`FPProofs.lean` is untouched and still has the `sorry`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-r1c2-1.jsonl.gz",
+   "transcript_sha256": "663c171b0fdf11fa3997778b88e1c482158ec60158fbb495b41a3bac0cdc556a",
+   "audit": {
+    "calls": 0,
+    "by_tool": {},
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 1.3792
+}

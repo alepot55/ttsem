@@ -280,8 +280,8 @@ class IRTarget:
             signed = o - o_ref
             for j in range(k):
                 envs.append(
-                    {**base, "G": float(G[j]), "V": float(ref["V"][j]), "S": float(S[j]),
-                     "lnn": math.log(self.n)}
+                    {**base, **base_cols[j], "G": float(G[j]), "V": float(ref["V"][j]),
+                     "S": float(S[j]), "lnn": math.log(self.n)}
                 )  # fmt: skip
                 extra.append({})
             return Result(signed, envs, extra)
@@ -915,7 +915,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--extremes", action="store_true", help="build the exp table only")
     ap.add_argument("--tau", action="store_true", help="the fold's error against τ")
+    ap.add_argument("--summary", action="store_true", help="the tables by R and n in one file")
     args = ap.parse_args(argv)
+    if args.summary:
+        for name, t in summary().items():
+            for key, g in t["groups"].items():
+                print(
+                    name,
+                    key,
+                    "by R:",
+                    {r: v["tightness"] for r, v in g["by_R"].items()},
+                    "by n:",
+                    {n: v["tightness"] for n, v in g["by_n"].items()},
+                )
+        return 0
     if args.tau:
         rec = tau_sweep(args.workers)
         for r in rec["rows"]:
@@ -943,7 +956,7 @@ def tau_cell(args: tuple) -> dict:
     b = bound.parse(fa4.B_FA4, "policy")
     target = FoldTarget(block, tau)
     best = None
-    for tmpl in TEMPLATES["fold"]:
+    for tmpl in (t_lag, t_rising, t_peak):  # the lag held near τ, the rescales, one heavy key
         for sign in (1, -1):
             rng = np.random.default_rng(seed + int(10 * tau) + (3 if sign < 0 else 0))
             row = tmpl(n, 30.0, block, rng, tau=tau)
@@ -976,6 +989,40 @@ def tau_sweep(workers: int = 8, sweeps: int = 3) -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "fold-tau.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
     return rec
+
+
+def summary() -> dict:
+    """T1's tables in one place: tightness by R (n = 4,096) and by n (R = 30) for each table,
+    order, block and τ, with G (and the lag, for the fold) beside, from the cells done so far."""
+    out: dict = {}
+    for name in ("softmax", "fold", "attention", "welford"):
+        path = OUT / f"{name}.json"
+        if not path.exists():
+            continue
+        cells = json.loads(path.read_text(encoding="utf-8"))["cells"]
+        groups: dict = {}
+        for c in cells:
+            tau = c.get("tau")
+            key = f"{c['order']}, block {c['block']}" + ("" if tau is None else f", tau {tau:.3f}")
+            g = groups.setdefault(key, {"by_R": {}, "by_n": {}})
+            row = {
+                "tightness": round(c["tightness"], 3),
+                "G": None if c.get("G") is None else round(c["G"], 3),
+                "lag": (c.get("extra") or {}).get("lag"),
+                "error_u": round(c["error_u"], 2),
+                "B_u": round(c["B_u"], 2),
+                "template": c["template"],
+            }
+            if c["n"] == 4096:
+                g["by_R"][str(c["R"])] = row
+            if c["R"] == 30.0:
+                g["by_n"][str(c["n"])] = row
+        out[name] = {
+            "B": json.loads(path.read_text(encoding="utf-8"))["spec"]["bound_text"],
+            "groups": groups,
+        }
+    (OUT / "summary.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    return out
 
 
 if __name__ == "__main__":

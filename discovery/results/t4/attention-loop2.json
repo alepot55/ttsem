@@ -1,0 +1,70 @@
+{
+ "target": "attention",
+ "grammar_version": 1,
+ "form": 2,
+ "rounds": [
+  {
+   "round": 1,
+   "proposer": {
+    "tag": "attention-loop2-r1",
+    "candidates": [
+     "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 64*(D + 2*d + 2)*(D + 2*d + 2)*u^2*Lv + 4*u^2*Lv*W12top + 8*n*eta + 4*n*d*etae*Lv",
+     "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 8*n*d*u^2*Lv*W02top + 8*n*eta + 4*n*d*etae*Lv",
+     "2*(D + 2*d + 1)*u*Lv + u*Lv*W11top + (d + 1)*ue*V11out + 8*n*eta + 4*n*d*etae*Lv",
+     "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out"
+    ],
+    "run": {
+     "seconds": 79.2,
+     "cost_usd": 0.86448,
+     "turns": 12,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\attention-proposer-attention-loop2-r1.jsonl.gz",
+     "transcript_sha256": "cb4ab8dd026b4804f927e51d248a90639d938a777f329f6e5721bb6a533facc0",
+     "audit": {
+      "calls": 11,
+      "by_tool": {
+       "Read": 5,
+       "mcp__disc__check": 6
+      },
+      "outside": [
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       }
+      ],
+      "leaks": []
+     }
+    },
+    "reply": "[\"(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 64*(D + 2*d + 2)*(D + 2*d + 2)*u^2*Lv + 4*u^2*Lv*W12top + 8*n*eta + 4*n*d*etae*Lv\", \"(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 8*n*d*u^2*Lv*W02top + 8*n*eta + 4*n*d*etae*Lv\", \"2*(D + 2*d + 1)*u*Lv + u*Lv*W11top + (d + 1)*ue*V11out + 8*n*eta + 4*n*d*etae*Lv\", \"(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out\"]"
+   },
+   "candidates": []
+  }
+ ]
+}

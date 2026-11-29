@@ -1,0 +1,111 @@
+{
+ "target": "softmax",
+ "grammar_version": 1,
+ "rounds": [
+  {
+   "round": 1,
+   "proposer": {
+    "tag": "r1",
+    "candidates": [
+     "D*u + 2*d*u + ue + d*ue + W11top*u + W12top*u^2 + 2*D*u^2 + 40*d*u^2 + 20*u^2 + n*etae + n*d*etae + 2*n*eta",
+     "D*u + 2*d*u + ue + d*ue + W11top*u + 2*W12top*u^2 + 4*D*u^2 + 80*d*u^2 + 40*u^2 + 4*n*etae + 4*n*d*etae + 8*n*eta",
+     "D*u + 2*d*u + ue + d*ue + W11top*u + n*etae + n*d*etae + 2*n*eta",
+     "D*u + 2*d*u + ue + d*ue + W11top*u"
+    ],
+    "run": {
+     "seconds": 56.4,
+     "cost_usd": 0.6179004,
+     "turns": 7,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\softmax-proposer-r1.jsonl.gz",
+     "transcript_sha256": "59f7655a879b287452b48d99c09ad365c7e006687a604123885a56676d1d5c06",
+     "audit": {
+      "calls": 6,
+      "by_tool": {
+       "Read": 4,
+       "mcp__disc__check": 2
+      },
+      "outside": [
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       }
+      ],
+      "leaks": []
+     }
+    },
+    "reply": "```json\n[\n\"D*u + 2*d*u + ue + d*ue + W11top*u + W12top*u^2 + 2*D*u^2 + 40*d*u^2 + 20*u^2 + n*etae + n*d*etae + 2*n*eta\",\n\"D*u + 2*d*u + ue + d*ue + W11top*u + 2*W12top*u^2 + 4*D*u^2 + 80*d*u^2 + 40*u^2 + 4*n*etae + 4*n*d*etae + 8*n*eta\",\n\"D*u + 2*d*u + ue + d*ue + W11top*u + n*etae + n*d*etae + 2*n*eta\",\n\"D*u + 2*d*u + ue + d*ue + W11top*u\"\n]\n```"
+   },
+   "candidates": [
+    {
+     "B": "D*u + 2*d*u + ue + d*ue + W11top*u + W12top*u^2 + 2*D*u^2 + 40*d*u^2 + 20*u^2 + n*etae + n*d*etae + 2*n*eta",
+     "attack": {
+      "max_ratio": 0.4953943308191701,
+      "worst": {
+       "n": 256,
+       "R": 30.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": 1,
+       "ratio": 0.4953943308191701,
+       "error_u": 6.27798530459404,
+       "B_u": 12.672703166007048
+      },
+      "tightness_by_R": {
+       "4.0": 2.0362607560989394,
+       "30.0": 2.0185939519058045,
+       "1000.0": 2.1185251798867903
+      },
+      "tightness_by_n": {
+       "256": 2.0185939519058045,
+       "1024": 2.2213125926530353,
+       "4096": 2.240062992168991
+      },
+      "worst_tightness": 2.240062992168991,
+      "cells": 216
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 1.2316
+     },
+     "outcome": "not proved"
+    },
+    {
+     "B": "D*u + 2*d*u + ue + d*ue + W11top*u + 2*W12top*u^2 + 4*D*u^2 + 80*d*u^2 + 40*u^2 + 4*n*etae + 4*n*d*etae + 8*n*eta",
+     "attack": {
+      "max_ratio": 0.49539424586704545,
+      "worst": {
+       "n": 256,
+       "R": 30.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": 1,
+       "ratio": 0.49539424586704545,
+       "error_u": 6.27798530459404,
+       "B_u": 12.672705339171287
+      },
+      "tightness_by_R": {
+       "4.0": 2.0362611052912474,
+       "30.0": 2.018594298062116,
+       "1000.0": 2.11852555875432
+      },
+      "tightness_by_n": {
+       "256": 2.018594298062116,
+       "1024": 2.221313217736913,
+       "4096": 2.2400637017296243
+      },
+      "worst_tightness": 2.2400637017296243,
+      "cells": 216
+     }
+    }
+   ]
+  }
+ ]
+}

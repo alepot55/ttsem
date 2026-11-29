@@ -1,0 +1,65 @@
+{
+ "program": "Disc-softmax-r1c1",
+ "B": "D*u + 2*d*u + ue + d*ue + W11top*u + W12top*u^2 + 2*D*u^2 + 40*d*u^2 + 20*u^2 + n*etae + n*d*etae + 2*n*eta",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\d124b7ab2d63df91",
+   "seconds": 66.4,
+   "cost_usd": 0.44642480000000007,
+   "turns": 5,
+   "result": "FALSE \u2014 the bound has no second-order term in `F.ue`, so it fails when `F.u = 0`; Lean accepts a proof of `\u00ac fp_bound_statement` in `Scratch.lean` (no errors, no `sorry`).\n\nCounterexample: `F.u = F.\u03b7 = F.\u03b7e = F.ul = 0`, `F.ue = 1/64`, `D = 0`, `X = [0]`, `t = leaf [0]`. All hypotheses hold. The block computes `m = 0`, `q1 = 0`, and `exp` may return `1 - 1/64 = 63/64`, so `st = \u27e80, 63/64\u27e9` is a valid float evaluation. Then `znorm st = 63/64` and the exact sum is `1`, so the left side is `|log(63/64)| = log(64/63) > 1/64`. The right side collapses to `F.ue = 1/64`. In general `-log(1 - ue) > ue`, and the only second-order slack in the bound is in `u\u00b2`, which cannot cover `ue\u00b2/2`.\n\n`FPProofs.lean` is unchanged and still has the `sorry`.\n\n```lean helpers\n-- none: the statement is false (see counterexample above)\n```\n\n```lean fp_bound\n-- no proof: fp_bound_statement is false\nsorry\n```",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-r1c1-1.jsonl.gz",
+   "transcript_sha256": "a58f668c9ca05f300550641012dc84a8e0128e9b4bbc51bb54a4275ccf328b8b",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\aa94aec0d543ef15",
+   "seconds": 128.9,
+   "cost_usd": 0.7851817999999999,
+   "turns": 5,
+   "result": "FALSE \u2014 the statement is refuted by a one-element counterexample, and Lean accepts a proof of `\u00ac fp_bound_statement` in `Scratch.lean` (no errors, no `sorry`; only an unused-tactic warning).\n\n**Why it fails:** the bound has the first-order term `F.ue` but no `ue\u00b2` slack, and `ue` is not tied to `u`.\n\n**Counterexample:**\n- Rounding: `u = 0`, `\u03b7 = 0`, `\u03b7e = 0`, `ul = 0`, `ue = 1/64`. This satisfies `small F`, and the length hypothesis reads `1 * 0 \u2264 0`.\n- Input: `X = [0]`, `lo = hi = 0`, `t = leaf [0]`, `D = 0`. The depth hypothesis reads `1 * (1/64) \u2264 1/16`.\n- Float run: the subtraction gives `0 - 0 = 0` exactly, and `exp 0` may round to `1 * (1 - 1/64) = 63/64`. So `st = \u27e80, 63/64\u27e9` is a valid float evaluation.\n- Left side: `znorm st = 63/64` and the exact sum is `exp 0 = 1`, so the error is `|log(63/64)| = log(64/63)`, which is strictly greater than `1/64`.\n- Right side: every term carries a factor of `u`, `\u03b7`, `\u03b7e`, the depth (0) or `D` (0), except `F.ue`, so it equals exactly `1/64`.\n\n`FPProofs.lean` is unchanged and still has its `sorry`, since the theorem cannot be proved as stated.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-r1c1-0.jsonl.gz",
+   "transcript_sha256": "993eb961caa4574d2fc916b4b4a3fb3847bdd5beaa0fb7cda100255e1a3dfa82",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 1.2316
+}

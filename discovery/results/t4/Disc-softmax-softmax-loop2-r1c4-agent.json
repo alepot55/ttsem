@@ -1,0 +1,60 @@
+{
+ "program": "Disc-softmax-softmax-loop2-r1c4",
+ "B": "(D + 2*d)*u + d*ue + ue + W11top*u",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\5999fb4c36fe7763",
+   "seconds": 80.6,
+   "cost_usd": 0.33141180000000003,
+   "turns": 1,
+   "result": "FALSE \u2014 the statement has a counterexample, so I did not prove it; the counterexample was checked by hand and not run through Lean, and `FPProofs.lean` still holds the `sorry`.\n\nThe bound has no term for the absolute error `\u03b7e` of `exp`, yet the hypothesis `X.length * (F.\u03b7 + F.\u03b7e) \u2264 F.u` lets `\u03b7e` be as large as `u / n`.\n\nCounterexample:\n\n- **Rounding:** `F.u = 2\u207b\u00b9\u2070\u2070`, `F.\u03b7e = 2\u207b\u00b9\u2070\u2070`, `F.\u03b7 = F.ue = F.ul = 0`. This satisfies `small F`.\n- **Inputs:** `X = [0]`, `lo = hi = 0`, `D = 0`, `t = leaf [0]` (depth 0).\n- **Hypotheses:** `1 * (0 + 2\u207b\u00b9\u2070\u2070) \u2264 2\u207b\u00b9\u2070\u2070` holds, and `(0 + 0 + 1) * 2\u207b\u00b9\u2070\u2070 \u2264 1/16` holds.\n- **Float evaluation:** `v_m = lmax [0] = 0`. The in-block sum is the single leaf `[0]`, with `q1 = 0` (from `F.add (0 - 0) q1`, \u03b4 = 0) and `q2 = exp 0 * (1 + 0) + \u03b7e = 1 + 2\u207b\u00b9\u2070\u2070 \u2265 0`. So `st = \u27e80, 1 + 2\u207b\u00b9\u2070\u2070\u27e9` is a valid `FEval` result.\n- **Left side:** `znorm st = 1 / (exp 0 / (1 + 2\u207b\u00b9\u2070\u2070)) = 1 + 2\u207b\u00b9\u2070\u2070`, and `(X.map exp).sum = 1`, so the left side is `log (1 + 2\u207b\u00b9\u2070\u2070) > 0`.\n- **Right side:** `(0 + 2*0) * u + 0 * ue + ue + wmom 1 1 0 [0] * u = 0`, since `ue = 0` and `wmom = pw * |0 - 0| = 0`.\n\nSo the claim would need `log (1 + 2\u207b\u00b9\u2070\u2070) \u2264 0`, which is false.\n\nThe same gap appears with `X = [0, 0]`, `D = 1`, where the error is about `1.5 u` against a bound of `u`. The right side would need an extra term of order `F.u` (or `n * \u03b7e`) to hold.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c4-0.jsonl.gz",
+   "transcript_sha256": "1cc639c33b32ad84bec285b3e01b019332e3423bad6a915efefb87d7f8e476bf",
+   "audit": {
+    "calls": 0,
+    "by_tool": {},
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\fe44ce7490984388",
+   "seconds": 137.5,
+   "cost_usd": 0.26676320000000003,
+   "turns": 3,
+   "result": "FALSE \u2014 the statement has a counterexample, and Lean accepts a proof of `\u00ac fp_bound_statement` in `Scratch.lean` (theorem `notfp`), with no errors or warnings; `FPProofs.lean` is left with its `sorry`.\n\nThe bound is purely first-order, but the rounding model allows a relative `exp` error of `-ue`, and `|log(1 - ue)| > ue`.\n\nThe counterexample:\n- **Rounding:** `u = 1/256`, `ue = 1/64`, `\u03b7 = \u03b7e = ul = 0`.\n- **Input:** `X = [0]`, `t = leaf [0]`, `D = 0`, `lo = hi = 0`. All hypotheses hold (`small F`, `1\u00b7(\u03b7+\u03b7e) \u2264 u`, `1\u00b7(u+ue+ul) = 5/256 \u2264 1/16`).\n- **Float run:** `m = 0`, the subtraction gives `0` exactly, and `exp` returns `1\u00b7(1 \u2212 1/64) = 63/64`, so `st = \u27e80, 63/64\u27e9`.\n- **Left side:** `znorm st = 63/64` and `\u03a3 exp = 1`, so it is `|log(63/64)| = log(64/63) \u2248 0.015748`.\n- **Right side:** depth is `0`, `D = 0`, and `wmom 1 1 0 [0] = 0`, so it is `ue = 1/64 = 0.015625`.\n\nSince `63/64 < exp(-1/64)`, `log(63/64) < -1/64`, and the claimed inequality fails.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c4-1.jsonl.gz",
+   "transcript_sha256": "bfca0fc4aef3984689ececee4fcefea2687794273fe60d0d6d5ef97e4ef91fa3",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.5982
+}

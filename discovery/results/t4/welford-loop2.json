@@ -1,0 +1,124 @@
+{
+ "target": "welford",
+ "grammar_version": 1,
+ "form": 2,
+ "rounds": [
+  {
+   "round": 1,
+   "proposer": {
+    "tag": "welford-loop2-r1",
+    "candidates": [
+     "(D + 2*d + 12)*u*W12avg + d*(D + d + 2)*u*Rng*Labs + 3*d*d*u*Rng*Rng + 2*(d+1)*(D + 7*d + 2)^2*u^2*Labs*Labs",
+     "(D + 2*d + 10)*u*W12avg + 0.5*d*(D + d + 2)*u*Rng*Labs + 1.5*d*d*u*Rng*Rng + (d+1)*(D + 7*d + 2)^2*u^2*Labs*Labs",
+     "(4*D + 5*d + 12)*u*W12avg + d*(2*D + d + 2)*u*Rng*Labs + 3*d*d*(D + d + 2)*u*Rng*Rng + 4*(d+1)*(2*D + 7*d + 2)^2*u^2*Labs*Labs",
+     "(D + 2*d + 10)*u*W12avg + d*Rng*Labs*u + 4*D*D*u^2*Labs*Labs"
+    ],
+    "run": {
+     "seconds": 86.1,
+     "cost_usd": 0.5763232,
+     "turns": 8,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\welford-proposer-welford-loop2-r1.jsonl.gz",
+     "transcript_sha256": "c269c081ec465db9651e6521b4468c7cd3750ba099ae406412f5d06e7131d7b3",
+     "audit": {
+      "calls": 7,
+      "by_tool": {
+       "Read": 4,
+       "mcp__disc__check": 3
+      },
+      "outside": [
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       }
+      ],
+      "leaks": []
+     }
+    },
+    "reply": "```json\n[\n  \"(D + 2*d + 12)*u*W12avg + d*(D + d + 2)*u*Rng*Labs + 3*d*d*u*Rng*Rng + 2*(d+1)*(D + 7*d + 2)^2*u^2*Labs*Labs\",\n  \"(D + 2*d + 10)*u*W12avg + 0.5*d*(D + d + 2)*u*Rng*Labs + 1.5*d*d*u*Rng*Rng + (d+1)*(D + 7*d + 2)^2*u^2*Labs*Labs\",\n  \"(4*D + 5*d + 12)*u*W12avg + d*(2*D + d + 2)*u*Rng*Labs + 3*d*d*(D + d + 2)*u*Rng*Rng + 4*(d+1)*(2*D + 7*d + 2)^2*u^2*Labs*Labs\",\n  \"(D + 2*d + 10)*u*W12avg + d*Rng*Labs*u + 4*D*D*u^2*Labs*Labs\"\n]\n```"
+   },
+   "candidates": [
+    {
+     "B": "(D + 2*d + 12)*u*W12avg + d*(D + d + 2)*u*Rng*Labs + 3*d*d*u*Rng*Rng + 2*(d+1)*(D + 7*d + 2)^2*u^2*Labs*Labs",
+     "attack_light": {
+      "max_ratio": 0.2269646030102179,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_uniform",
+       "sign": 1,
+       "ratio": 0.2269646030102179,
+       "error_u": 5.925892326980829,
+       "B_u": 26.10932388624202
+      },
+      "cells": 48
+     }
+    },
+    {
+     "B": "(D + 2*d + 10)*u*W12avg + 0.5*d*(D + d + 2)*u*Rng*Labs + 1.5*d*d*u*Rng*Rng + (d+1)*(D + 7*d + 2)^2*u^2*Labs*Labs",
+     "attack_light": {
+      "max_ratio": 0.25218343594891324,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_uniform",
+       "sign": 1,
+       "ratio": 0.25218343594891324,
+       "error_u": 5.925892326980829,
+       "B_u": 23.4983408343543
+      },
+      "cells": 48
+     }
+    },
+    {
+     "B": "(4*D + 5*d + 12)*u*W12avg + d*(2*D + d + 2)*u*Rng*Labs + 3*d*d*(D + d + 2)*u*Rng*Rng + 4*(d+1)*(2*D + 7*d + 2)^2*u^2*Labs*Labs",
+     "attack_light": {
+      "max_ratio": 0.10316475501989246,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_uniform",
+       "sign": 1,
+       "ratio": 0.10316475501989246,
+       "error_u": 5.925892326980829,
+       "B_u": 57.4410546466521
+      },
+      "cells": 48
+     }
+    },
+    {
+     "B": "(D + 2*d + 10)*u*W12avg + d*Rng*Labs*u + 4*D*D*u^2*Labs*Labs",
+     "attack_light": {
+      "max_ratio": 0.2521823757061762,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_uniform",
+       "sign": 1,
+       "ratio": 0.2521823757061762,
+       "error_u": 5.925892326980829,
+       "B_u": 23.49843962771816
+      },
+      "cells": 48
+     }
+    }
+   ]
+  }
+ ]
+}

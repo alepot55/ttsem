@@ -1,0 +1,37 @@
+{
+ "program": "Disc-welford-welford-loop2-r1c3",
+ "B": "(4*D + 5*d + 12)*u*W12avg + d*(2*D + d + 2)*u*Rng*Labs + 3*d*d*(D + d + 2)*u*Rng*Rng + 4*(d+1)*(2*D + 7*d + 2)^2*u^2*Labs*Labs",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\1c62edffeb7adb5e",
+   "seconds": 118.6,
+   "cost_usd": 0.4905726,
+   "turns": 5,
+   "result": "FALSE \u2014 the statement is refutable, and `Scratch.lean` holds a Lean-checked proof of `\u00ac fp_bound_statement` (no errors, no `sorry`); `FPProofs.lean` is left with its `sorry`.\n\nThe bound has no `\u03b7` term, but `F.mul` allows an absolute error up to `F.\u03b7`, and its sign condition `0 \u2264 x * v` is vacuous when the exact result is `0`.\n\nCounterexample:\n- **Rounding:** `u = 1/256`, `\u03b7 = 1/2^100`, `ue = \u03b7e = ul = 0`.\n- **Input:** `X = [0]`, `t = Tree.leaf [0]`, `D = 0`, `lo = hi = 0`. All hypotheses hold.\n- **Right-hand side:** it is `0`, because `umom 1 2 (amean X) X = 0`, `lmax X - lmin X = 0` and `lmax (X.map abs) = 0`.\n- **Float run:** `v_n = 1`, the sum is `0`, `v_mu = 0`, `q1 = q2 = 0`, and the product `q1 * q2 = 0` may round to `q3 = \u03b7`. So `v_q = \u03b7` and `w = \u03b7 / 1 = \u03b7`.\n- **Conclusion fails:** `vr X = 0`, so `|w - vr X| = 2^-100 > 0`.\n\nMore generally, scaling the data by `s` scales the bound by `s\u00b2` while the `\u03b7` errors stay fixed, so the bound needs an additive `\u03b7` term (or a no-underflow hypothesis) to be true.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r1c3-0.jsonl.gz",
+   "transcript_sha256": "5ed5e8539c7db988ae372d88ae77184c1280063e2ff2fab056aa300c80a79a42",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.4906
+}
