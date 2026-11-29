@@ -1708,3 +1708,63 @@ used here is measured again first, except the tightness of the review's hand-bui
   the cells it finished are read from their saved rows (`construct.py --rescore`,
   `results/t1/rescored.json`), among them the fold at τ = 8 ln 2 by R and n = 16,384 with blocks of
   256 (4.50). `results/t1/summary.json` is refreshed.
+
+## 29 Nov 2026, 16:55 UTC: the oracle plan; the credits still out; the oracle works on the softmax
+
+A second plan, given from outside the same evening ("the oracle plan", its steps T0–T5, results
+under `results/o0`–`results/o5`): the two checks of the afternoon do not show that the loop finds
+from the data (the functional is in the proposer's first `check` call, before any fitting; the
+softmax table cannot tell G apart; the base held the answers as atoms); replace the float32 adversary
+by the exact first-order oracle and make the discovery a well-posed problem. Its numbers come from
+scripts outside this repository and are measured again here first; its closed form for the softmax
+is a hypothesis given from outside.
+
+- **Credits**: a probe of the prover's model at 16:45 UTC still answers "You're out of usage
+  credits": T0 (the proposer's ablation), the Lean proofs of T2 and the LLM side of T3 wait. The
+  rest runs without a model.
+- **§1 of the plan, measured again**: (a) every softmax proposer's first `check` call, right after
+  reading its four files, already holds `W11top*u`, and the three runs of the attention's `loop2`
+  start with `X1top1out` and `V11out` (`results/t4/transcripts/*proposer*`); (b) with the depth
+  terms of the syntax example alone, (D + 2d)·u + d·ue + 3n·u² at ue = 4u, no row of
+  `results/t4/softmax-table.csv` exceeds the bound (B/error 1.23–13.14 over the 216 rows), so the
+  table cannot have shown G; (c) W11top is G, and X1top1out, V11out are the centred form.
+- **The oracle** (`discovery/oracle.py`): the IR read as `fp_export` reads it, and the hand models
+  (N3's fold, the kernel, the attention with one shared exp), with every rounding a leaf δ in
+  float64 (torch); reverse mode gives the s_k and the oracle Σ|s_k|·unit_k, as S_u·u + S_ue·ue +
+  S_ul·ul. On the online softmax (n = 64 and 128, blocks of 16, balanced and left trees, R = 4,
+  30, 1000) the S equal the plan's closed form u·G + u·Σp_i(a_i + 2d_i) + ue·(1 + Σp_i·d_i) to six
+  digits, and an mpmath run with δ_k = unit_k·sign(s_k) reaches the oracle to 8·10⁻⁸ relative at
+  u = 2⁻²⁴ and 8·10⁻¹⁴ at u = 2⁻⁴⁴ (second order, as it should; console, †, the file follows).
+
+### 16:55 UTC: what I derived for Welford's oracle, before any loop (in no prompt)
+
+∂w/∂q_v = 1/n for every node's q; ∂w/∂μ_v = 2(n_v/n)(mean_v − mean) for every node's μ (the
+parents' Δ terms telescope along the path: σ_aΔ_a·n_other/n_a = mean(c_a) − mean(a)). So, with
+X_v = Δ_v²·n_L·n_R/n_v: per block, 2|S_node|·|mean_b − mean|/n per in-block addition of x,
+2(n_b/n)|mean_b − mean|·|mean_b| for the division, 3(x_j − mean_b)²/n per element and Q_node/n per
+addition of squares; per merge, 2|Δ_v|·n_R·|mean_v − mean|/n for each of its three μ roundings,
+2(n_v/n)|mean_v − mean|·|mean_v| for its μ addition, X_v/n for each of six q roundings,
+(q_L + q_R)/n and q_v/n for its two q additions; and var for the output. A merge's terms depend on
+its interval and split only, so the maximum over trees is an interval dynamic program.
+
+## 29 Nov 2026, 17:15 UTC: T1 of the oracle plan, the oracle validated
+
+- **The oracle against the model** (`oracle.py --validate`, `results/o1/validation.json`): 42 cases,
+  every program of the library (11: the softmax states, the attentions, the variances) and the three
+  hand models (N3's fold at τ = 0, 8 ln 2 and on rising rows; the kernel with and without
+  polynomial positions; the attention with one shared exp), on rows of 64 and 96 elements with
+  balanced, left and random trees. An mpmath run (220 bits) with δ_k = unit_k·sign(s_k) reaches the
+  oracle to |direct/oracle − 1| ≤ 4·10⁻⁷ (softmax), 3·10⁻⁶ (attention), 5·10⁻⁸ (fold), 3·10⁻⁷
+  (kernel) and 7·10⁻⁵ (variance at level 1,000) at u = 2⁻²⁴, and ≤ 7·10⁻¹¹ at u = 2⁻⁴⁴: the gap
+  shrinks by 2²⁰ with u, so it is the second order and the oracle is the exact first order. The
+  plan asked for 10⁻⁶ at u = 2⁻²⁴; the attention's and the variance's second-order terms are larger
+  than that there, so the check is made in the limit instead.
+- **The closed forms against the oracle**: the plan's form for the online softmax (a hypothesis
+  given from outside), my form for Welford (16:55 UTC) and my exact form for the attention with one
+  shared exp (signed partial sums over subtrees) equal the oracle to 7·10⁻¹⁶. The path-weighted
+  centred form bounds the attention's exact oracle by 1.03–1.46 on u and 1.42–3.24 on ue on these
+  rows: the shared roundings' coefficients are signed sums that cancel.
+- **Perfect trees**: the softmax's oracle is T2's face u·G + (D + 2d)·u + (d + 1)·ue to 5·10⁻¹⁶.
+- **The maximum over trees** (`dp_max`, an interval dynamic program over a node's interval and
+  split): on 6 and 7 blocks, for the softmax and for Welford, with depth at most 3 and unbounded, the
+  tree it returns reaches the largest oracle among all trees exactly (42 and 132 trees).
