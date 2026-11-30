@@ -1,6 +1,6 @@
 {
- "what": "python -m discovery.regen_night: every table of the night regenerated from scratch into a temporary folder, compared with the committed file (JSON values to a relative 1e-9, Lean byte for byte); run again after step 10's fixes",
- "run_at_utc": "2026-11-30T00:48",
+ "what": "python -m discovery.regen_night: every table of the night regenerated from scratch into a temporary folder, compared with the committed file (JSON values to a relative 1e-9, Lean byte for byte); third run, after T2.3c",
+ "run_at_utc": "2026-11-30T01:14",
  "files": [
   {
    "file": "o1/misses.json",
@@ -28,6 +28,10 @@
   },
   {
    "file": "o2/T23-kernel-noE-statements.lean",
+   "status": "SAME"
+  },
+  {
+   "file": "o2/T23-kernel-poly-statements.lean",
    "status": "SAME"
   },
   {

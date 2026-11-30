@@ -1630,6 +1630,84 @@ theorem key_final1 (u ue ηe s M g : ℝ) (k : ℕ) (hu : 0 ≤ u) (hue : 0 ≤ 
   rw [abs_le]
   constructor <;> nlinarith
 
+-- bookkeeping for final2: sums over B are sums over X, the exact output is aout, the counts give
+-- apathw, and the centred sum is bounded element by element
+theorem sumB (B : List ((ℝ × ℝ) × ℝ × ℕ)) (X : List (ℝ × ℝ)) (hBX : B.map Prod.fst = X)
+    (f : ℝ × ℝ → ℝ) : (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => f b.1).sum = (X.map f).sum := by
+  subst hBX
+  rw [List.map_map]
+  rfl
+
+theorem attn_eq_aout (X : List (ℝ × ℝ)) : attnExact X = aout X := by
+  unfold attnExact aout pw
+  rw [List.map_map]
+  have e : ∀ (L : List (ℝ × ℝ)) (Z : ℝ),
+      (L.map fun q => Real.exp q.1 / Z * q.2).sum = (L.map fun e => Real.exp e.1 * e.2).sum / Z := by
+    intro L Z
+    induction L with
+    | nil => simp
+    | cons a l ih =>
+      simp only [List.map_cons, List.sum_cons, ih]
+      ring
+  rw [e]
+  rfl
+
+theorem apathw_link (g : ℝ × ℝ → ℝ) (t : Tree (ℝ × ℝ)) (X : List (ℝ × ℝ))
+    (B : List ((ℝ × ℝ) × ℝ × ℕ))
+    (hlink : (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp b.1.1 * g b.1 * (b.2.2 : ℝ)).sum
+      = admass g t 0) :
+    apathw g t X = (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp b.1.1 * g b.1 * (b.2.2 : ℝ)).sum
+      / (X.map fun e => Real.exp e.1).sum := by
+  unfold apathw
+  rw [hlink]
+
+-- the centred sum: with r the exact output, sum g (v - r) = sum (g - e^(s-M)) (v - r)
+theorem centred_sum (B : List ((ℝ × ℝ) × ℝ × ℕ)) (M r : ℝ)
+    (hr : (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * (b.1.2 - r)).sum = 0) :
+    (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1 * (b.1.2 - r)).sum
+      = (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => (b.2.1 - Real.exp (b.1.1 - M)) * (b.1.2 - r)).sum := by
+  have e : ∀ (L : List ((ℝ × ℝ) × ℝ × ℕ)),
+      (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1 * (b.1.2 - r)).sum
+        = (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => (b.2.1 - Real.exp (b.1.1 - M)) * (b.1.2 - r)).sum
+          + (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * (b.1.2 - r)).sum := by
+    intro L
+    induction L with
+    | nil => simp
+    | cons a l ih =>
+      simp only [List.map_cons, List.sum_cons, ih]
+      ring
+  rw [e B, hr, add_zero]
+
+-- the exact output makes the centred exact weights sum to zero
+theorem centred_zero (B : List ((ℝ × ℝ) × ℝ × ℕ)) (X : List (ℝ × ℝ)) (hBX : B.map Prod.fst = X)
+    (hX : X ≠ []) (M : ℝ) :
+    (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * (b.1.2 - attnExact X)).sum = 0 := by
+  have h1 := sumB B X hBX (fun e => Real.exp (e.1 - M) * (e.2 - attnExact X))
+  rw [h1]
+  have hZ : 0 < (X.map fun e => Real.exp e.1).sum := by
+    obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil X hX
+    have h0 : ∀ y ∈ X.map (fun e => Real.exp e.1), 0 ≤ y := by
+      intro y hy
+      obtain ⟨e, -, rfl⟩ := List.mem_map.mp hy
+      exact (Real.exp_pos _).le
+    have := List.single_le_sum h0 (Real.exp x.1) (List.mem_map.mpr ⟨x, hx, rfl⟩)
+    linarith [Real.exp_pos x.1]
+  have e : ∀ (L : List (ℝ × ℝ)),
+      (L.map fun e => Real.exp (e.1 - M) * (e.2 - attnExact X)).sum
+        = Real.exp (-M) * ((L.map fun e => Real.exp e.1 * e.2).sum
+            - attnExact X * (L.map fun e => Real.exp e.1).sum) := by
+    intro L
+    induction L with
+    | nil => simp
+    | cons a l ih =>
+      simp only [List.map_cons, List.sum_cons, ih]
+      rw [show a.1 - M = a.1 + -M by ring, Real.exp_add]
+      ring
+  rw [e X]
+  unfold attnExact
+  field_simp
+  ring
+
 -- The step that remains (T2.2, night of 29-30 Nov): from the per-element invariant at the root to
 -- the statement's bound: the centred decomposition of o/d (the weights' errors against (v - o),
 -- the numerator's and normalizer's path errors against v and o), the denominator's second order,

@@ -22,11 +22,11 @@
    "at_utc": "2026-11-30T01:03"
   },
   {
-   "what": "results/o2/FO-attention-partial.lean (T2.2: the per-element invariant proved — leaf_inv2, half_inv2, merge_inv2, tree_inv2 with the admass link; the last step final2 sorry; fp_bound from them)",
+   "what": "results/o2/FO-attention-partial.lean (T2.2: the per-element invariant proved (leaf_inv2, half_inv2, merge_inv2, tree_inv2 with the admass link), key_final1 (each key's weight, coefficient 1), and the bookkeeping of the last step (sumB, attn_eq_aout, apathw_link, centred_sum, centred_zero); the last step final2 sorry; fp_bound from them)",
    "command": "lw.py check att-fo (fpbound.capped_lean on the file)",
    "result": "ok, one warning: final2 uses sorry",
-   "seconds": 51,
-   "at_utc": "2026-11-30T00:33"
+   "seconds": 46,
+   "at_utc": "2026-11-30T01:14"
   },
   {
    "what": "results/o2/T23-kernel-poly-statements.lean (T2.3c: kfold.statement('kernel-poly'))",
