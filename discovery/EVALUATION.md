@@ -158,7 +158,13 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    same rows the bound of T2.3a, the kernel's theorem without ueE in its depth hypothesis: 829 to
    26,767 u, 0.72–0.87; the kernel's theorem itself holds on 28 of them, 829 to 25,116 u); on the level-0 rows at τ₂ = 0
    with the hardware's exp2, 624 to 19,771 u against 829 to 24,265 u, the oracle 0.980–0.984 of it
-   instead of 0.74–0.80.
+   instead of 0.74–0.80. Off the sink row these theorems stay loose where the mass is not carried:
+   2.0–4.3 times the oracle on the `equal` rows (the variant's 1.75–7.3) and 38–1,765 times on the
+   `rising` rows, whose mass arrives with the last block (the variant's 19–958): the bound charges
+   the carried sum's additions, D·blocks·u, whatever mass the carried sum holds, where the exact
+   first order charges D·Σ_j C_j (answer 5's closed form). A theorem with the carried mass in place
+   of one per block is the next step for those rows; not attempted (it needs per-element exponents
+   in the kernel's invariant, as T2.2's proof needed for the attention).
    **The best variant: the carried sum added once after the block's reduction**, 53 to 1,045 u at
    level 0 with the hardware's exp2, 11.5 to 18.6 times less; with the kernel's default polynomial
    (frequency 16) 1,516 to 2,508 u against 2,074 to 20,922 u, 1.4 to 8.3 times less. Its cost: the

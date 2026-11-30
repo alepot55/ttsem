@@ -2016,6 +2016,9 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
   block depth 18, certifies 56–1,081 u at level 0 with the hardware's exp2 (0.95–0.98 at τ₂ = 0;
   0.73 at τ₂ = 8 and n = 4,096). The variant's last declaration with `lvlm` needs
   12,000,000 heartbeats (4,000,000 timed out; not an error) (`results/o2/T23-kernel-*`, `T7-*`).
+  Off the sink row the theorems stay loose where the mass is not carried: 2.0–4.3 times the oracle
+  on the `equal` rows, 38–1,765 on the `rising` ones (the bound charges D·blocks·u whatever mass
+  the carried sum holds; the exact first order D·Σ_j C_j).
 - **The ablation's preflight**: one minimal call first, stop with "ABLATION STOPPED" and the window,
   the reset and what to do when the CLI refuses; the same check after each run; tested on the
   recorded event shapes, not run.
