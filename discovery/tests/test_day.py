@@ -85,6 +85,44 @@ def test_t22_seed_is_the_partial_proof_with_one_sorry():
     assert note.endswith("A search found 0.5.")
 
 
+def test_slope_test_tells_a_second_order_gap_from_a_wrong_first_order():
+    from discovery import t1slope as T
+
+    second = [3.0 * u for u in T.UNITS]  # the gap of an exact first order: c·u
+    assert abs(T.slope(second) - 1) < 1e-12 and T.verdict(second)
+    wrong = [2e-3 + 3.0 * u for u in T.UNITS]  # a first order off by 0.2 %: the gap stays
+    assert T.slope(wrong) < 0.01 and not T.verdict(wrong)
+    assert T.verdict([0.0] * len(T.UNITS))
+    assert not T.verdict([0.0, 1e-9, 1e-10, 1e-11, 1e-12])
+    # the old threshold would fail a pure second order with a large coefficient
+    big = [40.0 * u for u in T.UNITS]
+    assert abs(big[0]) > T.OLD_THRESHOLD and T.verdict(big)
+
+
+def test_variant_depth_differs_from_the_kernels_here_and_not_at_fa4():
+    from discovery import kfold
+    from discovery import oracle as O
+    from discovery import vdepth as V
+
+    assert V.D_KERNEL == max(O.additions_on_path(V.N + 1, "pairwise")) == 7
+    assert V.D_VARIANT == max(O.additions_on_path(V.N, "pairwise")) == 7
+    r = V.reach()
+    for u in ("2^-24", "2^-16"):
+        assert r[u]["here_variant_D+3"] < r[u]["here_kernel_D+2"]
+        assert r[u]["FA4_variant_D+3"] == r[u]["FA4_kernel_D+2"]
+    assert (r["2^-16"]["here_variant_D+3"], r["2^-16"]["here_kernel_D+2"]) == (81, 90)
+    # the hypotheses and the bounds evaluated are the Lean statements'
+    assert "((Bs.length : ℝ) * (D + 3) + 2) * (F.u + ueR) ≤ 1 / 16" in kfold.KERNEL_V_TIGHTM
+    assert "((Bs.length : ℝ) * (D + 2) + 2) * (F.u + ueR) ≤ 1 / 16" in kfold.KERNEL_TIGHTM
+    assert "((D : ℝ) + (Bs.length : ℝ) + 3 * (st.k : ℝ) + 1) * F.u" in kfold.KERNEL_V_TIGHTM
+    assert "((D : ℝ) * (Bs.length : ℝ) + 3 * (st.k : ℝ) + 2) * F.u" in kfold.KERNEL_TIGHTM
+    S = V.row("sink", 81)
+    assert V.hypotheses(S, 0.0, V.U16, True)["depth (blocks(D+3)+2)(u+ueR)<=1/16"]
+    S = V.row("sink", 82)
+    assert not V.hypotheses(S, 0.0, V.U16, True)["depth (blocks(D+3)+2)(u+ueR)<=1/16"]
+    assert V.hypotheses(S, 0.0, V.U16, False)["depth (blocks(D+2)+2)(u+ueR)<=1/16"]
+
+
 def test_t23c_carries_the_reference_and_declares_it():
     j = proverjobs.t23c()
     assert j["seed"] is None
