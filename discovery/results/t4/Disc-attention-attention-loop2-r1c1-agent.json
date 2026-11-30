@@ -1,0 +1,66 @@
+{
+ "program": "Disc-attention-attention-loop2-r1c1",
+ "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 64*(D + 2*d + 2)*(D + 2*d + 2)*u^2*Lv + 4*u^2*Lv*W12top + 8*n*eta + 4*n*d*etae*Lv",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\e3b02f1ca2a5b63e",
+   "seconds": 114.2,
+   "cost_usd": 0.7259122,
+   "turns": 5,
+   "result": "FALSE \u2014 the statement is refuted, and `Scratch.lean` contains a Lean proof of `\u00ac fp_bound_statement` that checks with no errors and no `sorry`. `FPProofs.lean` is left as it was, with its `sorry`.\n\n**Why it fails:** the bound has no second-order term in `F.ue`. When `u = \u03b7 = \u03b7e = 0`, every term on the right vanishes except `(depth + 1) \u00b7 ue \u00b7 vmom 1 1 (aout X) X`. The true error from the shared exp is `\u03a3 p\u1d62 \u03b4\u1d62 (v\u1d62 \u2212 a) / (1 + \u03a3 p\u1d62 \u03b4\u1d62)` with `|\u03b4\u1d62| \u2264 ue`, and the denominator can be below 1, so the error can exceed that first-order term.\n\n**Counterexample:**\n- **Rounding:** `u = 0`, `\u03b7 = 0`, `ue = 1/64`, `\u03b7e = 0`, `ul = 0`.\n- **Inputs:** `D = 2`, `lo = hi = 0`, `X = [(0,1), (0,1), (0,\u22122)]`, `t = leaf X` (depth 0). All hypotheses hold; in particular `(0 + 2 + 1) \u00b7 (1/64) = 3/64 \u2264 1/16`.\n- **Exact side:** each weight is `1/3`, so `attnExact X = aout X = 0` and `vmom 1 1 0 X = 4/3`. The right-hand side is `(1/64) \u00b7 (4/3) = 1/48`.\n- **Float side:** the subtractions are exact and the rounded exps are `63/64, 63/64, 65/64` (relative errors `\u2212ue, \u2212ue, +ue`). With exact sums and products this gives `d = 191/64`, `o = \u22124/64`, and `w = \u22124/191`.\n- **Violation:** `|w \u2212 0| = 4/191 > 1/48`, since `4 \u00b7 48 = 192 > 191`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r1c1-0.jsonl.gz",
+   "transcript_sha256": "07cf9045759fd36d4a32bcd0d2c7645e7720d7ea9caead634d24b6e3989a61f4",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\d411d6e36479a5b3",
+   "seconds": 198.5,
+   "cost_usd": 0.997245,
+   "turns": 12,
+   "result": "FALSE \u2014 the statement cannot be proved; `Scratch.lean` contains a Lean-checked proof of `\u00ac fp_bound_statement` (no errors, no `sorry`).\n\n**Why it fails:** with a single block (`t.depth = 0`) the bound's only `\u03b7e` term, `4\u00b7n\u00b7depth\u00b7\u03b7e\u00b7Vmax`, vanishes, yet the leaf-level `exp` still commits an absolute error of up to `\u03b7e` per key. Nothing else in the bound covers it when the affected key has negligible softmax weight.\n\n**Counterexample:**\n- **Rounding:** `u = 2\u207b\u2076\u2070`, `\u03b7 = 0`, `ue = 0`, `\u03b7e = 2\u207b\u00b9\u2070\u2070`, `ul = 0`. This satisfies `small F`.\n- **Data:** `X = [(0,0), (\u2212200,1)]`, `lo = \u2212200`, `hi = 0`, `D = 1`, `t = leaf X`. The side conditions hold: `2\u00b7(\u03b7+\u03b7e) \u2264 u`, `200\u00b7u \u2264 1/16`, `2\u00b7u \u2264 1/16`.\n- **Admissible execution:** all roundings exact except the second key's `exp`, which returns `e\u2082 = exp(\u2212200) + \u03b7e`. This gives `m = 0`, `E = [1, e\u2082]`, `d = 1 + e\u2082`, `o = e\u2082`, `w = e\u2082/(1+e\u2082)`.\n- **Actual error:** writing `x = exp(\u2212200) \u2264 2\u207b\u00b2\u2070\u2070`, the exact value is `x/(1+x)`, so `|w \u2212 exact| = \u03b7e/((1+e\u2082)(1+x)) \u2265 \u03b7e/9 = 2\u207b\u00b9\u2070\u2070/9`.\n- **Claimed bound:** it evaluates to `4u\u00b7p + 200u\u00b7p\u00b7(1\u2212p) + 576u\u00b2 + 160000u\u00b2\u00b7p` with `p = x/(1+x) \u2264 2\u207b\u00b2\u2070\u2070`. That is at most `576\u00b72\u207b\u00b9\u00b2\u2070 + 164204\u00b72\u207b\u00b2\u2070\u2070`, which is smaller than `2\u207b\u00b9\u2070\u2070/9`.\n\n`FPProofs.lean` is unchanged and still has its `sorry`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r1c1-1.jsonl.gz",
+   "transcript_sha256": "b2f55238feaa613ea9ab7b714c01a6f29626ed4bccc8bbc07e543c9fcf64927e",
+   "audit": {
+    "calls": 11,
+    "by_tool": {
+     "Read": 2,
+     "Write": 2,
+     "mcp__lean__lean": 4,
+     "Edit": 3
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 1.7232
+}

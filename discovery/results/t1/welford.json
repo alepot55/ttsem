@@ -1,0 +1,838 @@
+{
+ "spec": {
+  "name": "welford",
+  "problem": "variance",
+  "bound_text": "3*(d+D+6)*u*S2 + 30*(d+1)*(d+D+6)*u*M^2 + 20*(d+1)^2*eta*(1+R)^2",
+  "bound_problem": "variance",
+  "module": "VarianceWelford",
+  "taus": []
+ },
+ "cells": [
+  {
+   "table": "welford",
+   "n": 4096,
+   "R": 4.0,
+   "block": 256,
+   "order": "left",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": -1,
+   "ratio": 0.00011769354882771168,
+   "ratio_exact": 0.00011769354882771168,
+   "tightness": 8496.642423994472,
+   "error_u": 19.441230684518814,
+   "B_u": 165185.1854403981,
+   "G": null,
+   "d": 15.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 1.924831114870335e-08,
+     "seconds": 63.0
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 2.9350427508086372e-08,
+     "seconds": 52.8
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 3.6622478443181453e-07,
+     "seconds": 16.9
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 4.936984728748639e-07,
+     "seconds": 18.3
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 0.00010278919956244556,
+     "seconds": 116.2
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 0.00011769354882771168,
+     "seconds": 124.4
+    }
+   ],
+   "seconds": 391.6,
+   "row_file": "rows/welford-n4096-R4-b256-left.npz"
+  },
+  {
+   "table": "welford",
+   "n": 4096,
+   "R": 30.0,
+   "block": 256,
+   "order": "left",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": -1,
+   "ratio": 0.00010070278405076188,
+   "ratio_exact": 0.00010070278405076188,
+   "tightness": 9930.2120534813,
+   "error_u": 1249.13192486763,
+   "B_u": 12404144.896708837,
+   "G": null,
+   "d": 15.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 2.269173537615753e-07,
+     "seconds": 83.8
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 1.9028414049315938e-07,
+     "seconds": 78.9
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 1.087270208139895e-05,
+     "seconds": 25.2
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 1.041003332112893e-05,
+     "seconds": 27.7
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 9.320147628447578e-05,
+     "seconds": 106.3
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 0.00010070278405076188,
+     "seconds": 119.7
+    }
+   ],
+   "seconds": 441.6,
+   "row_file": "rows/welford-n4096-R30-b256-left.npz"
+  },
+  {
+   "table": "welford",
+   "n": 4096,
+   "R": 100.0,
+   "block": 256,
+   "order": "left",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": 1,
+   "ratio": 8.923099514805197e-05,
+   "ratio_exact": 8.923099510658562e-05,
+   "tightness": 11206.868177820957,
+   "error_u": 12313.206203460693,
+   "B_u": 137992478.81126207,
+   "G": null,
+   "d": 15.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 9.884750454331309e-07,
+     "seconds": 87.0
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 8.830400294046974e-07,
+     "seconds": 78.2
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 4.6934082375120744e-05,
+     "seconds": 41.4
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 5.394208487023771e-05,
+     "seconds": 41.4
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 8.923099514805197e-05,
+     "seconds": 85.4
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 8.811545603153455e-05,
+     "seconds": 108.3
+    }
+   ],
+   "seconds": 441.7,
+   "row_file": "rows/welford-n4096-R100-b256-left.npz"
+  },
+  {
+   "table": "welford",
+   "n": 4096,
+   "R": 1000.0,
+   "block": 256,
+   "order": "left",
+   "tau": null,
+   "template": "t_twocluster",
+   "sign": 1,
+   "ratio": 0.0001890661526672903,
+   "ratio_exact": 0.0001890661526383982,
+   "tightness": 5289.154012456967,
+   "error_u": 3195250.0063476562,
+   "B_u": 16900169391.876856,
+   "G": null,
+   "d": 15.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 3.979018873426412e-05,
+     "seconds": 77.0
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 3.885242181843674e-05,
+     "seconds": 89.1
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 0.0001890661526672903,
+     "seconds": 76.7
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 0.0001301629525196746,
+     "seconds": 59.3
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 8.95064633674787e-05,
+     "seconds": 118.3
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 9.441296616014365e-05,
+     "seconds": 121.4
+    }
+   ],
+   "seconds": 541.8,
+   "row_file": "rows/welford-n4096-R1000-b256-left.npz"
+  },
+  {
+   "table": "welford",
+   "n": 256,
+   "R": 30.0,
+   "block": 256,
+   "order": "left",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": -1,
+   "ratio": 0.001029100818568758,
+   "ratio_exact": 0.0010291008310027265,
+   "tightness": 971.7220917098963,
+   "error_u": 374.92280554771423,
+   "B_u": 364320.7684347122,
+   "G": null,
+   "d": 0.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 5.652776950913588e-07,
+     "seconds": 3.1
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 5.814686476205851e-07,
+     "seconds": 2.1
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 5.930919842527214e-05,
+     "seconds": 0.6
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 5.9472650000243404e-05,
+     "seconds": 0.6
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 0.001028720960176931,
+     "seconds": 1.8
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 0.001029100818568758,
+     "seconds": 2.4
+    }
+   ],
+   "seconds": 10.6,
+   "row_file": "rows/welford-n256-R30-b256-left.npz"
+  },
+  {
+   "table": "welford",
+   "n": 1024,
+   "R": 30.0,
+   "block": 256,
+   "order": "left",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": 1,
+   "ratio": 0.00030422292086569787,
+   "ratio_exact": 0.00030422292073226787,
+   "tightness": 3287.063305928417,
+   "error_u": 543.5988531112671,
+   "B_u": 1786843.8439905145,
+   "G": null,
+   "d": 3.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 1.0161365725240758e-06,
+     "seconds": 9.9
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 8.415880227804956e-07,
+     "seconds": 12.5
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 2.584664696374888e-05,
+     "seconds": 6.9
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 2.8625666113135812e-05,
+     "seconds": 4.6
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 0.00030422292086569787,
+     "seconds": 19.4
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 0.00030379244412279897,
+     "seconds": 13.2
+    }
+   ],
+   "seconds": 66.5,
+   "row_file": "rows/welford-n1024-R30-b256-left.npz"
+  },
+  {
+   "table": "welford",
+   "n": 16384,
+   "R": 30.0,
+   "block": 256,
+   "order": "left",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": 1,
+   "ratio": 2.3924616651736205e-05,
+   "ratio_exact": 2.392461664602248e-05,
+   "tightness": 41797.95290167921,
+   "error_u": 2994.931177377701,
+   "B_u": 125181992.32570001,
+   "G": null,
+   "d": 63.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 3.05280202673573e-08,
+     "seconds": 768.2
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 3.737064694588627e-08,
+     "seconds": 724.8
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 2.7432559680792653e-06,
+     "seconds": 300.4
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 3.3677258726361554e-06,
+     "seconds": 330.1
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 2.3924616651736205e-05,
+     "seconds": 817.4
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 2.3209611889440972e-05,
+     "seconds": 836.2
+    }
+   ],
+   "seconds": 3777.1,
+   "row_file": "rows/welford-n16384-R30-b256-left.npz"
+  },
+  {
+   "table": "welford",
+   "n": 4096,
+   "R": 4.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": -1,
+   "ratio": 0.00034600980702745825,
+   "ratio_exact": 0.0003460098069113682,
+   "tightness": 2890.0914936224426,
+   "error_u": 11.103341370821,
+   "B_u": 32089.672446595923,
+   "G": null,
+   "d": 4.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 9.016176148903334e-08,
+     "seconds": 55.1
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 1.1032893371626745e-07,
+     "seconds": 97.6
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 1.0720813092700995e-06,
+     "seconds": 27.3
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 1.4751637335113023e-06,
+     "seconds": 37.3
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 0.0002825194185742687,
+     "seconds": 125.8
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 0.00034600980702745825,
+     "seconds": 91.6
+    }
+   ],
+   "seconds": 434.7,
+   "row_file": "rows/welford-n4096-R4-b256-balanced.npz"
+  },
+  {
+   "table": "welford",
+   "n": 4096,
+   "R": 30.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": -1,
+   "ratio": 0.0002981801501585865,
+   "ratio_exact": 0.0002981801501585865,
+   "tightness": 3353.677296990266,
+   "error_u": 718.2344000339508,
+   "B_u": 2408726.4021108644,
+   "G": null,
+   "d": 4.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 9.566434656811512e-07,
+     "seconds": 70.7
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 7.862220167695397e-07,
+     "seconds": 61.9
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 2.1882495748537526e-05,
+     "seconds": 33.9
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 2.3311573267303122e-05,
+     "seconds": 26.2
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 0.00027829627622794897,
+     "seconds": 65.7
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 0.0002981801501585865,
+     "seconds": 101.6
+    }
+   ],
+   "seconds": 360.0,
+   "row_file": "rows/welford-n4096-R30-b256-balanced.npz"
+  },
+  {
+   "table": "welford",
+   "n": 4096,
+   "R": 100.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": -1,
+   "ratio": 0.00021590178740393522,
+   "ratio_exact": 0.00021590178740393522,
+   "tightness": 4631.735623981097,
+   "error_u": 5782.023357391357,
+   "B_u": 26780803.57195467,
+   "G": null,
+   "d": 4.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 3.292184976738948e-06,
+     "seconds": 90.9
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 2.5449366037835807e-06,
+     "seconds": 89.0
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 0.00015050991646476083,
+     "seconds": 27.6
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 0.0001688832396821233,
+     "seconds": 29.6
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 0.00020856467750817923,
+     "seconds": 101.0
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 0.00021590178740393522,
+     "seconds": 108.6
+    }
+   ],
+   "seconds": 446.7,
+   "row_file": "rows/welford-n4096-R100-b256-balanced.npz"
+  },
+  {
+   "table": "welford",
+   "n": 4096,
+   "R": 1000.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "t_twocluster",
+   "sign": -1,
+   "ratio": 0.00045303496560285256,
+   "ratio_exact": 0.00045303496471141514,
+   "tightness": 2207.335141713184,
+   "error_u": 1488888.3686523438,
+   "B_u": 3286475622.5255337,
+   "G": null,
+   "d": 4.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 0.0001151063431055587,
+     "seconds": 86.7
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 0.00012740905547514484,
+     "seconds": 104.8
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 0.0003986149566878925,
+     "seconds": 67.0
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 0.00045303496560285256,
+     "seconds": 62.9
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 0.0002709003940058074,
+     "seconds": 113.9
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 0.00022952406609170822,
+     "seconds": 112.5
+    }
+   ],
+   "seconds": 547.8,
+   "row_file": "rows/welford-n4096-R1000-b256-balanced.npz"
+  },
+  {
+   "table": "welford",
+   "n": 256,
+   "R": 30.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": -1,
+   "ratio": 0.001029100818568758,
+   "ratio_exact": 0.0010291008310027265,
+   "tightness": 971.7220917098963,
+   "error_u": 374.92280554771423,
+   "B_u": 364320.7684347122,
+   "G": null,
+   "d": 0.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 5.652776950913588e-07,
+     "seconds": 3.6
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 5.814686476205851e-07,
+     "seconds": 2.8
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 5.930919842527214e-05,
+     "seconds": 0.9
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 5.9472650000243404e-05,
+     "seconds": 0.9
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 0.001028720960176931,
+     "seconds": 3.1
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 0.001029100818568758,
+     "seconds": 4.2
+    }
+   ],
+   "seconds": 15.5,
+   "row_file": "rows/welford-n256-R30-b256-balanced.npz"
+  },
+  {
+   "table": "welford",
+   "n": 1024,
+   "R": 30.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": 1,
+   "ratio": 0.0004337031895975806,
+   "ratio_exact": 0.000433703189219798,
+   "tightness": 2305.7243386378323,
+   "error_u": 547.4201335906982,
+   "B_u": 1262199.9265799017,
+   "G": null,
+   "d": 2.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 1.3689112569689222e-06,
+     "seconds": 9.0
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 1.0913138247085748e-06,
+     "seconds": 13.6
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 3.31252307859333e-05,
+     "seconds": 3.6
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 3.808204865262524e-05,
+     "seconds": 4.2
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 0.0004337031895975806,
+     "seconds": 20.7
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 0.00037500248924237175,
+     "seconds": 11.8
+    }
+   ],
+   "seconds": 62.9,
+   "row_file": "rows/welford-n1024-R30-b256-balanced.npz"
+  },
+  {
+   "table": "welford",
+   "n": 16384,
+   "R": 30.0,
+   "block": 256,
+   "order": "balanced",
+   "tau": null,
+   "template": "t_uniform",
+   "sign": -1,
+   "ratio": 0.00021995509616511274,
+   "ratio_exact": 0.0002199550960981883,
+   "tightness": 4546.382500041437,
+   "error_u": 783.5909144878387,
+   "B_u": 3562504.0229868605,
+   "G": null,
+   "d": 6.0,
+   "D": 8.0,
+   "extra": {},
+   "tried": [
+    {
+     "template": "t_offset",
+     "sign": 1,
+     "ratio": 4.5221572232432145e-07,
+     "seconds": 993.8
+    },
+    {
+     "template": "t_offset",
+     "sign": -1,
+     "ratio": 5.631981866260955e-07,
+     "seconds": 979.2
+    },
+    {
+     "template": "t_twocluster",
+     "sign": 1,
+     "ratio": 1.6921392365657376e-05,
+     "seconds": 246.7
+    },
+    {
+     "template": "t_twocluster",
+     "sign": -1,
+     "ratio": 1.678399850544867e-05,
+     "seconds": 258.2
+    },
+    {
+     "template": "t_uniform",
+     "sign": 1,
+     "ratio": 0.00018836767333974596,
+     "seconds": 755.4
+    },
+    {
+     "template": "t_uniform",
+     "sign": -1,
+     "ratio": 0.00021995509616511274,
+     "seconds": 865.6
+    }
+   ],
+   "seconds": 4098.9,
+   "row_file": "rows/welford-n16384-R30-b256-balanced.npz"
+  }
+ ]
+}

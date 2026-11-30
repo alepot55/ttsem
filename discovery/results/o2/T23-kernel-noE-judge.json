@@ -1,0 +1,19 @@
+{
+ "statement": "results/o2/T23-kernel-noE-statements.lean (kfold.statement('kernel-noE'))",
+ "proof": "results/o2/T23-kernel-noE-proof.lean",
+ "written_by": "hand, in the session, no model (night of 29-30 Nov 2026): T3's proof (results/t3/T3-kernel-proof.lean, a prover's) with the depth hypothesis without ueE, ueE <= 1/128 in place of 1/64, the expanded hypothesis h3' without its ueE terms, and ueE <= 1/64 derived for the lemmas that take it",
+ "why ueE <= 1/128": "the proof's budget c1 + B(Dv) + Bq + Nw <= 1/4 was met by the old hypothesis jointly with u; alone, ueE <= 1/64 exceeds it by a hair (my estimate: it holds for ueE up to about 0.012)",
+ "judge": "fpbound.judge (fresh statements compile, proof compile, kernel checker, axioms)",
+ "verdict": {
+  "ok": true,
+  "stage": "ok",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "seconds": 301.6
+ },
+ "judged_at_utc": "2026-11-29T22:34",
+ "lines": 1594
+}

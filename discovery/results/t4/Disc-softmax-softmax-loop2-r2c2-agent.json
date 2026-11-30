@@ -1,0 +1,68 @@
+{
+ "program": "Disc-softmax-softmax-loop2-r2c2",
+ "B": "1.001*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.001*W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\1b519ee7df203cc4",
+   "seconds": 1239.1,
+   "cost_usd": 5.460763200000001,
+   "turns": 14,
+   "result": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r2c2-0.jsonl.gz",
+   "transcript_sha256": "b7506a45c541ab1105ba7f3083ebb81b1bd371f0fee56d78b612ec0a9ee06bdc",
+   "audit": {
+    "calls": 13,
+    "by_tool": {
+     "Read": 1,
+     "Write": 1,
+     "mcp__lean__lean": 4,
+     "Edit": 7
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\17cecd0a93927aee",
+   "seconds": 1302.9,
+   "cost_usd": 6.334129600000001,
+   "turns": 4,
+   "result": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r2c2-1.jsonl.gz",
+   "transcript_sha256": "2f06e587f768e4de82eb536f90cb02e8a4de032f0ac868f6d4c074b4456a9daf",
+   "audit": {
+    "calls": 3,
+    "by_tool": {
+     "Read": 1,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "compile",
+   "ok": false,
+   "errors": [
+    "line 495 `\u00b7 nlinarith`: (deterministic) timeout at `\u00abMathlib.Tactic.Linarith.SimplexAlgorithm.Gauss.getTableauImp\u00bb`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.",
+    "line 457 `theorem hx_node_low (u ue \u03b7 \u03b7e G LL LR EL ER nL nR jr dL dR r2 r5 r3 r6 : \u211d)`: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.",
+    "line 628 `nlinarith [mul_nonneg (sub_nonneg.2 cL3)`: (deterministic) timeout at `\u00abMathlib.Tactic.Linarith.SimplexAlgorithm.Gauss.getTableauImp\u00bb`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command."
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 11.7949
+}

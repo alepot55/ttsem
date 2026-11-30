@@ -1,0 +1,32 @@
+{
+ "program": "SoftmaxOnline-gap-lower",
+ "B": "u*G",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox2\\SoftmaxOnline-gap-lower-0-f1b2220fd5038f23-1795895862",
+   "seconds": 115.5,
+   "cost_usd": 0.6940892000000001,
+   "turns": 9,
+   "result": "lean fp_bound\n  intro F D X hX hlen\n  have hZ := sum_exp_pos X hX\n  refine \u27e8\u27e8lmax X, (X.map fun x => Real.exp ((x - lmax X) * (1 + -F.u))).sum\u27e9, ?_, ?_\u27e9\n  \u00b7 refine Tree.FEval.leaf \u27e8_, _, _, _, rfl, rfl, ?_, rfl, rfl\u27e9\n    refine fsum_exact F _ (fun x => Real.exp ((x - lmax X) * (1 + -F.u))) ?_ D X hX hlen\n    intro x\n    refine \u27e8(x - lmax X) * (1 + -F.u), _, \u27e8-F.u, by rw [abs_neg, abs_of_nonneg F.hu], rfl\u27e9,\n      \u27e80, 0, by simpa using F.hue, by simpa using F.h\u03b7e, by simp, (Real.exp_pos _).le\u27e9, rfl\u27e9\n  \u00b7 have hk := key_ineq F.u (lmax X) (F.u * gapG X) X\n    have hG : gapG X * (X.map Real.exp).sum\n        = (X.map fun x => Real.exp x * (lmax X - x)).sum := by\n      unfold gapG; field_simp\n    have hlhs : Real.exp (F.u * gapG X) * ((X.map Real.exp).sum\n        + F.u * (X.map fun x => Real.exp x * (lmax X - x)).sum\n        - F.u * gapG X * (X.map Real.exp).sum)\n        = Real.exp (F.u * gapG X) * (X.map Real.exp).sum := by\n      rw [\u2190 hG]; ring\n    rw [hlhs] at hk\n    have hzn : znorm \u27e8lmax X, (X.map fun x => Real.exp ((x - lmax X) * (1 + -F.u))).sum\u27e9\n        = Real.exp (lmax X) * (X.map fun x => Real.exp ((x - lmax X) * (1 + -F.u))).sum := by\n      unfold znorm\n      simp only [zero_sub, Real.exp_neg]\n      rw [one_div, inv_div, div_eq_mul_inv, inv_inv, mul_comm]\n    rw [hzn]\n    have hpos : 0 < Real.exp (F.u * gapG X) * (X.map Real.exp).sum := by positivity\n    have := Real.log_le_log hpos hk\n    rw [Real.log_mul (Real.exp_pos _).ne' hZ.ne', Real.log_exp] at this\n    linarith\n```",
+   "subtype": "success",
+   "error": "",
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "u*G"
+ },
+ "cost_usd": 0.6941
+}

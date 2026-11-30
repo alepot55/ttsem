@@ -1,0 +1,46 @@
+{
+ "program": "FA4Loop-error-v2b",
+ "B": "u*G + 2*u*tau + n*u^2 + (D + 4*d + 3)*u + (17/16)*(d+1)*ue",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox2\\FA4Loop-error-v2b-1-6b779e1eb3dcd37f-1795898151",
+   "seconds": 1591.0,
+   "cost_usd": 8.298772,
+   "turns": 37,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox2\\FA4Loop-error-v2b-0-6b779e1eb3dcd37f-1795898149",
+   "seconds": 1467.0,
+   "cost_usd": 7.139141599999999,
+   "turns": 28,
+   "result": "DONE \u2014 `lean FPProofs.lean` reports no error and no `sorry`, and `fp_bound_holds` depends only on propext, Classical.choice and Quot.sound. The helper lemmas and the proof of `fp_bound` are in `FPProofs.lean`; the helper `inv` carries `set_option maxHeartbeats 4000000 in`, and `fp_bound` itself needs no option.",
+   "subtype": "success",
+   "error": "",
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 1,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "u*G + 2*u*tau + n*u^2 + (D + 4*d + 3)*u + (17/16)*(d+1)*ue"
+ },
+ "cost_usd": 15.4379
+}

@@ -1,0 +1,70 @@
+{
+ "target": "attention",
+ "condition": "shuffled",
+ "run": 2,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d+1)*u*(V11zero + Lout) + 4*(1+d)*etae*(V01out + V01zero) + 64*(D+d+2)*(D+d+2)*u^2*(V11zero + Lout + X1top1out)",
+  "(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+1)*u*Lout",
+  "2*(1+d)*ue*V11out + 2*(1+d)*u*X1top1out + (D+2*d+2)*u*(V11zero + Lout) + 8*(1+d)*etae*(V01out + V01zero) + 128*(D+d+2)*(D+d+2)*u^2*(V11zero + Lout + X1top1out)",
+  "(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d)*u*V11zero + (D+2*d+1)*u*Lout"
+ ],
+ "candidates_real_names": [
+  "(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d+1)*u*(V11zero + Lout) + 4*(1+d)*etae*(V01out + V01zero) + 64*(D+d+2)*(D+d+2)*u^2*(V11zero + Lout + X1top1out)",
+  "(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+1)*u*Lout",
+  "2*(1+d)*ue*V11out + 2*(1+d)*u*X1top1out + (D+2*d+2)*u*(V11zero + Lout) + 8*(1+d)*etae*(V01out + V01zero) + 128*(D+d+2)*(D+d+2)*u^2*(V11zero + Lout + X1top1out)",
+  "(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d)*u*V11zero + (D+2*d+1)*u*Lout"
+ ],
+ "first_check": {
+  "reads_before": 3,
+  "bound": "(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d)*u*V11zero + (D+2*d+1)*u*Lout"
+ },
+ "mapping": null,
+ "reply": "ve error \u03b5_i changes o/d by about \u03a3 p_i \u03b5_i (v_i \u2212 out). That is why it is weighted by distance from the output (V11out) rather than by |v|. There is one such rounding in the block plus one per merge level, which gives the (1+d) factor.\n- **Subtractions s \u2212 m and L.m \u2212 m (`u*X1top1out`):** each rounding gives a relative exponent error of at most u\u00b7(top \u2212 s_i). It is shared like the exp error, so it is weighted by |s_i \u2212 top|\u00b7|v_i \u2212 out|. There are again 1+d of them.\n- **Additions and multiplications that are not shared:** o picks up D (block sum) + 1 (exp\u00b7v) + 2d (merges), which gives the V11zero term. d picks up D + 2d, plus 1 for the final division, which gives the Lout term.\n- **Safety terms:** the first candidate adds absolute-error terms for exp underflow (etae) and second-order u\u00b2 terms. They change no row's ratio by more than about 0.001.\n\nThe fourth candidate drops the exp\u00b7v rounding from the V11zero coefficient. That coefficient is probably too small by u, which is why it comes last.\n\n```json\n[\"(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d+1)*u*(V11zero + Lout) + 4*(1+d)*etae*(V01out + V01zero) + 64*(D+d+2)*(D+d+2)*u^2*(V11zero + Lout + X1top1out)\", \"(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+1)*u*Lout\", \"2*(1+d)*ue*V11out + 2*(1+d)*u*X1top1out + (D+2*d+2)*u*(V11zero + Lout) + 8*(1+d)*etae*(V01out + V01zero) + 128*(D+d+2)*(D+d+2)*u^2*(V11zero + Lout + X1top1out)\", \"(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d)*u*V11zero + (D+2*d+1)*u*Lout\"]\n```",
+ "seconds": 72.6,
+ "cost_usd": 0.16127239999999998,
+ "turns": 8,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\attention-shuffled-2.jsonl.gz",
+ "transcript_sha256": "7a7bf979430ef892f9bf22ba475a7d72eb143b3af20e4ef9a059f2f51095723b",
+ "audit": {
+  "calls": 7,
+  "by_tool": {
+   "Read": 3,
+   "mcp__disc__check": 4
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": true,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

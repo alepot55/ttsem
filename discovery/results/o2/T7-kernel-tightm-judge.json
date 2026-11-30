@@ -1,0 +1,18 @@
+{
+ "statement": "results/o2/T7-kernel-tightm-statements.lean (kfold.statement('kernel-tightm'))",
+ "proof": "results/o2/T7-kernel-tightm-proof.lean",
+ "written_by": "hand, in the session, no model (night of 29-30 Nov 2026): the kernel-tight proof with the p roundings charged at the running maxima: kfirst_inv needs |lmax A * c * ln 2| <= Lv for the first block only, kstep_inv needs it for the maxima above the carried one (s.m <= x) and exports s.m <= st.m, kfold_inv carries m1 <= st.m with m1 the first block's maximum, and the final step bounds |x c ln 2| by lvlm for m1 <= x <= lmax X",
+ "why": "the error of p = fl(m c) is u |m c ln 2| at the running maximum m, which lies between the first block's maximum and the row's; lvl, the largest |logit|, charged the logits' range instead (60 u on the sheet's level-0 sink rows)",
+ "judge": "fpbound.judge (fresh statements compile, proof compile, kernel checker, axioms)",
+ "verdict": {
+  "ok": true,
+  "stage": "ok",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "seconds": 391.0
+ },
+ "lines": 1639
+}

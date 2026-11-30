@@ -1,0 +1,397 @@
+{
+ "question": "is an error bound with the p-weighted data term u*G (or u*H(p), u*ln n) for the shifted log-sum-exp / online softmax already published or mechanized? (the gap plan's N0, 28 Nov 2026)",
+ "method": "one reading agent per source plus a broad search; every positive finding re-read at the cited place by a second agent trying to refute it",
+ "sources": [
+  {
+   "key": "bhh",
+   "source": "Pierre Blanchard, Desmond J. Higham, Nicholas J. Higham, \"Accurate Computation of the Log-Sum-Exp and Softmax Functions\", arXiv:1909.03469v1 (8 Sep 2019; arXiv has only v1). Published as \"Accurately computing the log-sum-exp and softmax functions\", IMA J. Numer. Anal. 41(4):2311-2330 (2021, online 19 Aug 2020), doi:10.1093/imanum/draa038; revised preprint MIMS EPrint 2019.16. I read arXiv v1 (PDF ",
+   "url": "https://arxiv.org/abs/1909.03469",
+   "weighted_form_found": false,
+   "algorithm": "Algorithm 4.1 (log-sum-exp and softmax with shift):\n1. [a,k] = max_i x_i, so one global shift by the max, computed first in its own pass.\n2. w_i = exp(x_i - a) for every i.\n3. s = sum over i != k of w_i, by plain recursive (left-to-right) summation that skips the max element.\n4. f = a + log1p(s).\n5. g_i = w_i/(1+s).\nThis is a two-pass, non-streaming algorithm. It has no online/streaming rescaling, no blocked, pairwise or tree merges, and no stale or lagging reference. The paper also analyses the unshifted Algorithm 3.1 (Thms 3.2-3.3) and the division-free softmax g_j = exp(x_j - y), with an un",
+   "machine_verified": "No. The analysis is a first-order rounding-error analysis done on paper; O(u^2) terms are dropped and called innocuous. The only computer work is MATLAB experiments: 2500 vectors of n = 10 logits from an MNIST CNN, run in fp16 and bfloat16 simulated with chop, against an fp32 Algorithm 3.1 reference",
+   "bound": "Notation: a = x_max = x_k, w_i = e^{x_i-a}, s = sum_{i!=k} w_i (k = n assumed without loss of generality), y = a + log(1+s). Equation numbers are those of the arXiv v1 PDF, which match the journal.\n- Per element: w^_i = e^{(x_i-a)(1+d1)}(1+d2), |d1|,|d2| <= u  =>  |w^_i - w_i| <= ((1 + a - x_i)u + O(u^2)) w_i.\n- (4.5): |s - s^| <= sum_{i=1}^{n-1} |w^_i - w_i| + |s^ - s~| <= u sum_{i=1}^{n-1} (1 + a - x_i) w_i + u sum_{i=1}^{n-1} (n - i) w^_i + O(u^2) = sum_{i=1}^{n-1} (u(n-i) + u(1 + a - x_i)) w_i + O(u^2). The journal writes the last line as u sum_{i=1}^{n-1} (1 + a - x_i + n - i) w_i + O(u^2).\n- (4.6): |(s^ - s)/s| <= (n + x_max - x_min)u + O(u^2).\n- (4.7): s^ = s(1+eta), |eta| <= (n + x_max - x_min)u + O(u^2).\n- Unnumbered: y^ - y = log(1+s) d3 + (s eta/(1+s))(1+d3) + O(u^2). Here d3 is the log1p error, and d4, the rounding of the final addition, is \"ignored\" as innocuous.\n- (4.8): |y",
+   "location": "arXiv:1909.03469v1 PDF, Section 4 \"Algorithms with shifting\", pp. 8-12:\n- Algorithm 4.1 and the per-element bound on w^_i: p. 9.\n- Eqs (4.5)-(4.7): p. 10.\n- Eqs (4.8), (4.9), Theorem 4.2 eq. (4.10), and the remark after it (\"mitigated ... lost in the manipulations to achieve a readable bound\"): p. 11.\n- Theorem 4.3 eq. (4.11) and Theorem 4.4 eq. (4.12): p. 12.\nThe section and equation numbers are the same in IMA J. Numer. Anal. 41(4):2311-2330 (Section 4, Thm 4.2 eq. (4.10) with \"<=\") and in MIM",
+   "checks": [],
+   "others": [
+    {
+     "title": "Accurately computing the log-sum-exp and softmax functions, IMA J. Numer. Anal. 41(4):2311-2330, 2021 (journal version of the same paper)",
+     "url": "https://academic.oup.com/imajna/article/41/4/2311/5893596",
+     "weighted": false,
+     "form": "Same R-based bounds. Thm 4.2 (4.10): |(y-y^)/y| <= |(y+n-x_min)/y|u + O(u^2). (4.8): |y-y^| <= log(1+s)u + s/(1+s)(n+x_max-x_min)u + O(u^2). Thm 4.3 (4.11): (n+2+2(x_max-x_min))u. The weighted form appears only in the intermediate (4.5), u sum_{i=1}^{n-1}(1+a-x_i+n-i)w_i, and is then bounded by n + x_max - x_min."
+    },
+    {
+     "title": "MIMS EPrint 2019.16 (revised preprint of the same paper, deposited May 2020)",
+     "url": "https://eprints.maths.manchester.ac.uk/2765/",
+     "weighted": false,
+     "form": "Identical to the journal version, except that Thm 4.2 (4.10) is still printed with '=' instead of '<='."
+    }
+   ]
+  },
+  {
+   "key": "bonnot",
+   "source": "Bonnot, Boyer, Faissole, Marché, Rieu-Helft, \"Formally Verified Rounding Errors of the Logarithm-Sum-Exponential Function\", Proc. 24th FMCAD 2024, TU Wien Academic Press, pp. 251-260, doi:10.34727/2024/isbn.978-3-85448-065-5_31 (HAL hal-04674600). TU Wien is only the publisher; the authors are from Inria/LMF Paris-Saclay, Mitsubishi Electric R&D Centre Europe and TrustInSoft. Artifact: Toccata gal",
+   "url": "https://repositum.tuwien.at/handle/20.500.12708/200798",
+   "weighted_form_found": false,
+   "algorithm": "Naive, unshifted LSE: s = left-associated sequential sum (+)_{0<=i<n} exp^(a_i), then log^(s). The C code does s = 0.0; for (i...) s += exp_approx(a[i]); return log_approx(s).\n- Not covered: shifting by the max, two-pass, online or streaming rescaling, tree or blocked merges, a stale reference, and softmax.\n- Only the left-to-right order is formalized. The paper says the bounds are permutation-invariant and \"could be proved\" for other orders, but it proves no other order and gives no tree-depth form.\n- The max-shifted version (alpha = max x_i) is explicitly left as future work in Section V.",
+   "machine_verified": "Yes, in Why3/WhyML, not Lean, Isabelle or plain Coq. Proof obligations are discharged by SMT solvers: Alt-Ergo, its FPA variant, CVC4 and cvc5; the 2025 artifact also uses Z3, plus Coq 8.20.1 with Interval for one helper lemma.\n- The WhyML theory of \"unbounded doubles\" is axiomatic and is realized i",
+   "bound": "Theorem II.5 (Accuracy of LSE). Hypotheses: 1 <= n <= 2^51; |a_i| <= M_a for all i, for some M_a <= M_exp; and exp(M_a)(1+E_exp) n (1+eps(n-1)) <= M_log (eq. 5). Then:\n|LSE^(a) - LSE(a)| <= E_log*|LSE(a)| - log(1 - (E_exp + (n-1)*eps*(1+E_exp))) * (1+E_log).\n\nSection II-F splits this into a relative part E_log and a constant part. Using -log(1-x) < 2x for x <= 1/2, the constant part is at most 2(E_exp + (n-1)eps(1+E_exp))(1+E_log). Section IV says that with E_exp = E_log = eps the constant is about -log(1-n*eps) + O(u^2).\n\nIngredients:\n- Thm II.1: |(+)_{m<=i<n} a_i - sum a_i| <= (n-m-1) eps sum|a_i|.\n- Lemma II.3: if |a^_i - a_i| <= A|a_i| + B, then |(+) a^_i - sum a_i| <= (A + (n-1)eps(1+A)) sum|a_i| + Bn(1+(n-1)eps).\n- Lemma II.4: if |x^ - x| <= A x with A < 1, then |log x^ - log x| <= -log(1-A).\n\nThe only data-dependent term is E_log*|LSE(a)|. It comes from the log's relative error an",
+   "location": "FMCAD'24 proceedings:\n- Section II-A, eqs. (1)-(4), p.252: precision model.\n- Section II-C, Thm II.1 and Cor II.2, p.253.\n- Section II-D, exp/log assumptions, p.253.\n- Section II-E, Lemma II.3, Lemma II.4 and Theorem II.5 with eq. (5), p.254. Section II-F, discussion, p.254.\n- Fig. 3, WhyML `let lemma lse_accuracy`, lines 1-16 (ensures on lines 11-16), p.255.\n- Fig. 4 (proof) and Fig. 5 (C `log_sum_exp`, ACSL ensures on lines 16-20), p.256.\n- Section IV, comparison with Blanchard et al., p.257.\n",
+   "checks": [],
+   "others": [
+    {
+     "title": "Bonnot et al., Inria Research Report RR-9531 'Formally Verified Bounds on Rounding Errors in Concrete Implementations of Logarithm-Sum-Exponential Functions' (v2, March 2024; long version of the FMCAD",
+     "url": "https://inria.hal.science/hal-04343157",
+     "weighted": false,
+     "form": "Theorem 3.4: the same bound for the unshifted, left-associated LSE, |LSE^(a) - LSE(a)| <= E_log|LSE(a)| - log(1-(E_exp+(n-1)eps(1+E_exp)))(1+E_log), under |a_i| <= M_exp and eq. (6). Lemma 3.3 is a more general log-propagation lemma: if |x^-x| <= Ax+B with B < x(1-A), then |log x^ - log x| <= -log(1-(A+B/x)). SLSE Theorem 4.10 is on paper only and has terms in |SLSE|(a) and log2(1-(G+(n-1)eps(1+G))). No p-weighted, entropy or shifted form. Read through search excerpts, not the full PDF."
+    },
+    {
+     "title": "Toccata gallery 'Accuracy of Log-Sum-Exp-based computations' (2025 Why3 artifact; supplementary material of the 2026 FMSD article 'Formally verified roundoff error bounds on LogSumExp-based computatio",
+     "url": "https://toccata.gitlabpages.inria.fr/toccata/gallery/log_sum_exp_computations.en.html",
+     "weighted": false,
+     "form": "Module LSE `let ghost lse_accuracy (a) (n) (a_max)`. Requires 1<=n, (n-1)eps <= 0x1p-2, -exp_max_value <= a_i <= a_max <= exp_max_value (<=708), and exp a_max (1+exp_error) n (1+eps(n-1)) <= log_max_value. Ensures |u_lse - lse_exact| <= log_error|lse_exact| - log(1-err)(1+log_error), with err = exp_error + eps(n-1)(1+exp_error). Unshifted, left-to-right u_sum; also slse_accuracy. No shifted LSE, softmax or online variant. Provers: Alt-Ergo 2.6.2, CVC4 1.8, CVC5 1.2.0, Z3 4.12.2, Coq 8.20.1."
+    },
+    {
+     "title": "Bonnot et al., 'Formally verified roundoff error bounds on LogSumExp-based computations', Formal Methods in System Design 68(3), 2026 (HAL preprint hal-04991131)",
+     "url": "https://doi.org/10.1007/s10703-026-00497-6",
+     "weighted": false,
+     "form": "Full text not read (HAL bot-blocked, Springer paywall). The abstract covers LSE and a mutual-information-like function, with bounds parameterized by the exp/log error bounds, proved in Why3 and J3. Its supplementary artifact contains only the unshifted LSE bound shown above."
+    },
+    {
+     "title": "Blanchard, Higham & Higham 2021, 'Accurately computing the log-sum-exp and softmax functions', IMA J. Numer. Anal. 41(4) — described only as Bonnot et al. characterize it, not read here",
+     "url": "https://doi.org/10.1093/imanum/draa038",
+     "weighted": null,
+     "form": "According to Bonnot et al. Section IV, for the unshifted LSE with correctly rounded exp/log the relative term is identical (eps|LSE|) and the constant is about (n+1)eps + O(u^2). Section V says the shifted version (alpha = max) is analyzed on paper with Taylor expansions of log(1+x). Whether it has a weighted term cannot be judged from this source."
+    }
+   ]
+  },
+  {
+   "key": "yang",
+   "source": "Hanyu Yang, \"Rounding error in FlashAttention: centered, uncentered, and radial\". Preprint on Zenodo, record 23179190, DOI 10.5281/zenodo.23179190, version 1.1, published 2026-10-06. Concept DOI 10.5281/zenodo.23179058. CC BY 4.0. Single author, no affiliation listed, not peer reviewed. The record is a paper, not a code or proof archive. It holds note.pdf (11 pp., unchanged from v1.0, with full pr",
+   "url": "https://zenodo.org/records/23179190",
+   "weighted_form_found": "for the attention's output, yes (Theorem 1); for the log-sum-exp value, no theorem",
+   "algorithm": "(A) A one-level, max-shifted LSE over the T per-split LSEs λ_t. The global shift M = max_t λ_t is computed first, then a sequential fp32 sum σ, the log, and a final addition of M. The merge weights g_t = e^{λ_t−L} are never divided by their sum; this is the FlashAttention-2 Flash-Decoding combine.\n(B, C) Split-KV: T parallel splits, each running the FlashAttention-2 kernel, followed by that merge. It is a two-level scheme: sequential blocks inside each split, then one T-way merge.\n(D) FlashAttention-2 forward pass, for one query and one output coordinate. It is a blocked online softmax over ke",
+   "machine_verified": "No. The proofs are on paper: sketches in the body and details in Appendix B. Per the Disclosure, the theorems and proofs were produced by Claude Opus 5.5 and reviewed by a second Claude Opus 5.5 instance. The only checks are numerical:\n- Theorem 1: 10^5 random inputs against a 50-digit reference, us",
+   "bound": "(A) The only log-sum-exp whose rounding error is bounded is the split-KV merge. Its algorithm: M = max_t λ_t, σ = Σ_t e^{λ_t−M}, L = fl(log σ + M), g_t = e^{λ_t−L}, ŷ = Σ_t g_t o_t. Appendix A gives:\n  ε_L = u/(1−u)·|L| + κ_lg·u·max(1, |ln σ|) + |ln(1 − γ_{T−1})| + u·max_t |λ_t − M| + |ln(1 − κ_E·u)|\nAppendix B (proof of Theorem 2, Step 2) then states \"Hence |L − Λ⋆| ≤ ε_L\", with Λ⋆ = ln Σ_s e^{λ_s} taken over the computed λ_s.\n(B) Per-split LSE, λ_t = fl(τm_t + log ℓ_t). Writing λ_t = τm_t + ln ℓ_t + d_t, the bound is |d_t| ≤ δ_t = u(2+u)|τm_t| + (1+u)κ_lg·u·max(1, |ln ℓ_t|) + u|ln ℓ_t|. This is measured against the computed ℓ_t, not against the exact LSE of the split.\n(C) Theorem 2 (split-KV output): |ŷ − y| ≤ (1+χ_s)[B_exp + B_cast + B_acc + B_ftz + ε*A] + χ_s|y|, with 1 + χ_s = e^{ε_L}/(1 − γ_k). So ε_L acts as a common scale on the whole output.\n(D) Theorem 1 (FlashAttention-2 outpu",
+   "location": "In note.pdf (v1.0 and v1.1 are the same paper; its equations are unnumbered):\n- Section 5, p. 5: definition of the merge, the sentence \"up to rounding L lies between…\", and Theorem 2.\n- Appendix A, p. 7: δ_t and ε_L, with κ_lg = 7 and κ_E = 5.\n- Appendix B, \"Theorem 2\" proof, Steps 1–2, p. 10: \"Hence |L − Λ⋆| ≤ ε_L\".\n- Lemma 1, p. 2.\n- Lemma 2 and Theorem 1, p. 3.\n- Two-pass bound, Section 4, p. 4; its proof is in Appendix B, pp. 9–10.\n- Hsu et al.: Section 6 and Table 2, pp. 6–7.\nA local copy o",
+   "checks": [],
+   "others": [
+    {
+     "title": "Hsu, Ma, Liao, Lee: ELSA: Exact Linear-Scan Attention for Fast and Memory-Light Vision Transformers (arXiv:2604.23798, 26 Apr 2026)",
+     "url": "https://arxiv.org/abs/2604.23798",
+     "weighted": false,
+     "form": "The abstract claims 'a provable O(u log n) FP32 relative error bound'. Per Yang Section 6, [7, Theorem 1] states that fp32 online-softmax attention has relative error ≤ u(2⌈log2 n⌉ + 3) + O(u²). That is a bound in the depth only, with no data term. Yang reports it false as stated: it is missing a cancellation factor S_abs/|y| and a logit-magnitude term. I read only the abstract, not the theorem."
+    },
+    {
+     "title": "Chen et al.: Broken symmetry in BF16 attention: why FlashAttention gradients blow up late in training (arXiv:2609.34272)",
+     "url": "https://arxiv.org/abs/2609.34272",
+     "weighted": false,
+     "form": "Not read. Per Yang, it traces a bf16 FlashAttention-3 gradient blow-up partly to the rounding of scale-minus-max in the forward softmax. That is the absolute-logit term u|m_b|, not a weighted term."
+    },
+    {
+     "title": "Dong et al.: HiFA4: training-free 4-bit FlashAttention on Ascend HIF4 NPUs for LLM inference (arXiv:2607.04302)",
+     "url": "https://arxiv.org/abs/2607.04302",
+     "weighted": false,
+     "form": "Not read. Per Yang (Remark 2), it bounds a softmax with a consistent normalizer by the spread of the values, written u_in·S_cen with S_cen = Σp_j|v_j − y|. That is p-weighted over the values of the attention output, not a logit or LSE data term."
+    }
+   ],
+   "correction_29_nov": {
+    "why": "the outside review of 29 Nov: the record cut Yang at 900 characters and marked weighted_form_found=false; it has, for FlashAttention-2, the telescoping (Lemma 2, in its proof), the term u|m_b| in the logits' level, and for the attention's output a p-weighted term centred on the output (Theorem 1's B_exp). Checked again (one reader, one skeptic, the PDF fetched again): results/t5/literature-check.json",
+    "lemma_2": [
+     {
+      "verdict": "confirmed",
+      "claim": "(a) Lemma 2 is a bound on the exponent error, |D_j| ≤ Δ_j, not an identity. D_j = L_j − c*(s_j − m) with m = m_N. It bounds exponents, not the output.",
+      "correction": "No change needed.",
+      "evidence": "note.pdf p.3 §3 (lines 113–119): 'Lemma 2. Let L_j = x_j + Σ_{b′>b(j)} h_{b′} be the exponent that key j finally carries, and D_j = L_j − c*(s_j − m). Under H_ν, |D_j| ≤ Δ_j := c*γ_{d−1}σ_j + c̄[(θ_c + u)(m_b − ŝ_j) + (θ_c + γ_2)(m − m_b) + u(1 + u)|m_b|], where b = b(j), |c − c*| ≤ θ_c c*, c̄ = c*(1 + θ_c) and σ_j = Σ_k |q_k||K_jk|.' p.2 (line 108): 'Let m = m_N'. p.7 App. A (line 401): 'In Theorem 1, w_j uses m = m_N.'"
+     },
+     {
+      "verdict": "confirmed",
+      "claim": "(a)/(e) Lemma 2 and Theorem 1 model FlashAttention-2's forward kernel: blocks in order, a running max of the computed scores, the exponent in FMA form, an ex2 rescale only when the max grows, an fp32 normalizer, a numerator built from cast weights, and one reciprocal-multiply at the end.",
+      "correction": "No change needed. One detail: in h_b = fl(fl(m_{b−1} − m_b)c) the difference is rounded first, then the product.",
+      "evidence": "note.pdf p.2 §3 (lines 100–109): 'At block b it holds the running maximum m_b = max{ŝ_j : j ∈ J_1 ∪ ··· ∪ J_b} of the computed scores, with c = fl(τ log_2 e), and computes x_j = fma(ŝ_j, c, −fl(m_bc)), P_j = ex2(x_j). When the maximum grows, the running sums are multiplied by r̂_b = ex2(h_b) with h_b = fl(fl(m_{b−1} − m_b)c); at other blocks h_b = 0 and r̂_b = ex2(0) = 1. The normalizer ℓ sums the fp32 values P_j. The numerator O sums P̃_jv_j, where P̃_j is P_j cast to the input format for the tensor-core product. Finally ŷ = O · (1/ℓ).'"
+     }
+    ],
+    "level_term": [
+     {
+      "verdict": "confirmed",
+      "claim": "(b) Δ_j contains c̄u(1+u)|m_b|, which comes from rounding fl(m_b c). The paper calls it the absolute-logit term, says one block shares it, and links it to Chen et al. In natural-log units it is about τu|m_b|.",
+      "correction": "No change needed. The natural-log conversion is the reader's own arithmetic (c̄ ln 2 = τ(1+θ_c)), not a line of the paper. The paper itself writes the term loosely as 'u|m_b|'.",
+      "evidence": "note.pdf p.3, Lemma 2 display (line 117): '... + u(1 + u)|m_b|]'. p.3 (lines 131–135): 'Rounding m_bc adds the absolute-logit term u|m_b|, shared by a block. This is the error Chen et al. [1] found in FlashAttention-3.' p.8 (line 436): 'Write fl(m_bc) = m_bc(1 + δ_1)'. p.1 §1: 'Chen et al. [1] traced a late-training gradient blow-up in bf16 FlashAttention-3 partly to the scale-minus-max rounding in its forward softmax, which gives our absolute-logit term.'"
+     },
+     {
+      "verdict": "corrected",
+      "claim": "(b) In the single pass, u|m_b| is centered: it enters β̂_j and B_exp, not a term multiplying |y|. In split-KV the merge adds a radial absolute-logit term 'instead': ε_L contains u|L|/(1−u) and scales the output through χ_s.",
+      "correction": "The single-pass classification and the ε_L term are right, but 'instead' is wrong. Split-KV keeps every per-split centered term, because Theorem 2 takes Theorem 1's quantities per split (Δ_j still contains c̄u(1+u)|m_b|). It also adds a second level-proportional centered term: δ_t contains u(2+u)|τm_t| from rounding λ_t = fl(τm_t + log ℓ_t), and it joins β̂_j as (1+β̂_j)e^{δ_t} − 1. The radial ε_L (u|L|/(1−u), with L ≈ τ max s) comes on top of these, through 1+χ_s = e^{ε_L}/(1−γ_k).",
+      "evidence": "note.pdf p.6 (line 323): 'The single-pass term u|m_b| is centered; the merge term is radial and survives constant V.' p.6 proof sketch (lines 316–321): 'The error d_t multiplies split t in the numerator and, through Σ_s e^{λ_s}, in the normalizer: it is centered and joins β̂_j. [...] The rounding of L gives every g_t the same factor e^{log Σ_t e^{λ_t} − L}. Nothing divides it out, so it is radial.' p.7 App. A (line 404): 'δ_t = u(2 + u)|τm_t| + (1 + u)κ_lg u max(1, |ln ℓ_t|) + u|ln ℓ_t|.' Line 410: 'ε_L = u/(1−u)|L| + κ_lg u max(1, |ln σ|) + |ln(1 − γ_{T−1})| + u max_t |λ_t − M| + |ln(1 − κ_E u)|'. p.5 Theorem 2: 'replace β̂_j by (1 + β̂_j)e^{δ_t} − 1'."
+     }
+    ],
+    "theorem_1": [
+     {
+      "verdict": "confirmed",
+      "claim": "(c) Theorem 1 in full. B_exp = Σ_{j∉Z} p_j β̂_j|v_j − y|/(1−β) is p-weighted and centered on y, with a per-key β̂_j and the flushed keys left out. The bound also has the uncentered B_cast and B_acc, a flush term B_ftz and a radial χ|y|.",
+      "correction": "No change needed. The quoted statement matches the rendered PDF symbol for symbol, including ρ_Z = (1+β)/(1−β)·(1 + Σ_{j∈Z} ω_j/W_min).",
+      "evidence": "note.pdf p.3, Theorem 1 (lines 145–160): 'Let β̂_j = (1 + κ_eu)^{1+N_sw(b(j))}2^{Δ_j} − 1, β = max_{j∉Z} β̂_j < 1 and k = n − 1 + N_sw, with ku < 1/2. Under H_ν, |ŷ − y| ≤ (1 + χ)[B_exp + B_cast + B_acc + B_ftz] + χ|y|, with B_exp = Σ_{j∉Z} p_jβ̂_j|v_j − y|/(1 − β) centered, B_cast = u_inρ_Z Σ_{j∉Z} p_j|v_j| + η_inR̄ Σ_{j∉Z} |v_j|/W_min uncentered, B_acc = γ_k[(1 + u_in)ρ_Z Σ_{j∉Z} p_j|v_j| + η_inR̄ Σ_{j∉Z} |v_j|/W_min] uncentered, B_ftz = Σ_{j∈Z}[2ω_j max_i |v_i| + (1 + γ_k)((1 + u_in)ω_j + η_inR̄)|v_j|]/W_min, χ = (1 + κ_ru)(1 + u)/(1 − γ_k) − 1 radial, where W_min = 2^{−c̄u(1+u)|m|}(1 − κ_eu) and ρ_Z = (1+β)/(1−β)(1 + Σ_{j∈Z} ω_j/W_min).'"
+     },
+     {
+      "verdict": "confirmed",
+      "claim": "(c) Hypotheses: β < 1, ku < 1/2 and H_ν, plus the §2 standing assumptions and the §3 schedule. The §2 assumptions: one query row and one output coordinate; q, K and v exact in an input format with 2p ≤ 24; finite inputs and no overflow; fp32 round-to-nearest; ex2 error ≤ κ_e u with ex2(0) = 1; reciprocal error ≤ κ_r u. H_ν excludes underflow in products, additions, multiplications and FMAs, but not in ex2 results or casts.",
+      "correction": "No change needed. Two additions. First, n (in k = n − 1 + N_sw) is never defined in the paper; it is evidently the number of keys. Second, the round-to-nearest assumption also covers the QKᵀ and PV tensor-core sums, and the paper itself calls that only an approximation.",
+      "evidence": "note.pdf p.2 §2 (lines 66–73): 'Each fp32 operation rounds to nearest. The exponential ex2 has relative error at most κ_eu, with ex2(0) = 1 and exp(0) = 1 exactly, and the reciprocal at most κ_ru. [...] Hypothesis H_ν: the exact result of every product of input values and of every fp32 addition, multiplication and FMA, before rounding, is 0 or at least ν in magnitude. It does not cover ex2 results or casts to the input format.' p.4 (lines 200–201): 'For the hardware checks we model tensor-core accumulation as round-to-nearest fp32, which is only an approximation.' A search of the full text finds no definition of n."
+     }
+    ],
+    "machine_checked": [
+     {
+      "verdict": "confirmed",
+      "claim": "(d) The proofs are on paper: sketches in the body and prose in Appendix B. Claude Opus 5.5 produced them and a second instance reviewed them. Nothing mentions Lean, Coq, Isabelle, a proof assistant or formal verification. The record has no proof files and no code repository.",
+      "correction": "No change needed.",
+      "evidence": "note.pdf p.11, Disclosure (lines 670–673): 'This paper is AI-assisted. The mathematics was done by Claude Opus 5.5 (Anthropic) under my direction: the theorems and their proofs, the CPU simulation and adversarial search, and a review of the proofs by a second Claude Opus 5.5 instance. Claude also drafted the prose from my notes. ChatGPT (GPT-6 Astra Pro) assisted with this prose revision. I take responsibility for the paper.' A case-insensitive search of the full text for lean, coq, rocq, isabelle, agda, proof assistant, formal, verif, mechani, smt and checked finds only 'mechanism' (p.1) and 'We checked the theorem on 10^5 random inputs' (p.4). Zenodo API related_identifiers: 5 arXiv 'cites', GitHub issue 949 'references', alphaXiv 'isIdenticalTo' and 'isSupplementedBy'. Files: note.pdf, fig_l4_splitkv_error.png, l4_splitkv_levels.csv."
+     }
+    ]
+   }
+  },
+  {
+   "key": "torchlean",
+   "source": "TorchLean (lean-dojo/TorchLean, Lean 4 library; arXiv:2602.22631; docs at lean-dojo.github.io/TorchLean). Main file: TorchLean/Verify/RuntimeApprox/OnlineSoftmax.lean at commit f9dff853577cdd3cf45576089a4b72c29cdae823 (main, 2026-11-22), with OnlineSoftmax/Real.lean, OnlineSoftmax/Binary32.lean, Roundoff/OnlineSoftmax.lean and the guide page 'Rounding Error In Attention'. Second source checked: Te",
+   "url": "https://github.com/lean-dojo/TorchLean/blob/f9dff853577cdd3cf45576089a4b72c29cdae823/TorchLean/Verify/RuntimeApprox/OnlineSoftmax.lean",
+   "weighted_form_found": true,
+   "algorithm": "Softmax.onlineAverage exp id round start blocks (TorchLean/Tensor/Layers/Softmax.lean L84-106) is the FlashAttention-2 forward schedule for one query. It is a sequential left fold (List.foldl) of onlineStep over a list of key blocks. Each block does the following:\n- m' = left fold of the IEEE maximum over the block's scores, starting from m.\n- scale = exp(m − m'), with a rounded subtraction and a correctly rounded exp.\n- l' = scale·l + (left-to-right sum of exp(s − m')).\n- o' = scale·o + (left-to-right sum of round(exp(s − m'))·v).\nThe output is o/l.\n\nWhat the theorems cover:\n- Any partition i",
+   "machine_verified": "Yes, Lean 4 (Lean 4.36.0, Mathlib v4.36.0, FloatLib v4.1.0 per the README). The proofs are written by hand: the module doc says 'The proof is by hand, for closed forms', i.e. not generated by the roundoff tactic. There is no sorry, admit or axiom in OnlineSoftmax.lean, OnlineSoftmax/*.lean or Roundo",
+   "bound": "TorchLean, onlineAverage_error (OnlineSoftmax.lean L970-1014). Notation:\n- N is the number of keys and T the number of blocks, each block holding at most B keys.\n- M = foldl max (toReal start) over the scores. This equals max_i s_i when start is a key's score.\n- S = Σ_e exp(s_e − M) and O = Σ_e exp(s_e − M)·v_e.\n- El = Σ_e exp(s_e − M)·(exp(u·(M − s_e) + u·(B + 3T − 1)) − 1) + T·κ^T·blockResidual u η N B 1 (u(B+3T−1)) η\n- Eo = Σ_e exp(s_e − M)·|v_e|·(exp(u·(M − s_e) + (u·(B + 3T) + uL)) − 1) + T·κ^T·blockResidual u η N B V (u(B+3T)+uL) (productResidual u η uL ηL V)\n\nPremises: N·e^{u(B+3T−1)} + ρl ≤ maxFinite; N·V·e^{u(B+3T)+uL} + ρo ≤ maxFinite; El < S; (|O| + Eo)/(S − El) ≤ maxFinite.\n\nConclusion: isFinite(out) ∧ |out − O/S| ≤ (1 + u)·((Eo + |O/S|·El)/(S − El)) + u·|O/S| + η.\n\nHere κ = residualGrowth = (1+u)^2·(e^u + η); blockResidual u η N B V C r = (1+u)^2·η·N·V·e^C + (1+u)·η + (1+u)^",
+   "location": "github.com/lean-dojo/TorchLean @ f9dff853577cdd3cf45576089a4b72c29cdae823.\n\nTorchLean/Verify/RuntimeApprox/OnlineSoftmax.lean:\n- module doc L18-91, with the bound described at L46-69\n- exp_sub_error L118-183 (the per-key term exp(x−m)·(exp(u(m−x)+u) − 1) + η)\n- weight/shift definitions L186-192\n- combine_error L352-449\n- onlineStep_invariant L465-649\n- foldl_onlineStep_invariant L662-780\n- onlineAverage_error L963-1039\n- onlineAverage_error_of_le L1041-1114\n- onlineAverage_blocks_error L1116-120",
+   "checks": [
+    {
+     "confirmed": true,
+     "covers": "Covered:\n- **Online/streaming softmax with rescaling** (onlineAverage_error). This is FlashAttention-2's forward schedule for one query (Softmax.onlineStep, Tensor/Layers/Softmax.lean L91-106): a left fold over any partition of the keys into T blocks of at most B keys. The running maximum is the IEEE maximum. Each block's exponentials are taken against the raised maximum and summed left to right. The earlier sums are rescaled by the rounded exp(m - m').\n- **Global shift / two-pass** (onlineAverage_error_of_le, onlineAverage_blocks_error_of_max). The start is at or above every score, so nothing"
+    },
+    {
+     "confirmed": true,
+     "covers": "Global shift: yes, as the two-pass case. The running maximum is exact (a max of finite floats); the only rounded shifts are the subtractions.\n\nTwo-pass: yes, blocked two-pass with sequential sums. The fold starts at a value at least every score, i.e. the max is computed first (onlineAverage_error_of_le, onlineAverage_blocks_error_of_max), with c = u(B+T+1). One block of all keys (B = N, T = 1) is the plain two-pass softmax with one left-to-right sum.\n\nOnline: yes. This is FlashAttention's forward schedule: a running max per block, earlier sums rescaled by the rounded exp(m − m'), sequential le"
+    }
+   ],
+   "others": [
+    {
+     "title": "TorchLean guide page 'Rounding Error In Attention' (same content as AttentionRoundoff.lean)",
+     "url": "https://lean-dojo.github.io/TorchLean/blueprint/Verification-and-Certificates/Rounding-Error-In-Attention/",
+     "weighted": true,
+     "form": "Per-key relative allowance exp(u(M−s)+u(B+3T−1)) − 1, summed with the key weights e^{s−M}. Closed form: normalizer relative error ≤ (e^c − 1) + 2u·e^c·log N plus an underflow residual (Gibbs), valid when u(M−s) ≤ 1."
+    },
+    {
+     "title": "TorchLean: Formalizing Neural Networks in Lean (arXiv:2602.22631v2, 24 May 2026)",
+     "url": "https://arxiv.org/abs/2602.22631",
+     "weighted": false,
+     "form": "No floating-point error bound for softmax, log-sum-exp or online softmax. App. C.2 relates FlashAttention to SDPA by exact equality (eq. 2): onlineSoftmaxTiledAttention(cfg, ctx) = scaledDotProductAttention(ctx). App. D gives only generic per-operator NF composition."
+    },
+    {
+     "title": "TorchLean generated coverage theorem Tensor.logsumexp.value_mixedError (Coverage/TensorComposites/Softmax.lean; scripts/checks/roundoff_baseline.jsonl L3479)",
+     "url": "https://github.com/lean-dojo/TorchLean/blob/f9dff853577cdd3cf45576089a4b72c29cdae823/TorchLean/Verify/Coverage/TensorComposites/Softmax.lean",
+     "weighted": false,
+     "form": "Conditional mixed bound produced by the roundoff tactic: relative budget u plus an absolute budget written as a term in computed values. No closed-form data term in the inputs."
+    },
+    {
+     "title": "TorchLean log_softmax_error / softmax_error (Roundoff/Softmax.lean L119-197)",
+     "url": "https://github.com/lean-dojo/TorchLean/blob/f9dff853577cdd3cf45576089a4b72c29cdae823/TorchLean/Verify/RuntimeApprox/Roundoff/Softmax.lean",
+     "weighted": false,
+     "form": "'roundoff mixed theorem': the statement is inferred by the tactic, not written in the source. The docstring describes the relative part as weighing the shift's rounding and the log error by their magnitudes. Instantiated only at two zero logits."
+    },
+    {
+     "title": "TensorLean blog 'From Math to Machine, in Minutes' (tensorlean.ai, 2026-11-20)",
+     "url": "https://tensorlean.ai/",
+     "weighted": false,
+     "form": "No explicit bound. Proves |kernel_Float − kernel_Real| ≤ ε for a spec-given tolerance by propagating each operation's rounding through the computation tree. Online-softmax closed forms are proved only over the reals."
+    },
+    {
+     "title": "TensorLean GitHub repository",
+     "url": "https://github.com/TensorLean/TensorLean",
+     "weighted": false,
+     "form": "Not found: README and banner images only. Code, PTX semantics, specifications and proofs are unreleased. The README lists softmax_lse bugs, not bounds."
+    }
+   ],
+   "correction_29_nov": {
+    "why": "the outside review of 29 Nov: onlineAverage_error holds for every IEEE format (the format is a parameter), bfloat16 and binary16 included, and has the weighted form with |v|; 'the low formats' is not this work's addition. The module doc describes the telescoping. Checked again: results/t5/literature-check.json",
+    "formats": [
+     {
+      "verdict": "confirmed",
+      "claim": "(b) The format is a parameter, constrained only by hformat : format.isIEEE = true. The docstring says the bound holds for every IEEE format, every partition into blocks of at most B keys and every N, with gradual underflow.",
+      "correction": "This is true as a formal statement. But El < S, the range premises and, for the closed form, 2Ku ≤ 1 and al+ρl < 1 all depend on the format. At realistic sizes they fail for a bfloat16 working format (see the last check and the missed facts). A ModelCodec instance is also required.",
+      "evidence": "OnlineSoftmax.lean L46-48: '`onlineAverage_error` (with `roundSum = id`) bounds the computed output against the exact softmax average `O / S` for every IEEE format, every partition of the keys into blocks of at most `B` keys and every number of keys, with gradual underflow.' Guide home_page/blueprint/TorchLeanBlueprint/Guide/Ch4_Verification/AttentionRoundoff.lean L196-200 says the same and adds 'Every operation is the configured IEEE operation with nearest-even rounding and FloatLib's correctly rounded exponential.'"
+     },
+     {
+      "verdict": "confirmed",
+      "claim": "(b) FloatLib proves isIEEE for binary16 and bfloat16. isIEEE is defined as encoding == .ieee && exponentBias == bias.",
+      "correction": "",
+      "evidence": "FloatLib@fc2fad1f FloatLib/Floats/Formats/BinaryInterchange/Format/Catalog.lean L95-99: '/-- Binary16 uses the IEEE exceptional-value encoding. -/ @[simp] theorem isIEEE_binary16 : binary16.isIEEE = true := by decide / /-- Bfloat16 uses the IEEE exceptional-value encoding. -/ @[simp] theorem isIEEE_bfloat16 : bfloat16.isIEEE = true := by decide'. L69-72: bfloat16 has 'expWidth := 8 fracWidth := 7 exponentBias := 127'. Format/Properties.lean L80-81: '@[inline] def isIEEE (fmt : FloatFormat) : Bool := fmt.encoding == .ieee && fmt.exponentBias == fmt.bias'."
+     },
+     {
+      "verdict": "confirmed",
+      "claim": "(b) Inside TorchLean, bfloat16 and binary16 appear only as the storage format of the weights (round = roundTo low), never as the working format.",
+      "correction": "",
+      "evidence": "OnlineSoftmax.lean L1284-1286: 'Round a value to the format `low` and read it back in the working format: the value a weight takes when it is stored in `low` for the matrix product, as FlashAttention stores its probabilities in `bfloat16` or `binary16`.' L1321-1323: roundTo_contract gives the contract 'with `uL` and `ηL` the unit roundoff and underflow allowance of `low`'. Guide AttentionRoundoff.lean L295-296: 'FlashAttention-2 computes the weights in `binary32` but stores them in `bfloat16` or `binary16` for the tensor-core product with the values.'"
+     },
+     {
+      "verdict": "confirmed",
+      "claim": "(Reader's open question) With a bf16 working format (u = 2^-8), B = 128 and T = 32, c ≈ 0.87 and e^c − 1 ≈ 1.39, so El > S and the theorem is vacuous. The closed form also needs K ≤ 128.",
+      "correction": "This is my arithmetic from the theorem's own El, and it extends further. El ≥ S(e^c − 1), so El < S needs c = u(B+3T−1) < ln 2, i.e. B+3T−1 < 177.4 for u = 2^-8. For N = 4096 the minimum of B+3T−1 over all partitions is 221 (at B = 108), so onlineAverage_error is vacuous in bf16 for every partition of 4096 keys. At B = 128, T = 32 the closed-form al is 1.54. For a binary16 working format the closed form is non-vacuous but about 0.297 (0.296 at the best B). It needs |s| ≤ 1024, and its underflow residual ρl is about 4.7e-3.",
+      "evidence": "OnlineSoftmax.lean L991-993: 'let El := (blocks.flatten.map fun e => Real.exp (ExecFloat.Binary.toReal e.1 - M) * (Real.exp (u * (M - ExecFloat.Binary.toReal e.1) + u * (B + 3 * T - 1)) - 1)).sum + ...'. Since u(M−s) ≥ 0, El ≥ S·(exp(u(B+3T−1))−1). TransformerBlock/Nearest.lean L113-114: '`binary16` with `us = 2 ^ (-11)` and `ηs = 2 ^ (-25)`'."
+     }
+    ],
+    "weighted_form": [
+     {
+      "verdict": "confirmed",
+      "claim": "(c) Eo weights each |v| by the unnormalized exp(s−M), with allowance exp(u(M−s) + u(B+3T) + uL) − 1, plus a residual. It is divided by S − El, so it matches a softmax-probability-weighted sum only up to S/(S−El). No statement is written in p_i. The closed forms replace |v| by V.",
+      "correction": "The reader's 'partly confirmed' is right. The algebra (mine) is exact: Eo/(S−El) = (S/(S−El))·Σ p_i|v_i|(exp(u(M−s_i)+u(B+3T)+uL)−1) + ρo/(S−El), where p_i = exp(s_i−M)/S. The only other form in the repo is the Rules lemma average_bound_eq, which regroups the same bound into relative and absolute parts.",
+      "evidence": "OnlineSoftmax.lean L994-998: 'let Eo := (blocks.flatten.map fun e => Real.exp (ExecFloat.Binary.toReal e.1 - M) * |ExecFloat.Binary.toReal e.2| * (Real.exp (u * (M - ExecFloat.Binary.toReal e.1) + (u * (B + 3 * T) + uL)) - 1)).sum + T * residualGrowth u η ^ T * blockResidual u η N B V (u * (B + 3 * T) + uL) (productResidual u η uL ηL V)'. Roundoff/Rules/OnlineSoftmax.lean L71-73: '(1 + r) * ((Eo + A * El) / (S - El)) + r * A + a = (r + (1 + r) * (El / (S - El))) * A + ((1 + r) * (Eo / (S - El)) + a)'. OnlineSoftmax/Real.lean L585: '(hv : ∀ e ∈ L, |v e| ≤ V)'."
+     }
+    ],
+    "telescoping": [
+     {
+      "verdict": "confirmed",
+      "claim": "(d) The OnlineSoftmax.lean module docstring describes the telescoping (shift roundings add up to u(M−s) because the max only grows) without using the word. In this file 'telescop' appears only at line 355.",
+      "correction": "",
+      "evidence": "OnlineSoftmax.lean L50-53: 'A key first seen against the maximum `m_k` has its shift `s - m_k` and the later changes `m_t - m_{t-1}` rounded. Because the running maximum only grows, the bounds on these roundings add up to `u * (M - s)`, the bound on the shift of a single pass.' Grepping the file for 'telescop' finds only L355."
+     },
+     {
+      "verdict": "confirmed",
+      "claim": "(d) The module docstring of OnlineSoftmax/Real.lean uses the word 'telescopes'.",
+      "correction": "",
+      "evidence": "OnlineSoftmax/Real.lean L29-32: 'A rounding adds `u` to every term's exponent (`TermwiseError.round`), a scaling by an approximate factor adds the factor's exponent (`TermwiseError.scale`), and the shift error of the rescaling factor telescopes into the exponent of every term it scales.'"
+     },
+     {
+      "verdict": "confirmed",
+      "claim": "(d) 'telescopes' also appears in the combine_error docstring, and 'telescope' in the blueprint guide.",
+      "correction": "",
+      "evidence": "OnlineSoftmax.lean L354-356: 'The block's terms gain `u` in their exponents, and the earlier terms gain `3 u` beyond the shift, which telescopes, or `u` when the maximum is unchanged and `scale` is exactly one.' Guide AttentionRoundoff.lean L205-206: 'So the shift errors telescope to $`u(M-s)`, the allowance of a single pass against the final maximum.'"
+     }
+    ],
+    "schedule": [
+     {
+      "verdict": "corrected",
+      "claim": "(e) The schedule is a left fold of onlineStep over blocks from (start, 0, 0), with sequential in-block sums from 0 and one final division. There is no merge or tree of partial states. A grep for merge|split|tree|pairwise|decoding in the four files 'returned nothing'.",
+      "correction": "The schedule description and the conclusion (no two-state merge, split-K or FlashDecoding) are right. The grep statement is false as written: 'split' matches Lean tactic names, for example OnlineSoftmax.lean L285 'have hsplit', L748 'split_ifs', Real.lean L108 'split' and Rules L49 'split_ifs'. None of these is a schedule. combine_error rescales only the earlier running sums, and the block's sums are computed directly against the new maximum.",
+      "evidence": "TorchLean/Tensor/Layers/Softmax.lean L93-96: 'let m := block.foldl (fun m e => Context.maximum m e.1) state.1 / let scale := exp (state.1 - m) / (m, scale * state.2.1 + block.foldl (fun l e => l + roundSum (exp (e.1 - m))) 0, / scale * state.2.2 + block.foldl (fun o e => o + round (exp (e.1 - m)) * e.2) 0)'. L105-106: 'let state := blocks.foldl (onlineStep exp roundSum round) (start, 0, 0) / state.2.2 / state.2.1'."
+     },
+     {
+      "verdict": "confirmed",
+      "claim": "(e) The closed form is onlineAverage_blocks_error: blocks of B keys via toChunks, start at the first key, T = ⌈N/B⌉, al = (e^cl−1) + 2u e^cl log N with cl = u(B+3T−1), ao likewise with co = u(B+3T)+uL. The bound is (1+u)(V(ao+al+ρl)+ρo)/(1−al−ρl) + uV + η, and it needs 2Ku ≤ 1 and al+ρl < 1.",
+      "correction": "It also needs 0 < B and three range premises. T is written (N+B−1)/B in ℕ, and log is the natural log. Here c already includes the factor u. The 2u·e^c·log N term sits in the normalizer's relative error al (and in ao), not directly in the output bound.",
+      "evidence": "OnlineSoftmax.lean L1129: '{B : ℕ} (hB : 0 < B) (first : Value × Value)'. L1130: '(hKu : 2 * K * u ≤ 1)'. L1135: 'let T := (N + B - 1) / B'. L1141-1144: 'let al := (Real.exp (u * (B + 3 * T - 1)) - 1) + 2 * u * Real.exp (u * (B + 3 * T - 1)) * Real.log N / let ao := (Real.exp (u * (B + 3 * T) + uL) - 1) + 2 * u * Real.exp (u * (B + 3 * T) + uL) * Real.log N'. L1148-1150: '(N : ℝ) * 1 * Real.exp (u * (B + 3 * T - 1)) + ρl ≤ maxFinite → (N : ℝ) * V * Real.exp (u * (B + 3 * T) + uL) + ρo ≤ maxFinite → al + ρl < 1 → (V + V * ao + ρo) / (1 - al - ρl) ≤ maxFinite →'. L1156: '(1 + u) * ((V * (ao + al + ρl) + ρo) / (1 - al - ρl)) + u * V + η'."
+     }
+    ]
+   }
+  },
+  {
+   "key": "search",
+   "source": "TorchLean (lean-dojo/TorchLean, a Lean 4 library built on Mathlib and FloatLib): the online-softmax rounding-error theorems in TorchLean/Verify/RuntimeApprox/OnlineSoftmax.lean and TorchLean/Verify/RuntimeApprox/OnlineSoftmax/Real.lean. The blueprint covers them in §6.5, \"Rounding Error In Attention\".",
+   "url": "https://github.com/lean-dojo/TorchLean/blob/6e4b63353b8799c6b57847e6744fcf365ed69d32/TorchLean/Verify/RuntimeApprox/OnlineSoftmax.lean",
+   "weighted_form_found": true,
+   "algorithm": "The proved schedule is the online softmax, i.e. the FlashAttention forward pass, for one query (Softmax.onlineAverage / onlineStep):\n- The keys are split into T consecutive blocks of at most B keys.\n- For each block, the running max is raised with the IEEE max, which is exact.\n- The running normalizer l and the weighted sum o are rescaled by fl(exp(fl(m − m'))): a rounded subtraction, a correctly rounded exp, and a product.\n- The block's terms fl(exp(fl(s − m'))) are then added by a sequential left fold.\n\nAlso covered:\n- The blocked two-pass softmax: the start is at least every score, for exam",
+   "machine_verified": "Yes, in Lean 4 (Mathlib + FloatLib), with hand-written proofs (\"The proof is by hand, for closed forms\").\n- A grep found no sorry, axiom or admit in OnlineSoftmax.lean, OnlineSoftmax/Real.lean or OnlineSoftmax/Binary32.lean.\n- The message of repo commit 1d3968ac (2026-11-10) says every theorem depen",
+   "bound": "(1) Normalizer error with a per-key allowance weighted by p. Stated in onlineAverage_error (the El term), in the Invariant kept by foldl_onlineStep_invariant, and in Roundoff.blocked_normalizer_abs_sub_le:\n|l_hat − S| ≤ El, where S = Σ_j exp(s_j − M) and\nEl = Σ_j exp(s_j − M)·(exp(u·(M − s_j) + u·(B + 3T − 1)) − 1) + T·residualGrowth(u,η)^T·blockResidual(u,η,N,B,1,u(B+3T−1),η).\nHere M is the final running max, B the maximum block length, T the number of blocks, N the number of keys, and η the underflow allowance.\nMy reading, which TorchLean does not state in this form: dividing by S gives |l_hat/S − 1| ≤ Σ_j p_j·(e^{u(M−s_j)+c} − 1) + ρ_l/S, with c = u(B+3T−1). To first order this is c + u·Σ_j p_j(M − s_j) = u(B+3T−1) + u·G.\nFor the blocked two-pass variant, started at a value ≥ every score (onlineAverage_error_of_le), the same bound holds with c = u(B+T+1).\nWeighted-sum budget: Eo = Σ_j",
+   "location": "github.com/lean-dojo/TorchLean, branch main. Latest commit touching these files: 6e4b63353b8799c6b57847e6744fcf365ed69d32 (2026-11-21).\n\nTorchLean/Verify/RuntimeApprox/OnlineSoftmax.lean:\n- module doc, lines 46–69\n- def weight / def shift, lines 187–192\n- def Invariant, line 454\n- theorem foldl_onlineStep_invariant, line 665\n- theorem onlineAverage_error, line 970 (El at lines 991–993)\n- theorem onlineAverage_error_of_le, line 1044 (El at line 1066)\n- theorem onlineAverage_blocks_error, line 112",
+   "checks": [
+    {
+     "confirmed": true,
+     "covers": "Covered:\n- **Online/streaming softmax with rescaling.** This is FlashAttention's forward schedule for one query (onlineStep: block max, scale = exp(old−new), l' = scale·l + block sum). It holds for any partition into blocks of at most B keys. Each block is summed as a sequential left fold from 0, and the T blocks form a sequential chain. Theorems: onlineAverage_error and onlineAverage_blocks_error, with c = u(B+3T−1).\n- **Blocked two-pass / one global shift by a max computed first.** The start value is at least every score: onlineAverage_error_of_le, or onlineAverage_blocks_error_of_max when t"
+    }
+   ],
+   "others": [
+    {
+     "title": "Blanchard, D. J. Higham, N. J. Higham, 'Accurately computing the log-sum-exp and softmax functions', IMA J. Numer. Anal. 41(4):2311–2330 (2021); MIMS EPrint 2019.16 (version of 15 May 2020); arXiv:190",
+     "url": "https://eprints.maths.manchester.ac.uk/2765/3/paper_nomarks.pdf",
+     "weighted": false,
+     "form": "On paper. Analyses shifted Algorithm 4.1: global max a computed first, sequential sum of w_i = e^{x_i−a} for i≠k, result a + log1p(s). Model: standard model with exp and log1p accurate to relative u; first order only; no underflow or overflow. Intermediate (4.5) (eq. (26) in arXiv v1): |s − ŝ| ≤ u Σ_{i=1}^{n−1}(1 + a − x_i + n − i)w_i + O(u²). This is weighted by the unnormalized w_i, but is then collapsed to (4.6) |ŝ−s|/s ≤ (n + x_max − x_min)u. Stated bound (4.8): |y − ŷ| ≤ log(1+s)u + (s/(1+s"
+    },
+    {
+     "title": "Bonnot, Boyer, Faissole, Marché, Rieu-Helft: 'Formally Verified Rounding Errors of the Logarithm-Sum-Exponential Function' (FMCAD 2024, Thm II.5); Inria RR-9531 (Thm 3.4); 'Formally verified roundoff ",
+     "url": "https://inria.hal.science/hal-04343157",
+     "weighted": false,
+     "form": "Covers the unshifted, sequential log-sum-exp: s += exp(a_i), then log(s), for any exp and log with relative errors E_exp and E_log. Bound: |LSE_hat(a) − LSE(a)| ≤ E_log·|LSE(a)| − log(1 − (E_exp + (n−1)ε(1+E_exp)))·(1+E_log). Hypotheses: |a_i| ≤ M_a, exp(M_a)(1+E_exp)·n·(1+ε(n−1)) ≤ M_log, n ≤ 2^51. So the data terms are proportional to |LSE| and n; nothing is weighted. Machine-verified in Why3 (Alt-Ergo, CVC4/cvc5, Alt-Ergo FPA) on unbounded floats; the C code is verified with J3 (TIS-kernel). "
+    },
+    {
+     "title": "Hanyu Yang, 'Rounding error in FlashAttention: centered, uncentered, and radial' (Zenodo 10.5281/zenodo.23179058, Oct 2026; disclosed as AI-assisted)",
+     "url": "https://zenodo.org/records/23179190/files/note.pdf",
+     "weighted": false,
+     "form": "On paper, checked on 10^5 random inputs against a 50-digit reference. Model: fp32 round-to-nearest, exp2 with error κ_e·u, hypothesis H_ν. FlashAttention-2 output (Theorem 1): B_exp = Σ_{j∉Z} p_j·β̂_j·|v_j − y|/(1 − β), with β̂_j = (1+κ_e u)^{1+N_sw(b(j))}·2^{Δ_j} − 1 and Δ_j = c*γ_{d−1}σ_j + c̄[(θ_c+u)(m_b − ŝ_j) + (θ_c+γ_2)(m − m_b) + u(1+u)|m_b|]. This is weighted by p, but for the attention output (times |v_j − y|) and with an absolute-logit term u|m_b|. Split-KV merge (Theorem 2, App. A): |"
+    },
+    {
+     "title": "Hsu, Ma, Liao, Lee, 'ELSA: Exact Linear-Scan Attention for Fast and Memory-Light Vision Transformers', arXiv:2604.23798 (2026)",
+     "url": "https://arxiv.org/abs/2604.23798",
+     "weighted": false,
+     "form": "On paper. Covers online softmax as a prefix scan of (m,S,W) merges (tree depth). Theorem 1 (§4.3): ‖ŷ − y‖₂/‖y‖₂ ≤ u·L(n,B) + O(u²) ≤ u(2⌈log₂ n⌉ + 3) + O(u²), with L(n,B) = ⌈log₂B⌉ + 2⌈log₂(n/B)⌉ + 3. App. A.3, eq. (18): |ε_k| ≤ |ε_{k−1}| + c·u per merge. Assumption 1: |fl(exp x) − exp x| ≤ κ·u·exp x for x ≤ 0. The bound has no data term: the subtraction m − m' is charged a relative c·u, so the u|m − m'| term is missing. Yang §6 shows the theorem is false as stated (missing cancellation and log"
+    },
+    {
+     "title": "Budzinskiy, Fang, Zeng, Petersen, 'Numerical stability analysis of large language models', arXiv:2503.10251 v2 (June 2026)",
+     "url": "https://arxiv.org/abs/2503.10251",
+     "weighted": false,
+     "form": "On paper. Assumes correctly rounded exp. Shifted softmax (§5.2, after Blanchard et al.): |fl(S(x)) − S(x)| ≤ ((n + 2 + 2 max_i x_i − 2 min_j x_j)u_w + O(u_w²))·S(x). Theorem 5.3 (unshifted, recursive summation, x_1 = max): |fl(s) − s| ≤ ((n − |Ω| + 2)u_w + Σ_{i∈Ω} s_i + O(u_w²))·s, with Ω = {i : exp(x_i − x_1) < (u_w/2)(1−u_w)/(1+u_w)}. Shifted analogue: (n − |Ω| + x_1 − x_min)u_w + Σ_{i∈Ω} s_i. These are range or gap terms plus absorbed mass; nothing is weighted by p_i(a − x_i), and there is no"
+    }
+   ]
+  },
+  {
+   "key": "elsa",
+   "source": "ELSA: Exact Linear-Scan Attention for Fast and Memory-Light Vision Transformers, arXiv:2604.23798v1 (26 Apr 2026; CVPR 2026 Findings)",
+   "url": "https://arxiv.org/abs/2604.23798",
+   "weighted_form_found": false,
+   "added_29_nov": "the plan of 29 Nov: our every-tree theorem is the corrected form of ELSA's Theorem 1, which lacks the u·G ≤ u·ln n term. Checked: results/t5/literature-check.json",
+   "theorem_1": [
+    {
+     "verdict": "corrected",
+     "claim": "(a) Theorem 1 quoted in full. Hypotheses: IEEE-754 single precision with unit roundoff u, finite logits, Assumption 1. ŷ is the ELSA output and y the exact output in real arithmetic. (a) ‖ŷ−y‖₂/‖y‖₂ ≤ u·L(n,B)+O(u²) ≤ u(2⌈log₂n⌉+3)+O(u²). (b) The same bound holds per row. The main text has no proof; the derivation is in Supp. A.3. The CVF/IEEE version has the same Theorem 1, and a whitespace-insensitive diff of p.5 shows only reference-number and layout changes.",
+     "correction": "The quote, the hypotheses and Eq. (7) are verbatim correct. The block from Assumption 1 to Theorem 1(b) is word-identical in arXiv v1 p.5 and CVF p.5 (proceedings p.2992). Correction 1: the p.5 word diff is not only references and layout. Besides [33]→[35], [16]→[17] and page flow, Sec. 4.2 'Physical level' gains a phrase in CVF: 'since (U,⊕,e) is a monoid (Proposition 1), we map' versus arXiv 'is a monoid, we map'. Correction 2: the IEEE Xplore full text (doc 11697615) was not checked because it is paywalled. The IEEE identity rests only on the CVF statement. The CVF supplement's A.3 is word-identical to arXiv A.3 except: equation numbers (17)–(20)→(9)–(12); broken cross-refs 'Sec. ??' and 'Eq. (??)'; Higham reference [15]→[3].",
+     "evidence": "https://arxiv.org/html/2604.23798v1 §4.3 (= arXiv v1 PDF p.5, right column): 'Theorem 1 (FP32 relative error bound). Assume IEEE-754 single precision with unit roundoff u, finite logits, and Assumption 1. Let ŷ be the ELSA output and y the exact output in real arithmetic. (a) Single query. By Higham's (1+δ) model [15] and Lemma 1, ‖ŷ−y‖₂/‖y‖₂ ≤ u L(n,B)+O(u²) ≤ u(2⌈log₂n⌉+3)+O(u²). (7) (b) All queries (blocked). Each output row follows a path of depth ≤ L(n,B); the same bound applies per row.' CVF PDF p.5: same words. Word diff against arXiv p.5: '< monoid,' / '> monoid (Proposition 1),'; '< 33]' / '> 35]'; '< [16]' / '> [17]'. CVF HTML page: 'Except for the watermark, they are identical to the accepted versions; the final published version of the proceedings is available on IEEE Xplore.' Supp. A.3: 'We derive the bound stated in Theorem 1 of the main paper.'"
+    },
+    {
+     "verdict": "corrected",
+     "claim": "(b) Theorem 1 is not stated for every merge tree. It bounds the ELSA output by L(n,B) of the specific two-level scan. The A.3 proof is generic in 'the reduction tree', grows linearly with depth and contrasts the sequential recurrence (O(nu)). For another tree the paper's own argument gives u × path depth. The rounding term missing under (c) is identical for every tree, so no depth-based version of the theorem covers it.",
+     "correction": "Everything up to the last sentence is confirmed. The last sentence is imprecise in two ways. First, the term is not 'identical for every tree'. Its first-order bound is tree-independent: u(M−x_i) per token, u·G for S. Its realized value depends on the anchors met along the tree. In the reader's own construction (reproduced): +57.43u balanced and Hillis–Steele versus +37.27u sequential at n=128, and −96.47u sequential at n=1024. Second, a depth-proportional bound can cover the term only with a per-level constant about as large as the largest exponent gap (≈87 in FP32). That is formally valid but misses that the term does not grow with depth.",
+     "evidence": "Supp. A.3 (PDF p.14 right column to p.15 left column): 'Letting ε_k denote the relative error at depth k of the reduction tree, the recursive step satisfies Ŝ_k ≈ S_true(1+ε_{k−1})(1+δ_exp)(1+δ_add). (17)' and 'Since L(n,B)=O(log n), the error grows logarithmically with sequence length—in contrast to naive summation (O(√n u)) or sequential recurrence (O(n u))—confirming the numerical stability of ELSA as n→∞ and establishing Theorem 1.' My run (node, Math.fround per op, Eq. (4) merges), signed relerr/u: n=128: balanced 57.43, sequential 37.27, hillis 57.43, twolevel 57.43; n=1024: balanced 58.41, sequential −96.47."
+    }
+   ],
+   "missing_term": [
+    {
+     "verdict": "confirmed",
+     "claim": "(c) The proof mishandles the rounding of the exponent argument. It charges the subtraction a flat u. But fl(m_a−m_out)=(m_a−m_out)(1+δ), so the scaling factor gets relative error up to u·|m_a−m_out|, the condition number of exp. Lemma 1 bounds the factor's size, not this amplification, contrary to the proof's wording.",
+     "correction": "Confirmed. The same first-order expansion is part of the published analysis of the max-shifted log-sum-exp and softmax ('Accurately computing the log-sum-exp and softmax functions', IMA J. Numer. Anal. 41(4):2311–2330, 2021, doi:10.1093/imanum/draa038, Sec. 4). ELSA does not cite that paper; its only numerical-analysis reference is Higham's book [15].",
+     "evidence": "Supp. A.3 (PDF p.14 right column to p.15 left column): 'By Lemma 1, all scaling exponents satisfy m_a−m_out ≤ 0, so e^{m_a−m_out} ∈ (0,1]—bounding the mantissa and preventing error amplification.' and '|ε_k| ≤ |ε_{k−1}| + c u, (18) where c counts the FLOPs per merge (one subtraction, one exponential, one multiplication, one addition).' https://academic.oup.com/imajna/article/41/4/2311/5893596 Sec. 4: 'Evaluating w_i = e^{x_i−a} yields a computed result satisfying ŵ_i = e^{(x_i−a)(1+δ_1)}(1+δ_2) … and hence |ŵ_i − w_i| ≤ ((1+a−x_i)u + O(u²)) w_i.'"
+    },
+    {
+     "verdict": "confirmed",
+     "claim": "(c) Missing term for the normalizer. Anchors rise x_i=μ₀ ≤ … ≤ μ_k=M in any tree, so the argument errors telescope: |e_i| ≤ u(M−x_i). Hence |Σp_i e_i| ≤ u·G with G = Σp_i(M−x_i) = H(p)−ln S ≤ ln n, and LSE gets an absolute error up to uG. The term is tree- and depth-independent and absent from Eqs. (17), (18), (20) and (7). A correct bound has the form uG + C·u·L. The order O(u log n) survives. Check: n=65536, x₀=7.99u, others −8 (G=7.65) gives 7.30u ≈ 0.95uG, versus 0.35u with an exact subtraction.",
+     "correction": "Derivation re-done and correct, to first order. Max of FP32 values is exact, each fl(μ_j−μ_{j+1}) has error ≤ u(μ_{j+1}−μ_j), and these telescope. G = H(p) − ln S follows from −ln p_i = (M−x_i) + ln S, and S ≥ 1. Explicitly, |Ŝ/S−1| ≤ uG + (κ+2)uL + O(u²), or (κ+1)uL with FMA. Numbers reproduced exactly, for the balanced tree and for the two-level Hillis–Steele + tree order. Published analogue: the 2021 log-sum-exp paper bounds the shifted sum by (n + x_max − x_min)u (eq. 4.6). It notes 'the potentially large constant is mitigated by the w_i term that it multiplies', which is the mechanism that gives G ≤ ln n.",
+     "evidence": "My run (n=65536, x₀=fl32(7.99·2⁻²⁴), x_j=−8): 'S-test x0= 4.7624109811295057e-7 fl32(-8-x0)= -8 argerr/u= 7.990 G= 7.652 ln n= 11.090 | balanced (S^-S)/S /u = 7.30 | twolevel = 7.30'; with x0=0: '| balanced (S^-S)/S /u = -0.35'. IMA J. Numer. Anal. 41(4) 2021, Sec. 4, (4.6): '|(ŝ − s)/s| ≤ (n + x_max − x_min)u + O(u²)'."
+    },
+    {
+     "verdict": "confirmed",
+     "claim": "(c) For y=W/S, Theorem 1(a) is false as stated. To first order ŷ−y = Σp_i(e_i−ē)(v_i−y), so ‖ŷ−y‖ ≤ uΣp_i((M−x_i)+G)‖v_i−y‖. Counterexample with n=B=128 (claimed 10u): x₀=fl32(3.5e−6), v₀=0, x₁…x₁₂₇=−80, v=1. fl32(−80−x₀)=−80, an argument error of 58.7u. Result: 57.4u for balanced and Hillis–Steele, 37.3u sequential, 1.29u when x₀=0; about 58u at n=2^10, 2^16, 2^20 versus 16u, 28u, 36u; also above the 40u that c=4 would give.",
+     "correction": "Confirmed and reproduced exactly, including for the paper's own two-level structure (Hillis–Steele inside 128-blocks, then a tree). The counterexample meets every hypothesis: FP32 logits are finite; e^{−80} ≈ 1.8e−35 and y ≈ 2.29e−33 are normal FP32; exp is correctly rounded. A sharper form: Σ_i p_i(v_i−y) = 0, so Σp_i(e_i−ē)(v_i−y) = Σp_i e_i(v_i−y). The argument part is therefore bounded by u·Σ_i p_i(M−x_i)‖v_i−y‖; the '+G' is unnecessary.",
+     "evidence": "My run: 'x0 = 0.0000035000000480067683  fl32(-80 - x0) = -80  arg err/u = 58.72'. Signed relerr/u: n=128 (L=10): balanced 57.43, sequential 37.27, hillis 57.43, twolevel 57.43; n=1024 (L=16): balanced 58.41; n=65536 (L=28): balanced 58.07; n=1048576 (L=36): balanced 58.16; ctrl x0=0, n=128: balanced −1.29. Theorem 1, Eq. (7) (arXiv HTML §4.3): '‖ŷ−y‖₂/‖y‖₂ ≤ u L(n,B)+O(u²)'."
+    }
+   ]
+  },
+  {
+   "key": "tekriwal",
+   "source": "AI-Assisted Auto-formalization for Trustworthy Scientific Computing: Case Studies and Lessons Learned, arXiv:2611.31033v1 (23 Nov 2026; accepted at WAVE 2027)",
+   "url": "https://arxiv.org/abs/2611.31033",
+   "weighted_form_found": false,
+   "added_29_nov": "the plan of 29 Nov: a precedent for floating-point proofs written by a model. Its one floating-point case is the classical backward bound of tree summation, from a human pen-and-paper proof, correct in the sixth iteration after human feedback; no softmax or attention. Checked: results/t5/literature-check.json",
+   "floating_point_case": [
+    {
+     "verdict": "confirmed",
+     "claim": "(b) The paper has exactly one AI-written floating-point proof. Claude, through Claude Code, translated into Lean a human-written backward-error proof for parallel binary-tree summation, on TorchLean's IEEE model (Reductions.lean). TorchLean gives a forward bound over an inductive tree; the paper targets a backward bound over one concrete tree.",
+     "correction": "No correction. Precision points:\n- The paper bases its work on 'the floating-point model provided by TorchLean', 'particularly the Reductions.lean file'. Reductions.lean is where TorchLean's forward bounds for summation and dot product sit.\n- §4 says only 'Claude'. Claude Code is named in §2 and §3.2.\n- Every other case study is in real or exact arithmetic, so this is the only floating-point proof.",
+     "evidence": "§4, PDF p.6 left col.: 'We instantiate our workflow to proofs on floating-point correctness of a parallel binary tree reduction for computing the long summation y=Σ_i^n x_i (see Appendix D). We base our formalization on the floating-point model provided by TorchLean (George et al., 2026), particularly the Reductions.lean file from the repository, where they provide forward error bound for long-summation and dot-product over an inductively defined tree structure for IEEE binary floating-point formats. Our informal proof, on the other hand, provides a backward error bound over a concrete binary tree structure.'"
+    },
+    {
+     "verdict": "confirmed",
+     "claim": "(b) The formalized theorem is the classical backward bound for tree (pairwise) summation, which the paper calls a re-derivation of Higham 2002, p.64.\n- Model: fl(a∘b)=(a∘b)(1+δ), |δ|≤u.\n- Assumptions: no overflow or underflow, and ℓ†u<1 with ℓ†=⌈log2 n⌉.\n- Result: ŷ=Σ(x_i+Δx_i) with |Δx_i|≤γ_{ℓ†}|x_i|.",
+     "correction": "No correction. Details the reader left out:\n- The tree is the stride-halving tree of (D.5) and Algorithm 3: node k adds node k+⌈n/2^{ℓ+1}⌉. It is not neighbour pairing, although the bound depends only on depth.\n- The x_i are bold (vectors), and the sum is 'evaluated componentwise'.\n- The paper's words are 're-deriving the problem-size dependent constant γ_{⌈log2 n⌉}'.",
+     "evidence": "App. D (math transcribed from the HTML v1 alt-text):\n- PDF p.19 right col., (D.1): 'fl(a∘b)=(a∘b)(1+δ), |δ|≤u' for '∘∈{+,−,×,/}'.\n- PDF p.20 left col.: '(D.5) S_k^{ℓ+1}=S_k^ℓ+S^ℓ_{k+⌈n/2^{ℓ+1}⌉}, k=1,⋯,⌈n/2^{ℓ+1}⌉ ... Here, ℓ†≜⌈log2 n⌉ ... re-deriving the problem-size dependent constant γ_{⌈log2 n⌉} as proposed by (Higham, 2002, p. 64).'\n- Theorem D.1: 'be evaluated componentwise using a binary-tree reduction of depth ℓ†=⌈log2 n⌉ in floating-point arithmetic with unit roundoff u. Assume that no overflow or underflow occurs and that ℓ†u<1. Then the computed result ŷ satisfies (D.7) ŷ=Σ_{i=1}^n(x_i+Δx_i), |Δx_i|≤γ_{ℓ†}|x_i|, i=1,…,n, where the inequalities are interpreted componentwise and γ_{ℓ†}=ℓ†u/(1−ℓ†u).'"
+    },
+    {
+     "verdict": "confirmed",
+     "claim": "(b) Claude got a correct Lean proof only in the 6th iteration, after humans supplied the pseudo-code, the instantiation of the reduction, how to use TorchLean, and the proof strategy. The authors conclude that the agent misses the key insights and is useful for tactic-level work.",
+     "correction": "No correction.",
+     "evidence": "§4, PDF p.6 right col.:\n- 'Since Claude failed to define the concrete reduction algorithm, we provided the pseudo-code for the next iteration'.\n- 'After repeated prompting (manually provided) on key design decisions - correct instantiation of reduction algorithm, correct usage of TorchLean's floating-point library and expected proof strategy, Claude managed to get the proof right in 6th iteration. This underscores the fact that AI agents fail to get key insights and proof strategy right. Hence, the burden of design decisions and proof strategy rests on human expertise. AI agents can however, automate the grunt work of applying proof transformation tactics and navigating large theory libraries.'"
+    }
+   ]
+  }
+ ]
+}

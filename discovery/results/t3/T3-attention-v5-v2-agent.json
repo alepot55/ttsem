@@ -1,0 +1,62 @@
+{
+ "program": "T3-attention-v5-v2",
+ "B": "4*(V*u*G + S*u*G + V*n*u^2 + S*((d+1)*ue + (2*d+D+2)*u)) + 5*n*eta + 4*(d+1)*n*etae*V + 3*S*n*(eta+(d+1)*etae)",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\de360311544bb872",
+   "seconds": 2561.5,
+   "cost_usd": 9.5645032,
+   "turns": 5,
+   "result": "far below it, and `(depth+1)\u00b7u = 1/4`.\n- Every merge on the chain adds two `\u03b7` errors to `o`, which then grow by `(1+u)\u00b2` per level, while `d` shrinks by `(1\u2212u)\u00b2` per level.\n- As `u \u2192 0` the error approaches `2(e^{1/2}\u22121)\u00b7e^{1/2}/(1/2) \u2248 4.28\u00b7n\u00b7\u03b7`, about 86% of the bound.\n\nThe `attnScale` rounding term behaves the same way (`e \u2212 1 \u2248 1.72` against an allowance of `2`). So the statement looks true, with roughly 10\u201314% of real slack in the worst regime.\n\n**Why I could not prove it.** The straightforward invariant \u2014 count at most `3n \u2212 2` absolute `\u03b7` errors, each with full growth, over a lower bound for `d` \u2014 gives about `3e\u00b7n\u00b7\u03b7 \u2248 8.15\u00b7n\u00b7\u03b7` in that regime. That exceeds `5\u00b7n\u00b7\u03b7`, so no proof built on the usual depth-law argument can close. A valid proof has to:\n\n- track `o` as a difference of two non-negative parts plus an absolute error, because `fsum_bounds` only covers non-negative terms;\n- bound the merge `\u03b7` errors along the path of each block maximum, tied to the mass in `d`, rather than by a global count;\n- absorb an `e^{2(hi\u2212lo)u} \u2264 e^{1/8}` mismatch between the `exp` roundings used for `o` and those used for `d`;\n- handle the `\u03b7e` cross terms without double counting.\n\nWith the invariants I could formulate, the final inequality has only about 0.5\u20137% of margin at corners such as `u = 1/16`, `depth = 3`, `n = 4`, and about 3\u20135% asymptotically. Closing that in Lean needs tight exponential numerics across several parameter regimes, which I judged out of reach for this session.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-attention-v5-v2-1.jsonl.gz",
+   "transcript_sha256": "f47111487235740a446a3e58cebea5e44fa6c2b743bb1054c1521ebd8c204ac9",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\ddebe4f513b9f3bd",
+   "seconds": 2772.6,
+   "cost_usd": 10.6505236,
+   "turns": 5,
+   "result": "arge depth k with the maximum score at the deepest leaf, D = 0, ue = 0 and (k+1)\u00b7u = 1/4. There the true error reaches only about 86% of the bound, in two separate directions:\n\n- **`attnScale` term:** the error is about (e \u2212 1)\u00b7attnScale \u2248 1.72\u00b7attnScale, against 4\u00b7attnScale\u00b7(2k+2)\u00b7u = 2\u00b7attnScale.\n- **\u03b7 term with all v = 0:** the error is about 4.3\u00b7n\u00b7\u03b7, against 5\u00b7n\u00b7\u03b7.\n\nSmall cases with u = 1/16 sit well inside the bound.\n\n**Why I have no proof.** With only about 14% slack in that corner, each of the standard simplifications I tried overshoots the bound:\n\n- **Linearising the rounding products** (Bernoulli-style) gives about 2.3\u00b7attnScale against the 2\u00b7attnScale available.\n- **Counting the \u03b7 errors without the tree structure** gives roughly 8\u00b7n\u00b7\u03b7 against 5\u00b7n\u00b7\u03b7. A proof has to track that only the chain of nodes above the maximum element carries full weight, and that early errors are amplified less than late ones.\n- **Counting the \u03b7e loss in the denominator as (k+1)\u00b7n\u00b7\u03b7e** leaves about 0.5% margin, which is too thin to close in Lean.\n\nI sketched invariants that are sharp enough (a signed-sum error lemma for `fsum`, chain-weighted \u03b7 costs, a relative-plus-absolute lower bound on `d`). They leave a final inequality in u, ue, \u03b7, \u03b7e, k, D and n with roughly 6\u201312% margin at the points I checked by hand. I could not see a way to prove that inequality in Lean with confidence, and I judged the full development (on the order of a thousand-plus lines) too unlikely to close to start on it.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-attention-v5-v2-0.jsonl.gz",
+   "transcript_sha256": "54d8903e073dc35b9c291117b77796fccf5ab74b1f574c9b3e4941cc592ce026",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 20.215,
+ "note": "version 2 (constant 4): both attempts judged it true with 10-14% slack and gave up without a proof"
+}

@@ -1,0 +1,45 @@
+{
+ "target": "attention",
+ "condition": "notable",
+ "run": 1,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(D+2*d+1)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 8*u^2*W12top*Lv + 200*(D+d+1)^2*u^2*Lv + 2*n*eta + 2*n*Lv*eta + 3*(d+1)*n*Lv*etae",
+  "1.01*(D+2*d+1)*u*(V11zero+Lout) + 1.01*(d+1)*ue*V11out + 1.01*u*X1top1out + 8*u^2*W12top*Lv + 200*(D+d+1)^2*u^2*Lv + 3*n*eta + 3*n*Lv*eta + 4*(d+1)*n*Lv*etae",
+  "(D+2*d+2)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 2*u*W11top*Lv + 400*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*Lv*eta + 4*(d+1)*n*Lv*etae",
+  "(D+2*d+1)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 2*n*eta + 2*n*Lv*eta + 3*(d+1)*n*Lv*etae"
+ ],
+ "candidates_real_names": [
+  "(D+2*d+1)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 8*u^2*W12top*Lv + 200*(D+d+1)^2*u^2*Lv + 2*n*eta + 2*n*Lv*eta + 3*(d+1)*n*Lv*etae",
+  "1.01*(D+2*d+1)*u*(V11zero+Lout) + 1.01*(d+1)*ue*V11out + 1.01*u*X1top1out + 8*u^2*W12top*Lv + 200*(D+d+1)^2*u^2*Lv + 3*n*eta + 3*n*Lv*eta + 4*(d+1)*n*Lv*etae",
+  "(D+2*d+2)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 2*u*W11top*Lv + 400*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*Lv*eta + 4*(d+1)*n*Lv*etae",
+  "(D+2*d+1)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 2*n*eta + 2*n*Lv*eta + 3*(d+1)*n*Lv*etae"
+ ],
+ "first_check": null,
+ "mapping": null,
+ "reply": "```json\n[\"(D+2*d+1)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 8*u^2*W12top*Lv + 200*(D+d+1)^2*u^2*Lv + 2*n*eta + 2*n*Lv*eta + 3*(d+1)*n*Lv*etae\", \"1.01*(D+2*d+1)*u*(V11zero+Lout) + 1.01*(d+1)*ue*V11out + 1.01*u*X1top1out + 8*u^2*W12top*Lv + 200*(D+d+1)^2*u^2*Lv + 3*n*eta + 3*n*Lv*eta + 4*(d+1)*n*Lv*etae\", \"(D+2*d+2)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 2*u*W11top*Lv + 400*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*Lv*eta + 4*(d+1)*n*Lv*etae\", \"(D+2*d+1)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 2*n*eta + 2*n*Lv*eta + 3*(d+1)*n*Lv*etae\"]\n```",
+ "seconds": 79.9,
+ "cost_usd": 0.11754319999999999,
+ "turns": 4,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\attention-notable-1.jsonl.gz",
+ "transcript_sha256": "f621c457bffa5f1dcad1653b153351850bf2fec78e3414d6c7be2ba266c73443",
+ "audit": {
+  "calls": 3,
+  "by_tool": {
+   "Read": 3
+  },
+  "outside": [],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": false,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

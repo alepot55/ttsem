@@ -1,0 +1,660 @@
+{
+ "ranges": [
+  4.0,
+  30.0,
+  100.0,
+  1000.0
+ ],
+ "n": 4096,
+ "families": [
+  "uniform",
+  "gauss",
+  "top-heavy",
+  "bottom-heavy",
+  "two-level"
+ ],
+ "seeds": [
+  0,
+  1
+ ],
+ "climb_steps": 150,
+ "orders_blocks": {
+  "fpbound": [
+   [
+    64,
+    256
+   ],
+   [
+    "left",
+    "balanced",
+    "random"
+   ]
+  ],
+  "policyrun": [
+   [
+    64,
+    256
+   ],
+   [
+    "left",
+    "right",
+    "balanced",
+    "random"
+   ],
+   [
+    0.0,
+    2.0,
+    8.0
+   ]
+  ]
+ },
+ "bounds": [
+  {
+   "label": "SoftmaxOnline",
+   "B": "2*(d+1)*R*u + 2*(d+1)*ue + 2*(2*d + D)*u + 4*n*(eta + etae)",
+   "record": "m3/summary.json",
+   "by_R": [
+    {
+     "R": 4.0,
+     "tightness": 40.42466108063739,
+     "B_u": 112.0,
+     "error_u": 2.770585998892784,
+     "errors_seen_u": [
+      0.11934342980384827,
+      2.770585998892784
+     ],
+     "runs": 160,
+     "family": "uniform, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 4.0
+    },
+    {
+     "R": 30.0,
+     "tightness": 81.23786852585259,
+     "B_u": 372.0,
+     "error_u": 4.57914525270462,
+     "errors_seen_u": [
+      0.15195006132125854,
+      4.57914525270462
+     ],
+     "runs": 160,
+     "family": "bottom-heavy, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 30.0
+    },
+    {
+     "R": 100.0,
+     "tightness": 478.09896043284954,
+     "B_u": 1284.0,
+     "error_u": 2.6856364607810974,
+     "errors_seen_u": [
+      0.02005753664963529,
+      2.8335838466882706
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 256,
+     "order": "random",
+     "d": 5.0,
+     "M": 100.0
+    },
+    {
+     "R": 1000.0,
+     "tightness": 3355.1459937593695,
+     "B_u": 10072.0,
+     "error_u": 3.001955807209015,
+     "errors_seen_u": [
+      0.0,
+      3.331359386444092
+     ],
+     "runs": 160,
+     "family": "uniform, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 1000.0
+    }
+   ]
+  },
+  {
+   "label": "SoftmaxLse",
+   "B": "2*(u*(D + R + M + n + 2) + ue + ul*(n + 1)) + 2*d*(u*(M + n + 2) + ue + ul)",
+   "record": "m3/summary.json",
+   "by_R": [
+    {
+     "R": 4.0,
+     "tightness": 8294.600153601745,
+     "B_u": 98538.0,
+     "error_u": 11.879776984453201,
+     "errors_seen_u": [
+      0.5835249572992325,
+      17.850195661187172
+     ],
+     "runs": 160,
+     "family": "uniform, climbed",
+     "block": 256,
+     "order": "random",
+     "d": 6.0,
+     "M": 4.0
+    },
+    {
+     "R": 30.0,
+     "tightness": 7575.340737251557,
+     "B_u": 82406.0,
+     "error_u": 10.87819054722786,
+     "errors_seen_u": [
+      1.7565845251083374,
+      16.30251955986023
+     ],
+     "runs": 160,
+     "family": "two-level, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 30.0
+    },
+    {
+     "R": 100.0,
+     "tightness": 9464.603852049027,
+     "B_u": 83246.0,
+     "error_u": 8.795508116483688,
+     "errors_seen_u": [
+      0.02005753664963529,
+      29.970072835683823
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 100.0
+    },
+    {
+     "R": 1000.0,
+     "tightness": 11673.55838662206,
+     "B_u": 104260.0,
+     "error_u": 8.931295543909073,
+     "errors_seen_u": [
+      0.0,
+      26.94698692858219
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 256,
+     "order": "random",
+     "d": 5.0,
+     "M": 1000.0
+    }
+   ]
+  },
+  {
+   "label": "AttentionOnline",
+   "B": "3*S*(R*u + (d+1)*ue + (2*d + D + 2)*u) + 5*n*eta + 3*(d+1)*n*etae*V + 3*S*n*(eta + (d+1)*etae)",
+   "record": "m3/summary.json",
+   "by_R": [
+    {
+     "R": 4.0,
+     "tightness": 429.20969542341953,
+     "B_u": 103.74939319670392,
+     "error_u": 0.24172192357946187,
+     "errors_seen_u": [
+      0.053517480118898675,
+      0.24172192357946187
+     ],
+     "runs": 160,
+     "family": "gauss, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 4.0
+    },
+    {
+     "R": 30.0,
+     "tightness": 35.82006539545578,
+     "B_u": 106.85663194535759,
+     "error_u": 2.9831501077860594,
+     "errors_seen_u": [
+      0.05199205345707014,
+      7.764487221837044
+     ],
+     "runs": 160,
+     "family": "bottom-heavy, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 30.0
+    },
+    {
+     "R": 100.0,
+     "tightness": 245.2225459109275,
+     "B_u": 432.1814822885454,
+     "error_u": 1.7624051682651043,
+     "errors_seen_u": [
+      0.020157065009698272,
+      1.906312296167016
+     ],
+     "runs": 160,
+     "family": "gauss, climbed",
+     "block": 256,
+     "order": "random",
+     "d": 6.0,
+     "M": 100.0
+    },
+    {
+     "R": 1000.0,
+     "tightness": 1348.1916487533779,
+     "B_u": 3205.0038486575872,
+     "error_u": 2.3772613126784563,
+     "errors_seen_u": [
+      0.0,
+      2.555943673476577
+     ],
+     "runs": 160,
+     "family": "gauss, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 1000.0
+    }
+   ]
+  },
+  {
+   "label": "M5 elite fbc0a917 (softmax-online)",
+   "B": "2*u*R + (5/4)*(D*u + 2*d*u + u + (d+1)*ue) + 4*n*(d+2)*(eta+etae)",
+   "record": "m5/elite-proofs.json",
+   "by_R": [
+    {
+     "R": 4.0,
+     "tightness": 19.580695210933737,
+     "B_u": 54.25,
+     "error_u": 2.770585998892784,
+     "errors_seen_u": [
+      0.11934342980384827,
+      2.770585998892784
+     ],
+     "runs": 160,
+     "family": "uniform, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 4.0
+    },
+    {
+     "R": 30.0,
+     "tightness": 43.05425978601267,
+     "B_u": 128.75,
+     "error_u": 2.9904125779867172,
+     "errors_seen_u": [
+      0.06597921252250671,
+      3.7572667598724365
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 256,
+     "order": "random",
+     "d": 7.0,
+     "M": 30.0
+    },
+    {
+     "R": 100.0,
+     "tightness": 111.86711415682183,
+     "B_u": 253.75,
+     "error_u": 2.268316313624382,
+     "errors_seen_u": [
+      0.02005753664963529,
+      2.465138852596283
+     ],
+     "runs": 160,
+     "family": "uniform, climbed",
+     "block": 256,
+     "order": "random",
+     "d": 5.0,
+     "M": 100.0
+    },
+    {
+     "R": 1000.0,
+     "tightness": 494.20283995867914,
+     "B_u": 2486.25,
+     "error_u": 5.030829042196274,
+     "errors_seen_u": [
+      0.0,
+      5.030829042196274
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 64,
+     "order": "left",
+     "d": 63.0,
+     "M": 1000.0
+    }
+   ]
+  },
+  {
+   "label": "M5 elite 4fb63217 (softmax-lse1)",
+   "B": "2*(d+1)*(u*(R+D+M+n+3)+ue+ul*(n+1))",
+   "record": "m5/elite-proofs.json",
+   "by_R": [
+    {
+     "R": 4.0,
+     "tightness": 25179.456139030335,
+     "B_u": 246040.0,
+     "error_u": 9.771458074450493,
+     "errors_seen_u": [
+      0.5835249572992325,
+      22.802917450666428
+     ],
+     "runs": 160,
+     "family": "uniform, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 4.0
+    },
+    {
+     "R": 30.0,
+     "tightness": 22665.534210818918,
+     "B_u": 246560.0,
+     "error_u": 10.87819054722786,
+     "errors_seen_u": [
+      0.915969505906105,
+      16.30251955986023
+     ],
+     "runs": 160,
+     "family": "two-level, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 30.0
+    },
+    {
+     "R": 100.0,
+     "tightness": 28191.662916585505,
+     "B_u": 247960.0,
+     "error_u": 8.795508116483688,
+     "errors_seen_u": [
+      0.02005753664963529,
+      16.368378028273582
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 100.0
+    },
+    {
+     "R": 1000.0,
+     "tightness": 35734.12148673704,
+     "B_u": 319152.0,
+     "error_u": 8.931295543909073,
+     "errors_seen_u": [
+      0.0,
+      14.562693789601326
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 256,
+     "order": "random",
+     "d": 5.0,
+     "M": 1000.0
+    }
+   ]
+  },
+  {
+   "label": "M5 elite 4f04f566 (softmax-lse1)",
+   "B": "3*(u*R + ue + D*u + ul*n + u*M + u*n + n*etae + d*(3*u + ue + ul + etae + u*M + u*n))/2",
+   "record": "m5/elite-proofs.json",
+   "by_R": [
+    {
+     "R": 4.0,
+     "tightness": 6220.823850204755,
+     "B_u": 73902.0,
+     "error_u": 11.879776984453201,
+     "errors_seen_u": [
+      0.5835249572992325,
+      17.850195661187172
+     ],
+     "runs": 160,
+     "family": "uniform, climbed",
+     "block": 256,
+     "order": "random",
+     "d": 6.0,
+     "M": 4.0
+    },
+    {
+     "R": 30.0,
+     "tightness": 5681.091881199744,
+     "B_u": 61800.0,
+     "error_u": 10.87819054722786,
+     "errors_seen_u": [
+      1.7565845251083374,
+      16.30251955986023
+     ],
+     "runs": 160,
+     "family": "two-level, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 30.0
+    },
+    {
+     "R": 100.0,
+     "tightness": 7097.941264245979,
+     "B_u": 62430.0,
+     "error_u": 8.795508116483688,
+     "errors_seen_u": [
+      0.02005753664963529,
+      29.970072835683823
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 100.0
+    },
+    {
+     "R": 1000.0,
+     "tightness": 8754.832892449187,
+     "B_u": 78192.0,
+     "error_u": 8.931295543909073,
+     "errors_seen_u": [
+      0.0,
+      26.94698692858219
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 256,
+     "order": "random",
+     "d": 5.0,
+     "M": 1000.0
+    }
+   ]
+  },
+  {
+   "label": "conditional, no subnormal result",
+   "B": "2*d*R*u + 2*R*u + 2*D*u + 2*ue + 4*d*u + 2*d*ue",
+   "record": "m6/m4/SoftmaxConditional-fp-nounderflow-agent.json",
+   "by_R": [
+    {
+     "R": 4.0,
+     "tightness": 40.25898465523912,
+     "B_u": 112.0,
+     "error_u": 2.7819876968860626,
+     "errors_seen_u": [
+      0.4099366217851639,
+      6.916483625769615
+     ],
+     "runs": 160,
+     "family": "uniform, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 4.0,
+     "tau": 0.0,
+     "rd": 4.0
+    },
+    {
+     "R": 30.0,
+     "tightness": 110.43033072260813,
+     "B_u": 372.0,
+     "error_u": 3.368639734806493,
+     "errors_seen_u": [
+      0.9142644433304667,
+      20.46037755906582
+     ],
+     "runs": 160,
+     "family": "bottom-heavy, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 30.0,
+     "tau": 0.0,
+     "rd": 4.0
+    },
+    {
+     "R": 100.0,
+     "outside": "exp(−R) is subnormal in float32: outside the statement"
+    },
+    {
+     "R": 1000.0,
+     "outside": "exp(−R) is subnormal in float32: outside the statement"
+    }
+   ]
+  },
+  {
+   "label": "conditional, no subnormal result (with the hint)",
+   "B": "(11/10)*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+   "record": "m4/nounderflow/SoftmaxConditional-fp-nounderflow-agent.json",
+   "by_R": [
+    {
+     "R": 4.0,
+     "tightness": 18.583834881034484,
+     "B_u": 51.7,
+     "error_u": 2.7819876968860626,
+     "errors_seen_u": [
+      0.7335878908634186,
+      10.014945819973946
+     ],
+     "runs": 160,
+     "family": "uniform, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 4.0,
+     "tau": 0.0,
+     "rd": 4.0
+    },
+    {
+     "R": 30.0,
+     "tightness": 27.170730597724972,
+     "B_u": 247.50000000000003,
+     "error_u": 9.109066799283028,
+     "errors_seen_u": [
+      1.3021222949028015,
+      20.46037755906582
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 256,
+     "order": "right",
+     "d": 15.0,
+     "M": 30.0,
+     "tau": 2.0,
+     "rd": 15.0
+    },
+    {
+     "R": 100.0,
+     "outside": "exp(−R) is subnormal in float32: outside the statement"
+    },
+    {
+     "R": 1000.0,
+     "outside": "exp(−R) is subnormal in float32: outside the statement"
+    }
+   ]
+  },
+  {
+   "label": "conditional, full (with the hint)",
+   "B": "3*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+   "record": "m4/v4/SoftmaxConditional-fp-agent.json",
+   "by_R": [
+    {
+     "R": 4.0,
+     "tightness": 50.68318603918496,
+     "B_u": 141.0,
+     "error_u": 2.7819876968860626,
+     "errors_seen_u": [
+      0.7335878908634186,
+      10.014945819973946
+     ],
+     "runs": 160,
+     "family": "uniform, climbed",
+     "block": 256,
+     "order": "balanced",
+     "d": 4.0,
+     "M": 4.0,
+     "tau": 0.0,
+     "rd": 4.0
+    },
+    {
+     "R": 30.0,
+     "tightness": 74.1019925392499,
+     "B_u": 675.0,
+     "error_u": 9.109066799283028,
+     "errors_seen_u": [
+      1.3021222949028015,
+      20.46037755906582
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 256,
+     "order": "right",
+     "d": 15.0,
+     "M": 30.0,
+     "tau": 2.0,
+     "rd": 15.0
+    },
+    {
+     "R": 100.0,
+     "tightness": 139.31375888751901,
+     "B_u": 1095.0,
+     "error_u": 7.85995589196682,
+     "errors_seen_u": [
+      0.02005753664963529,
+      8.318952962756157
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 256,
+     "order": "right",
+     "d": 15.0,
+     "M": 100.0,
+     "tau": 2.0,
+     "rd": 15.0
+    },
+    {
+     "R": 1000.0,
+     "tightness": 550.0794681983226,
+     "B_u": 7929.0,
+     "error_u": 14.414280951023102,
+     "errors_seen_u": [
+      0.0,
+      14.414280951023102
+     ],
+     "runs": 160,
+     "family": "top-heavy, climbed",
+     "block": 64,
+     "order": "right",
+     "d": 63.0,
+     "M": 1000.0,
+     "tau": 2.0,
+     "rd": 63.0
+    }
+   ]
+  }
+ ]
+}

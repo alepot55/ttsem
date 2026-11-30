@@ -1,0 +1,77 @@
+{
+ "target": "attention",
+ "grammar_version": 1,
+ "rounds": [
+  {
+   "round": 1,
+   "proposer": {
+    "tag": "r1",
+    "candidates": [
+     "((D+2*d+1)*u + (d+1)*ue)*(V11zero+Lout) + u*(X1top1zero + W11top*Lout) + 300*(D*D+d*d+1+W12top)*u^2*Lv + 4*n*(eta+(d+1)*etae)*(Lv+Lout+1)",
+     "(D+2*d+1)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 300*(D*D+d*d+1+W12top)*u^2*Lv + 4*n*(eta+(d+1)*etae)*(Lv+Lout+1)"
+    ],
+    "run": {
+     "seconds": 108.7,
+     "cost_usd": 0.7983383999999999,
+     "turns": 13,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\attention-proposer-r1.jsonl.gz",
+     "transcript_sha256": "7a0d2a777e1431565bef5d90a6d21b4adc54f793c4f86e23b7c4fd88467f6eed",
+     "audit": {
+      "calls": 12,
+      "by_tool": {
+       "Read": 4,
+       "mcp__disc__check": 8
+      },
+      "outside": [
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       }
+      ],
+      "leaks": []
+     }
+    },
+    "reply": "[\"((D+2*d+1)*u + (d+1)*ue)*(V11zero+Lout) + u*(X1top1zero + W11top*Lout) + 300*(D*D+d*d+1+W12top)*u^2*Lv + 4*n*(eta+(d+1)*etae)*(Lv+Lout+1)\", \"(D+2*d+1)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 300*(D*D+d*d+1+W12top)*u^2*Lv + 4*n*(eta+(d+1)*etae)*(Lv+Lout+1)\"]"
+   },
+   "candidates": []
+  }
+ ]
+}

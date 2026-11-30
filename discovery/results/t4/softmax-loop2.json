@@ -1,0 +1,348 @@
+{
+ "target": "softmax",
+ "grammar_version": 1,
+ "form": 2,
+ "rounds": [
+  {
+   "round": 1,
+   "proposer": {
+    "tag": "softmax-loop2-r1",
+    "candidates": [
+     "(D + 2*d)*u + d*ue + ue + W11top*u + W12top*u^2 + (D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "(D + 2*d)*u + d*ue + ue + W11top*u + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "(D + 2*d)*u + d*ue + ue + W11top*u"
+    ],
+    "run": {
+     "seconds": 63.8,
+     "cost_usd": 0.6880508,
+     "turns": 7,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\softmax-proposer-softmax-loop2-r1.jsonl.gz",
+     "transcript_sha256": "4c7a70236e6c38846161c96c19523eec84f7df3991cf392dd6bd8aa36fe2289d",
+     "audit": {
+      "calls": 6,
+      "by_tool": {
+       "Read": 4,
+       "mcp__disc__check": 2
+      },
+      "outside": [
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       }
+      ],
+      "leaks": []
+     }
+    },
+    "reply": "```json\n[\n\"(D + 2*d)*u + d*ue + ue + W11top*u + W12top*u^2 + (D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta\",\n\"1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta\",\n\"(D + 2*d)*u + d*ue + ue + W11top*u + 2*n*etae + 2*n*d*etae + 4*n*eta\",\n\"(D + 2*d)*u + d*ue + ue + W11top*u\"\n]\n```"
+   },
+   "candidates": [
+    {
+     "B": "(D + 2*d)*u + d*ue + ue + W11top*u + W12top*u^2 + (D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "attack_light": {
+      "max_ratio": 0.4801435982682563,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.4801435982682563,
+       "error_u": 6.084994122385979,
+       "B_u": 12.673279711179845
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 1.5428
+     },
+     "outcome": "not proved",
+     "prover_said": "cept `F.ue`, giving `1/64 = 0.015625`.\n\nSo the left side strictly exceeds the right (`log x < x − 1` at `x = 63/64`).\n\nThe cause is that each rounded `exp` can contribute `−log(1 − ue) > ue` to the log error, but the bound budgets only `(depth + 1)·ue` with no `ue²` term. The `u` part does have its second-order term, `(D + 2·depth)·u²`. Adding something like `(depth + 1)·ue²` should repair it; I have not proved the repaired statement.\n\n`FPProofs.lean` is untouched and still contains the `sorry`."
+    },
+    {
+     "B": "1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "attack_light": {
+      "max_ratio": 0.47538971812996056,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.47538971812996056,
+       "error_u": 6.084994122385979,
+       "B_u": 12.800012053947036
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": {
+       "model": "claude-fable-5-2",
+       "index": 0,
+       "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+       ],
+       "B": "1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+       "statements_sha256": "2b613acefc99ef8e13bd3421acdbcd3ced815d3fec6080cc2af0309637381f58",
+       "proof_sha256": "9242dd21b2c0931c51a06b83739f89e1045755c0857296fee65518e0eeeb12ec"
+      },
+      "cost_usd": 7.2728
+     },
+     "lower_face": {
+      "proved": null,
+      "cost_usd": 0.6343,
+      "skipped": null
+     },
+     "outcome": "proved",
+     "attack": {
+      "max_ratio": 0.490489518465893,
+      "worst": {
+       "n": 256,
+       "R": 30.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": 1,
+       "ratio": 0.490489518465893,
+       "error_u": 6.27798530459404,
+       "B_u": 12.799428057565292
+      },
+      "tightness_by_R": {
+       "4.0": 2.056623019824405,
+       "30.0": 2.0387795505349553,
+       "1000.0": 2.139710049141574
+      },
+      "tightness_by_n": {
+       "256": 2.0387795505349553,
+       "1024": 2.243525092228535,
+       "4096": 2.2624628966055202
+      },
+      "worst_tightness": 2.2624628966055202,
+      "cells": 216
+     }
+    },
+    {
+     "B": "(D + 2*d)*u + d*ue + ue + W11top*u + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "attack_light": {
+      "max_ratio": 0.48014361737709754,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.48014361737709754,
+       "error_u": 6.084994122385979,
+       "B_u": 12.6732792068064
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 0.7219
+     },
+     "outcome": "not proved",
+     "prover_said": "` is exact, so the terms are `1` and `e^(−A(1−u))`.\n  - The sum uses a perfectly balanced depth-20 tree with every addition rounded by `δ = +u`.\n  - The result is `d = (1+u)^20 · (1 + e^(A·u))`, and `st = ⟨0, d⟩`.\n- **Left side:** `znorm st = d`, so the left side is `20·log(1+u) + log((1 + e^(A·u))/2)`. With `s = A·u ≈ 0.013538` this is about `20u + s/2 + 2.29e-5 − 9.5e-6`.\n- **Right side:** `20u + (A/2)·u = 20u + s/2`.\n\nThe left side exceeds the right by about `1.3e-5`, so the inequality fails."
+    },
+    {
+     "B": "(D + 2*d)*u + d*ue + ue + W11top*u",
+     "attack_light": {
+      "max_ratio": 0.48014361737709754,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.48014361737709754,
+       "error_u": 6.084994122385979,
+       "B_u": 12.6732792068064
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 0.5982
+     },
+     "outcome": "not proved",
+     "prover_said": " hi = 0`. All hypotheses hold (`small F`, `1·(η+ηe) ≤ u`, `1·(u+ue+ul) = 5/256 ≤ 1/16`).\n- **Float run:** `m = 0`, the subtraction gives `0` exactly, and `exp` returns `1·(1 − 1/64) = 63/64`, so `st = ⟨0, 63/64⟩`.\n- **Left side:** `znorm st = 63/64` and `Σ exp = 1`, so it is `|log(63/64)| = log(64/63) ≈ 0.015748`.\n- **Right side:** depth is `0`, `D = 0`, and `wmom 1 1 0 [0] = 0`, so it is `ue = 1/64 = 0.015625`.\n\nSince `63/64 < exp(-1/64)`, `log(63/64) < -1/64`, and the claimed inequality fails."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "proposer": {
+    "tag": "softmax-loop2-r2",
+    "candidates": [
+     "1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "1.001*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.001*W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "(D + 2*d)*u + 1.01*d*ue + 1.01*ue + W11top*u + 2*W12top*u^2 + (D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "(D + 2*d)*u + 1.008*d*ue + 1.008*ue + W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta"
+    ],
+    "run": {
+     "seconds": 52.1,
+     "cost_usd": 0.7054531999999999,
+     "turns": 8,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\softmax-proposer-softmax-loop2-r2.jsonl.gz",
+     "transcript_sha256": "3ff68de89855451ec07556ff8340e09648123926480611d13ce2d93f0e9d2d50",
+     "audit": {
+      "calls": 7,
+      "by_tool": {
+       "Read": 4,
+       "mcp__disc__check": 3
+      },
+      "outside": [
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       }
+      ],
+      "leaks": []
+     }
+    },
+    "reply": "[\"1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta\", \"1.001*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.001*W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta\", \"(D + 2*d)*u + 1.01*d*ue + 1.01*ue + W11top*u + 2*W12top*u^2 + (D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta\", \"(D + 2*d)*u + 1.008*d*ue + 1.008*ue + W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta\"]"
+   },
+   "candidates": [
+    {
+     "B": "1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "attack_light": {
+      "max_ratio": 0.47538971812996056,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.47538971812996056,
+       "error_u": 6.084994122385979,
+       "B_u": 12.800012053947036
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 9.9907
+     },
+     "outcome": "not proved",
+     "prover_said": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue."
+    },
+    {
+     "B": "1.001*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.001*W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "attack_light": {
+      "max_ratio": 0.478306584353752,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.478306584353752,
+       "error_u": 6.084994122385979,
+       "B_u": 12.721953494760093
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 11.7949
+     },
+     "outcome": "not proved",
+     "prover_said": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue."
+    },
+    {
+     "B": "(D + 2*d)*u + 1.01*d*ue + 1.01*ue + W11top*u + 2*W12top*u^2 + (D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "attack_light": {
+      "max_ratio": 0.4786329135710878,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.4786329135710878,
+       "error_u": 6.084994122385979,
+       "B_u": 12.71327973871613
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 10.5528
+     },
+     "outcome": "not proved",
+     "prover_said": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue."
+    },
+    {
+     "B": "(D + 2*d)*u + 1.008*d*ue + 1.008*ue + W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+     "attack_light": {
+      "max_ratio": 0.4789342713541238,
+      "worst": {
+       "n": 256,
+       "R": 4.0,
+       "order": "left",
+       "template": "t_rising",
+       "sign": -1,
+       "ratio": 0.4789342713541238,
+       "error_u": 6.084994122385979,
+       "B_u": 12.705280215553287
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 10.1342
+     },
+     "outcome": "not proved",
+     "prover_said": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "proposer": {
+    "tag": "softmax-loop2-r3",
+    "candidates": [],
+    "run": {
+     "seconds": 67.3,
+     "cost_usd": 0.0,
+     "turns": 1,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\softmax-proposer-softmax-loop2-r3.jsonl.gz",
+     "transcript_sha256": "6b97c43dc6a33d11a1d4126051db3951842b34e254a74f294d5a16d1d8d705c6",
+     "audit": {
+      "calls": 0,
+      "by_tool": {},
+      "outside": [],
+      "leaks": []
+     }
+    },
+    "reply": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue."
+   },
+   "candidates": []
+  }
+ ]
+}

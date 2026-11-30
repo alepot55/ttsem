@@ -1,0 +1,19 @@
+{
+ "statement": "results/o2/FO-welford-statements.lean (welfordfo.statement(), saved earlier the same night)",
+ "proof": "results/o2/FO-welford-proof.lean",
+ "written_by": "by hand: written in this session by the agent (itself a model) without the prover CLI; no prover ran (night of 29-30 Nov, NOTTE.md, step 4)",
+ "judge": "fpbound.judge (fresh statements compile, proof compile, kernel checker, axioms)",
+ "verdict": {
+  "ok": true,
+  "stage": "ok",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "seconds": 216.2
+ },
+ "lines": 2824,
+ "supersedes": "results/o2/FO-welford-route.lean (the route with the main theorem still sorry)",
+ "rejudged": "results/o2/rejudge-night-welford.json (python -m discovery.rejudge --set night --only FO-welford): ok, statement unchanged byte for byte"
+}

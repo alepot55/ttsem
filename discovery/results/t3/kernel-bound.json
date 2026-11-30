@@ -1,0 +1,115 @@
+{
+ "B": "kfold.py KERNEL",
+ "ueR": "4u",
+ "D": 19,
+ "rows": [
+  {
+   "row": "sum order",
+   "freq": 16,
+   "threshold_log2": 8.0,
+   "error_u": 606.9667765776597,
+   "B_kernel_u": 2898.173040314591,
+   "tightness": 4.7748462554338476,
+   "rescales": 0
+  },
+  {
+   "row": "sum order",
+   "freq": 0,
+   "threshold_log2": 8.0,
+   "error_u": 606.9667765776597,
+   "B_kernel_u": 1247.6200511712786,
+   "tightness": 2.0554997395506525,
+   "rescales": 0
+  },
+  {
+   "row": "level 0 (+1)",
+   "freq": 0,
+   "threshold_log2": 8.0,
+   "error_u": 16.253780664893412,
+   "B_kernel_u": 891.3886331168187,
+   "tightness": 54.841925795278605,
+   "rescales": 1
+  },
+  {
+   "row": "level 0 (-1)",
+   "freq": 0,
+   "threshold_log2": 8.0,
+   "error_u": 15.127239111426306,
+   "B_kernel_u": 891.3889857157508,
+   "tightness": 58.92608553020381,
+   "rescales": 1
+  },
+  {
+   "row": "level 250 (+1)",
+   "freq": 0,
+   "threshold_log2": 8.0,
+   "error_u": 343.5008849631333,
+   "B_kernel_u": 1372.9368876362694,
+   "tightness": 3.996894761373386,
+   "rescales": 1
+  },
+  {
+   "row": "level 250 (-1)",
+   "freq": 0,
+   "threshold_log2": 8.0,
+   "error_u": 325.45222216314295,
+   "B_kernel_u": 1372.953647960232,
+   "tightness": 4.218602776268637,
+   "rescales": 1
+  },
+  {
+   "row": "level 400 (+1)",
+   "freq": 0,
+   "threshold_log2": 8.0,
+   "error_u": 668.4299223874751,
+   "B_kernel_u": 1710.4405116431847,
+   "tightness": 2.5588927939280333,
+   "rescales": 1
+  },
+  {
+   "row": "level 400 (-1)",
+   "freq": 0,
+   "threshold_log2": 8.0,
+   "error_u": 651.091825745167,
+   "B_kernel_u": 1710.465482620737,
+   "tightness": 2.6270725802203545,
+   "rescales": 1
+  },
+  {
+   "row": "peaked lag 7.1007 pos 44",
+   "freq": 16,
+   "threshold_log2": 8.0,
+   "error_u": 1458.7265764609936,
+   "B_kernel_u": 2492.7606673339264,
+   "tightness": 1.7088608019890854,
+   "rescales": 0
+  },
+  {
+   "row": "peaked lag 7.1007 pos 44",
+   "freq": 16,
+   "threshold_log2": 0.0,
+   "error_u": 1.0976532803706487,
+   "B_kernel_u": 2479.6706934588083,
+   "tightness": 2259.0655335366814,
+   "rescales": 1
+  },
+  {
+   "row": "peaked lag 3.6 pos 44",
+   "freq": 16,
+   "threshold_log2": 8.0,
+   "error_u": 490.8413948228215,
+   "B_kernel_u": 2493.1083142699226,
+   "tightness": 5.079254399824729,
+   "rescales": 0
+  },
+  {
+   "row": "peaked lag 3.6 pos 44",
+   "freq": 16,
+   "threshold_log2": 0.0,
+   "error_u": 1320.9217397311813,
+   "B_kernel_u": 2480.018340394805,
+   "tightness": 1.8774907443793827,
+   "rescales": 1
+  }
+ ]
+}

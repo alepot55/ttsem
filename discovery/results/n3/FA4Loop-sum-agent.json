@@ -1,0 +1,25 @@
+{
+ "program": "FA4Loop-sum",
+ "B": "n",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox2\\FA4Loop-sum-0-8c8d0b07f4fb6dd0-1795896369",
+   "seconds": 91.5,
+   "cost_usd": 0.4829642,
+   "turns": 8,
+   "result": "ive exponent by a factor `(1 + u)`, so one term can reach `exp(tau\u00b7(1 + u))`, and `exp(tau\u00b7u)` is unbounded.\n\n**Counterexample.**\n- Rounding: `u = 1/256`, `\u03b7 = ue = \u03b7e = ul = 0`.\n- `D = 0`, `tau = 512`, `Bs = [[0], [512]]`, `X = [0, 512]`.\n- All hypotheses hold: `small F`; `2\u00b7exp(512)\u00b70 \u2264 u`; `(2 + 0)\u00b7(1/256) \u2264 1/16`.\n- First block: `m = 0`, `d = exp(0) = 1`.\n- Second block: `lmax \u2212 m = 512 \u2264 tau`, so the reference stays at `0`. The subtraction rounds `512 \u2212 0` to `512\u00b7(1 + 1/256) = 514`, the term is `exp(514)`, and `d = 1 + exp(514)`.\n- The claimed bound is `2\u00b72\u00b7exp(512) = 4\u00b7exp(512)`, but `exp(514) = e\u00b2\u00b7exp(512) \u2265 4\u00b7exp(512)`, so `1 + exp(514) > 4\u00b7exp(512)`.\n\n**What would repair it.** The statement needs either a hypothesis such as `tau * F.u \u2264 c` for a small constant `c`, or a right-hand side with `Real.exp (tau * (1 + F.u))`. In real float32 (`\u03b7 = 2\u207b\u00b9\u2075\u2070`) the underflow hypothesis already forces `tau` below about 87, so the bound holds there. The counterexample exploits only the `\u03b7 = \u03b7e = 0` corner.\n\nThis is consistent with your conjecture's lagged-reference term `u\u00b7(G + 2\u039b)`: with `\u039b = tau`, the multiplicative error `exp(u\u00b7tau)` is exactly what a constant factor 2 cannot absorb.\n\n```lean helpers\n-- none: the statement is false (see the counterexample above; refuted in Scratch.lean as `not_stmt`)\n```\n\n```lean fp_bound\n-- no proof exists: fp_bound_statement is refutable with\n-- F.u = 1/256, \u03b7 = ue = \u03b7e = ul = 0, D = 0, tau = 512, Bs = [[0], [512]], st = \u27e80, 1 + exp 514\u27e9\n```",
+   "subtype": "success",
+   "error": "",
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.483
+}

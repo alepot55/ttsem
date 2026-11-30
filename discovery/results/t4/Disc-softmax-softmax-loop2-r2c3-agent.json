@@ -1,0 +1,68 @@
+{
+ "program": "Disc-softmax-softmax-loop2-r2c3",
+ "B": "(D + 2*d)*u + 1.01*d*ue + 1.01*ue + W11top*u + 2*W12top*u^2 + (D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\3bc565c6f35f04db",
+   "seconds": 1162.4,
+   "cost_usd": 5.813656600000001,
+   "turns": 20,
+   "result": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r2c3-1.jsonl.gz",
+   "transcript_sha256": "b281f3638fbc920f02c61cf8b7e9703d2bb8c8fea5041945ad7490ed57dd5af7",
+   "audit": {
+    "calls": 19,
+    "by_tool": {
+     "Read": 3,
+     "Write": 1,
+     "mcp__lean__lean": 3,
+     "Edit": 12
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\8bab546285a8b037",
+   "seconds": 1117.1,
+   "cost_usd": 4.739167199999999,
+   "turns": 5,
+   "result": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r2c3-0.jsonl.gz",
+   "transcript_sha256": "6c6d109cbfa9438c6077d421deac41feaa657b8e72db9d35fe7a9b63ac3f8e82",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "compile",
+   "ok": false,
+   "errors": [
+    "line 246 `theorem h_merge_real {u ue \u03b7 \u03b7e : \u211d} {D k : \u2115}`: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.",
+    "line 431 `linarith`: linarith failed to find a contradiction\ncase refine_2\nF : Rounding\nD : \u2115\nA : List \u211d\nv_d : \u211d\nhsum : fsum F D (fun x y => \u2203 q1 q2, F.add (x - lmax A) q1 \u2227 F.exp q1 q2 \u2227 y = q2) A v_d\nhu0 : 0 \u2264 F.u\nhu1 : F.u < 1\nhue0 : 0 \u2264 F.ue\nhue1 : F.ue < 1\nh\u03b7e : 0 \u2264 F.\u03b7e\nh1ue : 0 \u2264 1 - F.ue\nhlen : A.length \u2264 2 ^ D\nhterm :\n  \u2200 (x y : \u211d),\n    (\u2203 q1 q2, F.add (x - lmax A) q1 \u2227 F.exp q1 q2 \u2227 y = q2) \u2192\n      max 0 ((1 - F.ue) * Real.exp (x - lmax A - F.u * |x - lmax A|) - F.\u03b7e) \u2264 y \u2227\n        y \u2264 (1 + F.ue) * Real.exp (x - lmax A + F.u * |x - lmax A|) + F.\u03b7e\nhb :\n  (1 - F.u) ^ D * (List.map (fun x => max 0 ((1 - F.ue) * Real.exp (x - lmax A - F.u * |x - lmax A|) - F.\u03b7e)) A).sum \u2264\n      v_d \u2227\n    v_d \u2264 (1 + F.u) ^ D * (List.map (fun x => (1 + F.ue) * Real.exp (x - lmax A + F.u * |x - lmax A|) + F.\u03b7e) A).sum\nhle : \u2200 x \u2208 A, x \u2264 lmax A\ns1 :\n  (1 - F.ue) * (List.map (fun x => Real.exp ((1 + F.u) * (x - lmax A))) A\n... (545 more characters)",
+    "line 533 `ihr hRleaves k hkr hk' (by nlinarith [mul_nonneg hnL0 h\u03b7\u03b7])`: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command."
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 10.5528
+}

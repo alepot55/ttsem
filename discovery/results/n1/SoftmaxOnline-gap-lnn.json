@@ -1,0 +1,11 @@
+{
+ "B": "u*lnn + n*u^2 + (D + 2*d + 1)*u + (17/16)*(d+1)*ue + 4*n*(d+2)*(eta+etae)",
+ "ok": true,
+ "stage": "ok",
+ "errors": [],
+ "axioms": [
+  "propext",
+  "Classical.choice",
+  "Quot.sound"
+ ]
+}

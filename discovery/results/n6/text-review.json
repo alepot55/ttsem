@@ -1,0 +1,424 @@
+{
+ "counts": {
+  "findings": 52,
+  "held": 49
+ },
+ "findings": [
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 18,
+   "kind": "unsupported_claim",
+   "quote": "Its constant 1 in front of u·G cannot be lowered",
+   "held": true,
+   "slice": "eval-gap"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 27,
+   "kind": "unsupported_claim",
+   "quote": "The theorem also holds, with constants 9/8, under hypotheses that bfloat16 and float16 meet (version 5).",
+   "held": true,
+   "slice": "eval-gap"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 23,
+   "kind": "no_versioned_source",
+   "quote": "with a ln N closed form",
+   "held": true,
+   "slice": "eval-gap"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 33,
+   "kind": "unsupported_claim",
+   "quote": "every tree, a lagging reference and the lower face are not in any source read",
+   "held": true,
+   "slice": "eval-gap"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 37,
+   "kind": "inconsistent",
+   "quote": "no bound on η",
+   "held": true,
+   "slice": "eval-gap"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 59,
+   "kind": "unsupported_claim",
+   "quote": "rows that make G large (3.6 to 11.9)",
+   "held": true,
+   "slice": "eval-gap"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1159,
+   "kind": "unsupported_claim",
+   "quote": "τ with an error below 1 u",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1149,
+   "kind": "unsupported_claim",
+   "quote": "The constant 1 in front of u·G cannot be lowered in",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1216,
+   "kind": "unsupported_claim",
+   "quote": "every rounding with u·τ ≤ 1/16 and",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1203,
+   "kind": "unsupported_claim",
+   "quote": "of the loop, every rounding, the running sum is at most 2·n·e^τ",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1127,
+   "kind": "unsupported_claim",
+   "quote": "closed form with 2u·e^c·log N",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1172,
+   "kind": "wrong_number",
+   "quote": "881 lines with 28 lemmas of its own",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1160,
+   "kind": "inconsistent",
+   "quote": "The bound B_FA4 = B_GAP's form with 2u·τ and",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1180,
+   "kind": "wrong_pointer",
+   "quote": "Spend: $94.64 at list price, a lower bound (`results/m6/spend.json`: N1 $5.83, N2 $0.69, N3",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1109,
+   "kind": "wrong_pointer",
+   "quote": "Spend: none since 15:35 UTC, $87.63 (`results/m6/spend.json`)",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1114,
+   "kind": "no_versioned_source",
+   "quote": "The same person's plan (8 hours; no spend cap;",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1085,
+   "kind": "no_versioned_source",
+   "quote": "of $30) was then withdrawn by the same person",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1190,
+   "kind": "inconsistent",
+   "quote": "the second-order constants grow from 17/16 to 9/8",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1092,
+   "kind": "inconsistent",
+   "quote": "2.69 to 4.58 u at the online softmax's worst runs",
+   "held": true,
+   "slice": "diary"
+  },
+  {
+   "doc": "discovery/SPLITKV.md",
+   "line": 42,
+   "kind": "wrong_number",
+   "quote": "lags of about τ with an error below 1 u",
+   "held": true,
+   "slice": "splitkv-readme-design"
+  },
+  {
+   "doc": "discovery/SPLITKV.md",
+   "line": 16,
+   "kind": "unsupported_claim",
+   "quote": "An accumulator of a format whose largest finite value is Fmax is safe while",
+   "held": true,
+   "slice": "splitkv-readme-design"
+  },
+  {
+   "doc": "discovery/SPLITKV.md",
+   "line": 14,
+   "kind": "unsupported_claim",
+   "quote": "A merge that rescales to the larger maximum puts the merged state on the maximum",
+   "held": true,
+   "slice": "splitkv-readme-design"
+  },
+  {
+   "doc": "discovery/splitkv.py",
+   "line": 6,
+   "kind": "unsupported_claim",
+   "quote": "a merge that rescales to the larger maximum starts ρ again",
+   "held": true,
+   "slice": "splitkv-readme-design"
+  },
+  {
+   "doc": "discovery/fa4.py",
+   "line": 86,
+   "kind": "code_bug",
+   "quote": "\"D\": float(math.ceil(math.log2(block))),",
+   "held": true,
+   "slice": "splitkv-readme-design"
+  },
+  {
+   "doc": "discovery/gaprun.py",
+   "line": 1,
+   "kind": "inconsistent",
+   "quote": "N1–N2 of the gap plan: the conjecture's bound on the online softmax, attacked, then proved.",
+   "held": true,
+   "slice": "splitkv-readme-design"
+  },
+  {
+   "doc": "discovery/basis.py",
+   "line": 7,
+   "kind": "inconsistent",
+   "quote": "use any functional of this list whose data its problem has.",
+   "held": true,
+   "slice": "splitkv-readme-design"
+  },
+  {
+   "doc": "discovery/SPLITKV.md",
+   "line": 33,
+   "kind": "unsupported_claim",
+   "quote": "in a left fold at every n of the table (n·e^5.545 = 256·n ≥ 65,536)",
+   "held": true,
+   "slice": "splitkv-readme-design"
+  },
+  {
+   "doc": "discovery/README.md",
+   "line": 128,
+   "kind": "inconsistent",
+   "quote": "| `splitkv.py` | the overflow rule n·e^(τρ) in closed form: the largest safe τ per accumulator format, n and right depth (`results/n5/splitkv.json`) |",
+   "held": true,
+   "slice": "splitkv-readme-design"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 7,
+   "kind": "wrong_math",
+   "quote": "an admissible evaluation with error at least u·G is proved too, so the constant 1 cannot be lowered",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 18,
+   "kind": "wrong_math",
+   "quote": "Its constant 1 in front of u·G cannot be lowered",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 11,
+   "kind": "unsupported_claim",
+   "quote": "no source read has every tree, a lagging reference or the lower face",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 33,
+   "kind": "unsupported_claim",
+   "quote": "every tree, a lagging reference and the lower face are not in any source read",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 7,
+   "kind": "unsupported_claim",
+   "quote": "every merge tree, the lower face and the formats are what this adds",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 7,
+   "kind": "unsupported_claim",
+   "quote": "a version with weaker hypotheses is proved for bfloat16 and float16",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 15,
+   "kind": "unsupported_claim",
+   "quote": "proved for bfloat16 and float16 under weaker hypotheses",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 7,
+   "kind": "inconsistent",
+   "quote": "Its tightness at n = 4,096 is 14.1, 8.4, 15.4 and 12.8 at R = 4, 30, 100 and 1000, where M3's bound went from 40 to 3,355",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 17,
+   "kind": "inconsistent",
+   "quote": "N6_ROW_PR",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 21,
+   "kind": "inconsistent",
+   "quote": "the agentic prover proved 14 of the 18 obligations nobody showed false",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 29,
+   "kind": "inconsistent",
+   "quote": "float32 overflows at τ = 8 only from ρ = 11, `results/n5/splitkv.json`",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "PR 13 body",
+   "line": 3,
+   "kind": "unsupported_claim",
+   "quote": "a search under a certified bound; an adversarial review of all of it",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "discovery/SPLITKV.md",
+   "line": 42,
+   "kind": "no_versioned_source",
+   "quote": "lags of about τ with an error below 1 u",
+   "held": true,
+   "slice": "pr"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 18,
+   "kind": "unsupported_claim",
+   "quote": "Its constant 1 in front of u·G cannot be lowered: an admissible evaluation",
+   "held": true,
+   "slice": "math"
+  },
+  {
+   "doc": "discovery/EVALUATION.md",
+   "line": 27,
+   "kind": "unsupported_claim",
+   "quote": "The theorem also holds, with constants 9/8, under hypotheses that bfloat16 and float16 meet (version 5).",
+   "held": true,
+   "slice": "math"
+  },
+  {
+   "doc": "discovery/SPLITKV.md",
+   "line": 45,
+   "kind": "unsupported_claim",
+   "quote": "n·e^τ(η + ηe) ≤ u (the sum bound also needs u·τ ≤ 1/16)",
+   "held": true,
+   "slice": "math"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1216,
+   "kind": "unsupported_claim",
+   "quote": "every rounding with u·τ ≤ 1/16 and",
+   "held": true,
+   "slice": "math"
+  },
+  {
+   "doc": "discovery/fa4.py",
+   "line": 50,
+   "kind": "inconsistent",
+   "quote": "# the bound of N1 for the fold's tree (a left comb: depth = blocks − 1) plus 2u·τ (the conjecture)",
+   "held": true,
+   "slice": "math"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1149,
+   "kind": "unsupported_claim",
+   "quote": "The constant 1 in front of u·G cannot be lowered in",
+   "held": true,
+   "slice": "math"
+  },
+  {
+   "doc": "discovery/DIARY.md",
+   "line": 1203,
+   "kind": "unsupported_claim",
+   "quote": "of the loop, every rounding, the running sum is at most 2·n·e^τ",
+   "held": true,
+   "slice": "math"
+  },
+  {
+   "doc": "discovery/SPLITKV.md",
+   "line": 33,
+   "kind": "wrong_math",
+   "quote": "in a left fold at every n of the table (n·e^5.545 = 256·n ≥ 65,536)",
+   "held": true,
+   "slice": "math"
+  },
+  {
+   "doc": null,
+   "line": null,
+   "kind": "inconsistent",
+   "quote": "Its tightness is 6.8 on M3's families",
+   "held": false,
+   "slice": "diary"
+  },
+  {
+   "doc": null,
+   "line": null,
+   "kind": "inconsistent",
+   "quote": "Fable 5.2, 34 turns, 25 minutes, $10.16.",
+   "held": false,
+   "slice": "diary"
+  },
+  {
+   "doc": null,
+   "line": null,
+   "kind": "unsupported_claim",
+   "quote": "d the number of blocks less one, under u·τ ≤ 1/16 and",
+   "held": false,
+   "slice": "splitkv-readme-design"
+  }
+ ]
+}

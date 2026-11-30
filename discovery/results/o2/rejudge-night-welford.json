@@ -1,0 +1,23 @@
+{
+ "proofs": [
+  {
+   "proof": "o2/FO-welford-proof.lean",
+   "statements_sha256": "74ecbb036abe18d9a975aed6f81e6da5745d260eefbd7125909ffe99b09e0a23",
+   "proof_sha256": "2a8e9aed1ab00a785b55402c82272d2f9f93d838c0525ba90e32f87bab088035",
+   "generated_statements_sha256": "74ecbb036abe18d9a975aed6f81e6da5745d260eefbd7125909ffe99b09e0a23",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 219.4,
+   "proof_lines": 2825
+  }
+ ]
+}

@@ -1,0 +1,183 @@
+{
+ "attention/u": {
+  "target": "attention",
+  "unit": "u",
+  "rows": 360,
+  "v2_atoms": 100,
+  "steps": [
+   {
+    "added": null,
+    "tightness": 1.675854679859835,
+    "dual_bound": 1.6758546796312572
+   },
+   {
+    "added": "C:in-block |\u03a3pv|",
+    "tightness": 1.13422923551762,
+    "dual_bound": 1.1342292349445804,
+    "gain": 0.541625444342215
+   },
+   {
+    "added": "C:side |\u03a3pv|",
+    "tightness": 1.0831867320897846,
+    "dual_bound": 1.0831867315236021,
+    "gain": 0.05104250342783545
+   },
+   {
+    "added": "C:leaf-sub |c|(m_b - s)",
+    "tightness": 1.0547894884833875,
+    "dual_bound": 1.0547894878446487,
+    "gain": 0.02839724360639706
+   },
+   {
+    "added": "C:side-sub |\u03a3c|(m_v - m_side)",
+    "tightness": 1.0000000004634033,
+    "dual_bound": 0.9999999999771663,
+    "gain": 0.05478948801998418
+   }
+  ],
+  "each_alone": {
+   "C:leaf-sub |c|(m_b - s)": {
+    "tightness": 1.4827666793420973,
+    "dual_bound": 1.4827666787735638
+   },
+   "C:in-block |\u03a3pv|": {
+    "tightness": 1.13422923551762,
+    "dual_bound": 1.1342292349445804
+   },
+   "C:side-sub |\u03a3c|(m_v - m_side)": {
+    "tightness": 1.6213934530685972,
+    "dual_bound": 1.62139345302691
+   },
+   "C:side |\u03a3pv|": {
+    "tightness": 1.3932447518850168,
+    "dual_bound": 1.3932447518762583
+   },
+   "C:node |\u03a3pv|": {
+    "tightness": 1.6758546798392948,
+    "dual_bound": 1.6758546792788505
+   }
+  },
+  "candidates": [
+   "C:leaf-sub |c|(m_b - s)",
+   "C:in-block |\u03a3pv|",
+   "C:side-sub |\u03a3c|(m_v - m_side)",
+   "C:side |\u03a3pv|",
+   "C:node |\u03a3pv|"
+  ]
+ },
+ "attention/ue": {
+  "target": "attention",
+  "unit": "ue",
+  "rows": 268,
+  "v2_atoms": 100,
+  "steps": [
+   {
+    "added": null,
+    "tightness": 1.950413483423575,
+    "dual_bound": 1.9504134834057394
+   },
+   {
+    "added": "C:side |\u03a3c|",
+    "tightness": 1.0000000033308893,
+    "dual_bound": 1.000000002522372,
+    "gain": 0.9504134800926856
+   }
+  ],
+  "each_alone": {
+   "C:side |\u03a3c|": {
+    "tightness": 1.0000000033308893,
+    "dual_bound": 1.000000002522372
+   }
+  },
+  "candidates": [
+   "C:side |\u03a3c|"
+  ]
+ },
+ "welford/u": {
+  "target": "welford",
+  "unit": "u",
+  "rows": 360,
+  "v2_atoms": 53,
+  "steps": [
+   {
+    "added": null,
+    "tightness": 1.5978947337857254,
+    "dual_bound": 1.5978947322068395
+   },
+   {
+    "added": "C:block sum of x 2dev_b \u03a3|v|",
+    "tightness": 1.1116661993357295,
+    "dual_bound": 1.111666198687013,
+    "gain": 0.4862285344499959
+   },
+   {
+    "added": "C:merge |\u0394|n_R dev_v/n",
+    "tightness": 1.0791445714340915,
+    "dual_bound": 1.079144571344194,
+    "gain": 0.03252162790163804
+   },
+   {
+    "added": "C:block division (n_b/n)dev_b|m_b|",
+    "tightness": 1.0416634442635575,
+    "dual_bound": 1.0416634436555985,
+    "gain": 0.03748112717053398
+   },
+   {
+    "added": "C:merge q_v/n",
+    "tightness": 1.0152931050701177,
+    "dual_bound": 1.0152931048012221,
+    "gain": 0.026370339193439785
+   },
+   {
+    "added": "C:block sq-sum nodes",
+    "tightness": 1.0096164578667386,
+    "dual_bound": 1.0096164577914637,
+    "gain": 0.005676647203379126
+   }
+  ],
+  "each_alone": {
+   "C:block sum of x 2dev_b \u03a3|v|": {
+    "tightness": 1.1116661993357295,
+    "dual_bound": 1.111666198687013
+   },
+   "C:block division (n_b/n)dev_b|m_b|": {
+    "tightness": 1.3326152492503622,
+    "dual_bound": 1.3326152489094076
+   },
+   "C:block var \u03a3 q_b/n": {
+    "tightness": 1.5978947334458842,
+    "dual_bound": 1.5978947334088718
+   },
+   "C:block sq-sum nodes": {
+    "tightness": 1.5978947334436682,
+    "dual_bound": 1.597894733350082
+   },
+   "C:merge |\u0394|n_R dev_v/n": {
+    "tightness": 1.5868903734908935,
+    "dual_bound": 1.5868903732624642
+   },
+   "C:merge X_v/n": {
+    "tightness": 1.5689836616703954,
+    "dual_bound": 1.5689836612739458
+   },
+   "C:merge (q_L+q_R)/n": {
+    "tightness": 1.5978947334621725,
+    "dual_bound": 1.5978947333167208
+   },
+   "C:merge q_v/n": {
+    "tightness": 1.5978947334459537,
+    "dual_bound": 1.597894733368295
+   }
+  },
+  "candidates": [
+   "C:block sum of x 2dev_b \u03a3|v|",
+   "C:block division (n_b/n)dev_b|m_b|",
+   "C:block var \u03a3 q_b/n",
+   "C:block sq-sum nodes",
+   "C:merge |\u0394|n_R dev_v/n",
+   "C:merge X_v/n",
+   "C:merge (q_L+q_R)/n",
+   "C:merge q_v/n"
+  ]
+ }
+}

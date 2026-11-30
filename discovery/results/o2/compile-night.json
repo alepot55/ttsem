@@ -1,0 +1,123 @@
+{
+ "what": "compile records of the night's statements that were compiled but not judged (step 10 of NOTTE.md: the audit found no file for them)",
+ "run_at_utc": "2026-11-30T00:20",
+ "rows": [
+  {
+   "what": "results/o2/FO-attention-upper-statements.lean (firstorder_att.statement())",
+   "command": "lw.py stmts att-fo (prove.run_lean on the statements module)",
+   "result": "statements: ok 29s",
+   "seconds": 29.5
+  },
+  {
+   "what": "results/o2/FO-welford-statements.lean (welfordfo.statement())",
+   "command": "lw.py stmts welford-fo (prove.run_lean on the statements module)",
+   "result": "statements: ok 24s",
+   "seconds": 27.4
+  },
+  {
+   "what": "results/o2/FO-welford-route.lean (the statement; proved: merge_centre, block_centre (exact identities), wcentre_step, wblock_step (the invariant's merge and block steps for every centre c), wmu_local, wq_local, wblock_local (their local rounding bounds), wvar_step (the variance part closes along the tree), wQ_merge (the exact Q recursion), wmean_tree (the mean's error along the tree, with w_pow_bound, w_amean_append, w_abs_sum_le, w_amean_abs, w_leaf_mean, w_merge_mean), w_leaf_E (the block's case of the sum-of-squares invariant in closed form), w_amean_range, w_bdev_le, w_idev_le (bdev, idev at most n·R, depth·n·R), w_merge_Lq, w_merge_Lmu (the merge's two local pieces in closed form), w_rest_step (their rests fit one step of R2), w_len_depth (n ≥ depth + 1), wq_local_abs (wq_local without its sign hypothesis), w_block_E (a block's summary in closed form, with w_sumsq_le and w_Q_le), w_merge_Lq_abs, w_rest_step_abs (the merge pieces for |qL + qR|), w_merge_E (a merge's summary in closed form), w_bdev_nonneg, w_idev_nonneg, w_tree_E (the invariant in closed form along the whole tree); the main theorem sorry)",
+   "command": "lw.py check welford-fo (fpbound.capped_lean on the file)",
+   "result": "ok; warnings: the main theorem's sorry, and five linter warnings (three unused hypotheses, two linear_combination constants with no effect)",
+   "seconds": 194,
+   "at_utc": "2026-11-30T03:19"
+  },
+  {
+   "what": "results/o2/FO-attention-partial.lean (T2.2: the per-element invariant proved (leaf_inv2, half_inv2, merge_inv2, tree_inv2 with the admass link), key_final1 (each key's weight, coefficient 1), the bookkeeping of the last step (sumB, attn_eq_aout, apathw_link, centred_sum, centred_zero) and the translation of the statement's functionals into sums over B relative to the row's max (sum_exp_shift, sum_div_shift, sum_pw, xmom_eq, vmom11_eq, apathw_eq, r_le_vm), and final2B's pieces (elem_bound, sum_cs, expz_bounds, num_bound, den_bound); final2 proved from final2B; final2B, the scalar assembly, is the one sorry)",
+   "command": "lw.py check att-fo (fpbound.capped_lean on the file)",
+   "result": "ok, one warning: final2B uses sorry (only a comment changed since 01:48)",
+   "seconds": 50,
+   "at_utc": "2026-11-30T02:51"
+  },
+  {
+   "what": "results/o2/T23-kernel-poly-statements.lean (T2.3c: kfold.statement('kernel-poly'))",
+   "command": "lw.py stmts kernel-poly (prove.run_lean on the statements module)",
+   "result": "statements: ok 22s",
+   "seconds": 22,
+   "at_utc": "2026-11-30T01:08"
+  }
+ ],
+ "not_recorded": "21:10 in NOTTE.md, the lower statement of T2 compiled in 400 s: the console of the session only (the judge's record, 39.8 s, includes a fresh compile of the same statement)",
+ "history": {
+  "what": "earlier records of the rows above, each overwritten by a later compile of the same file (from git: the commit that wrote it)",
+  "records": [
+   {
+    "file": "results/o2/FO-attention-partial.lean",
+    "seconds": 51,
+    "at_utc": "2026-11-30T00:33",
+    "commit": "7282519"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 25,
+    "at_utc": "2026-11-30T00:45",
+    "commit": "263f9b4"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 27,
+    "at_utc": "2026-11-30T00:48",
+    "commit": "5e31353"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 143,
+    "at_utc": "2026-11-30T01:03",
+    "commit": "c498772"
+   },
+   {
+    "file": "results/o2/FO-attention-partial.lean",
+    "seconds": 46,
+    "at_utc": "2026-11-30T01:14",
+    "commit": "56b47bd"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 153,
+    "at_utc": "2026-11-30T01:19",
+    "commit": "9a38a20"
+   },
+   {
+    "file": "results/o2/FO-attention-partial.lean",
+    "seconds": 47,
+    "at_utc": "2026-11-30T01:37",
+    "commit": "a19be6f"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 155,
+    "at_utc": "2026-11-30T01:58",
+    "commit": "9064c9d"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 164,
+    "at_utc": "2026-11-30T02:30",
+    "commit": "327cade"
+   },
+   {
+    "file": "results/o2/FO-attention-partial.lean",
+    "seconds": 48,
+    "at_utc": "2026-11-30T01:48",
+    "commit": "0024a71"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 187,
+    "at_utc": "2026-11-30T02:49",
+    "commit": "ff5157a"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 187,
+    "at_utc": "2026-11-30T02:54",
+    "commit": "f0f81e0"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 186,
+    "at_utc": "2026-11-30T03:03",
+    "commit": "da7e7f3"
+   }
+  ]
+ }
+}

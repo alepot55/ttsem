@@ -1,0 +1,64 @@
+{
+ "program": "Disc-attention-attention-loop2-r2c4",
+ "B": "2*(D + 2*d + 1)*u*Lv + u*Lv*W11top + 2*(d + 1)*ue*Lv + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\878902600ad71218",
+   "seconds": 70.4,
+   "cost_usd": 0.45716460000000003,
+   "turns": 3,
+   "result": "**FALSE** \u2014 the statement has a counterexample, so I did not prove it; `FPProofs.lean` still has its `sorry`. I found this by hand analysis and did not formalise the negation in Lean.\n\n**Why:** the bound charges the shared exp-argument error as `u \u00b7 V \u00b7 \u03a3 p\u1d62|s\u1d62 \u2212 M|`, but that error actually enters as `u \u00b7 \u03a3 p\u1d62|s\u1d62 \u2212 M|\u00b7|v\u1d62 \u2212 out|`, and `|v\u1d62 \u2212 out|` can be nearly `2V`. The only slack left is the `64\u00b7n\u00b7(\u2026)\u00b7u\u00b2\u00b7V` term, which vanishes relative to `u` as `u \u2192 0`.\n\n**Counterexample:**\n- **Rounding:** `u = 10\u207b\u2078`, and `ue = ul = \u03b7 = \u03b7e = 0`.\n- **Data:** `X = [(0, 1), (\u221210, \u22121)]`, `lo = \u221210`, `hi = 0`, `t = leaf X` (depth 0), `D = 1`. All hypotheses hold.\n- **Admissible roundings:**\n  - `t\u2081 = 0`, `e\u2081 = 1`; `t\u2082 = \u221210(1+u)`, `e\u2082 = q = exp(\u221210(1+u))`.\n  - `d = (1 + q)(1 \u2212 u)`.\n  - Products `1\u00b7(1+u)` and `\u2212q\u00b7(1\u2212u)`, so `o = (1+u)(1 + u \u2212 q + qu)`.\n  - `w = (o/d)(1+u)`.\n\n  Every sign is preserved, so each `mul` is valid.\n\n**Comparison** (with `r = e\u207b\u00b9\u2070 \u2248 4.54\u00b710\u207b\u2075`, and `V = 1`):\n- Exact output: `(1 \u2212 r)/(1 + r)`.\n- Actual error: `w \u2212 exact = u\u00b7[(4 + 8r)/(1+r) + 10r(1\u2212r)/(1+r)\u00b2] + O(u\u00b2)`, where the `O(u\u00b2)` part is about `10\u207b\u00b9\u2075`.\n- Claimed bound: `4u + u\u00b710r/(1+r) + 384u\u00b2`.\n- Actual minus bound: `u\u00b7[\u22126r/(1+r) + 10r(1\u2212r)/(1+r)\u00b2] \u2212 384u\u00b2 + O(u\u00b2) \u2248 4r\u00b7u \u2212 384u\u00b2 \u2248 1.8\u00b710\u207b\u00b9\u00b2 \u2212 3.8\u00b710\u207b\u00b9\u2074 > 0`.\n\nSo `|w \u2212 attnExact X|` exceeds the right-hand side by about `1.8\u00b710\u207b\u00b9\u00b2`.\n\nFALSE",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r2c4-1.jsonl.gz",
+   "transcript_sha256": "2330a8818f3a273595ddad2d430f2f5324e5a9cd2db2c9063483fe6fd457d090",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\017ab18f4ed182ff",
+   "seconds": 327.5,
+   "cost_usd": 1.6032584,
+   "turns": 11,
+   "result": "E \u2014 the statement is not provable; `Scratch.lean` contains a Lean-checked proof of `\u00ac fp_bound_statement` (theorem `refute`, no errors, no `sorry`). `FPProofs.lean` is left unchanged with its `sorry`.\n\n**Counterexample.** Take `X = [(0, 1), (-20, -1)]` as a single block (`t = leaf X`, depth 0), `D = 1`, `lo = -20`, `hi = 0`, and a rounding with `u = exp(-20)/1000` and `\u03b7 = ue = \u03b7e = ul = 0`. All hypotheses hold.\n\nChoose the roundings adversarially, each within `u`:\n- `fl(-20 - 0) = -20(1+u)`, so the second weight is `\u03b5 = exp(-20(1+u))`, slightly below `\u03b5\u2080 = exp(-20)`.\n- The normalizer is rounded down: `d = (1+\u03b5)(1-u)`.\n- The numerator terms are `1+u` and `-\u03b5(1-u)`, and their sum is rounded up by `1+u`.\n- The final division is rounded up by `1+u`.\n\n**Why the bound fails.** To first order in `u`, and to leading order in `\u03b5\u2080`, the error is\n\n`w \u2212 attnExact X \u2248 u\u00b7(4 + 34\u00b7\u03b5\u2080)`\n\nwhile the claimed bound is\n\n`4u + 20\u00b7u\u00b7\u03b5\u2080/(1+\u03b5\u2080) + 384u\u00b2 \u2248 u\u00b7(4 + 20\u00b7\u03b5\u2080 + 384u)`.\n\nWith `u = \u03b5\u2080/1000` the term `384u` is only `0.384\u00b7\u03b5\u2080`, so the true error exceeds the bound.\n\nThe cause is the `u\u00b7V\u00b7wmom` term. A perturbation of the softmax weights moves the output by `\u03a3 p\u1d62\u00b7\u03c6\u1d62\u00b7(v\u1d62 \u2212 v\u0304)`, and `|v\u1d62 \u2212 v\u0304|` can approach `2V`, not `V`. That gives `40\u00b7u\u00b7\u03b5\u2080` here against the `20\u00b7u\u00b7\u03b5\u2080` the bound allows. The slack in the first term is only about `6\u00b7u\u00b7\u03b5\u2080`, and the `u\u00b2` term cannot cover the rest when `u` is much smaller than `exp(-20)`. A coefficient of 2 on the `wmom` term would remove this particular counterexample.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r2c4-0.jsonl.gz",
+   "transcript_sha256": "f0b04b0d1b8c63da4f817b70ee8f1fcce31075cd5186069b1a00be2a4dad198d",
+   "audit": {
+    "calls": 10,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 3,
+     "Edit": 4
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 2.0604
+}

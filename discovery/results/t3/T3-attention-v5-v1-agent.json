@@ -1,0 +1,62 @@
+{
+ "program": "T3-attention-v5-v1",
+ "B": "3*(V*u*G + S*u*G + V*n*u^2 + S*((d+1)*ue + (2*d+D+2)*u)) + 5*n*eta + 3*(d+1)*n*etae*V + 3*S*n*(eta+(d+1)*etae)",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\c7ccbfb57a3fc8e3",
+   "seconds": 216.1,
+   "cost_usd": 1.006343,
+   "turns": 3,
+   "result": "eft caterpillar of depth 63 with singleton leaves, `T\u2080 = leaf [(0,1)]`, `T\u2096\u208a\u2081 = node T\u2096 (leaf [(\u221216,1)])`.\n\n**Hypotheses hold**\n\n- `small F` holds since `u = 1/256 \u2264 1/16`.\n- `n(\u03b7+\u03b7e) = 0 \u2264 u`.\n- `(hi\u2212lo)\u00b7u = 16/256 = 1/16`.\n- `(63+0+1)\u00b7u = 64/256 = 1/4`.\n- Leaves are nonempty and `t.flat = X`.\n\n**An admissible float run**\n\n- Bottom leaf: the subtraction and `exp` are exact, so `d = 1`; the product `1\u00b71` rounds up, so `o = 1+u`.\n- Each of the 63 merges has `L.m \u2212 m = 0` and `exp 0 = 1` on the left. In `d` the multiplication and the addition both round down, a factor `(1\u2212u)\u00b2`. In `o` both round up, a factor `(1+u)\u00b2`. The right summary enters with weight `e^{-16}`, which is nonnegative and negligible.\n- The final division rounds up.\n\nThis gives `o \u2265 (1+u)^127` and `d \u2264 (1\u2212u)^126 + 63\u00b7e^{-16}\u00b7(1+u)`, so\n\n`w \u2265 (1+u)^128 / ((1\u2212u)^126 + 7.2\u00b710\u207b\u2076) \u2248 e^{0.99218} \u2248 2.697`.\n\n**Comparison**\n\n- All `v = 1`, so `attn X = attnScale X = 1` and `|w \u2212 attn X| \u2248 1.697`.\n- `gapG \u2248 63\u00b716\u00b7e^{-16} \u2248 1.1\u00b710\u207b\u2074`, so the right-hand side is `3\u00b7(2\u00b7u\u00b7gapG + 64\u00b7u\u00b2 + 128\u00b7u) \u2248 3\u00b7(0.0000009 + 0.00098 + 0.5) \u2248 1.503`.\n\nSo `1.697 \u2264 1.503` would be required, which is false.\n\n**Why the bound breaks**\n\nWith `ue = 0`, `D = 0` and `(h+1)\u00b7u = 1/4`, the ratio `(1+u)^{2h+2}/(1\u2212u)^{2h} \u2212 1` tends to `e \u2212 1 \u2248 1.718` as `h` grows. The linearised term `3\u00b7(2h+2)\u00b7u` is only `1.5`. The constant 3 cannot absorb the second-order growth at the edge of the hypothesis.\n\n`FPProofs.lean` is unchanged and still contains the `sorry`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-attention-v5-v1-1.jsonl.gz",
+   "transcript_sha256": "33840e1bda784dc44ced76e605fb10a206d15b9f065f93b9d6a317c256a13a84",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\3ff806ea7a034557",
+   "seconds": 253.8,
+   "cost_usd": 1.0319312,
+   "turns": 3,
+   "result": " The only term that could absorb the difference is `3\u00b7Vmax\u00b7n\u00b7u\u00b2`, and it is negligible when the tree is a deep comb, where n is only depth + 1.\n\n**Counterexample.**\n- **Rounding:** `u = 1/164`, `\u03b7 = ue = \u03b7e = ul = 0`.\n- **Tree:** `D = 0`, and `t` is a left comb of depth 40 with 41 singleton leaves.\n- **Data:** the two deepest leaves are `(0, 1)`, and the other 39 leaves are `(-10.25, 1)`. Take `lo = -10.25`, `hi = 0`, `Vmax = 1`.\n\n**Hypotheses hold.**\n- `small F` holds, since `u = 1/164 \u2264 1/16` and the other parameters are 0.\n- `n\u00b7(\u03b7+\u03b7e) = 0 \u2264 u`.\n- `(hi-lo)\u00b7u = 10.25/164 = 1/16`.\n- `(40+0+1)\u00b7u = 41/164 = 1/4`.\n\n**An admissible float run.**\n- Every `exp` and every exponent subtraction is taken exact (\u03b4 = 0, allowed).\n- Each leaf gives `d = 1` and `o = 1\u00b7(1+u)`.\n- In each merge, every `mul` and `add` on the `d` side rounds with `\u03b4 = -u`, and on the `o` side with `\u03b4 = +u`. All products are positive, so the sign condition of `F.mul` holds.\n- At the root this gives `d \u2264 2(1-u)^80 + 39\u00b7e^(-10.25) \u2248 1.2275` and `o \u2265 2(1+u)^81`.\n- The final division rounds with `\u03b4 = +u`, so `w \u2265 2(1+u)^82 / 1.2275 \u2248 3.2924 / 1.2275 \u2248 2.682`.\n\n**Comparison.** All values are 1, so `attn X = 1` and `attnScale X = 1`, and `|w - attn X| \u2265 1.68`.\n\nOn the right-hand side:\n- `gapG \u2248 39\u00b7e^(-10.25)\u00b710.25 / 2 \u2248 0.0071`, so `u\u00b7gapG \u2248 4.3e-5`.\n- `n\u00b7u\u00b2 = 41/164\u00b2 \u2248 0.00152`.\n- `(2\u00b740+0+2)\u00b7u = 82/164 = 0.5`.\n- All `\u03b7` and `\u03b7e` terms are 0.\n\nSo the bound is `3\u00b7(2\u00b74.3e-5 + 0.00152 + 0.5) \u2248 1.505`, and `1.68 > 1.505`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-attention-v5-v1-0.jsonl.gz",
+   "transcript_sha256": "ffbf9c3b3460e21fe883cb9b2b3577d374a4e010a6f0b11c7bae809ff2c302a3",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 2.0383,
+ "note": "version 1: N6's bound (constant 3) under version 5's hypotheses; both attempts refuted it at the edge of the depth hypothesis (e - 1 > 3 x 1/2)"
+}

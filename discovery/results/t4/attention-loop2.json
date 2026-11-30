@@ -1,0 +1,354 @@
+{
+ "target": "attention",
+ "grammar_version": 1,
+ "form": 2,
+ "rounds": [
+  {
+   "round": 1,
+   "proposer": {
+    "tag": "attention-loop2-r1",
+    "candidates": [
+     "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 64*(D + 2*d + 2)*(D + 2*d + 2)*u^2*Lv + 4*u^2*Lv*W12top + 8*n*eta + 4*n*d*etae*Lv",
+     "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 8*n*d*u^2*Lv*W02top + 8*n*eta + 4*n*d*etae*Lv",
+     "2*(D + 2*d + 1)*u*Lv + u*Lv*W11top + (d + 1)*ue*V11out + 8*n*eta + 4*n*d*etae*Lv",
+     "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out"
+    ],
+    "run": {
+     "seconds": 79.2,
+     "cost_usd": 0.86448,
+     "turns": 12,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\attention-proposer-attention-loop2-r1.jsonl.gz",
+     "transcript_sha256": "cb4ab8dd026b4804f927e51d248a90639d938a777f329f6e5721bb6a533facc0",
+     "audit": {
+      "calls": 11,
+      "by_tool": {
+       "Read": 5,
+       "mcp__disc__check": 6
+      },
+      "outside": [
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       }
+      ],
+      "leaks": []
+     }
+    },
+    "reply": "[\"(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 64*(D + 2*d + 2)*(D + 2*d + 2)*u^2*Lv + 4*u^2*Lv*W12top + 8*n*eta + 4*n*d*etae*Lv\", \"(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 8*n*d*u^2*Lv*W02top + 8*n*eta + 4*n*d*etae*Lv\", \"2*(D + 2*d + 1)*u*Lv + u*Lv*W11top + (d + 1)*ue*V11out + 8*n*eta + 4*n*d*etae*Lv\", \"(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out\"]"
+   },
+   "candidates": [
+    {
+     "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 64*(D + 2*d + 2)*(D + 2*d + 2)*u^2*Lv + 4*u^2*Lv*W12top + 8*n*eta + 4*n*d*etae*Lv",
+     "attack_light": {
+      "max_ratio": 0.5843133870688103,
+      "worst": {
+       "n": 1024,
+       "R": 1000.0,
+       "order": "balanced",
+       "template": "values-t_rising",
+       "sign": 1,
+       "ratio": 0.5843133870688103,
+       "error_u": 17.52943653985858,
+       "B_u": 30.000059775789758
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 1.7232
+     },
+     "outcome": "not proved",
+     "prover_said": "s `exp`, which returns `e₂ = exp(−200) + ηe`. This gives `m = 0`, `E = [1, e₂]`, `d = 1 + e₂`, `o = e₂`, `w = e₂/(1+e₂)`.\n- **Actual error:** writing `x = exp(−200) ≤ 2⁻²⁰⁰`, the exact value is `x/(1+x)`, so `|w − exact| = ηe/((1+e₂)(1+x)) ≥ ηe/9 = 2⁻¹⁰⁰/9`.\n- **Claimed bound:** it evaluates to `4u·p + 200u·p·(1−p) + 576u² + 160000u²·p` with `p = x/(1+x) ≤ 2⁻²⁰⁰`. That is at most `576·2⁻¹²⁰ + 164204·2⁻²⁰⁰`, which is smaller than `2⁻¹⁰⁰/9`.\n\n`FPProofs.lean` is unchanged and still has its `sorry`."
+    },
+    {
+     "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 8*n*d*u^2*Lv*W02top + 8*n*eta + 4*n*d*etae*Lv",
+     "attack_light": {
+      "max_ratio": 0.5153000316692975,
+      "worst": {
+       "n": 256,
+       "R": 1000.0,
+       "order": "left",
+       "template": "values-t_rising",
+       "sign": -1,
+       "ratio": 0.5153000316692975,
+       "error_u": 10.592765811830759,
+       "B_u": 20.55650137943102
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 0.6812
+     },
+     "outcome": "not proved",
+     "prover_said": "k:** `m = 0`, `E = [1]` (exact subtraction and exp), `d = 1`, and `o = 1 + u` (the product `e·v = 1` rounded up, which `F.mul` allows).\n- **Final division:** `w = (1 + u)²`, again rounded up.\n- **Error:** `attnExact X = 1`, so `|w − attnExact X| = 2u + u²`.\n- **Right-hand side:** `vmom 1 1 0 X = 1`, `|aout X| = 1`, `xmom = 0`, `vmom 1 1 (aout X) X = 0`, and the remaining terms vanish because depth, `η` and `ηe` are 0. It equals `(0 + 0 + 1)·u·2 = 2u`.\n\nSince `2u + u² > 2u`, the inequality fails."
+    },
+    {
+     "B": "2*(D + 2*d + 1)*u*Lv + u*Lv*W11top + (d + 1)*ue*V11out + 8*n*eta + 4*n*d*etae*Lv",
+     "attack_light": {
+      "max_ratio": 0.5147417785576468,
+      "worst": {
+       "n": 1024,
+       "R": 1000.0,
+       "order": "balanced",
+       "template": "values-t_rising",
+       "sign": 1,
+       "ratio": 0.5147417785576468,
+       "error_u": 17.52943332120776,
+       "B_u": 34.05480971512905
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 0.7732
+     },
+     "outcome": "not proved",
+     "prover_said": ") = 0`, `e = exp 0 = 1`, so `d = 1`. The product `e·v = 1` is rounded up to `o = 1 + u`.\n- Final division: `o / d = 1 + u` is rounded up to `w = (1 + u)²`.\n- Exact output: `attnExact X = 1`, so `|w − attnExact X| = 2u + u² = 2/256 + 1/65536`.\n- Right-hand side: `wmom 1 1 … = 0` (the only score equals the max), `vmom 1 1 (aout X) X = 0` (since `aout X = 1 = v`), and the `η`, `ηe` terms vanish, leaving `2·(0 + 0 + 1)·u·1 = 2/256`.\n\nSo the claim would need `2/256 + 1/65536 ≤ 2/256`, which is false."
+    },
+    {
+     "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out",
+     "attack_light": {
+      "max_ratio": 0.5843315930638425,
+      "worst": {
+       "n": 1024,
+       "R": 1000.0,
+       "order": "balanced",
+       "template": "values-t_rising",
+       "sign": 1,
+       "ratio": 0.5843315930638425,
+       "error_u": 17.52943653985858,
+       "B_u": 29.9991250651807
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 0.7184
+     },
+     "outcome": "not proved",
+     "prover_said": "y round to `η`, since `F.mul 0 y` allows `y = 0·(1+δ) + e` with `|e| ≤ η` and the sign condition `0 ≤ 0·y` is trivial. So `st = ⟨0, 1, 2⁻¹⁰⁰⟩` is a valid `sblock` result.\n- Output: `w = 2⁻¹⁰⁰` satisfies `F.mul (st.o / st.d) w`.\n- Left side: `attnExact X = 0`, so `|w − attnExact X| = 2⁻¹⁰⁰ > 0`.\n- Right side: `vmom 1 1 0 X = 0`, `aout X = 0`, `xmom … = 0`, `vmom 1 1 (aout X) X = 0`, so the bound is `0`.\n\nThe statement would require `2⁻¹⁰⁰ ≤ 0`. `FPProofs.lean` is left untouched, with its `sorry`."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "proposer": {
+    "tag": "attention-loop2-r2",
+    "candidates": [
+     "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+     "(D + 2*d + 1)*u*(V11zero + Lout) + 2*u*X1top1out + 2*(d + 1)*ue*V11out + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+     "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 16*(D + 2*d + 2)*u^2*Lv*W02top + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+     "2*(D + 2*d + 1)*u*Lv + u*Lv*W11top + 2*(d + 1)*ue*Lv + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv"
+    ],
+    "run": {
+     "seconds": 77.2,
+     "cost_usd": 0.8473177999999999,
+     "turns": 10,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\attention-proposer-attention-loop2-r2.jsonl.gz",
+     "transcript_sha256": "13547b1869899d77209b398a734aa4127cafe5e6dd4dcc9049fceb7740473bd2",
+     "audit": {
+      "calls": 9,
+      "by_tool": {
+       "Read": 4,
+       "mcp__disc__check": 5
+      },
+      "outside": [
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       }
+      ],
+      "leaks": []
+     }
+    },
+    "reply": "```json\n[\n\"(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv\",\n\"(D + 2*d + 1)*u*(V11zero + Lout) + 2*u*X1top1out + 2*(d + 1)*ue*V11out + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv\",\n\"(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 16*(D + 2*d + 2)*u^2*Lv*W02top + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv\",\n\"2*(D + 2*d + 1)*u*Lv + u*Lv*W11top + 2*(d + 1)*ue*Lv + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv\"\n]\n```"
+   },
+   "candidates": [
+    {
+     "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+     "attack_light": {
+      "max_ratio": 0.5830031374448417,
+      "worst": {
+       "n": 1024,
+       "R": 1000.0,
+       "order": "balanced",
+       "template": "values-t_rising",
+       "sign": 1,
+       "ratio": 0.5830031374448417,
+       "error_u": 17.52943653985858,
+       "B_u": 30.067482340979616
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 1.2884
+     },
+     "outcome": "not proved",
+     "prover_said": " `w = 4/191`.\n- Exact output: `attnExact X = 0`, `aout X = 0`, `vmom 1 1 0 X = 4/3`.\n- Right-hand side: every term carrying `u`, `η` or `ηe` vanishes, leaving `1·(1/64)·(4/3) = 1/48`.\n- Violation: `|w − attnExact X| = 4/191 > 4/192 = 1/48`.\n\nThe same failure occurs for small positive `u`, since the `u²` term is far smaller than the `ue²` excess. A repair would need a second-order term in `ue` (for example of order `((depth+1)·ue)²·vmom`), or a factor like `1/(1 − (depth+1)·ue)` on the `ue` term."
+    },
+    {
+     "B": "(D + 2*d + 1)*u*(V11zero + Lout) + 2*u*X1top1out + 2*(d + 1)*ue*V11out + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+     "attack_light": {
+      "max_ratio": 0.5686355795819945,
+      "worst": {
+       "n": 1024,
+       "R": 1000.0,
+       "order": "balanced",
+       "template": "values-t_rising",
+       "sign": 1,
+       "ratio": 0.5686355795819945,
+       "error_u": 17.52943653985858,
+       "B_u": 30.82718909841066
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": {
+       "model": "claude-fable-5-2",
+       "index": 0,
+       "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+       ],
+       "B": "(D + 2*d + 1)*u*(V11zero + Lout) + 2*u*X1top1out + 2*(d + 1)*ue*V11out + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+       "statements_sha256": "fce5e7e16166746a9b356be601ab325ff6ceb7b506c0ca48754c22a8e294a432",
+       "proof_sha256": "e3e15bb1f2618182a54fd785a1ef48fe8ceafc7ba99942251b66330001262618"
+      },
+      "cost_usd": 38.9498
+     },
+     "lower_face": {
+      "proved": null,
+      "cost_usd": 0.0,
+      "skipped": "no lower-face template yet"
+     },
+     "outcome": "proved",
+     "attack": {
+      "max_ratio": 0.5929417346684877,
+      "worst": {
+       "n": 1024,
+       "R": 30.0,
+       "order": "balanced",
+       "template": "values-t_rising",
+       "sign": 1,
+       "ratio": 0.5929417346684877,
+       "error_u": 18.439313620328903,
+       "B_u": 31.098019488606468
+      },
+      "tightness_by_R": {
+       "4.0": 1.7947455084808186,
+       "30.0": 1.686506348822111,
+       "1000.0": 1.7412116837790519
+      },
+      "tightness_by_n": {
+       "256": 1.9269869965752835,
+       "1024": 1.686506348822111,
+       "4096": 1.8037553182490282
+      },
+      "worst_tightness": 1.9269869965752835,
+      "cells": 180
+     }
+    },
+    {
+     "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 16*(D + 2*d + 2)*u^2*Lv*W02top + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+     "attack_light": {
+      "max_ratio": 0.5642289611465189,
+      "worst": {
+       "n": 1024,
+       "R": 4.0,
+       "order": "balanced",
+       "template": "values-t_rising",
+       "sign": -1,
+       "ratio": 0.5642289611465189,
+       "error_u": 17.13335160166025,
+       "B_u": 30.365955634119043
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 0.9503
+     },
+     "outcome": "not proved",
+     "prover_said": " `ηe` vanishes, leaving `(0+1)·ue·vmom 1 1 (aout X) X = ue·2a/(1+a)²`.\n\nSince `a < 1`, we have `1 + a - ue(1-a) < 1 + a`, so the left side is strictly larger than the right side.\n\n**Why it fails in general.** The per-key exp errors enter the ratio as `((1+ue)/(1-ue))^(depth+1) - 1`, roughly `2k·ue + 2(k·ue)²` with `k = depth+1`. The bound only carries the first-order part `(depth+1)·ue·vmom`, and all its second-order terms are multiplied by `u²`, `η` or `ηe`, which can be zero while `ue` is not."
+    },
+    {
+     "B": "2*(D + 2*d + 1)*u*Lv + u*Lv*W11top + 2*(d + 1)*ue*Lv + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+     "attack_light": {
+      "max_ratio": 0.31809217955941016,
+      "worst": {
+       "n": 256,
+       "R": 1000.0,
+       "order": "left",
+       "template": "values-t_rising",
+       "sign": -1,
+       "ratio": 0.31809217955941016,
+       "error_u": 10.592765811830759,
+       "B_u": 33.30093127879727
+      },
+      "cells": 48
+     },
+     "proof": {
+      "proved": null,
+      "cost_usd": 2.0604
+     },
+     "outcome": "not proved",
+     "prover_said": "u` is only `0.384·ε₀`, so the true error exceeds the bound.\n\nThe cause is the `u·V·wmom` term. A perturbation of the softmax weights moves the output by `Σ pᵢ·φᵢ·(vᵢ − v̄)`, and `|vᵢ − v̄|` can approach `2V`, not `V`. That gives `40·u·ε₀` here against the `20·u·ε₀` the bound allows. The slack in the first term is only about `6·u·ε₀`, and the `u²` term cannot cover the rest when `u` is much smaller than `exp(-20)`. A coefficient of 2 on the `wmom` term would remove this particular counterexample."
+    }
+   ]
+  }
+ ]
+}

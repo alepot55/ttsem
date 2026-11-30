@@ -1,0 +1,193 @@
+{
+ "policy": "conditional",
+ "proposals": [
+  {
+   "k": 1,
+   "B": "(11/10)*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+   "attack": {
+    "ratio": 0.06777993907892327,
+    "family": "lag1.9",
+    "seed": 1,
+    "block": 256,
+    "order": "right",
+    "error": 9.912995846406147e-07,
+    "B": 1.4625265205481243e-05,
+    "u": 5.960464477539063e-08,
+    "ue": 2.384185791015625e-07,
+    "ul": 2.980232238769531e-07,
+    "eta": 7.006492321624085e-46,
+    "etae": 2.802596928649634e-45,
+    "D": 8.0,
+    "d": 15.0,
+    "rd": 15.0,
+    "n": 4096.0,
+    "R": 29.03237882256508,
+    "M": 28.796537399291992,
+    "tau": 2.0,
+    "lag": 12.5172119140625
+   },
+   "tightness": 14.75362789623631,
+   "proof": {
+    "program": "SoftmaxConditional-fp",
+    "B": "(11/10)*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+    "attempts": [
+     {
+      "model": "sonnet",
+      "sandbox": "C:\\dev\\fpbox\\SoftmaxConditional-fp-a7fcf1665a2871ea-1795862266",
+      "seconds": 1856.4,
+      "cost_usd": 2.4772120999999996,
+      "turns": 3,
+      "result": "I couldn't finish this: I have no proof of `fp_bound`, and I did not run `lean FPProofs.lean` or edit `FPProofs.lean`, which still contains the original `sorry`. The two blocks below are placeholders, and the `fp_bound` block is not a proof.\n\nI also don't think the statement is false, so I'm not answering FALSE. I looked for counterexamples and found none:\n\n- **Degenerate cases.** These all satisfy the bound: `u = 0`, a single block, equal elements, and `d = 0`. The last can't occur, because the element equal to `m` always contributes about 1.\n- **Absolute-error stress cases.** I built cases where the absolute errors `\u03b7` and `\u03b7e` are scaled by a large `d` (about `exp(2u\u03c4k)`). Here `\u03c4` is `tau` and `k` is `rdepth t`. In every one the error stays below the stated bound. The `2u\u00b7(hi\u2212lo)` term and the `2u\u00b7\u03c4\u00b7rdepth` term together leave about a factor of two of room.\n\nThe obstacle is the absolute errors `\u03b7` and `\u03b7e`. A proof has to track the rounding error in the exponent shift for each element, and the absolute errors have to be compared with the weights of the surviving elements. A single error bound per subtree is not enough. The main difficulty is the lower bound when a subtree loses its contribution to the absolute errors. I did not find invariants that close under merging within the budget.\n\n```lean helpers\n-- no helper lemmas: proof not completed\n```\n\n```lean fp_bound\nsorry\n```\n\nNot DONE, and I'm not claiming FALSE.",
+      "subtype": "success",
+      "error": "",
+      "stage": "deny",
+      "ok": false,
+      "errors": [
+       "not allowed in your text: sorry"
+      ]
+     },
+     {
+      "model": "opus",
+      "sandbox": "C:\\dev\\fpbox\\SoftmaxConditional-fp-a7fcf1665a2871ea-1795864143",
+      "seconds": 3601.1,
+      "cost_usd": 0.0,
+      "turns": null,
+      "result": "",
+      "subtype": null,
+      "error": "timeout after 3600 s",
+      "stage": "deny",
+      "ok": false,
+      "errors": [
+       "not allowed in your text: sorry"
+      ]
+     }
+    ],
+    "proved": null,
+    "cost_usd": 2.4772
+   }
+  },
+  {
+   "k": 2,
+   "B": "2*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+   "attack": {
+    "ratio": 0.0372789664934078,
+    "family": "lag1.9",
+    "seed": 1,
+    "block": 256,
+    "order": "right",
+    "error": 9.912995846406147e-07,
+    "B": 2.6591391282693166e-05,
+    "u": 5.960464477539063e-08,
+    "ue": 2.384185791015625e-07,
+    "ul": 2.980232238769531e-07,
+    "eta": 7.006492321624085e-46,
+    "etae": 2.802596928649634e-45,
+    "D": 8.0,
+    "d": 15.0,
+    "rd": 15.0,
+    "n": 4096.0,
+    "R": 29.03237882256508,
+    "M": 28.796537399291992,
+    "tau": 2.0,
+    "lag": 12.5172119140625
+   },
+   "tightness": 26.82477799315693,
+   "proof": {
+    "program": "SoftmaxConditional-fp",
+    "B": "2*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+    "attempts": [
+     {
+      "model": "sonnet",
+      "sandbox": "C:\\dev\\fpbox\\SoftmaxConditional-fp-84f14316266304ff-1795867875",
+      "seconds": 1858.3,
+      "cost_usd": 2.4538075999999998,
+      "turns": 4,
+      "result": "so couldn't show the statement is false, so I'm not claiming FALSE either. I haven't run `lean FPProofs.lean` on any proof attempt.\n\nMy analysis says the statement is probably true, by a sizeable margin in every regime I checked. The error budget is twice the error my analysis finds. That analysis tracks the pass-`a` state `(m, d)` against the exact sum `S = \u03a3 exp(x \u2212 m)`.\n\n- **Rounding errors:** each merge level costs `ue + u + u` in the log of the ratio `d/S`. The bound allows `2ue + 4u` per level.\n- **Argument rounding:** the rounding error in the exp argument telescopes to about `u\u00b7(hi \u2212 lo)` plus about `2u\u00b7\u03c4\u00b7rdepth`. The bound allows `4u\u00b7(hi \u2212 lo) + 4u\u00b7\u03c4\u00b7rdepth`.\n- **Stale reference:** the reference `m` can lag the true maximum by `\u03c4/(1\u2212u)` per right step, slightly more than `\u03c4`, because the comparison uses the rounded `r1`. That doesn't break the bound. The excess is about `0.004\u00b7u\u00b7\u03c4\u00b7rdepth`, which the budget absorbs.\n\nWhat stopped me is the absolute errors `\u03b7` and `\u03b7e`. They can zero out or inflate the left child's contribution when the reference jumps by a large gap. Handling them requires several pieces together:\n\n- an invariant on the lost and added mass;\n- a bound on `d` that doesn't depend on `hi \u2212 lo`;\n- the fact that `lag \u2264 hi \u2212 lo`, which keeps the exponent bookkeeping inside the budget when `u\u00b7\u03c4\u00b7rdepth` is large.\n\nI estimate that at several hundred lines of delicate real-analysis Lean, and I did not get a working version. I also didn't write any helper lemmas.",
+      "subtype": "success",
+      "error": "",
+      "stage": "deny",
+      "ok": false,
+      "errors": [
+       "not allowed in your text: sorry"
+      ]
+     },
+     {
+      "model": "opus",
+      "sandbox": "C:\\dev\\fpbox\\SoftmaxConditional-fp-84f14316266304ff-1795869745",
+      "seconds": 3601.1,
+      "cost_usd": 0.0,
+      "turns": null,
+      "result": "",
+      "subtype": null,
+      "error": "timeout after 3600 s",
+      "stage": "deny",
+      "ok": false,
+      "errors": [
+       "not allowed in your text: sorry"
+      ]
+     }
+    ],
+    "proved": null,
+    "cost_usd": 2.4538
+   }
+  },
+  {
+   "k": 3,
+   "B": "3*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+   "attack": {
+    "ratio": 0.024852644328938533,
+    "family": "lag1.9",
+    "seed": 1,
+    "block": 256,
+    "order": "right",
+    "error": 9.912995846406147e-07,
+    "B": 3.988708692403975e-05,
+    "u": 5.960464477539063e-08,
+    "ue": 2.384185791015625e-07,
+    "ul": 2.980232238769531e-07,
+    "eta": 7.006492321624085e-46,
+    "etae": 2.802596928649634e-45,
+    "D": 8.0,
+    "d": 15.0,
+    "rd": 15.0,
+    "n": 4096.0,
+    "R": 29.03237882256508,
+    "M": 28.796537399291992,
+    "tau": 2.0,
+    "lag": 12.5172119140625
+   },
+   "tightness": 40.23716698973539,
+   "proof": {
+    "program": "SoftmaxConditional-fp",
+    "B": "3*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+    "attempts": [
+     {
+      "model": "sonnet",
+      "sandbox": "C:\\dev\\fpbox\\SoftmaxConditional-fp-e6514f5bc0175b76-1795873470",
+      "seconds": 3548.2,
+      "cost_usd": 6.1668306,
+      "turns": 139,
+      "result": "um = Real.exp st.m * S := by\n    have := sum_shift t.flat st.m 0\n    simpa [hSdef] using this\n  have hSpos : 0 < S := by linarith\n  rw [hz, hsum, Real.log_mul hdpos.ne' (Real.exp_pos _).ne',\n    Real.log_mul (Real.exp_pos _).ne' hSpos.ne', Real.log_exp]\n  have e0 : |Real.log st.d + st.m - (st.m + Real.log S)| = |Real.log st.d - Real.log S| := by\n    congr 1; ring\n  rw [e0, abs_le]\n  -- arithmetic\n  have p1 : 0 \u2264 F.u * D := by positivity\n  have p2 : 0 \u2264 F.u * dep := by positivity\n  have p3 : 0 \u2264 F.ue * dep := by positivity\n  have p4 : 0 \u2264 F.u * tau * rd := by positivity\n  have p5 : F.u * (st.m - lo) \u2264 F.u * (hi - lo) :=\n    mul_le_mul_of_nonneg_left (by linarith [hmr.2]) hu0\n  have p6 : 0 \u2264 F.u * (hi - lo) := by\n    have := mul_nonneg hu0 (sub_nonneg.mpr hmr.1)\n    linarith\n  constructor\n  \u00b7 have hm : max (11/10*(F.u*D+F.ue) + (3*F.u + 3/2*F.ue)*dep + (21/10*F.u*tau)*rd\n        + F.u*(st.m - lo) + 21/10 * F.u * tau * rd + (11/10*(F.u*D+F.ue+F.u) + (3*F.u+3/2*F.ue)*dep)\n        + 41/10 * F.u) (11/10*(F.u*D + F.ue) + (3*F.u + 3/2*F.ue)*dep + (21/10*F.u*tau)*rd\n        + F.u*(st.m - lo) + 12/10 * (2 * (dep + 1) * F.u)) \u2264\n        (3 : \u211d) * ((F.u * (D : \u211d)) + ((2 : \u211d) * F.u * dep) + F.ue + (F.ue * dep) +\n          ((2 : \u211d) * F.u * (hi - lo)) + ((2 : \u211d) * F.u * tau * rd) + ((3 : \u211d) * F.u)) := by\n      apply max_le\n      \u00b7 nlinarith\n      \u00b7 nlinarith\n    linarith [le_trans hlow hm]\n  \u00b7 linarith [hup, p1, p2, p3, p4, p5, p6, hu0, hue0]\n```\n\n```lean fp_bound\n  exact fp_bound'\n```\n\nDONE",
+      "subtype": "success",
+      "error": "",
+      "stage": "ok",
+      "ok": true,
+      "errors": []
+     }
+    ],
+    "proved": {
+     "model": "sonnet",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "B": "3*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+     "lean": "((3 : \u211d) * ((F.u * (D : \u211d)) + ((2 : \u211d) * F.u * (t.depth : \u211d)) + F.ue + (F.ue * (t.depth : \u211d)) + ((2 : \u211d) * F.u * (hi - lo)) + ((2 : \u211d) * F.u * tau * (rdepth t : \u211d)) + ((3 : \u211d) * F.u)))"
+    },
+    "cost_usd": 6.1668
+   }
+  }
+ ],
+ "cost_usd_proposer": 0.1614
+}

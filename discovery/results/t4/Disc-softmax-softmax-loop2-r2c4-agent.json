@@ -1,0 +1,67 @@
+{
+ "program": "Disc-softmax-softmax-loop2-r2c4",
+ "B": "(D + 2*d)*u + 1.008*d*ue + 1.008*ue + W11top*u + 2*W12top*u^2 + 2*(D + 2*d)*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\d9c0b61f4b3fc084",
+   "seconds": 1110.4,
+   "cost_usd": 4.716217599999999,
+   "turns": 19,
+   "result": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r2c4-1.jsonl.gz",
+   "transcript_sha256": "227f05c611e9c3a7f8f97dbf8f01ad19a322678a2f5f943011403a8570751c37",
+   "audit": {
+    "calls": 18,
+    "by_tool": {
+     "Read": 3,
+     "Write": 1,
+     "mcp__lean__lean": 4,
+     "Edit": 10
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\5e9e810a47b5fd74",
+   "seconds": 1278.1,
+   "cost_usd": 5.4179572,
+   "turns": 15,
+   "result": "You're out of usage credits. Switch to another model, or manage usage credits at https://claude.ai/settings/usage?from=cc_cli_limit_message, to continue.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r2c4-0.jsonl.gz",
+   "transcript_sha256": "95a9f908b395fd1409acd51cc862a1272f143aa9580a9bdc390704b8ffc18057",
+   "audit": {
+    "calls": 14,
+    "by_tool": {
+     "Read": 1,
+     "Write": 4,
+     "mcp__lean__lean": 5,
+     "Edit": 4
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 10.1342
+}

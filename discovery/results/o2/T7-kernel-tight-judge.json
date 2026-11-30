@@ -1,0 +1,18 @@
+{
+ "statement": "results/o2/T7-kernel-tight-statements.lean (kfold.statement('kernel-tight'))",
+ "proof": "results/o2/T7-kernel-tight-proof.lean",
+ "written_by": "hand, in the session, no model (night of 29-30 Nov 2026): the kernel-noE proof with its final constants changed: 64/63 in place of 9/8 (P4: rho(2 + u) <= 128/63 u Lv; P2: beta G <= 128/63 u G; hk: (3 + u)(1 + 3u) <= 64/21, all for u <= 1/256) and the rescales' 3k + 2 in place of 2 blocks + k + 1",
+ "why": "the 9/8 absorbed only relative second-order factors (256/255, 2 + u, (1 + u/3)(1 + 3u)), and the 2 blocks absorbed only the rescales' q (v + 3u/2 + eta ln 2 each, k <= blocks - 1); 64/63 and 3k + 2 absorb them too",
+ "judge": "fpbound.judge (fresh statements compile, proof compile, kernel checker, axioms)",
+ "verdict": {
+  "ok": true,
+  "stage": "ok",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "seconds": 405.1
+ },
+ "lines": 1594
+}

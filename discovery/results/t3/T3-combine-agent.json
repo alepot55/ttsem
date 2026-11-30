@@ -1,0 +1,74 @@
+{
+ "program": "T3-combine",
+ "B": "u",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\63814af3e7c968fe",
+   "seconds": 383.9,
+   "cost_usd": 1.9647701999999998,
+   "turns": 16,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-combine-1.jsonl.gz",
+   "transcript_sha256": "797eb1f1d2f76c89499bc27e63b8a845eafbbe6088efdedf3ec38950b4d4274c",
+   "audit": {
+    "calls": 15,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 2,
+     "Edit": 10
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\fe1b4f702b8219b5",
+   "seconds": 413.9,
+   "cost_usd": 2.1880886000000004,
+   "turns": 14,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t3\\transcripts\\T3-combine-0.jsonl.gz",
+   "transcript_sha256": "81265adefbc1fe97a14f9e870ff6ba03b87d29df48121a2ac7d568fd742f4ae4",
+   "audit": {
+    "calls": 13,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 2,
+     "Edit": 8
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 1,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "u",
+  "statements_sha256": "67badac6da4f3bd91b0b02fe01971f9f5277d4047b2c14d806b8ad1fb123553a",
+  "proof_sha256": "f7f35f8660215c2982a23b187d6513c06f052d0b8f70e6ca3b34b597bcd040c8"
+ },
+ "cost_usd": 4.1529
+}

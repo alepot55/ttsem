@@ -1,0 +1,43 @@
+{
+ "program": "SoftmaxOnline-gap-v5",
+ "B": "u*G + n*u^2 + (9/8)*(D + 2*d + 1)*u + (9/8)*(d+1)*ue + 4*n*(d+2)*(eta+etae)",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox2\\SoftmaxOnline-gap-v5-0-208e527d4bdd9636-1795896826",
+   "seconds": 1060.0,
+   "cost_usd": 6.6327064,
+   "turns": 8,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox2\\SoftmaxOnline-gap-v5-1-208e527d4bdd9636-1795896828",
+   "seconds": 1111.8,
+   "cost_usd": 0.0,
+   "turns": null,
+   "result": "",
+   "subtype": null,
+   "error": "stopped: another attempt was accepted"
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "u*G + n*u^2 + (9/8)*(D + 2*d + 1)*u + (9/8)*(d+1)*ue + 4*n*(d+2)*(eta+etae)"
+ },
+ "cost_usd": 6.6327
+}

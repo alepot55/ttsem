@@ -1,0 +1,35 @@
+{
+ "total_usd": 438.56,
+ "by_milestone_usd": {
+  "M3": 35.11,
+  "M4": 15.41,
+  "M5": 10.89,
+  "M6 (runs again in the closed sandbox)": 26.22,
+  "N1": 5.83,
+  "N2": 0.69,
+  "N3": 43.01,
+  "N4": 6.63,
+  "N6": 14.65,
+  "O0": 4.35,
+  "T0": 0.0,
+  "T2": 6.63,
+  "T3": 97.71,
+  "T4": 171.42
+ },
+ "by_model_usd": {
+  "claude-fable-5-2": 339.92,
+  "claude-opus-5-5": 4.35,
+  "haiku": 0.0,
+  "not recorded": 23.92,
+  "opus": 7.13,
+  "sonnet": 63.23
+ },
+ "agentic_attempts": 166,
+ "agentic_usd": 421.28,
+ "timed_out_attempts_without_cost": 6,
+ "stopped_attempts_without_cost": 12,
+ "oneshot_usd": 15.42,
+ "proposers_usd": 0.72,
+ "certified_search_usd": 1.14,
+ "lower_bound": true
+}

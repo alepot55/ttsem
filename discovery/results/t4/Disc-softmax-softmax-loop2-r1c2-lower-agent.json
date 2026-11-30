@@ -1,0 +1,72 @@
+{
+ "program": "Disc-softmax-softmax-loop2-r1c2-lower",
+ "B": "1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\3cff5117af127730",
+   "seconds": 282.4,
+   "cost_usd": 1.548971,
+   "turns": 4,
+   "result": "(lmax X) X)) \u2264 znorm st := by\n    rw [hz, hd, hm, hT]\n    have hee : Real.exp (-lmax X) * Real.exp (lmax X) = 1 := by\n      rw [\u2190 Real.exp_add]; simp\n    calc _ \u2264 (1 + F.u) ^ (D + 2 * t.depth) * (1 + F.ue) ^ (t.depth + 1) *\n          (X.map fun x => Real.exp x * Real.exp (F.u * |x - lmax X|)).sum :=\n          mul_le_mul_of_nonneg_left hJ hC.le\n      _ = _ := by\n        linear_combination (-((1 + F.u) ^ (D + 2 * t.depth) * (1 + F.ue) ^ (t.depth + 1) *\n          (X.map fun x => Real.exp x * Real.exp (F.u * |x - lmax X|)).sum)) * hee\n  have hlog := Real.log_le_log (mul_pos hC hSE) hlow\n  rw [Real.log_mul hC.ne' hSE.ne', Real.log_mul (pow_pos h1 _).ne' (pow_pos h2 _).ne',\n    Real.log_mul hS.ne' (Real.exp_pos _).ne', Real.log_pow, Real.log_pow, Real.log_exp] at hlog\n  push_cast at hlog\n  have hl1 := h_log F.u hu\n  have hl2 := h_log F.ue hue\n  have hk : (0 : \u211d) \u2264 (t.depth : \u211d) := Nat.cast_nonneg _\n  have hD : (0 : \u211d) \u2264 (D : \u211d) := Nat.cast_nonneg _\n  have hn : (0 : \u211d) \u2264 (X.length : \u211d) := Nat.cast_nonneg _\n  have p1 := mul_nonneg (by linarith : (0 : \u211d) \u2264 (D : \u211d) + 2 * (t.depth : \u211d))\n    (sub_nonneg.mpr hl1)\n  have p2 := mul_nonneg (by linarith : (0 : \u211d) \u2264 (t.depth : \u211d) + 1) (sub_nonneg.mpr hl2)\n  have p3 := mul_nonneg hu hW\n  have p4 := mul_nonneg hn (by linarith : (0 : \u211d) \u2264 F.\u03b7 + F.\u03b7e)\n  have p5 := mul_nonneg (by linarith : (0 : \u211d) \u2264 (D : \u211d) + 2 * (t.depth : \u211d)) hu\n  have p6 := mul_nonneg (by linarith : (0 : \u211d) \u2264 (t.depth : \u211d) + 1) hue\n  nlinarith [p1, p2, p3, p4, p5, p6, hlog]\n```",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c2-lower-0.jsonl.gz",
+   "transcript_sha256": "0e1b454a5c7710af84ecdc65d30c4fa71dfc12f1f7e2b2b20d6af7a4a0157c3e",
+   "audit": {
+    "calls": 3,
+    "by_tool": {
+     "Read": 1,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\567376f86974ef60",
+   "seconds": 305.9,
+   "cost_usd": 1.869728,
+   "turns": 4,
+   "result": "=\n    mul_pos (Real.exp_pos _) hSpos\n  have hlog : ((D + 2 * t.depth : \u2115) : \u211d) * Real.log (1 + F.u) +\n      ((t.depth + 1 : \u2115) : \u211d) * Real.log (1 + F.ue) + F.u * wmom 1 1 (lmax t.flat) t.flat +\n      Real.log ((t.flat.map Real.exp).sum) \u2264 Real.log (znorm \u27e8lmax t.flat, d\u27e9) := by\n    rw [hz]\n    have h4 := mul_le_mul_of_nonneg_left hT hP.le\n    have h5 := Real.log_le_log (mul_pos hP hES) h4\n    rw [Real.log_mul hP.ne' hES.ne', Real.log_mul (pow_pos hcu _).ne' (pow_pos hce _).ne',\n      Real.log_mul (Real.exp_pos _).ne' hSpos.ne', Real.log_pow, Real.log_pow,\n      Real.log_exp] at h5\n    linarith\n  push_cast at hlog\n  have h1 := h_loglb F.u F.hu\n  have h2 := h_loglb F.ue F.hue\n  have hu0 := F.hu\n  have hue0 := F.hue\n  have hk : (0 : \u211d) \u2264 (t.depth : \u211d) := Nat.cast_nonneg _\n  have hD : (0 : \u211d) \u2264 (D : \u211d) := Nat.cast_nonneg _\n  have a1 : ((D : \u211d) + 2 * (t.depth : \u211d)) * (F.u - F.u ^ 2)\n      \u2264 ((D : \u211d) + 2 * (t.depth : \u211d)) * Real.log (1 + F.u) :=\n    mul_le_mul_of_nonneg_left h1 (by linarith)\n  have a2 : ((t.depth : \u211d) + 1) * (F.ue - F.ue ^ 2)\n      \u2264 ((t.depth : \u211d) + 1) * Real.log (1 + F.ue) :=\n    mul_le_mul_of_nonneg_left h2 (by linarith)\n  have b1 : 0 \u2264 ((D : \u211d) + 2 * (t.depth : \u211d)) * F.u := mul_nonneg (by linarith) hu0\n  have b2 : 0 \u2264 (t.depth : \u211d) * F.ue := mul_nonneg hk hue0\n  have b3 : 0 \u2264 wmom 1 1 (lmax t.flat) t.flat * F.u := mul_nonneg hW0 hu0\n  have b4 : 0 \u2264 (t.flat.length : \u211d) * (F.\u03b7 + F.\u03b7e) :=\n    mul_nonneg (Nat.cast_nonneg _) (by linarith [F.h\u03b7, F.h\u03b7e])\n  linarith\n```",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c2-lower-1.jsonl.gz",
+   "transcript_sha256": "842d4b51e44e2cafdbbf26b571692abe2d55beb9c2dcce62f4c09b2c8c66600b",
+   "audit": {
+    "calls": 3,
+    "by_tool": {
+     "Read": 1,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 0,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u",
+  "statements_sha256": "a7eddcefb6c27c3b565ce79c1b5530710ed4a796caa22dc82e341fce4687c86d",
+  "proof_sha256": "468df7fcf1a47d4377219bd1ca473b0f28a0adb4f286e046faed396fe5209c85"
+ },
+ "cost_usd": 3.4187
+}

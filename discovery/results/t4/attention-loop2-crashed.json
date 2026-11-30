@@ -1,0 +1,61 @@
+{
+ "target": "attention",
+ "grammar_version": 1,
+ "form": 2,
+ "rounds": [
+  {
+   "round": 1,
+   "proposer": {
+    "tag": "attention-loop2-r1",
+    "candidates": [
+     "X1top1out*u + (d+1)*ue*V11out + (D+2*d+1)*u*(V11zero + Lout) + 4*W12top*Lv*u^2 + 8*(D+2*d+2)*(D+d+2)*Lv*u^2 + 4*n*eta*(1+Lout) + 2*etae*V01out + 4*n*d*etae*Lv",
+     "X1top1out*u + (d+1)*ue*V11out + (D+2*d+1)*u*(V11zero + Lout) + 4*n*eta + 2*etae*V01out",
+     "X1top1out*u + (d+1)*ue*V11out + (D+2*d+1)*u*V11zero + (D+2*d+1)*u*Lout",
+     "1.01*X1top1out*u + 1.01*(d+1)*ue*V11out + 1.01*(D+2*d+2)*u*(V11zero + Lout) + 4*n*eta*(1+Lout) + 2*etae*V01out + 4*n*d*etae*Lv"
+    ],
+    "run": {
+     "seconds": 57.7,
+     "cost_usd": 0.6720298000000001,
+     "turns": 9,
+     "subtype": "success",
+     "error": "",
+     "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\attention-proposer-attention-loop2-crashed-r1.jsonl.gz",
+     "transcript_sha256": "486080110cc316bc1eb1991e738acff932be786075098f19a28869ab13c5a97d",
+     "audit": {
+      "calls": 8,
+      "by_tool": {
+       "Read": 4,
+       "mcp__disc__check": 4
+      },
+      "outside": [
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       },
+       {
+        "tool": "mcp__disc__check",
+        "path": "",
+        "error": false
+       }
+      ],
+      "leaks": []
+     }
+    },
+    "reply": "[\"X1top1out*u + (d+1)*ue*V11out + (D+2*d+1)*u*(V11zero + Lout) + 4*W12top*Lv*u^2 + 8*(D+2*d+2)*(D+d+2)*Lv*u^2 + 4*n*eta*(1+Lout) + 2*etae*V01out + 4*n*d*etae*Lv\", \"X1top1out*u + (d+1)*ue*V11out + (D+2*d+1)*u*(V11zero + Lout) + 4*n*eta + 2*etae*V01out\", \"X1top1out*u + (d+1)*ue*V11out + (D+2*d+1)*u*V11zero + (D+2*d+1)*u*Lout\", \"1.01*X1top1out*u + 1.01*(d+1)*ue*V11out + 1.01*(D+2*d+2)*u*(V11zero + Lout) + 4*n*eta*(1+Lout) + 2*etae*V01out + 4*n*d*etae*Lv\"]"
+   },
+   "candidates": []
+  }
+ ],
+ "note": "crashed in the attack: the attention environment lacked the grammar atoms (a bug in construct.py, fixed 11:15 UTC); the loop was started again"
+}

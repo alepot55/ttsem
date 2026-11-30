@@ -1,0 +1,45 @@
+{
+ "target": "softmax",
+ "condition": "notable",
+ "run": 1,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "1.01*ue + 1.01*D*u + 1.01*d*ue + 2.02*d*u + 1.01*u*W11top + 1.01*d*u*W11top + 3*n*etae + 2*n*eta",
+  "1.1*ue + 1.1*D*u + 1.1*d*ue + 2.2*d*u + 1.1*u*W11top + 1.1*d*u*W11top + 4*n*etae + 4*n*eta",
+  "2*ue + 2*D*u + 2*d*ue + 4*d*u + 2*u*W11top + 2*d*u*W11top + 2*u*Rng + 2*d*u*Rng + 8*n*etae + 8*n*eta",
+  "1.01*ue + 1.01*D*u + 1.01*d*ue + 2.02*d*u + 2.02*u*W11top + 3*n*etae + 2*n*eta"
+ ],
+ "candidates_real_names": [
+  "1.01*ue + 1.01*D*u + 1.01*d*ue + 2.02*d*u + 1.01*u*W11top + 1.01*d*u*W11top + 3*n*etae + 2*n*eta",
+  "1.1*ue + 1.1*D*u + 1.1*d*ue + 2.2*d*u + 1.1*u*W11top + 1.1*d*u*W11top + 4*n*etae + 4*n*eta",
+  "2*ue + 2*D*u + 2*d*ue + 4*d*u + 2*u*W11top + 2*d*u*W11top + 2*u*Rng + 2*d*u*Rng + 8*n*etae + 8*n*eta",
+  "1.01*ue + 1.01*D*u + 1.01*d*ue + 2.02*d*u + 2.02*u*W11top + 3*n*etae + 2*n*eta"
+ ],
+ "first_check": null,
+ "mapping": null,
+ "reply": "[\"1.01*ue + 1.01*D*u + 1.01*d*ue + 2.02*d*u + 1.01*u*W11top + 1.01*d*u*W11top + 3*n*etae + 2*n*eta\", \"1.1*ue + 1.1*D*u + 1.1*d*ue + 2.2*d*u + 1.1*u*W11top + 1.1*d*u*W11top + 4*n*etae + 4*n*eta\", \"2*ue + 2*D*u + 2*d*ue + 4*d*u + 2*u*W11top + 2*d*u*W11top + 2*u*Rng + 2*d*u*Rng + 8*n*etae + 8*n*eta\", \"1.01*ue + 1.01*D*u + 1.01*d*ue + 2.02*d*u + 2.02*u*W11top + 3*n*etae + 2*n*eta\"]",
+ "seconds": 31.9,
+ "cost_usd": 0.0579132,
+ "turns": 4,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\softmax-notable-1.jsonl.gz",
+ "transcript_sha256": "bcc0a0a29380fba77c3b1ab9ecdd5337d0783ea85e0ff29cc519660f69566044",
+ "audit": {
+  "calls": 3,
+  "by_tool": {
+   "Read": 3
+  },
+  "outside": [],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": false,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

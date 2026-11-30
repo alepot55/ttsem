@@ -1,0 +1,30 @@
+{
+ "program": "SoftmaxConditional-fp",
+ "B": "3*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+ "attempts": [
+  {
+   "model": "sonnet",
+   "sandbox": "C:\\dev\\fpbox\\SoftmaxConditional-fp-e6514f5bc0175b76-1795873470",
+   "seconds": 3548.2,
+   "cost_usd": 6.1668306,
+   "turns": 139,
+   "result": "um = Real.exp st.m * S := by\n    have := sum_shift t.flat st.m 0\n    simpa [hSdef] using this\n  have hSpos : 0 < S := by linarith\n  rw [hz, hsum, Real.log_mul hdpos.ne' (Real.exp_pos _).ne',\n    Real.log_mul (Real.exp_pos _).ne' hSpos.ne', Real.log_exp]\n  have e0 : |Real.log st.d + st.m - (st.m + Real.log S)| = |Real.log st.d - Real.log S| := by\n    congr 1; ring\n  rw [e0, abs_le]\n  -- arithmetic\n  have p1 : 0 \u2264 F.u * D := by positivity\n  have p2 : 0 \u2264 F.u * dep := by positivity\n  have p3 : 0 \u2264 F.ue * dep := by positivity\n  have p4 : 0 \u2264 F.u * tau * rd := by positivity\n  have p5 : F.u * (st.m - lo) \u2264 F.u * (hi - lo) :=\n    mul_le_mul_of_nonneg_left (by linarith [hmr.2]) hu0\n  have p6 : 0 \u2264 F.u * (hi - lo) := by\n    have := mul_nonneg hu0 (sub_nonneg.mpr hmr.1)\n    linarith\n  constructor\n  \u00b7 have hm : max (11/10*(F.u*D+F.ue) + (3*F.u + 3/2*F.ue)*dep + (21/10*F.u*tau)*rd\n        + F.u*(st.m - lo) + 21/10 * F.u * tau * rd + (11/10*(F.u*D+F.ue+F.u) + (3*F.u+3/2*F.ue)*dep)\n        + 41/10 * F.u) (11/10*(F.u*D + F.ue) + (3*F.u + 3/2*F.ue)*dep + (21/10*F.u*tau)*rd\n        + F.u*(st.m - lo) + 12/10 * (2 * (dep + 1) * F.u)) \u2264\n        (3 : \u211d) * ((F.u * (D : \u211d)) + ((2 : \u211d) * F.u * dep) + F.ue + (F.ue * dep) +\n          ((2 : \u211d) * F.u * (hi - lo)) + ((2 : \u211d) * F.u * tau * rd) + ((3 : \u211d) * F.u)) := by\n      apply max_le\n      \u00b7 nlinarith\n      \u00b7 nlinarith\n    linarith [le_trans hlow hm]\n  \u00b7 linarith [hup, p1, p2, p3, p4, p5, p6, hu0, hue0]\n```\n\n```lean fp_bound\n  exact fp_bound'\n```\n\nDONE",
+   "subtype": "success",
+   "error": "",
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "sonnet",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "3*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+  "lean": "((3 : \u211d) * ((F.u * (D : \u211d)) + ((2 : \u211d) * F.u * (t.depth : \u211d)) + F.ue + (F.ue * (t.depth : \u211d)) + ((2 : \u211d) * F.u * (hi - lo)) + ((2 : \u211d) * F.u * tau * (rdepth t : \u211d)) + ((3 : \u211d) * F.u)))"
+ },
+ "cost_usd": 6.1668
+}

@@ -1,0 +1,75 @@
+{
+ "target": "attention",
+ "condition": "base",
+ "run": 0,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(1+d)*ue*V11out + u*X1top1out + (D+1+2*d)*u*V11zero + (D+2*d+1)*u*Lout + 40*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*etae*Lv",
+  "(1+d)*ue*V11out + u*X1top1out + (D+1+2*d)*u*V11zero + (D+2*d+1)*u*Lout",
+  "(1+d)*ue*V11out + 2*u*X1top1out + (D+2+2*d)*u*V11zero + (D+2*d+2)*u*Lout + 40*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*etae*Lv",
+  "(1+d)*ue*V11out + (D+2*d)*u*V11zero + (D+2*d)*u*Lout"
+ ],
+ "candidates_real_names": [
+  "(1+d)*ue*V11out + u*X1top1out + (D+1+2*d)*u*V11zero + (D+2*d+1)*u*Lout + 40*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*etae*Lv",
+  "(1+d)*ue*V11out + u*X1top1out + (D+1+2*d)*u*V11zero + (D+2*d+1)*u*Lout",
+  "(1+d)*ue*V11out + 2*u*X1top1out + (D+2+2*d)*u*V11zero + (D+2*d+2)*u*Lout + 40*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*etae*Lv",
+  "(1+d)*ue*V11out + (D+2*d)*u*V11zero + (D+2*d)*u*Lout"
+ ],
+ "first_check": {
+  "reads_before": 3,
+  "bound": "(1+d)*ue*V11out + u*X1top1out + (D+1+2*d)*u*V11zero + (D+2*d+1)*u*Lout"
+ },
+ "mapping": null,
+ "reply": "```json\n[\"(1+d)*ue*V11out + u*X1top1out + (D+1+2*d)*u*V11zero + (D+2*d+1)*u*Lout + 40*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*etae*Lv\", \"(1+d)*ue*V11out + u*X1top1out + (D+1+2*d)*u*V11zero + (D+2*d+1)*u*Lout\", \"(1+d)*ue*V11out + 2*u*X1top1out + (D+2+2*d)*u*V11zero + (D+2*d+2)*u*Lout + 40*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*etae*Lv\", \"(1+d)*ue*V11out + (D+2*d)*u*V11zero + (D+2*d)*u*Lout\"]\n```",
+ "seconds": 53.1,
+ "cost_usd": 0.1780466,
+ "turns": 9,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\attention-base-0.jsonl.gz",
+ "transcript_sha256": "1debed1e9097bf4ca1649e1601ced28230770fff93148b9ec1b05c2c7cc4027d",
+ "audit": {
+  "calls": 8,
+  "by_tool": {
+   "Read": 3,
+   "mcp__disc__check": 5
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": true,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  false
+ ],
+ "blocked": null
+}

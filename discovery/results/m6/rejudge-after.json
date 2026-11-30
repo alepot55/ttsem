@@ -1,0 +1,106 @@
+{
+ "proofs": [
+  {
+   "proof": "m6/m4/SoftmaxConditional-exact-proof.lean",
+   "namespace": "SoftmaxConditionalExact",
+   "kind": "exact",
+   "B": "u",
+   "digest_matches": true,
+   "same_statement": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 64.5
+  },
+  {
+   "proof": "m6/m4/SoftmaxConditional-overflow-proof.lean",
+   "namespace": "SoftmaxConditionalOverflow",
+   "kind": "overflow",
+   "B": "u",
+   "digest_matches": true,
+   "same_statement": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 38.6
+  },
+  {
+   "proof": "m6/m4/SoftmaxConditional-fp-nounderflow-proof.lean",
+   "namespace": "SoftmaxConditionalFpNounderflow",
+   "kind": "fp-nounderflow",
+   "B": "2*d*R*u + 2*R*u + 2*D*u + 2*ue + 4*d*u + 2*d*ue",
+   "digest_matches": true,
+   "same_statement": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 49.0
+  },
+  {
+   "proof": "m6/m3-sonnet/VarianceWelford-v4-1-proof.lean",
+   "namespace": "VarianceWelford",
+   "kind": "library",
+   "B": "3*(d+D+6)*u*S2 + 30*(d+1)*(d+D+6)*u*M^2 + 20*(d+1)^2*eta*(1+R)^2",
+   "digest_matches": true,
+   "same_statement": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 56.6
+  },
+  {
+   "proof": "m6/m3-orig/VarianceWelford-proof.lean",
+   "namespace": "VarianceWelford",
+   "kind": "library",
+   "B": "2*(D + 7*d + 6)*u*S2 + 3*(d+1)*(D + 3*d + 2)^2*u^2*M^2 + 2*R*M*u*d*(D + 2*d + 1) + 6*eta*(d+1)^2*(1+R)^2",
+   "digest_matches": true,
+   "same_statement": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 70.6
+  },
+  {
+   "proof": "m4/v4/SoftmaxConditional-fp-proof.lean",
+   "namespace": "SoftmaxConditionalFp",
+   "kind": "fp",
+   "B": "3*(u*D + 2*u*d + ue + ue*d + 2*u*R + 2*u*tau*rd + 3*u)",
+   "digest_matches": true,
+   "same_statement": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 94.2
+  }
+ ]
+}

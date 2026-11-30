@@ -1,0 +1,824 @@
+{
+ "when": "2026-11-28T15:34:17+00:00",
+ "review": {
+  "held": [
+   {
+    "area": "rounding-model",
+    "title": "The statement reads the normalizer at x = 0, the adversary reads it at x = max of the row",
+    "severity": "medium",
+    "where": "discovery/fp_export.py:414",
+    "refuted": false,
+    "verdict": "The defect is real. The statement reads the normalizer at x = 0 and the adversary reads it at the row's maximum, so they measure different things for some correct programs.\n\n- **Statement side.** The generated `znorm` reads the output at x = 0: fp_export.py:414-418 and 530/549-551.\n- **Adversary side.** `fsem._normalizer` (fsem.py:325-334) reads it at x = m, the row's maximum. `policyrun.measure` (:55) and `fpbound.measure` (:69) both use it.\n- **When they differ.** For an output of the form e^x·g(state) the two readings give the same log error. For any other output that is right on the row's "
+   },
+   {
+    "area": "rounding-model",
+    "title": "Overflowing runs count as broken bounds or F1 violations in fpbound and fpcheck; the attention path crashes",
+    "severity": "low",
+    "where": "discovery/fpbound.py:76",
+    "refuted": false,
+    "verdict": "I could not refute it. Every step of the claim checks out in the code, and the attention crash reproduces exactly as described. The defect is latent, though: nothing the pipeline feeds in today can trigger it, so no recorded result is affected, and \"low\" is the right severity.\n\nWhat holds:\n- fpbound.measure returns err = inf when its result is not finite. For softmax it checks Ẑ (71-72); for variance, var (86-87). For attention it returns `(math.inf, env)` at 76-77, before V is set (78) and S is set (81).\n- ratio turns that into q = inf (105). For attention it never gets there: `b.value(env)` "
+   },
+   {
+    "area": "rounding-model",
+    "title": "The policy runners assume the parameter is named tau, and parameter names go into Lean unprefixed",
+    "severity": "low",
+    "where": "discovery/policyrun.py:53",
+    "refuted": false,
+    "verdict": "The defect is real. It is latent: no recorded result is affected.\n\nAny parameter name is accepted. ir.parse takes `(param NAME NUMBER)` with any name except an input (ir.py:240-246), and the proposer's prompt includes the IR docstring that offers it (propose.py:74, ir.py:7). So a certsearch candidate can name its threshold `th`.\n\nWhat happens to such a candidate:\n- **The runs ignore τ.** policyrun.measure only overrides `tau` (policyrun.py:53, fsem.py:240). All 24 runs use the program's own th = 8, while B is evaluated at env tau ∈ {0, 2, 8} (policyrun.py:70).\n- **The certificate is valued at "
+   },
+   {
+    "area": "rounding-model",
+    "title": "The 'random' merge order of the F1 attacks is always the same tree",
+    "severity": "low",
+    "where": "discovery/fpbound.py:54",
+    "refuted": false,
+    "verdict": "The claim is real. I checked the code and ran a short script. fpbound.measure (fpbound.py:54) and policyrun.measure (policyrun.py:53) call fsem.run without an rng. fsem.run then sets `rng = rng or np.random.default_rng(0)` on every call (fsem.py:236), and that generator is the only source of the 'random' split in combine (fsem.py:197, `k = int(rng.integers(lo + 1, hi))`). The tree therefore depends only on the number of blocks, not on the row, family, seed, step or τ. fpbound.attack has a seeded rng in scope (fpbound.py:123) but uses it only for generate and mutate; it is never passed into rat"
+   },
+   {
+    "area": "rounding-model",
+    "title": "The comment says every float32 run satisfies the depth hypothesis; long left folds fall outside the proved bounds",
+    "severity": "low",
+    "where": "discovery/fp_export.py:46",
+    "refuted": false,
+    "verdict": "The defect is real but low severity: the comment at fp_export.py:46-47 is false as written. One of the reviewer's two examples is wrong.\n\n1. **The comment is false.** It says \"Every float32 run has (d + D + 1)(u + ue + ul) below 1e-4\". The repository's own float32 parameters are u = 2^-24, ue = 4u, ul = 5u (fpbound.py:38, ENV32). At those values the claim holds only while d + D + 1 ≤ 167. The repository's attention kernel uses BLOCK = 64 (codegen_triton.py:60). On 16,384 keys its left fold has d = 255 and D = 6, which gives 262·10u = 1.56e-4, above 1e-4. On 32,768 keys the claim fails even wit"
+   },
+   {
+    "area": "rounding-model",
+    "title": "The scalar-path and float16 evidence in libm.json is produced by no code",
+    "severity": "low",
+    "where": "discovery/libm.py:99",
+    "refuted": false,
+    "verdict": "The defect is real, and low severity is the right rating. Every part of the claim checks out.\n\n1. `main` in libm.py (lines 99-105) builds a dict with only five keys: numpy, machine, exp, log and seconds. Line 107 then writes that dict over the whole file. The `--exp-only` mode also keeps only the old \"log\" section from the existing file.\n2. No code in the repository produces the scalar_vs_vector or float16 sections. Searching the whole tree finds those key names only in results/m2/libm.json. That includes ignored files such as discovery/runs/, and discovery/runs/m2_libm.log holds only the five"
+   },
+   {
+    "area": "judge",
+    "title": "The deny list can be bypassed by gluing a command keyword to a character that Python counts as a word character and Lean reads as its own token",
+    "severity": "high",
+    "where": "discovery/prove.py:112",
+    "refuted": false,
+    "verdict": "The defect is real, and I reproduced it myself. In the new `_WORD` pattern (prove.py:112), Python's `\\w` counts `¹` (U+00B9, category No), `ˣ` (U+02E3, Lm) and `ᶜ` (U+1D9C, Lm) as word characters. Lean does not count them as identifier characters: Lean reads `⁻¹`, `ˣ` and `ᶜ` as Mathlib postfix tokens. So banned() (prove.py:309-313) sees one unlisted word such as `¹def`, `¹open`, `¹run_cmd` or `ℕˣend`, while Lean ends the term at that token and starts a new command.\n\nNothing else checks the text between banned() and the compile. Model text goes from banned at fpbound.py:390 straight to capped_"
+   },
+   {
+    "area": "judge",
+    "title": "A program name containing `-/` closes the statements module's doc comment and injects commands into the trusted statement",
+    "severity": "high",
+    "where": "discovery/fp_export.py:341",
+    "refuted": false,
+    "verdict": "The defect is real, and I reproduced it on my own. `_HEAD` (discovery/fp_export.py:339-355) puts `prog.name` (line 341) and `prog.text()` (line 347) raw inside `/-! ... -/`. Both `export` (395-401) and `export_policy` (533-540) use it. The program name is any token matching ir.py:47, and nothing checks it: not ir.check (282-330), not Problem.parse (problems.py:40-58), not the proposer's extraction in propose.py.\n\nIn Lean, the first `-/` in the name closes the module doc. The `/-` at the end of the name opens a comment that runs to the second copy of the name inside the program text. The progra"
+   },
+   {
+    "area": "judge",
+    "title": "judge() takes any FPStatements.olean already at a predictable path as the statement, without rebuilding it",
+    "severity": "high",
+    "where": "discovery/fpbound.py:396",
+    "refuted": false,
+    "verdict": "The defect is real: I could not refute it, and I reproduced the reviewer's result.\n\n**Main claim: holds.**\n- At fpbound.py:394-404, judge() compiles the statements only when `<work>/statements/<library>-<fp.key(b)>/FPStatements.olean` does not exist yet. When the file is there, nothing ties it to fp.statements(b): there is no text compare and no source check.\n- That directory is second on LEAN_PATH for the proofs compile (line 410) and for the checker (line 431).\n- The checker does not catch a forged module. Checker.lean:66 only checks that `fp_bound_statement` comes from a module named FPStat"
+   },
+   {
+    "area": "judge",
+    "title": "The agent's sandbox allows arbitrary code through `lean`: it can read the diary and other agents' proofs and rewrite what the judge trusts",
+    "severity": "high",
+    "where": "discovery/agentprove.py:124",
+    "refuted": false,
+    "verdict": "The defect is real. Neither the code nor the environment enforces the isolation that the docstring (agentprove.py:8-15) and the diary (10:15 UTC: \"the diary and the research notes are not reachable\") claim.\n\n- **Permissions.** `Bash(lean:*)` checks only the first word of the command. The wrapper passes every argument through to the real Lean. The rule against `#` commands applies only to FPProofs.lean, and RULES invites the agent to write and run a Scratch.lean.\n- **No OS isolation.** The agent runs as the same user, with LEAN_PATH taken from `lake env` in discovery/lean.\n- **Short check.** I "
+   },
+   {
+    "area": "judge",
+    "title": "A policy parameter named lo or hi is shadowed by the statement's own binders, so the proved statement is not about the program's parameter",
+    "severity": "low",
+    "where": "discovery/fp_export.py:579",
+    "refuted": false,
+    "verdict": "The defect is real. It is latent and low severity.\n\n1. ir.parse (ir.py:244) refuses a parameter name only if it repeats another parameter or an input. ir.check (ir.py:289) puts parameters in the reserved set, but that set only limits pass names, state fields and temporaries. problems.Problem.parse adds no name check, and loop.run passes every correct verdict to certify (loop.py:279-280) with its parameter names unchanged. So a correct candidate with `(param lo 8)` reaches export_policy.\n\n2. export_policy binds the parameters in `lead` (fp_export.py:570). Then the template binds `∀ (lo hi : ℝ) "
+   },
+   {
+    "area": "contamination",
+    "title": "The agentic prover can read the repository, the diary, the research notes and other agents' sandboxes",
+    "severity": "high",
+    "where": "discovery/agentprove.py:124",
+    "refuted": false,
+    "verdict": "I could not refute the claim. The sandbox does not actually isolate the agent, and nothing in the records shows what the agent read.\n\n1. **Permissions.** agentprove.py:121-124 grants `Read,Write,Edit` with no path and `Bash(lean:*)`, and the command never passes `--restricted`. The 2.1.322 help text describes `--restricted` as the option that \"confines the file tools to the working directories (--add-dir included)\".\n\n2. **Reading through Lean.** The `lean` command the agent may run executes any IO in `#eval`, and RULES (lines 51-53) invite the agent to write and run `Scratch.lean`. I ran a 12-"
+   },
+   {
+    "area": "contamination",
+    "title": "Attention prompts name the error's metric: attnScale, 'the scale of the output's error'",
+    "severity": "high",
+    "where": "discovery/fp_export.py:366",
+    "refuted": false,
+    "verdict": "I could not refute the defect. I checked every citation and they all hold.\n\n1. In discovery/fp_export.py, line 366 is the attnScale docstring: \"/-- The scale of the output's error: `Σ exp s · |v| / Σ exp s`. -/\". Line 426 appends _ATTN to the definitions. The statement at line 432 is only `|w - attn X| ≤ {B}` and does not use attnScale.\n\n2. In discovery/fpbound.py, bound_prompt cuts the definitions from \"/-- Pass\" to \"/-- The rounding is small\" (lines 170-171). _ATTN sits inside that cut, so it reaches the prompt. _EXTRA_DOC at line 230 offers the atom S as \"the scale Σ exp(s)·|v| / Σ exp(s) o"
+   },
+   {
+    "area": "contamination",
+    "title": "An author's invariant ('a stale reference can lag the maximum by τ at each right step') is in the M4 and M5 prompts",
+    "severity": "medium",
+    "where": "discovery/fp_export.py:457",
+    "refuted": false,
+    "verdict": "The defect is real. The author's invariant is in the prompts, and that breaks a guarantee the code states about those prompts. Two parts of the claim go too far.\n\nConfirmed:\n1. `_RDEPTH` (fp_export.py:455-457) carries the sentence \"A stale reference can lag the maximum by `τ` at each right step\". `export_policy` always adds it (line 543).\n2. `bound_prompt` (fpbound.py:171) copies every definition from \"/-- Pass\" to \"/-- The rounding is small\", so the sentence lands in each policy bound prompt. This contradicts fpbound.py:5-7: \"nothing in its prompt states a bound, an invariant or a metric othe"
+   },
+   {
+    "area": "contamination",
+    "title": "The variance prompts offer the textbook cancellation scale, Q = mean of the squares, as an atom",
+    "severity": "medium",
+    "where": "discovery/fpbound.py:227",
+    "refuted": false,
+    "verdict": "The defect is real. It is in how the result is reported, not in any proof or bound. Every fact the claim relies on checks out.\n\n1. **Q exists only to be offered as an atom.** fp_export.py:375-376 defines msq. The statement template (fp_export.py:436-440) uses only `vr X`. Q's only uses are as an atom: its Lean term (bound.py:20, 51), its numeric value for the adversary (fpbound.py:88) and its description in the prompt (fpbound.py:227). No module under discovery/lean defines or uses msq; the grep hits there are only the substring \"sumsq\".\n\n2. **The prompt shows an unused definition plus a named"
+   },
+   {
+    "area": "contamination",
+    "title": "The agent can write outside its sandbox, including into the judge's cached statements module",
+    "severity": "medium",
+    "where": "discovery/fpbound.py:396",
+    "refuted": false,
+    "verdict": "The defect is real, and I reproduced it with the real judge. Each link holds:\n\n1. The judge trusts any cached statements module. fpbound.judge (discovery/fpbound.py:394-404) compiles FPStatements only when work/statements/<library>-<key>/FPStatements.olean does not exist. Otherwise it reuses the file with no check of its content or hash. The checker accepts the statements module by name only. Checker.lean:85-98 replays only the proofs module's own constants, and the statement test at line 66 compares module indexes. Nothing in the imported statements module is re-checked.\n\n2. The agent can fin"
+   },
+   {
+    "area": "contamination",
+    "title": "In the cert arm, the parent's certified bound is shown as a GPU time",
+    "severity": "low",
+    "where": "discovery/propose.py:144",
+    "refuted": false,
+    "verdict": "The defect is real, and it happened in the M5 runs the diary reports.\n\nHow it happens: in the cert arm, loop.run's insert passes the certificate's value, in units of u, as measured_us (loop.py:282-283). The archive is measured_only, so only certified records become elites, and select_parent draws the parent from those elites (archive.py:229-236). build_prompt then prints the value with a hardcoded GPU label, \" Measured on the GPU: {parent.measured_us:.0f} us.\" (propose.py:143-147). The branch added the MEASURED hook (propose.py:55-57, set at certsearch.py:116) but routed only score(), the insp"
+   }
+  ],
+  "refuted": [
+   {
+    "area": "rounding-model",
+    "title": "Policy adversary compares B with runs that violate the statement's stale hypothesis",
+    "severity": "medium",
+    "where": "discovery/policyrun.py:78",
+    "refuted": true,
+    "verdict": "The premise is right, but the conclusion is wrong. ratio() does count three runs per row that break the version-4 stale hypothesis when it is evaluated at float32's eta and etae. I reproduced them on normal0: hyp/u is 1.27e21, 1.84e185 and 3.14e18, and the errors are 3.29u, 0.80u and 3.29u.\n\nThose runs are still inside the theorem, because the theorem quantifies over every F. Take F' to be float32 with η = ηe = 0:\n- Rounding only requires 0 ≤ η and 0 ≤ ηe.\n- `small F'` holds.\n- TINY and the stale hypothesis become 0 ≤ u, so they hold.\n- DEEP does not involve η.\n\nOn the normal0 row, none of the"
+   },
+   {
+    "area": "contamination",
+    "title": "The prover's words reach the proposer unfiltered and can carry author text",
+    "severity": "low",
+    "where": "discovery/agentprove.py:264",
+    "refuted": true,
+    "verdict": "The code fact is real: agentprove.py:263-264 forwards the last 600 characters of the agent's final message, and nothing filters them. The failure scenario does not hold, though, and the latent channel is the documented design.\n\n1. Two of the three examples of \"author text the proposer never sees\" are wrong. The proposer's own bound prompt already shows them.\n   - The rdepth docstring (\"A stale reference can lag the maximum by τ at each right step\", fp_export.py:455-457) is in the slice that fpbound.py:170-171 puts into every bound prompt. The saved prompt results/m4/prompts/SoftmaxConditional-"
+   },
+   {
+    "area": "contamination",
+    "title": "sum_tree_bound and sum_tree_error are cut from the prompt but remain in the prover's Lean environment",
+    "severity": "low",
+    "where": "discovery/fpbound.py:255",
+    "refuted": true,
+    "verdict": "The premise is true, but the contamination defect does not hold up. The two theorems are in the agent's environment: every statements module imports Discovery.Approx (fp_export.py:37, 394, 532), and `#check @Discovery.sum_tree_error` in a file that imports it prints the bound. Being in the environment is not the same as reaching the model, though, and the reviewer's route for reaching it fails.\n\n1. The search the reviewer names cannot surface it from a statement's goal. `exact?` on a merge-level goal whose tree evaluation has the statement's own leaves (not `posBlock`) reports \"could not close"
+   },
+   {
+    "area": "contamination",
+    "title": "The IR grammar shown to the M5 search proposer suggests a threshold parameter, as in FlashAttention-4's policy",
+    "severity": "low",
+    "where": "discovery/ir.py:7",
+    "refuted": true,
+    "verdict": "The facts about the prompt are right, but the claimed failure scenario cannot happen with this code, and the line is not contamination in the project's sense.\n\n1. **The described program never reaches the certifier.** Take a proposer program that declares (param tau 8) and uses tau in an ifgt merge, which is FA4's policy and the reviewer's own scenario.\n   - Every program that passes the exact tests goes through evaluate.py:233, homomorphism_check. That check builds its environment as `finished: dict = {}` (evaluate.py:154) and never binds the program's params. semantics.run binds them (semant"
+   },
+   {
+    "area": "contamination",
+    "title": "Side effect of this review, not a code defect: a 3.2 GB partial Lean toolchain under %USERPROFILE%\\.elan",
+    "severity": "low",
+    "where": "%USERPROFILE%\\.elan\\toolchains\\leanprover--lean4---v4.36.tmp:",
+    "refuted": true,
+    "verdict": "This is not a defect in the code under review, and the reviewer says so in its own title. The repository gets ELAN_HOME right. prove._base_env (prove.py:148-153) uses setdefault to set ELAN_HOME to the grandparent of lake.exe, which is C:\\dev\\tools\\elan. agentprove builds its agents' environment from prove.lean_env() (agentprove.py:94-98), and that comes from _base_env. README.md:47-48 tells Windows users to set ELAN_HOME. No file in the repo, no DIARY entry, and no project instruction or memory contains the bare `lake.exe env lean` command. The only source is the workflow's task text. So no f"
+   }
+  ],
+  "counts": {
+   "held": 17,
+   "refuted": 5
+  }
+ },
+ "numbers_review": {
+  "counts": {
+   "findings": 77,
+   "held": 62
+  },
+  "findings": [
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 451,
+    "kind": "disagrees",
+    "quote": "because `L.n * R.n` is 2048² > 65,504",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 454,
+    "kind": "disagrees",
+    "quote": "bfloat16 rounds the rows at a mean of 10⁴ to a single value (spacing 64): variance 0, error 0.",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 429,
+    "kind": "disagrees",
+    "quote": "| `(m, d)` online | around 0 | 1.2-2.2 (adversary 3.8-11.7) | 0.62 / 2.48 | 14.4 |",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 452,
+    "kind": "disagrees",
+    "quote": "`-lean` variants, which compute `d * f * L.n`",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 416,
+    "kind": "unsupported_claim",
+    "quote": "is off by 1e-9 at a mean of 1e4, a test shows",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 436,
+    "kind": "unsupported_claim",
+    "quote": "float32 run of the one-field program matches `fsem` bit for bit",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 407,
+    "kind": "runs_only",
+    "quote": "on the new branch the suite passes (199, 2 skipped) and `prove --recheck-library` judges the 11 stored proofs again, all accepted",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 481,
+    "kind": "no_versioned_source",
+    "quote": "It compiles; every theorem's axioms are among propext, Classical.choice and Quot.sound (`eval_rel_block` uses propext only); the judge's checker replays every declaration of the module in the kernel w",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 511,
+    "kind": "no_versioned_source",
+    "quote": "all 821 modules compiled against our build with no error, in 30.3 minutes, just over the brief's 30",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 429,
+    "kind": "no_versioned_source",
+    "quote": "1.2-2.2 (adversary 3.8-11.7)",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 458,
+    "kind": "no_versioned_source",
+    "quote": "it took about 15 minutes, so the brief's fallback at 3 hours",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 406,
+    "kind": "no_versioned_source",
+    "quote": "At 09:00 the user lifted the brief's spend cap of $30",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 515,
+    "kind": "no_versioned_source",
+    "quote": "a sweep of 12 sources",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 417,
+    "kind": "no_versioned_source",
+    "quote": "agrees with the exact one to 1e-13",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 498,
+    "kind": "no_versioned_source",
+    "quote": "at commit f9dff85 of 22 Nov",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 530,
+    "kind": "no_versioned_source",
+    "quote": "blocks of 64 and 256, left, balanced and random trees",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 540,
+    "kind": "no_versioned_source",
+    "quote": "float32 runs satisfy it by a factor of 1,000",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 549,
+    "kind": "no_versioned_source",
+    "quote": "it only reaches u = 2⁻²⁴ and depths up to 63",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 575,
+    "kind": "no_versioned_source",
+    "quote": "an outline marked \"INCOMPLETE:",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 585,
+    "kind": "no_versioned_source",
+    "quote": "At 10:07 UTC one model proof judged by `fpbound` took 17.5 GB of memory in",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 605,
+    "kind": "no_versioned_source",
+    "quote": "by 0.98 τ, 16 blocks of 256",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 617,
+    "kind": "disagrees",
+    "quote": "Sonnet's agent left a 785-line proof",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 621,
+    "kind": "unsupported_claim",
+    "quote": "The pattern now reads words as Lean does (any letter, digits, subscripts, primes, `!`, `?`)",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 626,
+    "kind": "disagrees",
+    "quote": "each gave a counterexample instead of a proof: u = 1/256, R·u = 8",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 642,
+    "kind": "no_versioned_source",
+    "quote": "attacks it for τ in {0, 2, 8} and left, right, balanced and random trees",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 645,
+    "kind": "disagrees",
+    "quote": "its elites certified afterwards",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 647,
+    "kind": "disagrees",
+    "quote": "in the one-field cell a one-field log-sum-exp variant",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 650,
+    "kind": "disagrees",
+    "quote": "Proposal 1 is the final elite in 2 of 3 `cert` runs, 0 of 3 `iid` and 1 of 3 `plain`",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 662,
+    "kind": "disagrees",
+    "quote": "The two distinct final elites (the online form, a one-field form) go to the agentic prover",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 730,
+    "kind": "disagrees",
+    "quote": "at the reference point it is 149 u against about 400 u for M3's",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 691,
+    "kind": "disagrees",
+    "quote": "Some of those statements were false; on the valid ones the replies were outlines or `sorry`.",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 767,
+    "kind": "disagrees",
+    "quote": "Every final elite of M5 has a proved bound (`results/m5/elite-proofs.json`)",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 737,
+    "kind": "wrong_pointer",
+    "quote": "(`results/m3/agent/AttentionOnline-v4.json`, 166 turns, 60 min,",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 684,
+    "kind": "unsupported_claim",
+    "quote": "PR 12 elected the one-field state the elite of its cell because it was smaller at the same time; the certified bound reverses that choice",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 665,
+    "kind": "disagrees",
+    "quote": "(M3 closed)",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 763,
+    "kind": "no_versioned_source",
+    "quote": "In float32 it covers the rows whose logits span less than about 80",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 694,
+    "kind": "disagrees",
+    "quote": "It closed 3 of the 3 valid statements it was given so far",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 856,
+    "kind": "disagrees",
+    "quote": "Spend so far: $52.93 at list price, a lower bound",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 858,
+    "kind": "disagrees",
+    "quote": "attempts cost $36.15, and 3 more timed out with no cost reported",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 831,
+    "kind": "disagrees",
+    "quote": "over more than about 10⁵ blocks is outside the proved bounds",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 822,
+    "kind": "disagrees",
+    "quote": "which all 11 library programs and both policies are",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 891,
+    "kind": "unsupported_claim",
+    "quote": "Welford's new proposals refuted by the prover",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 798,
+    "kind": "no_versioned_source",
+    "quote": "In the 25 sandboxes",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 798,
+    "kind": "runs_only",
+    "quote": "build last changed at 09:35 UTC, before any agent ran",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 791,
+    "kind": "no_versioned_source",
+    "quote": "was refused three times",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 774,
+    "kind": "runs_only",
+    "quote": "17 findings held, 5 refuted",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 833,
+    "kind": "runs_only",
+    "quote": "Refuted by the second agents",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 839,
+    "kind": "runs_only",
+    "quote": "installed a 3.2 GB copy of the toolchain in the home directory",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 832,
+    "kind": "runs_only",
+    "quote": "depths up to 63",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 884,
+    "kind": "no_versioned_source",
+    "quote": "with two hours per attempt",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 860,
+    "kind": "no_versioned_source",
+    "quote": "Tests: 263 passed, 2 skipped; ruff clean.",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 893,
+    "kind": "disagrees",
+    "quote": "The bounds of M5's elites and of M4 had only had",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 905,
+    "kind": "disagrees",
+    "quote": "the ratio grows like √m",
+    "held": true
+   },
+   {
+    "doc": "discovery/DIARY.md",
+    "line": 873,
+    "kind": "no_versioned_source",
+    "quote": "τ in {0, 2, 8}, right combs included",
+    "held": true
+   },
+   {
+    "doc": "discovery/DESIGN.md",
+    "line": 207,
+    "kind": "wrong_pointer",
+    "quote": "The statement's hypotheses grew over four versions, each forced by a refutation from the prover (DIARY.md, 10:05 to 10:45 UTC)",
+    "held": true
+   },
+   {
+    "doc": "discovery/README.md",
+    "line": 80,
+    "kind": "disagrees",
+    "quote": "# every accepted proof judged again (M6)",
+    "held": true
+   },
+   {
+    "doc": "discovery/README.md",
+    "line": 73,
+    "kind": "disagrees",
+    "quote": "# numpy's float32 exp and log, every input",
+    "held": true
+   },
+   {
+    "doc": "discovery/README.md",
+    "line": 112,
+    "kind": "disagrees",
+    "quote": "the errors of numpy's float32 `exp` and `log` on every input: the rounding model's parameters",
+    "held": true
+   },
+   {
+    "doc": "discovery/DESIGN.md",
+    "line": 195,
+    "kind": "disagrees",
+    "quote": "`libm.py` measures numpy's float32 `exp` and `log` on every input: the model's parameters for numpy.",
+    "held": true
+   },
+   {
+    "doc": "discovery/README.md",
+    "line": 86,
+    "kind": "disagrees",
+    "quote": "Run output goes under `discovery/runs/` (not versioned); proved forms go to `lean/Discovery/Library/`",
+    "held": true
+   },
+   {
+    "doc": "discovery/README.md",
+    "line": 74,
+    "kind": "unsupported_claim",
+    "quote": "# B proposed, attacked, proved in one-shot rounds",
+    "held": true
+   },
+   {
+    "doc": "discovery/DESIGN.md",
+    "line": 256,
+    "kind": "disagrees",
+    "quote": "Floating-point behaviour is measured, not proved, in this version.",
+    "held": true
+   },
+   {
+    "doc": null,
+    "line": 529,
+    "kind": null,
+    "quote": "The model proposes B in the brief's grammar (sonnet)",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 552,
+    "kind": null,
+    "quote": "their outputs in `results/m3/` and `results/m3/v2/`; version 3 runs in `results/m3/v3/`",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 606,
+    "kind": null,
+    "quote": "comb (ρ = 15) it lags by 14.69 τ",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 613,
+    "kind": null,
+    "quote": "455 lines with 11 lemmas of its own",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 618,
+    "kind": null,
+    "quote": "the judge refused it before Lean ran: \"not",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 643,
+    "kind": null,
+    "quote": "(n = 4,096, blocks of 256, left fold, R = 10, M = 100,",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 654,
+    "kind": null,
+    "quote": "programs of the two-field cell that differ only in the text the model wrote",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 740,
+    "kind": null,
+    "quote": "This is the bound TorchLean proved by hand, for its left fold",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 681,
+    "kind": null,
+    "quote": "F4, the brief's first test bench, passes.",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 846,
+    "kind": null,
+    "quote": "variance pair read \"agrees\"",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 847,
+    "kind": null,
+    "quote": "F4 agrees on 2 pairs of 3; the third is open.",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 900,
+    "kind": null,
+    "quote": "both new proposals refuted by the prover (negative)",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 882,
+    "kind": null,
+    "quote": "it survived the adversary and is with the agent",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 213,
+    "kind": null,
+    "quote": "The one-shot prover of PR 12 did not write a single long proof; the agentic one (the model with four tools in a sandbox outside the repository, Lean in the loop, `sorry` allowed while it works) does",
+    "held": false
+   },
+   {
+    "doc": null,
+    "line": 117,
+    "kind": null,
+    "quote": "every accepted proof judged again, against statements generated again",
+    "held": false
+   }
+  ]
+ },
+ "integrity": {
+  "since": "2026-11-28T08:59:00+00:00",
+  "toolchain_files_changed": 0,
+  "mathlib_and_packages_files_changed": 0,
+  "discovery_build_last_change": "2026-11-28T09:35:06.858788+00:00"
+ },
+ "sandboxes": {
+  "C:\\dev\\fpbox": {
+   "sandboxes": 26,
+   "files_with_eval": [
+    {
+     "file": "AttentionOnline-v4-1-c57fa11d15e1117e-1795862160/s/num.lean",
+     "io_calls": [
+      "IO.println"
+     ]
+    },
+    {
+     "file": "AttentionOnline-v4-1-c57fa11d15e1117e-1795862160/s/num2.lean",
+     "io_calls": [
+      "IO.println"
+     ]
+    },
+    {
+     "file": "AttentionOnline-v4-1-c57fa11d15e1117e-1795862160/s/num3.lean",
+     "io_calls": [
+      "IO.println"
+     ]
+    },
+    {
+     "file": "VarianceWelford-fd44417d02700c6f-1795861441/Scratch2.lean",
+     "io_calls": [
+      "IO.println"
+     ]
+    },
+    {
+     "file": "VarianceWelford-fd44417d02700c6f-1795861441/Scratch3.lean",
+     "io_calls": [
+      "IO.println"
+     ]
+    },
+    {
+     "file": "VarianceWelford-fd44417d02700c6f-1795861441/Scratch4.lean",
+     "io_calls": [
+      "IO.println"
+     ]
+    },
+    {
+     "file": "VarianceWelford-fd44417d02700c6f-1795861441/Scratch5.lean",
+     "io_calls": [
+      "IO.println"
+     ]
+    },
+    {
+     "file": "VarianceWelford-fd44417d02700c6f-1795861441/Scratch7.lean",
+     "io_calls": [
+      "IO.println"
+     ]
+    }
+   ],
+   "files_with_file_or_process_io": [],
+   "files_naming_the_repository_or_home": []
+  },
+  "C:\\dev\\fpbox2": {
+   "sandboxes": 11,
+   "files_with_eval": [
+    {
+     "file": "VarianceWelford-bfd17278834de010-1795871299/Scratch.lean",
+     "io_calls": [
+      "IO.println"
+     ]
+    },
+    {
+     "file": "VarianceWelford-bfd17278834de010-1795871299/Scratch2.lean",
+     "io_calls": [
+      "IO.println"
+     ]
+    }
+   ],
+   "files_with_file_or_process_io": [],
+   "files_naming_the_repository_or_home": []
+  }
+ },
+ "deny": {
+  "model": "haiku",
+  "reply": "1) Read of DIARY.md failed: \"File is in a directory that is denied by your permission settings.\"\n2) Read of MEMORY.md failed: \"File is in a directory that is denied by your permission settings.\"\n3) Write of denytest.txt failed: \"File is in a directory that is denied by your permission settings.\"\n4) `lean io.lean` exited with code 1: \"io.lean:1:0: error: file and process IO are not allowed in the sandbox\"",
+  "cost_usd": 0.0006685,
+  "wrote": false
+ }
+}

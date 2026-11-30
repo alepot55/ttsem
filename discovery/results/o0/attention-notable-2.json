@@ -1,0 +1,45 @@
+{
+ "target": "attention",
+ "condition": "notable",
+ "run": 2,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout + 64*u^2*(D+d+2)^2*V11zero + 64*u^2*(D+d+2)^2*Lout + 16*u^2*(d+1)*X1top1out + 2*u^2*W12top*Lv",
+  "2*(1+d)*ue*V11out + 2*u*X1top1out + 2*(D+2*d+1)*u*V11zero + 2*(D+2*d+2)*u*Lout + 2*(1+d)*etae*V01out + 8*n*eta + 8*n*eta*Lout + 128*u^2*(D+d+2)^2*V11zero + 128*u^2*(D+d+2)^2*Lout + 32*u^2*(d+1)*X1top1out + 4*u^2*W12top*Lv",
+  "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout",
+  "(2+2*d)*ue*V11zero + (2+2*d)*ue*Lout + u*X1top1zero + u*Ltop*Lout + u*Labs*Lout + (D+2*d+2)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout + 64*u^2*(D+d+2)^2*V11zero + 64*u^2*(D+d+2)^2*Lout"
+ ],
+ "candidates_real_names": [
+  "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout + 64*u^2*(D+d+2)^2*V11zero + 64*u^2*(D+d+2)^2*Lout + 16*u^2*(d+1)*X1top1out + 2*u^2*W12top*Lv",
+  "2*(1+d)*ue*V11out + 2*u*X1top1out + 2*(D+2*d+1)*u*V11zero + 2*(D+2*d+2)*u*Lout + 2*(1+d)*etae*V01out + 8*n*eta + 8*n*eta*Lout + 128*u^2*(D+d+2)^2*V11zero + 128*u^2*(D+d+2)^2*Lout + 32*u^2*(d+1)*X1top1out + 4*u^2*W12top*Lv",
+  "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout",
+  "(2+2*d)*ue*V11zero + (2+2*d)*ue*Lout + u*X1top1zero + u*Ltop*Lout + u*Labs*Lout + (D+2*d+2)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout + 64*u^2*(D+d+2)^2*V11zero + 64*u^2*(D+d+2)^2*Lout"
+ ],
+ "first_check": null,
+ "mapping": null,
+ "reply": "```json\n[\"(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout + 64*u^2*(D+d+2)^2*V11zero + 64*u^2*(D+d+2)^2*Lout + 16*u^2*(d+1)*X1top1out + 2*u^2*W12top*Lv\", \"2*(1+d)*ue*V11out + 2*u*X1top1out + 2*(D+2*d+1)*u*V11zero + 2*(D+2*d+2)*u*Lout + 2*(1+d)*etae*V01out + 8*n*eta + 8*n*eta*Lout + 128*u^2*(D+d+2)^2*V11zero + 128*u^2*(D+d+2)^2*Lout + 32*u^2*(d+1)*X1top1out + 4*u^2*W12top*Lv\", \"(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout\", \"(2+2*d)*ue*V11zero + (2+2*d)*ue*Lout + u*X1top1zero + u*Ltop*Lout + u*Labs*Lout + (D+2*d+2)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout + 64*u^2*(D+d+2)^2*V11zero + 64*u^2*(D+d+2)^2*Lout\"]\n```",
+ "seconds": 58.9,
+ "cost_usd": 0.12213899999999998,
+ "turns": 4,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\attention-notable-2.jsonl.gz",
+ "transcript_sha256": "f57df49ff9aa17d6387d189bdff03a965ada109191d83a2a3d9cefd8a3c9c3d1",
+ "audit": {
+  "calls": 3,
+  "by_tool": {
+   "Read": 3
+  },
+  "outside": [],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": false,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  false
+ ],
+ "blocked": null
+}

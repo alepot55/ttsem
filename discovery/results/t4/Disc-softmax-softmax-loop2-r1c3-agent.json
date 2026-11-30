@@ -1,0 +1,61 @@
+{
+ "program": "Disc-softmax-softmax-loop2-r1c3",
+ "B": "(D + 2*d)*u + d*ue + ue + W11top*u + 2*n*etae + 2*n*d*etae + 4*n*eta",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\7b90aac1b624949d",
+   "seconds": 90.4,
+   "cost_usd": 0.4444454,
+   "turns": 2,
+   "result": "u`.\n- **Input:** `D = 12`, `X = a :: replicate 4095 b` with `a \u2212 b = c = log 4095 \u2248 8.3175`, and `t = leaf X` (depth 0). The side condition holds: `(0 + 12 + 1)\u00b7u = 13/256 \u2264 1/16`.\n- **Float run:** `m = a` exactly.\n  - For the element `a`: `q1 = 0`, `q2 = 1`.\n  - For each `b`: take `\u03b4 = \u2212u` in the subtraction, so `q1 = (b\u2212a)(1\u2212u) = \u2212c + cu` and `q2 = e^{\u2212c}\u00b7e^{cu}` (`exp` is exact here).\n  - Sum along a perfect binary tree of depth 12 (4096 leaves), every addition rounding by `(1+u)`: `d = (1+u)^12 \u00b7 (1 + 4095\u00b7e^{\u2212c}\u00b7e^{cu}) = (1+u)^12 \u00b7 (1 + e^{cu})`.\n- **Left side:** `znorm st = d\u00b7e^a` and `\u03a3 exp X = 2\u00b7e^a`, so the left side is `12\u00b7log(1+u) + log((1 + e^{cu})/2)`.\n- **Right side:** the total softmax weight of the `b`s is 1/2, so `wmom 1 1 a X = c/2` and the bound is `12u + (c/2)\u00b7u`.\n\n**Numbers**\n\nWith `cu \u2248 0.032490`:\n\n| Quantity | Value |\n|---|---|\n| `log((1 + e^{cu})/2) \u2212 (c/2)\u00b7u` (excess from the subtraction rounding) | \u2248 1.32e-4 |\n| `12\u00b7(u \u2212 log(1+u))` (all the slack available) | \u2248 9.13e-5 |\n\nThe left side therefore exceeds the bound by about 4e-5.\n\n**Why it fails in general**\n\nBy Jensen, `log \u03a3 p\u1d62\u00b7e^{\u03b8\u1d62} \u2265 \u03a3 p\u1d62\u00b7\u03b8\u1d62`, with a second-order gap of about `Var_p(\u03b8)/2 = p(1\u2212p)c\u00b2u\u00b2/2`. The only slack is `D\u00b7u\u00b2/2` from `log(1+u) \u2264 u`. With `n = 2^D` and `c = log(n\u22121)`, the gap grows like `D\u00b2` while the slack grows like `D`, so the bound fails once `D` is around 10 or more. A correct bound would need a second-order term, for example in `wmom 1 2`, or `e^{cu} \u2212 1` in place of `cu`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c3-0.jsonl.gz",
+   "transcript_sha256": "3b1d4b054cb6ba0258b304f1e2b4f170b7fa760392f6a65179c35b2c363dee9b",
+   "audit": {
+    "calls": 1,
+    "by_tool": {
+     "Read": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\043132e4dbd4fa80",
+   "seconds": 97.5,
+   "cost_usd": 0.2774972,
+   "turns": 3,
+   "result": "lmax X) X * F.u = (\u03a3 p\u1d62\u00b7a\u1d62)\u00b7u` with `a\u1d62 = M - x\u1d62`. But that rounding can multiply each term by `exp(a\u1d62\u00b7u)`, so the true worst case is `log \u03a3 p\u1d62\u00b7exp(a\u1d62\u00b7u)`. By Jensen this is strictly larger, by about `u\u00b2\u00b7Var_p(a)/2`. The only slack in the bound is `D\u00b7(u \u2212 log(1+u)) \u2248 D\u00b7u\u00b2/2`, and the variance can grow like `D\u00b2`.\n\n**Counterexample.**\n- **Rounding:** `F.u = 1/1024`, `F.ue = F.ul = F.\u03b7 = F.\u03b7e = 0`. This satisfies `small F` and `X.length * (\u03b7 + \u03b7e) = 0 \u2264 u`.\n- **Input:** `D = 20`, `X` has `2^20` elements: one equal to `0` and `2^20 \u2212 1` equal to `\u2212A`, where `A = log(2^20 \u2212 1) \u2248 13.863`. Take any `lo \u2264 \u2212A`, `hi \u2265 0`.\n- **Tree:** `t = leaf X`, so depth is 0 and the depth hypothesis reads `21/1024 \u2264 1/16`, which holds.\n- **Exact side:** `M = lmax X = 0` and `\u03a3 exp(x) = 1 + (2^20 \u2212 1)\u00b7e^(\u2212A) = 2`. The weights are 1/2 on the maximum and 1/2 in total on the rest, so `wmom 1 1 0 X = A/2`.\n- **Admissible float run:**\n  - Each subtraction rounds with `\u03b4 = \u2212u`, giving `q1 = (x \u2212 0)(1 \u2212 u)`.\n  - `exp` is exact, so the terms are `1` and `e^(\u2212A(1\u2212u))`.\n  - The sum uses a perfectly balanced depth-20 tree with every addition rounded by `\u03b4 = +u`.\n  - The result is `d = (1+u)^20 \u00b7 (1 + e^(A\u00b7u))`, and `st = \u27e80, d\u27e9`.\n- **Left side:** `znorm st = d`, so the left side is `20\u00b7log(1+u) + log((1 + e^(A\u00b7u))/2)`. With `s = A\u00b7u \u2248 0.013538` this is about `20u + s/2 + 2.29e-5 \u2212 9.5e-6`.\n- **Right side:** `20u + (A/2)\u00b7u = 20u + s/2`.\n\nThe left side exceeds the right by about `1.3e-5`, so the inequality fails.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c3-1.jsonl.gz",
+   "transcript_sha256": "673cbf7b33bf74458bbd6db0c250378c8fdc39dd4ccc18edb5a2ef6aed684601",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.7219
+}

@@ -1,0 +1,35 @@
+{
+ "program": "VarianceWelford",
+ "proposals": [
+  {
+   "k": 1,
+   "B": "3*(d+D+6)*u*S2 + 30*(d+1)*(d+D+6)*u*M^2 + 20*(d+1)^2*eta*(1+R)^2",
+   "ratio": 7.896987122003358e-05,
+   "tightness_attack": 12663.057246398466,
+   "proof": {
+    "proved": {
+     "model": "sonnet",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "B": "3*(d+D+6)*u*S2 + 30*(d+1)*(d+D+6)*u*M^2 + 20*(d+1)^2*eta*(1+R)^2",
+     "lean": "(((3 : \u211d) * ((t.depth : \u211d) + (D : \u211d) + (6 : \u211d)) * F.u * (vr X)) + ((30 : \u211d) * ((t.depth : \u211d) + (1 : \u211d)) * ((t.depth : \u211d) + (D : \u211d) + (6 : \u211d)) * F.u * ((max |lo| |hi|) ^ 2)) + ((20 : \u211d) * (((t.depth : \u211d) + (1 : \u211d)) ^ 2) * F.\u03b7 * (((1 : \u211d) + (hi - lo)) ^ 2)))"
+    },
+    "cost_usd": 5.2876
+   }
+  }
+ ],
+ "proved": {
+  "B": "3*(d+D+6)*u*S2 + 30*(d+1)*(d+D+6)*u*M^2 + 20*(d+1)^2*eta*(1+R)^2",
+  "model": "sonnet",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "lean": "(((3 : \u211d) * ((t.depth : \u211d) + (D : \u211d) + (6 : \u211d)) * F.u * (vr X)) + ((30 : \u211d) * ((t.depth : \u211d) + (1 : \u211d)) * ((t.depth : \u211d) + (D : \u211d) + (6 : \u211d)) * F.u * ((max |lo| |hi|) ^ 2)) + ((20 : \u211d) * (((t.depth : \u211d) + (1 : \u211d)) ^ 2) * F.\u03b7 * (((1 : \u211d) + (hi - lo)) ^ 2)))"
+ },
+ "proposer_cost_usd": 0.0963
+}

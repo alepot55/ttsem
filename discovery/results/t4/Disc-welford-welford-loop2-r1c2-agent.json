@@ -1,0 +1,65 @@
+{
+ "program": "Disc-welford-welford-loop2-r1c2",
+ "B": "(D + 2*d + 10)*u*W12avg + 0.5*d*(D + d + 2)*u*Rng*Labs + 1.5*d*d*u*Rng*Rng + (d+1)*(D + 7*d + 2)^2*u^2*Labs*Labs",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\429673079a65c13d",
+   "seconds": 113.4,
+   "cost_usd": 0.23801460000000002,
+   "turns": 5,
+   "result": "FALSE \u2014 the bound has no term for the absolute (subnormal) error `F.\u03b7`, so it fails on a row where every data-dependent quantity is zero. `Scratch.lean` proves `\u00ac fp_bound_statement` and Lean accepts it with no messages; `FPProofs.lean` is unchanged and still has its `sorry`.\n\nThe counterexample:\n\n- **Rounding:** `u = 1/256`, `\u03b7 = 2\u207b\u00b9\u2070\u2070`, `ue = \u03b7e = ul = 0`.\n- **Input:** `X = [0]`, `D = 0`, `t = leaf [0]`. All hypotheses hold.\n- **Block:** the state `\u27e81, 0, 0\u27e9` is a valid float summary, with every rounding exact.\n- **Output:** `F.mul (0 / 1) w` allows `w = 0\u00b7(1+0) + e` with `e = 2\u207b\u00b9\u2070\u2070`, since the sign condition `0 \u2264 0 * w` is trivially true.\n- **Result:** `|w \u2212 vr X| = 2\u207b\u00b9\u2070\u2070`, but the right-hand side is `0`, because `umom 1 2 (amean X) X`, `lmax X \u2212 lmin X` and `lmax (X.map abs)` all vanish.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r1c2-1.jsonl.gz",
+   "transcript_sha256": "d0ae423c2072a7ce864a9a4b7c98c775035a59cae57ee739ea262c2f3f4afab8",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\bb4cb8d69962d7cc",
+   "seconds": 123.8,
+   "cost_usd": 0.487751,
+   "turns": 5,
+   "result": "FALSE \u2014 the statement is refuted: I proved `\u00ac fp_bound_statement` in `Scratch.lean` (theorem `not_fp_bound`), and Lean accepts it with only the three permitted axioms. `FPProofs.lean` is left with its `sorry`.\n\nThe bound has no `\u03b7` term, but `F.mul` allows an absolute error up to `\u03b7` even when the exact result is 0. Counterexample:\n\n- **Rounding:** `u = 2\u207b\u00b2\u2074`, `\u03b7 = 2\u207b\u00b9\u2075\u2070`, `ue = \u03b7e = ul = 0`, which satisfies `small F` and the other hypotheses.\n- **Input:** `X = [0]`, `t = leaf [0]`, `D = 0`.\n- **Float run:** the mean is computed as 0, and the product `(0 \u2212 0)\u00b7(0 \u2212 0)` may round to `\u03b7` (the sign condition `0 \u2264 0\u00b7\u03b7` holds trivially). So `q = \u03b7`, and the output `w = \u03b7 / 1 = \u03b7`.\n- **Bound:** `vr X = 0`, and every term on the right-hand side is 0 because `umom`, `lmax X \u2212 lmin X` and `lmax (X.map abs)` all vanish.\n\nThe claim would therefore need `\u03b7 \u2264 0`, which is false. The statement needs an additive term in `\u03b7` (or a hypothesis excluding subnormal results) to be provable.\n\n```lean helpers\n-- none: the statement is false (see Scratch.lean, theorem not_fp_bound)\n```\n\n```lean fp_bound\n-- no proof: fp_bound_statement is refuted by X = [0], F.\u03b7 > 0\n```",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-welford-welford-loop2-r1c2-0.jsonl.gz",
+   "transcript_sha256": "1999a72c01312c160e5b58b633438fc257ff247f68c941339bc5f3345c1573eb",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.7258
+}

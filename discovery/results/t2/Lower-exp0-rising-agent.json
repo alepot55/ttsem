@@ -1,0 +1,70 @@
+{
+ "program": "Lower-exp0-rising",
+ "B": "u*G + (D + d)*u",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\9d2f1784c5225975",
+   "seconds": 579.7,
+   "cost_usd": 2.7122712000000004,
+   "turns": 9,
+   "result": "DONE",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t2\\transcripts\\Lower-exp0-rising-1.jsonl.gz",
+   "transcript_sha256": "1e2bed9746b64e6c4b67bcb0e5816bd987940403b1d854bc76f9fa4692453f7a",
+   "audit": {
+    "calls": 8,
+    "by_tool": {
+     "Read": 1,
+     "Write": 1,
+     "mcp__lean__lean": 2,
+     "Edit": 4
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\cb2d4f2ca8f31e8e",
+   "seconds": 677.7,
+   "cost_usd": 0.0,
+   "turns": null,
+   "result": "",
+   "subtype": null,
+   "error": "stopped: another attempt was accepted",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t2\\transcripts\\Lower-exp0-rising-0.jsonl.gz",
+   "transcript_sha256": "5b376987e3acecaf0bb1d81c0e969b88fca1e601f4f4be5506a1c5dce66028af",
+   "audit": {
+    "calls": 3,
+    "by_tool": {
+     "Read": 1,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   }
+  }
+ ],
+ "proved": {
+  "model": "claude-fable-5-2",
+  "index": 1,
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "u*G + (D + d)*u",
+  "statements_sha256": "fc4b4db52eaaa7c1d7fc208236a1921506749c4793ac82b608c72adaee6aa0f0",
+  "proof_sha256": "e432db906a79fbc267e8a08a86d609a94ec8c17f1d2fd80c98da24f261dbe73e"
+ },
+ "cost_usd": 2.7123
+}

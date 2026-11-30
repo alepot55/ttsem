@@ -1,0 +1,60 @@
+{
+ "target": "softmax",
+ "condition": "shuffled",
+ "run": 0,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + 2*d*eta + (D+3*d+2)^2*u^2",
+  "W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + 2*d*eta + 2*(D+3*d+2)^2*u^2",
+  "W11top*u + (D + 2*d + 1)*u + (d+1)*ue + n*etae + 2*d*eta + 2*(D+3*d+2)^2*u^2",
+  "2*W11top*u + (D + 2*d + 1)*u + (d+1)*ue + n*etae + 2*d*eta + 4*(D+3*d+2)^2*u^2"
+ ],
+ "candidates_real_names": [
+  "W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + 2*d*eta + (D+3*d+2)^2*u^2",
+  "W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + 2*d*eta + 2*(D+3*d+2)^2*u^2",
+  "W11top*u + (D + 2*d + 1)*u + (d+1)*ue + n*etae + 2*d*eta + 2*(D+3*d+2)^2*u^2",
+  "2*W11top*u + (D + 2*d + 1)*u + (d+1)*ue + n*etae + 2*d*eta + 4*(D+3*d+2)^2*u^2"
+ ],
+ "first_check": {
+  "reads_before": 3,
+  "bound": "W11top*u + (D + 2*d)*u + (d+1)*ue"
+ },
+ "mapping": null,
+ "reply": "[\"W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + 2*d*eta + (D+3*d+2)^2*u^2\", \"W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + 2*d*eta + 2*(D+3*d+2)^2*u^2\", \"W11top*u + (D + 2*d + 1)*u + (d+1)*ue + n*etae + 2*d*eta + 2*(D+3*d+2)^2*u^2\", \"2*W11top*u + (D + 2*d + 1)*u + (d+1)*ue + n*etae + 2*d*eta + 4*(D+3*d+2)^2*u^2\"]",
+ "seconds": 35.9,
+ "cost_usd": 0.1119248,
+ "turns": 6,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\softmax-shuffled-0.jsonl.gz",
+ "transcript_sha256": "5ca578e912b3bb143b0fa04d7da568a32631bc26ac28a0cb6b03f80a83c31dbd",
+ "audit": {
+  "calls": 5,
+  "by_tool": {
+   "Read": 3,
+   "mcp__disc__check": 2
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": true,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

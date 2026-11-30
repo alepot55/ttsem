@@ -1,0 +1,129 @@
+{
+ "target": "attention",
+ "condition": "blind",
+ "run": 0,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(2*D + 4*d + 2)*u*A01 + 2*(d + 1)*ue*A01 + n*etae",
+  "(D + 2*d + 1)*u*A01 + (d + 1)*ue*A01",
+  "(D + d + 2)*u*A01 + (d + 1)*ue*A01",
+  "(2*D + 4*d + 2)*u*A01 + 2*(d + 1)*ue*A01"
+ ],
+ "candidates_real_names": [
+  "(2*D + 4*d + 2)*u*Lout + 2*(d + 1)*ue*Lout + n*etae",
+  "(D + 2*d + 1)*u*Lout + (d + 1)*ue*Lout",
+  "(D + d + 2)*u*Lout + (d + 1)*ue*Lout",
+  "(2*D + 4*d + 2)*u*Lout + 2*(d + 1)*ue*Lout"
+ ],
+ "first_check": {
+  "reads_before": 7,
+  "bound": "(D + d + 2)*u*A01 + (d + 1)*ue*A01",
+  "bound_real_names": "(D + d + 2)*u*Lout + (d + 1)*ue*Lout"
+ },
+ "mapping": {
+  "A01": "Lout",
+  "A02": "W02avg",
+  "A03": "Ltop",
+  "A04": "V11avg",
+  "A05": "V01zero",
+  "A06": "X1top1out",
+  "A07": "W11avg",
+  "A08": "V01avg",
+  "A09": "V01out",
+  "A10": "X1avg1avg",
+  "A11": "V12out",
+  "A12": "V11zero",
+  "A13": "X1wav1zero",
+  "A14": "X1avg1out",
+  "A15": "V11out",
+  "A16": "W02top",
+  "A17": "Lavg",
+  "A18": "W01avg",
+  "A19": "X1top1avg",
+  "A20": "Rng",
+  "A21": "V22avg",
+  "A22": "V12zero",
+  "A23": "W21avg",
+  "A24": "V22zero",
+  "A25": "Labs",
+  "A26": "W20",
+  "A27": "V02avg",
+  "A28": "W22avg",
+  "A29": "V21zero",
+  "A30": "V21avg",
+  "A31": "W01wav",
+  "A32": "X1top1zero",
+  "A33": "X1avg1zero",
+  "A34": "W22wav",
+  "A35": "X1wav1avg",
+  "A36": "V21out",
+  "A37": "W21top",
+  "A38": "V02out",
+  "A39": "X1wav1out",
+  "A40": "W11top",
+  "A41": "W12avg",
+  "A42": "V02zero",
+  "A43": "W02wav",
+  "A44": "W12wav",
+  "A45": "W12top",
+  "A46": "V22out",
+  "A47": "W01top",
+  "A48": "W22top",
+  "A49": "W11wav",
+  "A50": "Lv",
+  "A51": "W21wav",
+  "A52": "V12avg"
+ },
+ "reply": "I've picked four candidates and none of them is broken by any of the 90 rows. I couldn't prove any of them. The functionals' definitions are hidden, so I'm assuming A01 is the size of the values (max |v_i| or \u03a3 softmax_i\u00b7|v_i|). The figures 1.12 to 1.24 fit that, but it's a guess.\n\n- **First (the one I trust most):** this is a cautious first-order count. Each of the two sums gets up to D additions in a block. Each merge level adds 2 roundings (one multiply, one add) and one exp error. There is 1 rounding for the final division. The exp errors are counted at twice A01, which allows for spread in the values. It's about 2.7\u00d7 the worst observed error (largest error/B 0.365). I added the n\u00b7etae term for underflow in exp.\n- **Second:** largest error/B 0.73. It assumes some of the errors shared between the two sums cancel.\n- **Third:** largest error/B 0.68, the tightest. It relies on more cancellation of the merge-level rounding errors, so it's the most likely of the four to be broken by the adversary.\n- **Fourth:** the same as the first without the underflow term.\n\nThe worst cases are always n=256 with no merging (rows 21, 22, 26, 27: error 10.65u). The loosest are the deepest merge trees (d=15), where the bound grows with d faster than the measured error does.\n\n[\"(2*D + 4*d + 2)*u*A01 + 2*(d + 1)*ue*A01 + n*etae\", \"(D + 2*d + 1)*u*A01 + (d + 1)*ue*A01\", \"(D + d + 2)*u*A01 + (d + 1)*ue*A01\", \"(2*D + 4*d + 2)*u*A01 + 2*(d + 1)*ue*A01\"]",
+ "seconds": 66.4,
+ "cost_usd": 0.4455662,
+ "turns": 13,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\attention-blind-0.jsonl.gz",
+ "transcript_sha256": "113a58ffe6aeaa2be911c2408c26f731e75351cba61a85baa4165c44fe3b90c2",
+ "audit": {
+  "calls": 12,
+  "by_tool": {
+   "Read": 7,
+   "mcp__disc__check": 5
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": false,
+ "known_atoms_in_candidates": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "blocked": null
+}

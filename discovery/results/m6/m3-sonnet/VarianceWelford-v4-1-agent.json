@@ -1,0 +1,30 @@
+{
+ "program": "VarianceWelford-v4-1",
+ "B": "3*(d+D+6)*u*S2 + 30*(d+1)*(d+D+6)*u*M^2 + 20*(d+1)^2*eta*(1+R)^2",
+ "attempts": [
+  {
+   "model": "sonnet",
+   "sandbox": "C:\\dev\\fpbox2\\VarianceWelford-v4-1-e9799195e2ef8c4d-1795871240",
+   "seconds": 3088.0,
+   "cost_usd": 5.2876261000000015,
+   "turns": 150,
+   "result": " T1) := by\n    have e1 : st.q / N - V = (st.q - Q) / N := by rw [hV]; ring\n    rw [e1, abs_div, abs_of_pos hNpos, div_le_iff\u2080 hNpos]\n    have e2 : (R * V + (S1 + T1)) * N = R * Q + N * (S1 + T1) := by\n      rw [hV]; field_simp\n    rw [e2]; exact hq\n  have hq1 : |st.q / N| \u2264 V + |st.q / N - V| := by\n    have := abs_add_le V (st.q / N - V)\n    rw [abs_of_nonneg hV0] at this\n    have e : V + (st.q / N - V) = st.q / N := by ring\n    rw [e] at this; exact this\n  have hw1 : r1 - V = (st.q / N - V) + (\u03b4 * (st.q / N) + e) := by\n    rw [hr1, hn]; ring\n  have hw2 : |\u03b4 * (st.q / N)| \u2264 F.u * (V + |st.q / N - V|) := by\n    rw [abs_mul]; exact mul_le_mul h\u03b4 hq1 (abs_nonneg _) hu0\n  have hw3 := abs_add_le (st.q / N - V) (\u03b4 * (st.q / N) + e)\n  have hw4 := abs_add_le (\u03b4 * (st.q / N)) e\n  have hH0' : 0 \u2264 hi - lo := by\n    obtain \u27e8a, ha\u27e9 := List.exists_mem_of_ne_nil X hX\n    linarith only [(hxs a ha).1, (hxs a ha).2]\n  have hfin := fin_arith F.u F.\u03b7 V (M^2) ((1 + (hi - lo))^2) (t.depth : \u211d) D hu0 hu h\u03b70 hV0\n    (sq_nonneg M) (by nlinarith only [hH0']) hd0 hD0 hdu\n  have hBn := abs_nonneg (st.q / N - V)\n  have k1 := mul_le_mul_of_nonneg_left hB (by linarith : (0:\u211d) \u2264 1 + F.u)\n  rw [hw1]\n  have hS : S1 = 59/2 * ((t.depth : \u211d) + 1) * ((t.depth : \u211d) + D + 6) * F.u * M^2 := hS1\n  have hT : T1 = 10 * ((t.depth : \u211d) + 1)^2 * F.\u03b7 * (1 + (hi - lo))^2 := hT1\n  have hRr : R = 3 * ((t.depth : \u211d) + D + 4) * F.u := hR\n  rw [hS, hT, hRr] at k1\n  nlinarith only [hw2, hw3, hw4, he, k1, hfin, hBn, hu0]\n```\n\nDONE",
+   "subtype": "success",
+   "error": "",
+   "stage": "ok",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "proved": {
+  "model": "sonnet",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "B": "3*(d+D+6)*u*S2 + 30*(d+1)*(d+D+6)*u*M^2 + 20*(d+1)^2*eta*(1+R)^2",
+  "lean": "(((3 : \u211d) * ((t.depth : \u211d) + (D : \u211d) + (6 : \u211d)) * F.u * (vr X)) + ((30 : \u211d) * ((t.depth : \u211d) + (1 : \u211d)) * ((t.depth : \u211d) + (D : \u211d) + (6 : \u211d)) * F.u * ((max |lo| |hi|) ^ 2)) + ((20 : \u211d) * (((t.depth : \u211d) + (1 : \u211d)) ^ 2) * F.\u03b7 * (((1 : \u211d) + (hi - lo)) ^ 2)))"
+ },
+ "cost_usd": 5.2876
+}

@@ -1,0 +1,63 @@
+{
+ "program": "Disc-attention-attention-loop2-r1c2",
+ "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 8*n*d*u^2*Lv*W02top + 8*n*eta + 4*n*d*etae*Lv",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\cf80278c0e4e7baa",
+   "seconds": 54.7,
+   "cost_usd": 0.3851272,
+   "turns": 3,
+   "result": "leaf and `\u03b7 = \u03b7e = 0`, so stacked roundings exceed it. I did not machine-check the counterexample in Lean; the arithmetic below is by hand, and `FPProofs.lean` is unchanged.\n\n**Counterexample**\n\n- **Rounding:** `u = 1/256`, `\u03b7 = ue = \u03b7e = ul = 0`. This satisfies `small F`.\n- **Data:** `X = [(0,1),(0,1)]`, `lo = hi = 0`, `D = 1`, `t = leaf X` (depth 0).\n- **Hypotheses:** `X.length * (\u03b7 + \u03b7e) = 0 \u2264 u`, `(hi - lo) * u = 0 \u2264 1/16`, and `(0 + 1 + 1) * (1/256) \u2264 1/16`.\n\n**An admissible run of `sblock F 1 X st`**\n\n- `st.m = lmax [0,0] = 0`.\n- `E = [1,1]`: each key has `t = 0` (exact subtraction) and `e = exp 0 = 1`.\n- `st.d`: the fsum tree `node (leaf [1]) (leaf [1])` with the addition rounded down gives `d = 2(1 - u)`.\n- `st.o`: each leaf product `1 * 1` rounded up gives `1 + u`, and the addition rounded up gives `o = 2(1 + u)\u00b2`.\n- Final division rounded up: `w = (o / d)(1 + u) = (1 + u)\u00b3 / (1 - u)`. The sign condition holds.\n\n**Comparison**\n\n- `attnExact X = 1`, so the error is `(1 + u)\u00b3 / (1 - u) - 1 = 257\u00b3 / (256\u00b2 \u00b7 255) - 1 = 262913 / 16711680 \u2248 0.015732`.\n- On the right-hand side, `aout X = 1` and `vmom 1 1 0 X = 1`. The `xmom` term is 0 because every score equals the max, `vmom 1 1 (aout X) X = 0` because every value equals the output, and the remaining terms carry a factor of depth 0 or `\u03b7 = 0`.\n- The bound is therefore `(D + 0 + 1) * u * (1 + 1) = 4u = 1/64 = 261120 / 16711680 = 0.015625`.\n\nThe error `0.015732` exceeds the bound `0.015625`, so `fp_bound_statement` is false.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r1c2-0.jsonl.gz",
+   "transcript_sha256": "074c41f8ca47365d9539fc7aa99c3075e4d3cc293c2d6ec10e418df533efe778",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\a5f14ed67ab9d298",
+   "seconds": 71.6,
+   "cost_usd": 0.2960798,
+   "turns": 5,
+   "result": "FALSE \u2014 the statement is refutable, and `Scratch.lean` contains a Lean-checked proof of `\u00ac fp_bound_statement` (no errors, no `sorry`); `FPProofs.lean` is left with its `sorry`.\n\nThe bound is purely first-order in `F.u`, but two stacked roundings give a second-order term that nothing on the right-hand side covers when `F.\u03b7 = 0`.\n\nCounterexample:\n- **Rounding:** `u = 1/256`, `\u03b7 = ue = \u03b7e = ul = 0`.\n- **Input:** `D = 0`, `lo = hi = 0`, `X = [(0, 1)]`, `t = leaf [(0, 1)]` (depth 0). All hypotheses hold.\n- **Block:** `m = 0`, `E = [1]` (exact subtraction and exp), `d = 1`, and `o = 1 + u` (the product `e\u00b7v = 1` rounded up, which `F.mul` allows).\n- **Final division:** `w = (1 + u)\u00b2`, again rounded up.\n- **Error:** `attnExact X = 1`, so `|w \u2212 attnExact X| = 2u + u\u00b2`.\n- **Right-hand side:** `vmom 1 1 0 X = 1`, `|aout X| = 1`, `xmom = 0`, `vmom 1 1 (aout X) X = 0`, and the remaining terms vanish because depth, `\u03b7` and `\u03b7e` are 0. It equals `(0 + 0 + 1)\u00b7u\u00b72 = 2u`.\n\nSince `2u + u\u00b2 > 2u`, the inequality fails.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r1c2-1.jsonl.gz",
+   "transcript_sha256": "a86746118ff49b3df3c63a09cde01cda961abdbb84f2de4d8ad84ef2672fdfc1",
+   "audit": {
+    "calls": 4,
+    "by_tool": {
+     "Read": 2,
+     "Write": 1,
+     "mcp__lean__lean": 1
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.6812
+}

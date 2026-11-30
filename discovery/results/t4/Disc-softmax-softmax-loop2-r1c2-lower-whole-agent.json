@@ -1,0 +1,58 @@
+{
+ "program": "Disc-softmax-softmax-loop2-r1c2-lower-whole",
+ "B": "1.01*(D + 2*d)*u + 1.01*d*ue + 1.01*ue + 1.01*W11top*u + 2*W12top*u^2 + 2*n*etae + 2*n*d*etae + 4*n*eta",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\91c4572afe9313c9",
+   "seconds": 59.5,
+   "cost_usd": 0.19649619999999995,
+   "turns": 1,
+   "result": "**FALSE**\n\nThe statement fails when the relative errors are zero but `\u03b7 > 0`. This is a hand argument: I did not run Lean, and `FPProofs.lean` is unchanged (still has its `sorry`).\n\n**Counterexample.** Take `F` with `u = ue = ul = \u03b7e = 0` and `\u03b7 = 2\u207b\u00b9\u2070\u2070`, `D = 0`, `X = [0]`, `t = leaf [0]`. All hypotheses hold: `small F`, `perfect t`, `t.flat = X`, and the single leaf has length `1 = 2^0`.\n\n- **The only reachable state is exact.** `FEval` on a leaf forces `fblock_a F 0 [0] st`, so `st.m = lmax [0] = 0`. The `fsum` tree has depth \u2264 0 and flat `[0]`, so it is `leaf [0]`. Its term is `q1 = (0 - 0)(1 + \u03b4) = 0` and `q2 = exp 0 \u00b7 (1 + \u03b4') + e` with `|\u03b4'| \u2264 ue = 0` and `|e| \u2264 \u03b7e = 0`, so `q2 = 1`. Hence `st = \u27e80, 1\u27e9`.\n- **Right-hand side is 0.** `znorm st = 1 / (exp 0 / 1) = 1`, so `log (znorm st) - log (exp 0) = 0`.\n- **Left-hand side is positive.** With `u = ue = \u03b7e = 0`, `t.depth = 0` and `X.length = 1`, every term vanishes except `(4 \u00b7 1 \u00b7 \u03b7) / 2 - 1 \u00b7 (\u03b7 + 0) = \u03b7 = 2\u207b\u00b9\u2070\u2070`.\n\nThe statement would need `2\u207b\u00b9\u2070\u2070 \u2264 0`.\n\n**Why it fails in general.** The left side simplifies to contain `X.length \u00b7 t.depth \u00b7 \u03b7e + X.length \u00b7 \u03b7`. But `\u03b7` only enters through the merge multiplications (none in a single-leaf tree). More generally, the absolute errors move `log d` by far less than `n\u00b7\u03b7 + n\u00b7depth\u00b7\u03b7e`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c2-lower-whole-0.jsonl.gz",
+   "transcript_sha256": "7e4c05bb4519a8d88b145136aaee9bb95cad4125918a0d008f401096f89cd52f",
+   "audit": {
+    "calls": 0,
+    "by_tool": {},
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\8888d701cd573140",
+   "seconds": 72.9,
+   "cost_usd": 0.4377958,
+   "turns": 1,
+   "result": "n Lean.\n\n**Counterexample.** Take `F` with `u = 1/256` and `\u03b7 = ue = \u03b7e = ul = 0` (so `small F` holds), `D = 1536`, `t = leaf X` (depth 0, trivially perfect), and `X = 0 :: replicate (2^1536 \u2212 1) (\u22121024)`. Then `X.length = 2^D` and `lmax X = 0`.\n\n**Every float execution is too small.** Any `st` with `FEval \u2026 (leaf X) st` has `st.m = 0` and `st.d = r2` with `fsum F D term X r2`, so `znorm st = st.d`.\n- Each term is exactly `exp((x \u2212 0)(1+\u03b4))` with `|\u03b4| \u2264 u`, because `ue = \u03b7e = 0`. So the term is `1` for `x = 0` and at most `exp(\u22121024(1\u2212u))` for `x = \u22121024`.\n- By `fsum_bounds`, `st.d \u2264 (1+u)^D \u00b7 (1 + (N\u22121)\u00b7e^{\u22121024(1\u2212u)})` with `N = 2^1536`.\n- Hence `log(znorm st) \u2212 log(\u03a3 exp X) \u2264 D\u00b7log(1+u) + 1024\u00b7u \u2264 D\u00b7u + 1024\u00b7u = 6 + 4 = 10`.\n\n**The claimed lower bound is larger.** Let `q = (N\u22121)e^{\u22121024} / (1 + (N\u22121)e^{\u22121024})`. Since `2^1536 = (2^1.5)^1024 > e^1024 + 1`, we have `q \u2265 1/2`. The moments are `wmom 1 1 0 X = 1024\u00b7q` and `wmom 1 2 0 X = 1024\u00b2\u00b7q`. With depth 0 and the \u03b7 terms zero, the left-hand side is\n\n`0.505\u00b7D\u00b7u \u2212 D\u00b7u\u00b2 + 0.505\u00b7(1024q)\u00b7u + (1024\u00b2q)\u00b7u\u00b2 \u2265 3.03 \u2212 0.024 + 1.01 + 8 \u2248 12.01 > 10`.\n\nSo no `st` satisfies the inequality.\n\n**Why it fails in general.** The best achievable gain from the `x \u2212 m` rounding is `log \u03a3 p\u1d62\u00b7e^{u\u00b7a\u1d62}` with `a\u1d62 = m \u2212 x\u1d62`. When almost all softmax mass sits at one distance `a`, that is about `u\u00b7a`, while the statement asks for `0.505\u00b7u\u00b7a + u\u00b2\u00b7a\u00b2`. This is impossible once `u\u00b7a > 0.495`, and the slack in the `D\u00b7u` term does not cover it for large `a`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-softmax-softmax-loop2-r1c2-lower-whole-1.jsonl.gz",
+   "transcript_sha256": "7a54c2a333b156135680e236844d8a2bfc16e009a146a0890b4f6ff16520a615",
+   "audit": {
+    "calls": 0,
+    "by_tool": {},
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.6343,
+ "note": "the lower face asked of the whole candidate (half of it), absolute and second-order terms included: refuted by both provers; asked again of its first-order part"
+}

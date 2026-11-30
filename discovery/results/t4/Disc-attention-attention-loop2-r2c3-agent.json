@@ -1,0 +1,61 @@
+{
+ "program": "Disc-attention-attention-loop2-r2c3",
+ "B": "(D + 2*d + 1)*u*(V11zero + Lout) + u*X1top1out + (d + 1)*ue*V11out + 16*(D + 2*d + 2)*u^2*Lv*W02top + 64*n*(D + 2*d + 2)*u^2*Lv + 8*n*eta*(1 + Lv) + 8*n*(d + 1)*etae*Lv",
+ "model": "claude-fable-5-2",
+ "attempts": [
+  {
+   "model": "claude-fable-5-2",
+   "index": 1,
+   "sandbox": "C:\\dev\\fpbox3\\2f5d04229b39a8eb",
+   "seconds": 69.3,
+   "cost_usd": 0.47001,
+   "turns": 3,
+   "result": "ean; `FPProofs.lean` still contains the `sorry`).\n\nThe bound has no term for the second-order effect of the `exp` relative error `ue`. When `u = \u03b7 = \u03b7e = 0`, every term on the right vanishes except `(depth+1)\u00b7ue\u00b7vmom 1 1 (aout X) X`, but the true error is of size `((1+ue)/(1\u2212ue))^(depth+1) \u2212 1`, which is strictly larger than `2\u00b7(depth+1)\u00b7ue`.\n\n**Counterexample**\n\n- **Rounding:** `F` with `u = 0`, `\u03b7 = 0`, `\u03b7e = 0`, `ul = 0`, `ue = 1/64`.\n- **Data:** `D = 1`, `X = [(\u2212log 2, 1), (0, 0)]`, `lo = \u2212log 2`, `hi = 0`, `t = leaf X` (depth 0).\n- **Hypotheses:** all hold.\n  - `small F` holds.\n  - `2\u00b7(0+0) \u2264 0`.\n  - `(hi\u2212lo)\u00b70 \u2264 1/16`.\n  - `(0+1+1)\u00b7(1/64) \u2264 1/16`.\n- **Admissible execution:**\n  - `m = 0`, and the subtractions are exact because `u = 0`.\n  - `e\u2081 = exp(\u2212log 2)\u00b7(1+ue) = 65/128` and `e\u2082 = exp(0)\u00b7(1\u2212ue) = 63/64`.\n  - `d = e\u2081 + e\u2082 = 191/128`, from one exact addition in a sum tree of depth 1.\n  - `o = e\u2081\u00b71 + e\u2082\u00b70 = 65/128`.\n  - `w = o/d = 65/191`.\n- **Exact value:** `attnExact X = (1/2)/(1/2 + 1) = 1/3`.\n- **Left side:** `|w \u2212 attnExact X| = |65/191 \u2212 1/3| = 4/573`.\n- **Right side:** the softmax weights are `p = (1/3, 2/3)` and `aout X = 1/3`, so `vmom 1 1 (aout X) X = (1/3)(2/3) + (2/3)(1/3) = 4/9`. The right side is `1\u00b7(1/64)\u00b7(4/9) = 1/144 = 4/576`.\n\nSince `4/573 > 4/576`, the claimed inequality fails.\n\nThe same construction fails for any score gap `s\u2081 < s\u2082`. In general the error is `2\u00b7ue\u00b7x / ((1+x)(1+x\u2212ue(1\u2212x)))` against a bound of `2\u00b7ue\u00b7x/(1+x)\u00b2`, where `x = exp(s\u2081\u2212s\u2082) < 1`.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r2c3-1.jsonl.gz",
+   "transcript_sha256": "a57cf9d1da3ed8dee8f8438c2d8c2426247b98eab600a407bd24a8bc950248e0",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "index": 0,
+   "sandbox": "C:\\dev\\fpbox3\\8b5476d88720a1ee",
+   "seconds": 71.9,
+   "cost_usd": 0.48024239999999996,
+   "turns": 3,
+   "result": "und has no second-order term in `ue`. I found this by hand and did not formalise the counterexample in Lean; `FPProofs.lean` still has its `sorry`.\n\n**Counterexample.** Take `F` with `u = \u03b7 = \u03b7e = ul = 0` and `ue = 1/64`, `D = 1`, `X = [(-1, 1), (0, 0)]`, `lo = -1`, `hi = 0`, and `t = leaf X` (depth 0). Every hypothesis holds:\n\n- `small F` holds.\n- `2\u00b7(0+0) \u2264 0` holds.\n- `(hi-lo)\u00b70 \u2264 1/16` holds.\n- `(0+1+1)\u00b7(1/64) \u2264 1/16` holds.\n\n**An admissible evaluation.** Write `a = exp(-1)`, so `0 < a < 1`.\n\n- With `u = 0` the subtractions are exact and `st.m = 0`.\n- Choose the exp results `e\u2081 = a(1+ue)` and `e\u2082 = 1\u00b7(1-ue)`; both are allowed by `F.exp`.\n- With `u = \u03b7 = 0` the sums and products are exact, so `st.d = e\u2081 + e\u2082` and `st.o = e\u2081\u00b71 + e\u2082\u00b70 = e\u2081`.\n- The final division is exact, so `w = a(1+ue) / (a(1+ue) + 1 - ue)`.\n\n**The two sides.**\n\n- Exact output: `attnExact X = a/(1+a)`.\n- Left side: `|w - attnExact X| = 2a\u00b7ue / ((1+a)\u00b7(1 + a - ue(1-a)))`.\n- Right side: every term carrying `u`, `\u03b7` or `\u03b7e` vanishes, leaving `(0+1)\u00b7ue\u00b7vmom 1 1 (aout X) X = ue\u00b72a/(1+a)\u00b2`.\n\nSince `a < 1`, we have `1 + a - ue(1-a) < 1 + a`, so the left side is strictly larger than the right side.\n\n**Why it fails in general.** The per-key exp errors enter the ratio as `((1+ue)/(1-ue))^(depth+1) - 1`, roughly `2k\u00b7ue + 2(k\u00b7ue)\u00b2` with `k = depth+1`. The bound only carries the first-order part `(depth+1)\u00b7ue\u00b7vmom`, and all its second-order terms are multiplied by `u\u00b2`, `\u03b7` or `\u03b7e`, which can be zero while `ue` is not.",
+   "subtype": "success",
+   "error": "",
+   "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\t4\\transcripts\\Disc-attention-attention-loop2-r2c3-0.jsonl.gz",
+   "transcript_sha256": "e6a16784684986a794d1233cf2aa835c1daf320b6cfc1f9ac4d97dc8691549f0",
+   "audit": {
+    "calls": 2,
+    "by_tool": {
+     "Read": 2
+    },
+    "outside": [],
+    "leaks": []
+   },
+   "stage": "deny",
+   "ok": false,
+   "errors": [
+    "not allowed in your text: sorry"
+   ]
+  }
+ ],
+ "proved": null,
+ "cost_usd": 0.9503
+}

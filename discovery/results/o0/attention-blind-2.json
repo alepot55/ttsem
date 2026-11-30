@@ -1,0 +1,129 @@
+{
+ "target": "attention",
+ "condition": "blind",
+ "run": 2,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(D + 2*d + 2)*u*A15 + (d + 1)*ue*A15",
+  "(D + 3*d + 2)*u*A15 + (d + 1)*ue*A15",
+  "(D + 3*d + 2)*u*A15 + ue*A15",
+  "(D + 3*d + 2)*u*A15"
+ ],
+ "candidates_real_names": [
+  "(D + 2*d + 2)*u*V12zero + (d + 1)*ue*V12zero",
+  "(D + 3*d + 2)*u*V12zero + (d + 1)*ue*V12zero",
+  "(D + 3*d + 2)*u*V12zero + ue*V12zero",
+  "(D + 3*d + 2)*u*V12zero"
+ ],
+ "first_check": {
+  "reads_before": 5,
+  "bound": "(D + 2*d + 3)*u*A15",
+  "bound_real_names": "(D + 2*d + 3)*u*V12zero"
+ },
+ "mapping": {
+  "A01": "V01zero",
+  "A02": "Ltop",
+  "A03": "W11avg",
+  "A04": "W21wav",
+  "A05": "W11wav",
+  "A06": "X1wav1out",
+  "A07": "W02wav",
+  "A08": "V22zero",
+  "A09": "V21out",
+  "A10": "Lavg",
+  "A11": "V12avg",
+  "A12": "W12wav",
+  "A13": "Rng",
+  "A14": "X1avg1out",
+  "A15": "V12zero",
+  "A16": "W22wav",
+  "A17": "V02out",
+  "A18": "W11top",
+  "A19": "X1top1out",
+  "A20": "W21avg",
+  "A21": "V22avg",
+  "A22": "W21top",
+  "A23": "Lout",
+  "A24": "V01avg",
+  "A25": "Labs",
+  "A26": "V02avg",
+  "A27": "W01wav",
+  "A28": "V21avg",
+  "A29": "X1top1zero",
+  "A30": "V02zero",
+  "A31": "X1avg1avg",
+  "A32": "V11avg",
+  "A33": "W01avg",
+  "A34": "Lv",
+  "A35": "V11zero",
+  "A36": "V12out",
+  "A37": "V21zero",
+  "A38": "W22avg",
+  "A39": "V01out",
+  "A40": "X1wav1avg",
+  "A41": "W01top",
+  "A42": "W02avg",
+  "A43": "V22out",
+  "A44": "W12top",
+  "A45": "X1top1avg",
+  "A46": "X1wav1zero",
+  "A47": "W20",
+  "A48": "W22top",
+  "A49": "W02top",
+  "A50": "X1avg1zero",
+  "A51": "V11out",
+  "A52": "W12avg"
+ },
+ "reply": "I'm working out a bound shape from the error data. Errors grow with D and with merge depth d, so I'm testing forms of (a\u00b7D + b\u00b7d + c)\u00b7u\u00b7F plus an ue term.\n\n```json\n[\"(D + 2*d + 2)*u*A15 + (d + 1)*ue*A15\", \"(D + 3*d + 2)*u*A15 + (d + 1)*ue*A15\", \"(D + 3*d + 2)*u*A15 + ue*A15\", \"(D + 3*d + 2)*u*A15\"]\n```\n\n- **None of the four candidates is broken by any of the 90 rows.** I checked the first and the last. The middle two are each at least as large as the last one, so they also hold.\n- **First choice** (the one I trust most): the error-to-bound ratio is at most 0.60, so it has the most room against the adversary. It is very loose at merge depth 15 (ratio about 0.15\u20130.16).\n- **Last choice:** ratio at most 0.85. It is tightest at d = 0 and d = 2 (rows 21, 22, 26, 27 and 56).\n- **Middle two:** these sit between the first and last for safety.\n- **Rejected options:** `(D + 2*d + 3)*u*A15` came closest to fitting (ratio 0.998 at row 81), which leaves no room for the adversary. The same form with A34 or A23 instead of A15 is broken by 1 and 7 rows respectively.\n\nThe definitions of the functionals are hidden, so I chose A15 because it fits the data: it stays near 1.27 in most rows, about the size of the values. I did not derive it. In theory, the exp rounding should be multiplied by something like the spread of the values around the output, which would give a tighter ue term. I couldn't tell which functional that is from the data, so the ue terms also use A15, which is cruder but safe.",
+ "seconds": 54.3,
+ "cost_usd": 0.34528539999999996,
+ "turns": 11,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\attention-blind-2.jsonl.gz",
+ "transcript_sha256": "dbb31e9a3747b6f525ae881bca71612e506c662c105ed8bc599c81d2ceaa4e0c",
+ "audit": {
+  "calls": 10,
+  "by_tool": {
+   "Read": 5,
+   "mcp__disc__check": 5
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": false,
+ "known_atoms_in_candidates": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "blocked": null
+}
