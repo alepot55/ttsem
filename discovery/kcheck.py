@@ -58,6 +58,8 @@ def bound(
     """The bound of ``kernel-noE`` (of the variant; of ``kernel-tight`` when ``tight``) on the row,
     in units of u, and its hypotheses."""
     U, HW, D, N = fa4sheet.U, fa4sheet.HW, fa4sheet.D_FA4, fa4sheet.N
+    if variant:  # the block's own tree, fadd_reduce without the carried sum: N/8 - 1 + 3 = 18
+        D -= 1
     c = fa4sheet._c()
     ln2 = math.log(2.0)
     nat = S * c * ln2

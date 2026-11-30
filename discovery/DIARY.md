@@ -1967,7 +1967,8 @@ kernel checker, axioms ⊆ {propext, Classical.choice, Quot.sound}); no prover r
   ok (`results/o2/FO-softmax-{lower,upper}-*`).
 - **T2.3a proved**: the kernel's theorem with ueE out of the depth hypothesis, at the price
   ueE ≤ 1/128 (the proof's budget of 1/4 was met by the old hypothesis jointly with u); it covers 98
-  lane rows of the sheet against T3's 63, the polynomial at every n (`results/o2/T23-kernel-noE-*`).
+  lane rows of the sheet against T3's 58 (63 with T3's depth hypothesis alone), the polynomial at
+  every n (`results/o2/T23-kernel-noE-*`).
 - **T2.2 and T2.3c**: the attention's path-weighted centred first order stated, compiling, checked
   on 162 runs, not proved; the ueE weighted by the polynomial's mass not written (it needs a flag per
   position in the model).
@@ -1997,14 +1998,25 @@ kernel checker, axioms ⊆ {propext, Classical.choice, Quot.sound}); no prover r
   rescales' 3k for 2·blocks (the proof's slack had no other use), then the logits' level through
   the running maxima only (`lvlm`, the larger of |m·c·ln 2| for the first block's maximum and the
   row's, instead of the largest |logit|): on the sheet's 48 sink rows it certifies 624–22,091 u, of
-  which the oracle reaches 0.954–0.984 (the kernel's theorem: 829–24,265 u, 0.72–0.84). The variant
-  tightened the same way certifies 57–1,082 u at level 0 with the hardware's exp2 (0.93–0.98 at
-  τ₂ = 0; 0.72 at τ₂ = 8·ln 2 and n = 4,096). The variant's last declaration with `lvlm` needs
+  which the oracle reaches 0.954–0.984 (the kernel's theorem on the same rows: 829–26,767 u,
+  0.72–0.87; on the level-0 rows at τ₂ = 0 with the hardware's exp2, 624–19,771 u and 0.980–0.984
+  against 829–24,265 u and 0.74–0.80). The variant tightened the same way, evaluated with its own
+  block depth 18, certifies 56–1,081 u at level 0 with the hardware's exp2 (0.95–0.98 at τ₂ = 0;
+  0.73 at τ₂ = 8 and n = 4,096). The variant's last declaration with `lvlm` needs
   12,000,000 heartbeats (4,000,000 timed out; not an error) (`results/o2/T23-kernel-*`, `T7-*`).
 - **The ablation's preflight**: one minimal call first, stop with "ABLATION STOPPED" and the window,
   the reset and what to do when the CLI refuses; the same check after each run; tested on the
   recorded event shapes, not run.
-- **Hygiene**: 20 tests for the night's parts (`tests/test_night.py`; none calls the CLI); every
+- **Hygiene**: 22 tests for the night's parts (`tests/test_night.py`; none calls the CLI); every
   table of the night regenerated from scratch by `python -m discovery.regen_night` and compared:
   19 of 19 identical (`results/o2/regen-night.json`); the eight hand proofs added to the replay as
   `rejudge --set night`.
+- **Step 10, the hostile review**: two read-only reviewers, the log's numbers against their files and
+  the night's code and statements. Corrected: T3 covered 58 rows of the sheet with all its
+  hypotheses (not 63); the comparisons with T3 now on the same rows; the variant evaluated with its own
+  block depth 18 (not 19); the ablation's preflight no longer takes a window paid from usage credits
+  for a refusal (it would have stopped a working CLI right after credits were added), survives a
+  transcript cut short, and records a run refused midway so that its cost reaches the ledger (two
+  new tests); compile records added (`results/o2/compile-night.json`); Welford's second-order check
+  declared vacuous. Confirmed: the misses, Welford's split, the kernel's closed form (to 4.4·10⁻¹⁴
+  on 105 fresh rows), the kernel check, the LP data and the Lean statements.

@@ -22,6 +22,8 @@ REFUSED = [
             "resetsAt": 1796324400,
             "rateLimitType": "seven_day_overage_included",
             "utilization": 1.01,
+            "overageStatus": "rejected",
+            "isUsingOverage": False,
         },
     },
     {
@@ -77,6 +79,27 @@ def test_rejected_window_alone_is_a_refusal():
     assert ablate.blocked_reason(ANSWERED) is None
 
 
+# the window exhausted while the request is paid from usage credits: the CLI answers
+PAID_FROM_CREDITS = [
+    {"type": "system", "subtype": "init"},
+    {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+            "status": "rejected",
+            "rateLimitType": "seven_day_overage_included",
+            "overageStatus": "allowed",
+            "isUsingOverage": True,
+        },
+    },
+    *ANSWERED[1:],
+]
+
+
+def test_window_paid_from_credits_is_not_a_refusal():
+    assert ablate.blocked_reason(PAID_FROM_CREDITS) is None
+    ablate.preflight("m", runner=lambda m: PAID_FROM_CREDITS)
+
+
 def test_main_runs_nothing_when_refused(monkeypatch, capsys):
     ran = []
     monkeypatch.setattr(ablate, "_probe", lambda m: REFUSED)
@@ -111,7 +134,28 @@ def test_a_run_refused_midway_stops_the_ablation(monkeypatch, tmp_path):
     monkeypatch.setattr(agentprove, "run_agent", fake_agent)
     with pytest.raises(ablate.Blocked, match="stops here"):
         ablate.run("softmax", "notable", 0)
-    assert not list((tmp_path / "o0").glob("softmax-notable-0.json"))
+    # recorded (its cost reaches the ledger), and marked
+    rec = json.loads((tmp_path / "o0" / "softmax-notable-0.json").read_text(encoding="utf-8"))
+    assert "model_requires_usage_credits" in rec["blocked"]
+
+
+def test_a_transcript_cut_short_is_not_fatal(monkeypatch, tmp_path):
+    from discovery import agentprove
+
+    root = tmp_path / "root"
+    root.mkdir()
+    monkeypatch.setattr(ablate, "OUT", tmp_path / "o0")
+    monkeypatch.setattr(agentprove, "new_root", lambda: root)
+
+    def fake_agent(prompt, root_, model, turns, timeout, transcript=None, **kw):
+        transcript.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(transcript, "wt", encoding="utf-8") as fh:
+            fh.write("\n".join(json.dumps(e) for e in ANSWERED) + '\n{"type": "assist')
+        return {"result": "", "error": "timeout after 5400 s", "cost_usd": 0.0}
+
+    monkeypatch.setattr(agentprove, "run_agent", fake_agent)
+    rec = ablate.run("softmax", "notable", 0)
+    assert rec["blocked"] is None
 
 
 # --------------------------------------------------------------------------- the closed forms

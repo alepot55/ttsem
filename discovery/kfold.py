@@ -215,7 +215,9 @@ KERNEL_NOE = KERNEL.replace(
 # `update_row_sum`; Path B of native MXFP8 PV for O's normalization): the block's scores add along
 # a tree of depth at most D, then one rounded addition of the carried sum. Its bound charges the
 # carried sum one addition per block instead of D: (D + 3·blocks + k + 1)·u in place of
-# (D·blocks + k + 2·blocks + 1)·u. A statement, checked against the oracle; not proved.
+# (D·blocks + k + 2·blocks + 1)·u. Proved by hand on the night of 29-30 Nov (results/o2/T23-kernel-variant-*),
+# with the depth hypothesis D + 3; at FA4's shape the variant's block tree has depth 18, the
+# kernel's (carried sum in lane 0) 19, so it is then the kernel's own hypothesis.
 KERNEL_V_DEFS = """/-- One later block `A` from `s` in the variant: the block's scores add along a tree of depth
 at most `D`, then the carried sum (rescaled or not) is added once, rounded. -/
 def kstepV (F : Discovery.Rounding) (ueE ueR c tau2 : ℝ) (D : ℕ) (s : KState) (A : List ℝ)

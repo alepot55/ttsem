@@ -27,7 +27,9 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    by placeholders; no table and no `check`; the atoms' values shuffled across rows; blind atoms,
    A01–A23 for the softmax and A01–A52 for the attention, their definitions hidden; two runs each),
    and since the night of 29–30 Nov it first makes one minimal call and stops at once, with the
-   window, the reset and what to do, if the CLI refuses (tested on the recorded refusal, not run).
+   window, the reset and what to do, if the CLI refuses (tested on the recorded refusal, not run;
+   a window exhausted while the request is paid from usage credits is not a refusal, and a run
+   refused midway is recorded, marked, so that its cost reaches the ledger).
 2. **Does the oracle equal the direct evaluation, and to what error?** Yes, to second order. In the
    rounding model, for a fixed input, blocking and tree, a fixed order inside the blocks and, for
    the kernel, a fixed rescale schedule, the error is linear in the δ at first order, so its largest
@@ -45,7 +47,8 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    The night of 29–30 Nov measured why (`results/o1/misses.json`): in all 36 tree cases the gap
    falls exactly as u from 2⁻²⁴ to 2⁻⁴⁴ (slope 1.000), so it is the second order and nothing else;
    the test asks a second-order coefficient of at most 16.8 relative to the first order, which the
-   attention (17–45) and Welford (20–24 at level 5, 255–552 at 100, 1,122–1,198 at 1,000) exceed
+   7 attention cases that miss (16.8–44.9; the other 5 have 8.6–13.0) and Welford (21–23 at level
+   5, 255–552 at 100, 1,122–1,198 at 1,000) exceed
    because their first order is small, while the unstable sum of squares passes (2.3–2.8) because
    its first order is huge. The threshold is wrong, not the check or the oracle; the right test is
    the limit (the slope), or a threshold proportional to u.
@@ -105,7 +108,8 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    atom is invariant under a shift of the logits while p = fl(m·c), L·c and the final sum see their
    level; with the closed forms' atoms (the level through the running maxima, the distance to the
    running maximum, the rescales, the masses by position; |top|, E|z|, |lse|, lse − top) the fits
-   are exact and the optimum 1.000.
+   are exact (the kernel's ueP aside: the sparse fit leaves 9·10⁻⁷ there, the two masses by position
+   adding to 1) and the optimum 1.000.
 5. **Welford and the kernel: closed form found and proved, and its tightness against the oracle?**
    Welford's first order is found in closed form, by a derivation (each node's adjoint is
    2(n_v/n)(mean_v − mean) for its mean and 1/n for its sum of squares, as the merge is exact and
@@ -146,17 +150,21 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    place of 9/8 and the rescales' 3k in place of 2·blocks (the proof's slack had no other use), and
    the logits' level through the running maxima only (`lvlm`, the larger of |m·c·ln 2| for the
    first block's maximum and the row's, in place of the largest |logit|): on the 48 sink rows where
-   its hypotheses hold it certifies 624 to 22,091 u, and the oracle reaches 0.954–0.984 of it.
+   its hypotheses hold it certifies 624 to 22,091 u, and the oracle reaches 0.954–0.984 of it (the
+   kernel's theorem on the same rows: 829 to 26,767 u, 0.72–0.87); on the level-0 rows at τ₂ = 0
+   with the hardware's exp2, 624 to 19,771 u against 829 to 24,265 u, the oracle 0.980–0.984 of it
+   instead of 0.74–0.80.
    **The best variant: the carried sum added once after the block's reduction**, 53 to 1,045 u at
    level 0 with the hardware's exp2, 11.5 to 18.6 times less; with the kernel's default polynomial
    (frequency 16) 1,516 to 2,508 u against 2,074 to 20,922 u, 1.4 to 8.3 times less. Its cost: the
    same operations (4,095 additions at 32 blocks either way), only the carried sum's chain changes,
    one dependent addition per block instead of N/8 + 3 = 19; first order. Proved by hand the same
-   night (T2.3b, its depth hypothesis with D + 3, one u more per block than the kernel's) and
-   tightened the same way: it certifies 57 to 1,082 u on the level-0 sink rows with the hardware's
-   exp2, of which the oracle reaches 0.93–0.98 at τ₂ = 0 and down to 0.72 at τ₂ = 8·ln 2 and
-   n = 4,096, where the threshold's term 3u·τ₂·ln 2 weighs on a small first order (0.72–0.98 over
-   its 48 sink rows). The polynomial adds its 1,471 u when
+   night (T2.3b; its depth hypothesis is written with D + 3, which at FA4's shape, depth 18 for the
+   variant's block tree against 19 for the kernel's with the carried sum, is the kernel's own) and
+   tightened the same way: it certifies 56 to 1,081 u on the level-0 sink rows with the hardware's
+   exp2, of which the oracle reaches 0.95–0.98 at τ₂ = 0 and down to 0.73 at τ₂ = 8 and n = 4,096,
+   where the threshold's term 3u·τ₂·ln 2 weighs on a small first order (0.73–0.98 over its 48
+   sink rows). The polynomial adds its 1,471 u when
    the key sits on one of its positions; the threshold barely matters to these rows (the sink and
    equal rows never rescale; rows rising past it stay under 80 u at any τ).
 
@@ -166,7 +174,7 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
 | T1 the oracle | reverse mode over the IR and the hand models; validated in the limit on 43 cases; the plan's 10⁻⁶ at u = 2⁻²⁴ missed by 16, all pure second order (slope 1.000 to 2⁻⁴⁴): the threshold is wrong, not the check; closed forms, the kernel's too (exact to 1.5·10⁻¹²); the max over trees by an interval DP | `oracle.py`, `kclosed.py`, `misses.py`, `results/o1/`, `results/o2/T5-kernel-closed.json` |
 | T2 the first order in Lean | by hand on the night of 29–30 Nov, each proof judged ok: T2.1, the softmax's first order for every tree, above and below, proved; T2.3a (the kernel without ueE in its depth hypothesis) and T2.3b (the carried-sum variant, depth hypothesis with D + 3) proved, and both tightened (64/63, 3k, the level of the running maxima) and proved; T2.2 (the attention's path-weighted centred form) stated, compiling, checked on 162 runs, not proved; T2.3c (ueE weighted by the polynomial's mass) not written; Welford's closed-form bound stated, compiling, not proved | `firstorder.py`, `firstorder_att.py`, `kfold.py`, `welfordfo.py`, `results/o2/` |
 | T3 the discovery | the oracle's data (360 rows each for the softmax, the attention and Welford; 384 for the kernel and 252 for the split-KV combine, night of 29–30 Nov), grammar version 2 (written after the softmax's form was known), the mechanical baseline with the tightest covering combination (a linear program with its dual certificate): version 2 lacks the logits' level for the kernel and the combine (34.2, 3,001; exact with their closed forms' atoms); the atoms that bring the attention to 1.000 (4 for u, 1 for ue) and Welford to 1.010 (5); the loop not run | `odisc.py`, `odisc_kc.py`, `results/o3/` |
-| T4 the sheet | 216 configurations, first order, three built rows; certified where the kernels' theorems apply: the sink row to 0.954–0.984 of the tightened bound, the carried-sum variant (proved) to 0.93–0.98 at level 0 and τ₂ = 0 (0.72–0.98 over its sink rows); the variant costs the same operations | `fa4sheet.py`, `kcheck.py`, `results/o4/`, `results/o2/T23-kernel-check.json` |
+| T4 the sheet | 216 configurations, first order, three built rows; certified where the kernels' theorems apply: the sink row to 0.954–0.984 of the tightened bound, the carried-sum variant (proved) to 0.95–0.98 at level 0 and τ₂ = 0 (0.73–0.98 over its sink rows); the variant costs the same operations | `fa4sheet.py`, `kcheck.py`, `results/o4/`, `results/o2/T23-kernel-check.json` |
 | T5 the texts | answer 5 of the next section corrected, the falsifier stated first on Welford, the kernel theorem's limit in n; on the night of 29–30 Nov the cause of T0's block corrected here and in the diary, and every answer brought to the night's results | this file, `DIARY.md`, `NOTTE.md` |
 
 Limits: the oracle is first order (the second order is measured, not bounded, except where a theorem

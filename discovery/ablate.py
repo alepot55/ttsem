@@ -96,7 +96,9 @@ def blocked_reason(events: list[dict]) -> str | None:
     """The CLI's refusal in a stream-json transcript, or None: an assistant event carrying
     ``api_error == model_requires_usage_credits`` or a 429 ``rate_limit`` error (the CLI answers
     with a synthetic message and a result that says success at no cost), or a
-    ``rate_limit_event`` whose status is ``rejected``."""
+    ``rate_limit_event`` rejected with no overage to pay from. A window rejected while the request
+    is paid from usage credits (``isUsingOverage``, overage allowed) is not a refusal: the run goes
+    on (step 10 of the night of 29-30 Nov; the first version stopped a working CLI there)."""
     for e in events:
         if e.get("type") == "assistant" and (
             e.get("api_error") == CREDITS
@@ -112,12 +114,32 @@ def blocked_reason(events: list[dict]) -> str | None:
             )
     for e in events:
         info = e.get("rate_limit_info") or {}
-        if e.get("type") == "rate_limit_event" and info.get("status") == "rejected":
+        if (
+            e.get("type") == "rate_limit_event"
+            and info.get("status") == "rejected"
+            and not info.get("isUsingOverage")
+            and info.get("overageStatus") in ("rejected", "disabled")
+        ):
             return (
                 f"the CLI's rate limit is rejected: window {info.get('rateLimitType', '?')}, "
                 f"resets {_when(info.get('resetsAt'))}"
             )
     return None
+
+
+def _events(path: Path) -> list[dict]:
+    """The events of a gzipped stream-json transcript; a line cut short (a run killed at its
+    timeout) is skipped, not fatal."""
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+    out = []
+    for line in lines:
+        if line.strip().startswith("{"):
+            try:
+                out.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+    return out
 
 
 def _probe(model: str) -> list[dict]:
@@ -128,16 +150,7 @@ def _probe(model: str) -> list[dict]:
         "Reply with the single word: ok", agentprove.new_root(), model, 1, 300.0,
         transcript=tr, system="Reply with one word.", servers=None, allowed="Read",
     )  # fmt: skip
-    with gzip.open(tr, "rt", encoding="utf-8") as fh:
-        lines = fh.read().splitlines()
-    out = []
-    for line in lines:
-        if line.strip().startswith("{"):
-            try:
-                out.append(json.loads(line))
-            except json.JSONDecodeError:
-                pass
-    return out
+    return _events(tr)
 
 
 def preflight(model: str = discover.MODEL, runner=None) -> None:
@@ -233,11 +246,9 @@ def run(target: str, cond: str, k: int, dry: bool = False) -> dict:
     tr = OUT / "transcripts" / f"{target}-{cond}-{k}.jsonl.gz"
     out = agentprove.run_agent(prompt, root, discover.MODEL, 120, 5400.0, transcript=tr,
                                system=discover.PROPOSER_SYSTEM, servers=servers, allowed=allowed)  # fmt: skip
-    with gzip.open(tr, "rt", encoding="utf-8") as fh:
-        events = [json.loads(x) for x in fh.read().splitlines() if x.strip().startswith("{")]
-    why = blocked_reason(events)
-    if why:  # the refusal mid-ablation: stop, and record no run that did not happen
-        raise Blocked(f"{target}/{cond}/{k}: {why}. The ablation stops here.")
+    # a refusal mid-ablation: the run is recorded (its turns before the refusal cost money, and
+    # the ledger reads the records), marked, and the ablation stops after writing it
+    why = blocked_reason(_events(tr))
     cands = discover.parse_candidates(out["result"])
     real = [re.sub(r"\bA\d\d\b", lambda m: mapping.get(m.group(0), m.group(0)), c) for c in cands]
     first = _first_check(tr)
@@ -255,10 +266,13 @@ def run(target: str, cond: str, k: int, dry: bool = False) -> dict:
         target, (first or {}).get("bound_real_names") or (first or {}).get("bound") or ""
     )
     rec["known_atoms_in_candidates"] = [_has_known(target, c) for c in real]
+    rec["blocked"] = why
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{target}-{cond}-{k}.json").write_text(
         json.dumps(rec, indent=1, default=str), encoding="utf-8"
     )
+    if why:
+        raise Blocked(f"{target}/{cond}/{k}: {why}. Recorded as blocked; the ablation stops here.")
     return rec
 
 
@@ -281,6 +295,7 @@ def summary() -> dict:
                     "known_atoms_in_candidates",
                     "cost_usd",
                     "turns",
+                    "blocked",
                 )
             }
         )

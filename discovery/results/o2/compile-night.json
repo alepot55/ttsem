@@ -1,0 +1,25 @@
+{
+ "what": "compile records of the night's statements that were compiled but not judged (step 10 of NOTTE.md: the audit found no file for them)",
+ "run_at_utc": "2026-11-30T00:20",
+ "rows": [
+  {
+   "what": "results/o2/FO-attention-upper-statements.lean (firstorder_att.statement())",
+   "command": "lw.py stmts att-fo (prove.run_lean on the statements module)",
+   "result": "statements: ok 29s",
+   "seconds": 29.5
+  },
+  {
+   "what": "results/o2/FO-welford-statements.lean (welfordfo.statement())",
+   "command": "lw.py stmts welford-fo (prove.run_lean on the statements module)",
+   "result": "statements: ok 24s",
+   "seconds": 27.4
+  },
+  {
+   "what": "results/o2/FO-welford-route.lean (the statement, the route's two exact identities merge_centre and block_centre proved, the main theorem sorry)",
+   "command": "lw.py check welford-fo (fpbound.capped_lean on the file)",
+   "result": "ok, one warning: the main theorem uses sorry",
+   "seconds": 25
+  }
+ ],
+ "not_recorded": "21:10 in NOTTE.md, the lower statement of T2 compiled in 400 s: the console of the session only (the judge's record, 39.8 s, includes a fresh compile of the same statement)"
+}

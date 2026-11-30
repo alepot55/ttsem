@@ -18,8 +18,10 @@
    MDb = Σ_blocks n_b·|mean_b − mean|, MDi = Σ_merges n_v·|mean_v − mean| (the deviations of the
    block and subtree means from the row's mean), plus the second-order and absolute rests of the
    proved statement. Checked against the oracle on the ratio file's rows and on random blockings
-   and trees, and at u = 2⁻⁸ on the runs that reach the oracle; written as a Lean statement
-   (compiled, not proved).
+   and trees; written as a Lean statement (compiled, not proved). ``second_order`` runs the four
+   runs that reach the oracle at u = 2⁻⁸ and 2⁻¹², but the rest term is 10³–10⁶ times the error
+   reached there and the statement's hypotheses fail at 2⁻⁸: it tests nothing beyond the first
+   order (step 10's review of the night).
 
 3. The route to a proof, the softmax's technique (an invariant for every constant c):
    (a) exact, proved in ``results/o2/FO-welford-route.lean``: S_v(c) = q_v + n_v·(μ_v − c)² adds
