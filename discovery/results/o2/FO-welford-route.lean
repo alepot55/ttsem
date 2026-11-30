@@ -497,6 +497,260 @@ theorem wQ_merge (A B : List ℝ) (hA : A ≠ []) (hB : B ≠ []) :
   field_simp
   ring
 
+-- The mean's error along the tree (night of 29-30 Nov): at depth k the computed mean is within
+-- 2(D + 1 + 8k)·u·V + 12(k + 1)·η·(1 + V) of the exact one, V a bound on |x|.
+theorem w_pow_bound (x : ℝ) (m : ℕ) (hx : 0 ≤ x) (hm : (m:ℝ) * x ≤ 1) :
+    (1 + x) ^ m ≤ 1 + (m:ℝ) * x + ((m:ℝ) * x) ^ 2 := by
+  have h1 : (1 + x) ^ m ≤ Real.exp x ^ m :=
+    pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp x]) m
+  rw [← Real.exp_nat_mul] at h1
+  have h0 : 0 ≤ (m:ℝ) * x := by positivity
+  have := Real.abs_exp_sub_one_sub_id_le (x := (m:ℝ) * x) (by rw [abs_of_nonneg h0]; exact hm)
+  linarith [(abs_le.mp this).2]
+
+theorem w_amean_append (A B : List ℝ) (hA : A ≠ []) (hB : B ≠ []) :
+    amean (A ++ B) = amean A + (amean B - amean A) *
+      ((B.length : ℝ) / ((A.length : ℝ) + (B.length : ℝ))) := by
+  have ha : (0:ℝ) < A.length := by exact_mod_cast List.length_pos_iff.mpr hA
+  have hb : (0:ℝ) < B.length := by exact_mod_cast List.length_pos_iff.mpr hB
+  unfold amean
+  rw [List.sum_append, List.length_append]
+  push_cast
+  field_simp
+  ring
+
+theorem w_abs_sum_le (A : List ℝ) (V : ℝ) (hV : ∀ x ∈ A, |x| ≤ V) :
+    (A.map fun x => |x|).sum ≤ (A.length : ℝ) * V := by
+  induction A with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.sum_cons, List.length_cons]
+    have h1 := hV a (by simp)
+    have h2 := ih (fun x hx => hV x (List.mem_cons_of_mem _ hx))
+    push_cast
+    linarith
+
+theorem w_amean_abs (A : List ℝ) (hA : A ≠ []) (V : ℝ) (hV : ∀ x ∈ A, |x| ≤ V) :
+    |amean A| ≤ V ∧ (A.map fun x => |x|).sum / A.length ≤ V := by
+  have ha : (0:ℝ) < A.length := by exact_mod_cast List.length_pos_iff.mpr hA
+  have h1 := w_abs_sum_le A V hV
+  have h2 : |A.sum| ≤ (A.map fun x => |x|).sum := by
+    have := abs_sum_le (fun x => x) A
+    simpa using this
+  constructor
+  · unfold amean
+    rw [abs_div, abs_of_pos ha, div_le_iff₀ ha]
+    linarith
+  · rw [div_le_iff₀ ha]
+    linarith
+
+theorem w_leaf_mean (u η Dr V Av m P e : ℝ) (hu0 : 0 ≤ u) (hu : u ≤ 1 / 256) (hη : 0 ≤ η)
+    (hDr : 0 ≤ Dr) (hDu : Dr * u ≤ 1 / 16) (hV : 0 ≤ V) (hA0 : 0 ≤ Av) (hA : Av ≤ V)
+    (hm : |m| ≤ V) (hP : P ≤ 1 + Dr * u + (Dr * u) ^ 2)
+    (he : e ≤ (P - 1) * Av * (1 + u) + u * |m| + η) :
+    e ≤ 2 * (Dr + 1) * u * V + 12 * η * (1 + V) := by
+  have hDu0 : 0 ≤ Dr * u := mul_nonneg hDr hu0
+  have hsq : (Dr * u) ^ 2 ≤ (1 / 16) * (Dr * u) := by
+    have := mul_le_mul_of_nonneg_left hDu hDu0
+    nlinarith
+  have h1 : P - 1 ≤ (17 / 16) * (Dr * u) := by linarith
+  have h2 : (P - 1) * Av ≤ (17 / 16) * (Dr * u) * V :=
+    mul_le_mul h1 hA hA0 (by positivity)
+  have h3 : (P - 1) * Av * (1 + u) ≤ (17 / 16) * (Dr * u) * V * (1 + u) :=
+    mul_le_mul_of_nonneg_right h2 (by linarith)
+  have h4 : (17 / 16) * (Dr * u) * V * (1 + u) ≤ 2 * (Dr * u) * V := by
+    have h0 : 0 ≤ Dr * u * V := mul_nonneg hDu0 hV
+    have : Dr * u * V * u ≤ Dr * u * V * (1 / 256) := mul_le_mul_of_nonneg_left hu h0
+    nlinarith
+  have h5 : u * |m| ≤ u * V := mul_le_mul_of_nonneg_left hm hu0
+  have h6 : 0 ≤ η * V := mul_nonneg hη hV
+  have h7 : 0 ≤ u * V := mul_nonneg hu0 hV
+  nlinarith
+
+set_option maxHeartbeats 1000000 in
+theorem w_merge_mean (u η V Dr kr μL μR mL mR p μ : ℝ) (hu0 : 0 ≤ u) (hu : u ≤ 1 / 256)
+    (hη : 0 ≤ η) (hηu : η ≤ u) (hDr : 0 ≤ Dr) (hk : 0 ≤ kr) (hV : 0 ≤ V)
+    (hdep : (kr + 1 + Dr + 1) * u ≤ 1 / 16)
+    (hL : |μL - mL| ≤ 2 * (Dr + 1 + 8 * kr) * u * V + 12 * (kr + 1) * η * (1 + V))
+    (hR : |μR - mR| ≤ 2 * (Dr + 1 + 8 * kr) * u * V + 12 * (kr + 1) * η * (1 + V))
+    (hmL : |mL| ≤ V) (hmR : |mR| ≤ V) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (hW : |μ - (μL + (μR - μL) * p)| ≤ u * |μL + (μR - μL) * p|
+      + (1 + u) * (|μR - μL| * ((1 + u) ^ 3 - 1) + |μR - μL| * (1 + u) ^ 2 * η + η)) :
+    |μ - (mL + (mR - mL) * p)| ≤
+      2 * (Dr + 1 + 8 * (kr + 1)) * u * V + 12 * (kr + 1 + 1) * η * (1 + V) := by
+  set c := 2 * (Dr + 1 + 8 * kr) * u * V + 12 * (kr + 1) * η * (1 + V) with hc
+  have hc0 : 0 ≤ c := le_trans (abs_nonneg _) hL
+  have hDu0 : 0 ≤ Dr * u := mul_nonneg hDr hu0
+  have hku0 : 0 ≤ kr * u := mul_nonneg hk hu0
+  have hkη : kr * η ≤ kr * u := mul_le_mul_of_nonneg_left hηu hk
+  have hA1 : 2 * (Dr + 1 + 8 * kr) * u ≤ 1 := by nlinarith
+  have hA2 : 12 * (kr + 1) * η ≤ 3 / 4 := by nlinarith
+  have hB2 : 12 * (kr + 1) * u ≤ 3 / 4 := by nlinarith
+  have hV1 : (0:ℝ) ≤ 1 + V := by linarith
+  have hcV : c ≤ V + (3 / 4) * (1 + V) := by
+    have h1 := mul_le_mul_of_nonneg_right hA1 hV
+    have h2 := mul_le_mul_of_nonneg_right hA2 hV1
+    rw [hc]
+    nlinarith
+  have huc : u * c ≤ u * V + (3 / 4) * (η * (1 + V)) := by
+    have e : u * c = (2 * (Dr + 1 + 8 * kr) * u) * (u * V)
+        + (12 * (kr + 1) * u) * (η * (1 + V)) := by
+      rw [hc]; ring
+    rw [e]
+    have h1 := mul_le_mul_of_nonneg_right hA1 (mul_nonneg hu0 hV)
+    have h2 := mul_le_mul_of_nonneg_right hB2 (mul_nonneg hη hV1)
+    linarith
+  have hηc : η * c ≤ η * V + (3 / 4) * (η * (1 + V)) := by
+    have := mul_le_mul_of_nonneg_left hcV hη
+    nlinarith
+  have hS : |μL + (μR - μL) * p - (mL + (mR - mL) * p)| ≤ c := by
+    have e : μL + (μR - μL) * p - (mL + (mR - mL) * p) = (1 - p) * (μL - mL) + p * (μR - mR) := by
+      ring
+    rw [e]
+    calc |(1 - p) * (μL - mL) + p * (μR - mR)|
+        ≤ |(1 - p) * (μL - mL)| + |p * (μR - mR)| := abs_add_le _ _
+      _ = (1 - p) * |μL - mL| + p * |μR - mR| := by
+          rw [abs_mul, abs_mul, abs_of_nonneg (by linarith : (0:ℝ) ≤ 1 - p), abs_of_nonneg hp0]
+      _ ≤ (1 - p) * c + p * c :=
+          add_le_add (mul_le_mul_of_nonneg_left hL (by linarith)) (mul_le_mul_of_nonneg_left hR hp0)
+      _ = c := by ring
+  have hm : |mL + (mR - mL) * p| ≤ V := by
+    have e : mL + (mR - mL) * p = (1 - p) * mL + p * mR := by ring
+    rw [e]
+    calc |(1 - p) * mL + p * mR| ≤ |(1 - p) * mL| + |p * mR| := abs_add_le _ _
+      _ = (1 - p) * |mL| + p * |mR| := by
+          rw [abs_mul, abs_mul, abs_of_nonneg (by linarith : (0:ℝ) ≤ 1 - p), abs_of_nonneg hp0]
+      _ ≤ (1 - p) * V + p * V :=
+          add_le_add (mul_le_mul_of_nonneg_left hmL (by linarith)) (mul_le_mul_of_nonneg_left hmR hp0)
+      _ = V := by ring
+  have hA : |μL + (μR - μL) * p| ≤ V + c := by
+    have := abs_add_le (μL + (μR - μL) * p - (mL + (mR - mL) * p)) (mL + (mR - mL) * p)
+    simp only [sub_add_cancel] at this
+    linarith
+  have hD : |μR - μL| ≤ 2 * V + 2 * c := by
+    have e : μR - μL = ((μR - mR) - (μL - mL)) + (mR - mL) := by ring
+    rw [e]
+    have h1 := abs_add_le ((μR - mR) - (μL - mL)) (mR - mL)
+    have h2 := abs_sub (μR - mR) (μL - mL)
+    have h3 := abs_sub mR mL
+    linarith
+  have hu2 : u ^ 2 ≤ u / 256 := by nlinarith
+  have hu3 : u ^ 3 ≤ u / 65536 := by nlinarith
+  have hP3 : (1 + u) ^ 3 - 1 ≤ (49 / 16) * u := by
+    have e : (1 + u) ^ 3 - 1 = 3 * u + 3 * u ^ 2 + u ^ 3 := by ring
+    rw [e]; linarith
+  have hP3' : 0 ≤ (1 + u) ^ 3 - 1 := by
+    have e : (1 + u) ^ 3 - 1 = 3 * u + 3 * u ^ 2 + u ^ 3 := by ring
+    rw [e]; positivity
+  have hP2 : (1 + u) ^ 2 ≤ 33 / 32 := by nlinarith
+  have hDa : 0 ≤ |μR - μL| := abs_nonneg _
+  have t1 : u * |μL + (μR - μL) * p| ≤ u * (V + c) := mul_le_mul_of_nonneg_left hA hu0
+  have t2 : |μR - μL| * ((1 + u) ^ 3 - 1) ≤ (2 * V + 2 * c) * ((49 / 16) * u) :=
+    mul_le_mul hD hP3 hP3' (by linarith)
+  have t3 : |μR - μL| * (1 + u) ^ 2 * η ≤ (2 * V + 2 * c) * (33 / 32) * η := by
+    have := mul_le_mul hD hP2 (by positivity) (by linarith)
+    exact mul_le_mul_of_nonneg_right this hη
+  have inner : |μR - μL| * ((1 + u) ^ 3 - 1) + |μR - μL| * (1 + u) ^ 2 * η + η ≤
+      (2 * V + 2 * c) * ((49 / 16) * u) + (2 * V + 2 * c) * (33 / 32) * η + η := by linarith
+  have h0 : 0 ≤ |μR - μL| * ((1 + u) ^ 3 - 1) + |μR - μL| * (1 + u) ^ 2 * η + η := by positivity
+  have t4 : (1 + u) * (|μR - μL| * ((1 + u) ^ 3 - 1) + |μR - μL| * (1 + u) ^ 2 * η + η) ≤
+      (257 / 256) * ((2 * V + 2 * c) * ((49 / 16) * u) + (2 * V + 2 * c) * (33 / 32) * η + η) :=
+    mul_le_mul (by linarith) inner h0 (by norm_num)
+  have hfin := abs_add_le (μ - (μL + (μR - μL) * p)) (μL + (μR - μL) * p - (mL + (mR - mL) * p))
+  have e : μ - (μL + (μR - μL) * p) + (μL + (μR - μL) * p - (mL + (mR - mL) * p))
+      = μ - (mL + (mR - mL) * p) := by ring
+  rw [e] at hfin
+  have htarget : 2 * (Dr + 1 + 8 * (kr + 1)) * u * V + 12 * (kr + 1 + 1) * η * (1 + V)
+      = c + 16 * (u * V) + 12 * (η * (1 + V)) := by
+    rw [hc]; ring
+  rw [htarget]
+  have hηV : 0 ≤ η * V := mul_nonneg hη hV
+  have huV : 0 ≤ u * V := mul_nonneg hu0 hV
+  nlinarith [huc, hηc, t1, t4, hW, hS, hfin]
+
+set_option maxHeartbeats 1000000 in
+theorem wmean_tree (F : Rounding) (D kmax : ℕ) (V : ℝ) (hu : F.u ≤ 1 / 256) (hηu : F.η ≤ F.u)
+    (hV : 0 ≤ V) (hdep : ((kmax : ℝ) + D + 1) * F.u ≤ 1 / 16) :
+    ∀ (t : Tree ℝ) (st : State_a), Tree.FEval (fblock_a F D) (fmerge_a F) t st →
+      (∀ b ∈ t.leaves, b ≠ []) → (∀ x ∈ t.flat, |x| ≤ V) → ∀ k : ℕ, t.depth ≤ k → k ≤ kmax →
+      st.n = (t.flat.length : ℝ) ∧
+      |st.mu - amean t.flat| ≤
+        2 * ((D : ℝ) + 1 + 8 * (k : ℝ)) * F.u * V + 12 * ((k : ℝ) + 1) * F.η * (1 + V) := by
+  have hu0 := F.hu
+  have hη := F.hη
+  intro t
+  induction t with
+  | leaf A =>
+    intro st h hne hV' k _ hk
+    cases h with
+    | leaf h =>
+      have hA : A ≠ [] := hne A (by simp [Tree.leaves])
+      obtain ⟨hn, hμ, -⟩ := wblock_local F D A st hA h
+      simp only [Tree.flat] at hV' ⊢
+      refine ⟨hn, ?_⟩
+      obtain ⟨hm, hav⟩ := w_amean_abs A hA V hV'
+      have hkm : (0:ℝ) ≤ kmax := Nat.cast_nonneg _
+      have hDu : (D : ℝ) * F.u ≤ 1 / 16 := by nlinarith
+      have hP := w_pow_bound F.u D hu0 (by nlinarith)
+      have hav0 : 0 ≤ (A.map fun x => |x|).sum / A.length := by
+        apply div_nonneg _ (Nat.cast_nonneg _)
+        exact map_sum_nonneg (fun x => |x|) (fun x => abs_nonneg x) A
+      have h1 := w_leaf_mean F.u F.η D V ((A.map fun x => |x|).sum / A.length) (amean A)
+        ((1 + F.u) ^ D) |st.mu - amean A| hu0 hu hη (Nat.cast_nonneg D) hDu hV hav0 hav hm hP hμ
+      have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+      have h2 : 0 ≤ F.u * V * k := by positivity
+      have h3 : 0 ≤ F.η * (1 + V) * k := by
+        have : (0:ℝ) ≤ 1 + V := by linarith
+        positivity
+      nlinarith
+  | node l r ihl ihr =>
+    intro st h hne hV' k hk hkm
+    cases h with
+    | @node _ _ sa sc _ hL hR hm =>
+      simp only [Tree.depth] at hk
+      obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+      have hl1 := le_max_left l.depth r.depth
+      have hr1 := le_max_right l.depth r.depth
+      have hneL : ∀ b ∈ l.leaves, b ≠ [] := fun b hb => hne b (by simp [Tree.leaves, hb])
+      have hneR : ∀ b ∈ r.leaves, b ≠ [] := fun b hb => hne b (by simp [Tree.leaves, hb])
+      have hVL : ∀ x ∈ l.flat, |x| ≤ V := fun x hx => hV' x (by simp [Tree.flat, hx])
+      have hVR : ∀ x ∈ r.flat, |x| ≤ V := fun x hx => hV' x (by simp [Tree.flat, hx])
+      obtain ⟨hnL, hμL⟩ := ihl sa hL hneL hVL k' (by omega) (by omega)
+      obtain ⟨hnR, hμR⟩ := ihr sc hR hneR hVR k' (by omega) (by omega)
+      have hlne := Tree.flat_ne_nil hneL
+      have hrne := Tree.flat_ne_nil hneR
+      have hlpos : (0:ℝ) < l.flat.length := by exact_mod_cast List.length_pos_iff.mpr hlne
+      have hrpos : (0:ℝ) < r.flat.length := by exact_mod_cast List.length_pos_iff.mpr hrne
+      obtain ⟨v_n, v_mu, v_q, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, hvn, h1, h2, h3, h4,
+        hvmu, -, -, -, -, -, -, -, -, -, rfl⟩ := hm
+      simp only [Tree.flat]
+      refine ⟨by rw [hvn, hnL, hnR, List.length_append]; push_cast; ring, ?_⟩
+      obtain ⟨δ1, hδ1, rfl⟩ := h1
+      obtain ⟨δ2, e2, hδ2, he2, rfl, -⟩ := h2
+      obtain ⟨δ3, e3, hδ3, he3, rfl, -⟩ := h3
+      obtain ⟨δ4, hδ4, rfl⟩ := h4
+      subst hvmu
+      have hp0 : 0 ≤ sc.n / v_n := by
+        rw [hvn, hnL, hnR]; positivity
+      have hp1 : sc.n / v_n ≤ 1 := by
+        rw [hvn, hnL, hnR, div_le_one (by linarith)]; linarith
+      have hW := wmu_local F.u F.η sa.mu (sc.mu - sa.mu) (sc.n / v_n) δ1 δ2 δ3 δ4 e2 e3 hu0
+        (by linarith) hη hp0 hp1 hδ1 hδ2 hδ3 hδ4 he2 he3
+      have hmean := w_amean_append l.flat r.flat hlne hrne
+      have hpe : sc.n / v_n = (r.flat.length : ℝ) / ((l.flat.length : ℝ) + (r.flat.length : ℝ)) := by
+        rw [hvn, hnL, hnR]
+      rw [hmean, ← hpe]
+      obtain ⟨hmL, -⟩ := w_amean_abs l.flat hlne V hVL
+      obtain ⟨hmR, -⟩ := w_amean_abs r.flat hrne V hVR
+      have hkd : ((k' : ℝ) + 1 + D + 1) * F.u ≤ 1 / 16 := by
+        have : ((k' + 1 : ℕ) : ℝ) ≤ kmax := by exact_mod_cast hkm
+        push_cast at this
+        nlinarith
+      have := w_merge_mean F.u F.η V D k' sa.mu sc.mu (amean l.flat) (amean r.flat) (sc.n / v_n) _
+        hu0 hu hη hηu (Nat.cast_nonneg D) (Nat.cast_nonneg k') hV hkd hμL hμR hmL hmR hp0 hp1 hW
+      push_cast
+      exact this
+
 theorem fp_bound : ∀ (F : Discovery.Rounding) (D : ℕ) (lo hi : ℝ) (X : List (ℝ)), X ≠ [] →
     (∀ x ∈ X, lo ≤ x ∧ x ≤ hi) → small F → (X.length : ℝ) * (F.η + F.ηe) ≤ F.u → (X.length : ℝ) * F.u ≤ 1 →
     ∀ (t : Discovery.Tree (ℝ)), t.flat = X → (∀ b ∈ t.leaves, b ≠ []) →

@@ -1994,7 +1994,8 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
   have equal means: no level part at all). A bound in the closed form's shape is 1.000–1.244 times
   the oracle, stated in Lean (compiles, not proved), with the route (an invariant for every centre
   c), proved in part later that night: the exact identities, the merge and block steps and their
-  local rounding bounds; the induction over the tree and the final step open
+  local rounding bounds, the mean's error along the whole tree (`wmean_tree`); the induction of the
+  sum of squares over the tree and the final step open
   (`results/o2/FO-welford-*`).
 - **The kernel's first order in closed form**, derived from the model and equal to the oracle to
   1.5·10⁻¹² on the 216 sheet rows (`results/o2/T5-kernel-closed.json`).

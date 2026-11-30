@@ -15,11 +15,11 @@
    "seconds": 27.4
   },
   {
-   "what": "results/o2/FO-welford-route.lean (the statement; proved: merge_centre, block_centre (exact identities), wcentre_step, wblock_step (the invariant's merge and block steps for every centre c), wmu_local, wq_local, wblock_local (their local rounding bounds), wvar_step (the variance part closes along the tree), wQ_merge (the exact Q recursion); the main theorem sorry)",
+   "what": "results/o2/FO-welford-route.lean (the statement; proved: merge_centre, block_centre (exact identities), wcentre_step, wblock_step (the invariant's merge and block steps for every centre c), wmu_local, wq_local, wblock_local (their local rounding bounds), wvar_step (the variance part closes along the tree), wQ_merge (the exact Q recursion), wmean_tree (the mean's error along the tree, with w_pow_bound, w_amean_append, w_abs_sum_le, w_amean_abs, w_leaf_mean, w_merge_mean); the main theorem sorry)",
    "command": "lw.py check welford-fo (fpbound.capped_lean on the file)",
    "result": "ok, one warning: the main theorem uses sorry",
-   "seconds": 153,
-   "at_utc": "2026-11-30T01:19"
+   "seconds": 155,
+   "at_utc": "2026-11-30T01:58"
   },
   {
    "what": "results/o2/FO-attention-partial.lean (T2.2: the per-element invariant proved (leaf_inv2, half_inv2, merge_inv2, tree_inv2 with the admass link), key_final1 (each key's weight, coefficient 1), the bookkeeping of the last step (sumB, attn_eq_aout, apathw_link, centred_sum, centred_zero) and the translation of the statement's functionals into sums over B relative to the row's max (sum_exp_shift, sum_div_shift, sum_pw, xmom_eq, vmom11_eq, apathw_eq, r_le_vm), and final2B's pieces (elem_bound, sum_cs, expz_bounds, num_bound, den_bound); final2 proved from final2B; final2B, the scalar assembly, is the one sorry)",
@@ -81,6 +81,12 @@
     "seconds": 47,
     "at_utc": "2026-11-30T01:37",
     "commit": "a19be6f"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 153,
+    "at_utc": "2026-11-30T01:19",
+    "commit": "9a38a20 (also current at 0024a71)"
    }
   ]
  }
