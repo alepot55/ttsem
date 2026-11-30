@@ -1,0 +1,156 @@
+{
+ "proofs": [
+  {
+   "proof": "o2/FO-softmax-lower-proof.lean",
+   "statements_sha256": "368bec1dcea9d00a4c9504e08552ac046fdc590e3786c068ecc236cff95224bc",
+   "proof_sha256": "403f182e1e89a23b9372a42cf12feb9b5ee280be4d945a78e1d15986db070faf",
+   "generated_statements_sha256": "368bec1dcea9d00a4c9504e08552ac046fdc590e3786c068ecc236cff95224bc",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 46.0,
+   "proof_lines": 354
+  },
+  {
+   "proof": "o2/FO-softmax-upper-proof.lean",
+   "statements_sha256": "baa2d38dfbbc0a18e47989e8d3bcd632f9fa081e77819578b40f9a896103318e",
+   "proof_sha256": "2e8c687cb2978b05fd4c41ab2447c401dddc21dc14bfc184bc626963b927d4c8",
+   "generated_statements_sha256": "baa2d38dfbbc0a18e47989e8d3bcd632f9fa081e77819578b40f9a896103318e",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 97.8,
+   "proof_lines": 1676
+  },
+  {
+   "proof": "o2/T23-kernel-noE-proof.lean",
+   "statements_sha256": "0478e69400032d6a247d25cb0354381dfabf0050a89c6d266f9ba43b760606bb",
+   "proof_sha256": "884c14474ed5f7e2bbdd6bb28d5ede65694c8ef9aacfadb5655fdf977cd4ca4e",
+   "generated_statements_sha256": "0478e69400032d6a247d25cb0354381dfabf0050a89c6d266f9ba43b760606bb",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 347.4,
+   "proof_lines": 1595
+  },
+  {
+   "proof": "o2/T23-kernel-variant-proof.lean",
+   "statements_sha256": "b8f6a17275aaf67a69ad29591ea29da5826ff6437e1beb16ad48fa001f866de2",
+   "proof_sha256": "f8162138e4be5a1f5267abc6e158fcdd589820d7c5d3e1af2b7f2eb9ba4f0d95",
+   "generated_statements_sha256": "b8f6a17275aaf67a69ad29591ea29da5826ff6437e1beb16ad48fa001f866de2",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 412.4,
+   "proof_lines": 1755
+  },
+  {
+   "proof": "o2/T7-kernel-tight-proof.lean",
+   "statements_sha256": "200b8369dfc3b006c7a56660fa53a97b84b0a25b4dd843c08cac1545aa5d4006",
+   "proof_sha256": "f3872a65066a3215c218d7e548dd1d87802743a64f2a455ca2dc6e7f87010d5a",
+   "generated_statements_sha256": "200b8369dfc3b006c7a56660fa53a97b84b0a25b4dd843c08cac1545aa5d4006",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 362.4,
+   "proof_lines": 1595
+  },
+  {
+   "proof": "o2/T7-kernel-tightm-proof.lean",
+   "statements_sha256": "64c1c0b4678ae191f4c84533678dbbb78298c07aa3db834eca7f9e02cf491aa5",
+   "proof_sha256": "1eb2b7d787b7af779ed1ec32cf92b0f1d7aa65f39ba3154430f79e8654e508dc",
+   "generated_statements_sha256": "64c1c0b4678ae191f4c84533678dbbb78298c07aa3db834eca7f9e02cf491aa5",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 390.4,
+   "proof_lines": 1640
+  },
+  {
+   "proof": "o2/T7-kernel-variant-tight-proof.lean",
+   "statements_sha256": "4252183d8fd7883b571558001fdaacc0896f351f885df3d2ab558ac3fe85d23b",
+   "proof_sha256": "f7a3f9d8c7e5a10e244523b2f13550d55bd2f0fed8f5a3a64a8891a94eab1486",
+   "generated_statements_sha256": "4252183d8fd7883b571558001fdaacc0896f351f885df3d2ab558ac3fe85d23b",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 385.8,
+   "proof_lines": 1755
+  },
+  {
+   "proof": "o2/T7-kernel-variant-tightm-proof.lean",
+   "statements_sha256": "7f9f5f81ba8b3abd61f4b259c17b4baaac21a14420a40b0dda315a08d75ff7e1",
+   "proof_sha256": "91170345de76272ba880013ec2c2b7d8327612093180308aa2d738e29a5a8092",
+   "generated_statements_sha256": "7f9f5f81ba8b3abd61f4b259c17b4baaac21a14420a40b0dda315a08d75ff7e1",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 415.7,
+   "proof_lines": 1800
+  }
+ ]
+}
