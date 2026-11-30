@@ -16,7 +16,13 @@ conditions, two runs each, and records each run's first ``check`` call and its c
 
 If ``notable`` writes G and the centred form, the checks measured what the model knew before.
 
-    python -m discovery.ablate --target softmax --cond notable --runs 2     # results/o0/
+The model is a parameter (``--model``, else ``DISCOVERY_MODEL``, else ``gaprun.MODEL``) and is
+written in every record. From 30 Nov the model is ``claude-opus-5-5``: the runs of 29 Nov with
+``claude-fable-5-2`` are not the comparison; the reference is the ``base`` arm run again with the
+new model, and T0's conclusions hold for that model (``REFERENCE``, in every record).
+
+    python -m discovery.ablate --all --runs 3 --workers 8                 # results/o0/
+    python -m discovery.ablate --target softmax --cond notable --runs 2
     python -m discovery.ablate --summary
 """
 
@@ -27,6 +33,8 @@ import gzip
 import json
 import re
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +50,11 @@ EXAMPLE_NEW = (
 )
 # what the checks of 29 Nov found, per target: the atoms that make the known answer
 KNOWN = {"softmax": ("W11top",), "attention": ("X1top1out", "V11out")}
+REFERENCE = (
+    "T0 run again on 30 Nov with {model}: the runs of 29 Nov with claude-fable-5-2 are not the "
+    "comparison; the reference is the base arm of this model, and T0's conclusions hold for "
+    "this model only"
+)
 
 
 def task(cond: str, quantity: str) -> str:
@@ -153,10 +166,10 @@ def _probe(model: str) -> list[dict]:
     return _events(tr)
 
 
-def preflight(model: str = discover.MODEL, runner=None) -> None:
+def preflight(model: str | None = None, runner=None) -> None:
     """Before any run: one minimal call with the runs' model. Stops with a clear message if the
     CLI refuses the model or gives no result, so that no run starts and fails one by one."""
-    events = (runner or _probe)(model)
+    events = (runner or _probe)(model or discover.MODEL)
     why = blocked_reason(events)
     if why is None and not any(e.get("type") == "result" for e in events):
         why = "the CLI gave no result (is it installed and logged in?)"
@@ -188,7 +201,8 @@ def _first_check(transcript: Path) -> dict | None:
     return None
 
 
-def run(target: str, cond: str, k: int, dry: bool = False) -> dict:
+def run(target: str, cond: str, k: int, dry: bool = False, model: str | None = None) -> dict:
+    model = model or discover.MODEL
     t = discover.TARGETS[target]
     rows = discover.read_csv(discover.OUT / f"{t.key}-table.csv")
     atoms = grammar.atoms(t.kind)
@@ -244,7 +258,7 @@ def run(target: str, cond: str, k: int, dry: bool = False) -> dict:
             "mapping": mapping,
         }
     tr = OUT / "transcripts" / f"{target}-{cond}-{k}.jsonl.gz"
-    out = agentprove.run_agent(prompt, root, discover.MODEL, 120, 5400.0, transcript=tr,
+    out = agentprove.run_agent(prompt, root, model, 120, 5400.0, transcript=tr,
                                system=discover.PROPOSER_SYSTEM, servers=servers, allowed=allowed)  # fmt: skip
     # a refusal mid-ablation: the run is recorded (its turns before the refusal cost money, and
     # the ledger reads the records), marked, and the ablation stops after writing it
@@ -257,7 +271,8 @@ def run(target: str, cond: str, k: int, dry: bool = False) -> dict:
             r"\bA\d\d\b", lambda m: mapping.get(m.group(0), m.group(0)), first["bound"]
         )
     rec = {
-        "target": target, "condition": cond, "run": k, "model": discover.MODEL,
+        "target": target, "condition": cond, "run": k, "model": model,
+        "reference": REFERENCE.format(model=model),
         "candidates": cands, "candidates_real_names": real, "first_check": first,
         "mapping": mapping or None, "reply": out["result"][-1500:],
         **{key: v for key, v in out.items() if key not in ("result",)},
@@ -291,10 +306,16 @@ def summary() -> dict:
                     "target",
                     "condition",
                     "run",
+                    "model",
                     "known_atoms_in_first_check",
                     "known_atoms_in_candidates",
+                    "first_check",
+                    "candidates_real_names",
                     "cost_usd",
+                    "seconds",
                     "turns",
+                    "subtype",
+                    "error",
                     "blocked",
                 )
             }
@@ -308,6 +329,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--target", choices=sorted(KNOWN))
     ap.add_argument("--cond", choices=CONDITIONS)
     ap.add_argument("--runs", type=int, default=2)
+    ap.add_argument("--model", help="default: DISCOVERY_MODEL, else gaprun.MODEL")
+    ap.add_argument(
+        "--workers", type=int, default=1, help="target x condition jobs run in parallel"
+    )
     ap.add_argument("--dry", action="store_true", help="build the sandbox only")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--all", action="store_true", help="every target and condition")
@@ -324,15 +349,33 @@ def main(argv: list[str] | None = None) -> int:
         if args.all
         else [(args.target, args.cond)]
     )
+    model = args.model or discover.MODEL
     try:
         if not args.dry and not args.no_preflight:
-            preflight()
-            print("preflight: the CLI answers with", discover.MODEL)
-        for tg, c in jobs:
-            for k in range(args.runs):
-                _report(run(tg, c, k, args.dry))
+            preflight(model)
+            print("preflight: the CLI answers with", model, flush=True)
     except Blocked as exc:
         print(f"ABLATION STOPPED: {exc}", file=sys.stderr)
+        return 3
+    abort = threading.Event()
+    stopped: list[str] = []
+
+    def job(tg: str, c: str) -> None:
+        for k in range(args.runs):
+            if abort.is_set():
+                return
+            try:
+                _report(run(tg, c, k, args.dry, model))
+            except Blocked as exc:
+                abort.set()
+                stopped.append(str(exc))
+                return
+
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        for f in [pool.submit(job, tg, c) for tg, c in jobs]:
+            f.result()
+    if stopped:
+        print(f"ABLATION STOPPED: {stopped[0]}", file=sys.stderr)
         return 3
     return 0
 
@@ -340,7 +383,7 @@ def main(argv: list[str] | None = None) -> int:
 def _report(r: dict) -> None:
     keys = ("target", "condition", "run", "files", "known_atoms_in_first_check",
             "known_atoms_in_candidates", "cost_usd")  # fmt: skip
-    print(json.dumps({x: r.get(x) for x in keys}, default=str))
+    print(json.dumps({x: r.get(x) for x in keys}, default=str), flush=True)
 
 
 if __name__ == "__main__":

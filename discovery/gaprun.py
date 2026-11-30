@@ -30,6 +30,7 @@ import argparse
 import dataclasses
 import json
 import math
+import os
 import textwrap
 from pathlib import Path
 
@@ -52,7 +53,11 @@ from discovery import (
 HERE = Path(__file__).parent
 OUT1 = HERE / "results" / "n1"
 OUT2 = HERE / "results" / "n2"
-MODEL = "claude-fable-5-2"  # the most capable model available (the plan: the strongest prover)
+# The model of every proposer, prover and ablation run: a parameter since 30 Nov (the variable
+# DISCOVERY_MODEL), recorded in every record beside its cost. Until 29 Nov it was claude-fable-5-2;
+# the account the CLI uses from 30 Nov has no Fable 5.2, and its strongest model is
+# claude-opus-5-5 (a one-word probe answered on 30 Nov, results/o0/transcripts/preflight.jsonl.gz).
+MODEL = os.environ.get("DISCOVERY_MODEL") or "claude-opus-5-5"
 MODULE = "SoftmaxOnline"
 
 B_GAP = "u*G + n*u^2 + (D + 2*d + 1)*u + (17/16)*(d+1)*ue + 4*n*(d+2)*(eta+etae)"

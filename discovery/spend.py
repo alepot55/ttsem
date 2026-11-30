@@ -77,8 +77,14 @@ def collect(results: Path = RESULTS) -> dict:
                 for k in ("usage", "certifier_usage")
             )
     by: dict[str, float] = {}
+    by_model: dict[str, float] = {}
     for a in attempts.values():
         by[_milestone(a["file"])] = by.get(_milestone(a["file"]), 0.0) + a["cost"]
+        m = a["model"] or "not recorded"
+        by_model[m] = by_model.get(m, 0.0) + a["cost"]
+    for part in (oneshot, proposers, search):
+        for c in part.values():
+            by_model["not recorded"] = by_model.get("not recorded", 0.0) + c
     for part in (oneshot, proposers, search):
         for rel, c in part.items():
             by[_milestone(rel)] = by.get(_milestone(rel), 0.0) + c
@@ -86,6 +92,7 @@ def collect(results: Path = RESULTS) -> dict:
     return {
         "total_usd": round(total, 2),
         "by_milestone_usd": {k: round(v, 2) for k, v in sorted(by.items())},
+        "by_model_usd": {k: round(v, 2) for k, v in sorted(by_model.items())},
         "agentic_attempts": len(attempts),
         "agentic_usd": round(sum(a["cost"] for a in attempts.values()), 2),
         "timed_out_attempts_without_cost": sum(1 for a in attempts.values() if a["timed_out"]),

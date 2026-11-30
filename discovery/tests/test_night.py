@@ -112,9 +112,33 @@ def test_main_runs_nothing_when_refused(monkeypatch, capsys):
 def test_main_runs_all_jobs_when_answered(monkeypatch):
     ran = []
     monkeypatch.setattr(ablate, "_probe", lambda m: ANSWERED)
-    monkeypatch.setattr(ablate, "run", lambda tg, c, k, dry: ran.append((tg, c, k)) or {})
+    monkeypatch.setattr(
+        ablate, "run", lambda tg, c, k, dry, model=None: ran.append((tg, c, k, model)) or {}
+    )
     assert ablate.main(["--all", "--runs", "2"]) == 0
     assert len(ran) == len(ablate.KNOWN) * len(ablate.CONDITIONS) * 2
+    # the default model is the one of gaprun (DISCOVERY_MODEL, else claude-opus-5-5 from 30 Nov)
+    from discovery import discover
+
+    assert {r[3] for r in ran} == {discover.MODEL}
+
+
+def test_main_runs_every_job_in_parallel_with_the_given_model(monkeypatch):
+    import threading
+
+    ran, lock = [], threading.Lock()
+
+    def fake(tg, c, k, dry, model=None):
+        with lock:
+            ran.append((tg, c, k, model))
+        return {}
+
+    monkeypatch.setattr(ablate, "_probe", lambda m: ANSWERED)
+    monkeypatch.setattr(ablate, "run", fake)
+    assert ablate.main(["--all", "--runs", "3", "--workers", "8", "--model", "m-test"]) == 0
+    want = {(tg, c, k) for tg in ablate.KNOWN for c in ablate.CONDITIONS for k in range(3)}
+    assert {r[:3] for r in ran} == want and len(ran) == len(want)
+    assert {r[3] for r in ran} == {"m-test"}
 
 
 def test_a_run_refused_midway_stops_the_ablation(monkeypatch, tmp_path):
