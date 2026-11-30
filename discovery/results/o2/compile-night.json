@@ -15,11 +15,11 @@
    "seconds": 27.4
   },
   {
-   "what": "results/o2/FO-welford-route.lean (the statement; proved: merge_centre, block_centre (exact identities), wcentre_step, wblock_step (the merge and block steps of the invariant for every centre c), wmu_local, wq_local (the merge's local bounds), wblock_local (the block's local bounds); the main theorem sorry: the tree induction and the final step open)",
+   "what": "results/o2/FO-welford-route.lean (the statement; proved: merge_centre, block_centre (exact identities), wcentre_step, wblock_step (the invariant's merge and block steps for every centre c), wmu_local, wq_local, wblock_local (their local rounding bounds), wvar_step (the variance part closes along the tree), wQ_merge (the exact Q recursion); the main theorem sorry)",
    "command": "lw.py check welford-fo (fpbound.capped_lean on the file)",
    "result": "ok, one warning: the main theorem uses sorry",
-   "seconds": 143,
-   "at_utc": "2026-11-30T01:03"
+   "seconds": 153,
+   "at_utc": "2026-11-30T01:19"
   },
   {
    "what": "results/o2/FO-attention-partial.lean (T2.2: the per-element invariant proved (leaf_inv2, half_inv2, merge_inv2, tree_inv2 with the admass link), key_final1 (each key's weight, coefficient 1), and the bookkeeping of the last step (sumB, attn_eq_aout, apathw_link, centred_sum, centred_zero); the last step final2 sorry; fp_bound from them)",

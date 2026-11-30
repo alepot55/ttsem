@@ -458,6 +458,45 @@ theorem wblock_local (F : Rounding) (D : ℕ) (A : List ℝ) (st : State_a) (hA 
     rw [e] at hs
     exact hs
 
+/-- The variance part of the invariant closes from the children to the parent: with
+`Qv = QL + QR + X`, children of depth at most `d − 1`, `d ≥ 1` and `K ≥ 2`, the children's
+`(K + 3 + 2·depth)·Q` plus the merge's own `2(QL + QR) + 7X` is at most `(K + 3 + 2d)·Qv`. -/
+theorem wvar_step (K dL dR d QL QR X : ℝ) (hK : 2 ≤ K) (hd : 1 ≤ d) (hL : dL ≤ d - 1)
+    (hR : dR ≤ d - 1) (hQL : 0 ≤ QL) (hQR : 0 ≤ QR) (hX : 0 ≤ X) :
+    (K + 3 + 2 * dL) * QL + (K + 3 + 2 * dR) * QR + (2 * (QL + QR) + 7 * X) ≤
+      (K + 3 + 2 * d) * (QL + QR + X) := by
+  have a := mul_le_mul_of_nonneg_right (by linarith : K + 3 + 2 * dL ≤ K + 1 + 2 * d) hQL
+  have b := mul_le_mul_of_nonneg_right (by linarith : K + 3 + 2 * dR ≤ K + 1 + 2 * d) hQR
+  have c := mul_le_mul_of_nonneg_right (by linarith : (7:ℝ) ≤ K + 3 + 2 * d) hX
+  nlinarith
+
+/-- The exact centred sum of squares adds along a merge: `Q(A ++ B) = Q(A) + Q(B) + Δ²·nA·nB/n`,
+`Δ` the difference of the two means. -/
+theorem wQ_merge (A B : List ℝ) (hA : A ≠ []) (hB : B ≠ []) :
+    ((A ++ B).map fun x => (x - amean (A ++ B)) ^ 2).sum =
+      (A.map fun x => (x - amean A) ^ 2).sum + (B.map fun x => (x - amean B) ^ 2).sum
+        + (amean B - amean A) * (amean B - amean A)
+          * ((A.length : ℝ) * (B.length : ℝ) / ((A.length : ℝ) + (B.length : ℝ))) := by
+  have hnA : (0:ℝ) < A.length := by exact_mod_cast List.length_pos_iff.mpr hA
+  have hnB : (0:ℝ) < B.length := by exact_mod_cast List.length_pos_iff.mpr hB
+  have hAB : A ++ B ≠ [] := List.append_ne_nil_of_left_ne_nil hA B
+  -- every sum of squares about a centre c, through block_centre
+  have eA := block_centre A (amean (A ++ B)) hA
+  have eB := block_centre B (amean (A ++ B)) hB
+  have esum : ((A ++ B).map fun x => (x - amean (A ++ B)) ^ 2).sum =
+      (A.map fun x => (x - amean (A ++ B)) ^ 2).sum + (B.map fun x => (x - amean (A ++ B)) ^ 2).sum := by
+    rw [List.map_append, List.sum_append]
+  rw [esum, eA, eB]
+  have hm : amean (A ++ B) = ((A.length : ℝ) * amean A + (B.length : ℝ) * amean B)
+      / ((A.length : ℝ) + (B.length : ℝ)) := by
+    unfold amean
+    rw [List.sum_append, List.length_append]
+    push_cast
+    field_simp
+  rw [hm]
+  field_simp
+  ring
+
 theorem fp_bound : ∀ (F : Discovery.Rounding) (D : ℕ) (lo hi : ℝ) (X : List (ℝ)), X ≠ [] →
     (∀ x ∈ X, lo ≤ x ∧ x ≤ hi) → small F → (X.length : ℝ) * (F.η + F.ηe) ≤ F.u → (X.length : ℝ) * F.u ≤ 1 →
     ∀ (t : Discovery.Tree (ℝ)), t.flat = X → (∀ b ∈ t.leaves, b ≠ []) →
