@@ -19,9 +19,10 @@
    block and subtree means from the row's mean), plus the second-order and absolute rests of the
    proved statement. Checked against the oracle on the ratio file's rows and on random blockings
    and trees; written as a Lean statement (compiled, not proved). ``second_order`` runs the four
-   runs that reach the oracle at u = 2⁻⁸ and 2⁻¹², but the rest term is 10³–10⁶ times the error
-   reached there and the statement's hypotheses fail at 2⁻⁸: it tests nothing beyond the first
-   order (step 10's review of the night).
+   runs that reach the oracle at u = 2⁻¹² … 2⁻²⁴, where the statement's hypotheses hold: the
+   candidate plus the proved rest covers them all; where the first order is tight the error exceeds
+   it by the second order only, and uses at most 2·10⁻⁴ of the rest (the first version, at 2⁻⁸ and
+   2⁻¹², tested nothing beyond the first order; step 10 of the night).
 
 3. The route to a proof, the softmax's technique (an invariant for every constant c):
    (a) exact, proved in ``results/o2/FO-welford-route.lean``: S_v(c) = q_v + n_v·(μ_v − c)² adds
@@ -184,8 +185,12 @@ def general(seed: int = 1, cases: int = 300) -> dict:
 
 
 def second_order(seed: int = 2) -> dict:
-    """At u = 2^-8 and 2^-12 on the runs that reach the oracle (δ_k = u·sign), the candidate plus
-    the proved statement's second-order rest against the error reached, in the IR model."""
+    """The runs that reach the oracle (δ_k = u·sign), at u from 2^-12 to 2^-24, against the
+    candidate's first-order part alone and with the proved statement's second-order rest, in the
+    IR model. Where the statement's hypotheses hold and the second order is small, the first-order
+    part alone must already cover the error reached (it is at least the oracle); the rest is
+    reported with the share of it the error uses. (Step 10 of the night of 29-30 Nov: the first
+    version tested at 2^-8 and 2^-12 only, where the rest is 10^3-10^6 times the error.)"""
     rng = np.random.default_rng(seed)
     prog = O.library("VarianceWelford")[1]
     model = O.ir_model("variance", prog)
@@ -209,17 +214,27 @@ def second_order(seed: int = 2) -> dict:
         orc = O.oracle(model, x, cuts=cuts, t=t)
         s = split(x, cuts, t)
         Labs = float(np.max(np.abs(x)))
-        for u in (2.0**-8, 2.0**-12):
+        for k in (12, 16, 20, 24):
+            u = 2.0**-k
             units = {"u": u, "ue": u, "ul": u}
-            reach = O.direct(model, orc, units, x, cuts=cuts, t=t)
+            reach = abs(float(O.direct(model, orc, units, x, cuts=cuts, t=t)))
             first = u * candidate(x, D, d, s)["total"]
             rest = 144 * (d + 1) ** 3 * (D + d + 2) ** 2 * u * u * Labs * Labs
             hyp = (d + D + 1) * 3 * u <= 1 / 16 and n * u <= 1
-            out.append({"D": D, "blocks": nb, "tree": tname, "level": level, "u": u, "reach": float(abs(reach)),
-                        "first": first, "rest": rest, "holds": bool(abs(reach) <= first + rest), "hypotheses_hold": bool(hyp)})  # fmt: skip
+            out.append({"D": D, "blocks": nb, "tree": tname, "level": level, "u": f"2^-{k}",
+                        "reach": reach, "first": first, "rest": rest,
+                        "reach_over_first": reach / first if first > 0 else None,
+                        "first_alone_covers": bool(reach <= first),
+                        "share_of_rest_used": max(reach - first, 0.0) / rest if rest > 0 else None,
+                        "holds": bool(reach <= first + rest), "hypotheses_hold": bool(hyp)})  # fmt: skip
+    ok = [r for r in out if r["hypotheses_hold"]]
     return {
         "rows": out,
-        "holds_where_hypotheses_hold": all(r["holds"] for r in out if r["hypotheses_hold"]),
+        "holds_where_hypotheses_hold": all(r["holds"] for r in ok),
+        "max_reach_over_first_at_2^-24": max(
+            r["reach_over_first"] for r in out if r["u"] == "2^-24"
+        ),
+        "max_share_of_rest_used": max(r["share_of_rest_used"] for r in ok),
     }
 
 

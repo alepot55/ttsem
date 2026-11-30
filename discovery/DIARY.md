@@ -2017,6 +2017,8 @@ kernel checker, axioms ⊆ {propext, Classical.choice, Quot.sound}); no prover r
   block depth 18 (not 19); the ablation's preflight no longer takes a window paid from usage credits
   for a refusal (it would have stopped a working CLI right after credits were added), survives a
   transcript cut short, and records a run refused midway so that its cost reaches the ledger (two
-  new tests); compile records added (`results/o2/compile-night.json`); Welford's second-order check
-  declared vacuous. Confirmed: the misses, Welford's split, the kernel's closed form (to 4.4·10⁻¹⁴
+  new tests); compile records added (`results/o2/compile-night.json`); Welford's second-order check,
+  vacuous at 2⁻⁸ and 2⁻¹², redone from 2⁻¹² to 2⁻²⁴ where the hypotheses hold: the statement holds
+  on all 16 run-unit pairs, the error exceeds a tight first order by the second order only (2.4% at
+  2⁻²⁰, 7.7 times at 2⁻¹²) and uses at most 2·10⁻⁴ of the proved rest. Confirmed: the misses, Welford's split, the kernel's closed form (to 4.4·10⁻¹⁴
   on 105 fresh rows), the kernel check, the LP data and the Lean statements.
