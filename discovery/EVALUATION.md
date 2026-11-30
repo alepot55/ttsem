@@ -11,12 +11,13 @@ A second plan of the same evening, given from outside: the two checks of the aft
 that the loop finds from the data (answer 5 of the next section, corrected); replace the float32
 adversary by the exact first-order oracle, so that the discovery has an exact target. Its numbers
 and its closed form for the softmax came from scripts outside this repository and were measured
-again here first. The prover's model could not run, and the cause is not the one first written
-here ("the account's usage credits ran out"; corrected on the night of 29–30 Nov): the CLI that runs
-the provers is logged in to an account other than the desktop app's, and from about 12:55 UTC the
-API refuses `claude-fable-5-2` to it (HTTP 429, `model_requires_usage_credits`: the window
-`seven_day_overage_included` at 101%, rejected, and no overage, `out_of_credits`; it resets on
-3 Dec at 19:00 UTC; a probe at 19:50 UTC said the same and cost nothing). The repo has no spend cap
+again here first. The prover's model could not run. The cause first written here ("the account's
+usage credits ran out") was incomplete (corrected on the night of 29–30 Nov): the account is not the
+one the desktop app uses. The CLI that runs the provers is logged in to another account (†, the
+session's logs), and from about 12:55 UTC the API refuses `claude-fable-5-2` to it (HTTP 429,
+`model_requires_usage_credits`: its window `seven_day_overage_included` at 101%, rejected, and its
+overage without usage credits, `out_of_credits`; it resets on 3 Dec at 19:00 UTC; a probe at 19:50
+UTC said the same and cost nothing, †, the session's console). The repo has no spend cap
 (`results/m6/spend.json` is a ledger). So T0 and the model's side of T3 wait; no prover ran. The
 parts that need no model were done by hand that night (the log is `NOTTE.md`): T2's proofs of the
 softmax, T2.2's statements, T2.3's theorems, T3's data and baselines for the kernel and the split-KV
@@ -46,11 +47,12 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    programs), whose second-order terms are larger there; the check was made in the limit instead.
    The night of 29–30 Nov measured why (`results/o1/misses.json`): in all 36 tree cases the gap
    falls exactly as u from 2⁻²⁴ to 2⁻⁴⁴ (slope 1.000), so it is the second order and nothing else;
-   the test asks a second-order coefficient of at most 16.8 relative to the first order, which the
-   7 attention cases that miss (16.8–44.9; the other 5 have 8.6–13.0) and Welford (21–23 at level
-   5, 255–552 at 100, 1,122–1,198 at 1,000) exceed
-   because their first order is small, while the unstable sum of squares passes (2.3–2.8) because
-   its first order is huge. The threshold is wrong, not the check or the oracle; the right test is
+   the test asks a second-order coefficient of at most 16.8 relative to the first order. The 7
+   attention cases that miss exceed it because their second order is larger (16.8–44.9 times their
+   first order against 8.6–13.0 for the 5 that pass, the division's cross terms; their first order,
+   8.5–42 u, is no smaller than the passes', 5.9–33 u); Welford's 9 because their first order is
+   small next to the level's second order (21–23 at level 5, 255–552 at 100, 1,122–1,198 at 1,000);
+   the unstable sum of squares passes (2.3–2.8) because its first order is huge. The threshold is wrong, not the check or the oracle; the right test is
    the limit (the slope), or a threshold proportional to u.
    The plan's closed form for the online softmax, u·G + u·Σ p_i(a_i + 2d_i) + ue·(1 + Σ p_i·d_i),
    and mine for Welford and for the attention with one shared exp equal the oracle to 7·10⁻¹⁶; on
@@ -124,7 +126,9 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    statement's rests (MDb, MDi the blocks' and merges' n_v·|mean_v − mean|), is 1.000–1.244 times
    the oracle on the 44 rows with a first order and at least 1 on 300 random blockings and trees;
    stated in Lean and compiling, not proved; the route (an invariant for every centre c, as for the
-   softmax) has its two exact identities proved. The kernel's first order, the same night, in
+   softmax) is proved in part: its two exact identities, its merge and block steps and their local
+   rounding bounds (`results/o2/FO-welford-route.lean`, compiled, not judged: its main theorem is
+   still `sorry`); the induction over the tree and the final step are open. The kernel's first order, the same night, in
    closed form, derived from the model and equal to the oracle to 1.5·10⁻¹² on the 216 sheet rows
    and 4.4·10⁻¹⁴ on 40 random ones (`results/o2/T5-kernel-closed.json`): the level through
    p = fl(m·c) at the running maxima, the exponents' distance to the running maximum, the
@@ -150,8 +154,9 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    place of 9/8 and the rescales' 3k in place of 2·blocks (the proof's slack had no other use), and
    the logits' level through the running maxima only (`lvlm`, the larger of |m·c·ln 2| for the
    first block's maximum and the row's, in place of the largest |logit|): on the 48 sink rows where
-   its hypotheses hold it certifies 624 to 22,091 u, and the oracle reaches 0.954–0.984 of it (the
-   kernel's theorem on the same rows: 829 to 26,767 u, 0.72–0.87); on the level-0 rows at τ₂ = 0
+   its hypotheses hold it certifies 624 to 22,091 u, and the oracle reaches 0.954–0.984 of it (on the
+   same rows the bound of T2.3a, the kernel's theorem without ueE in its depth hypothesis: 829 to
+   26,767 u, 0.72–0.87; the kernel's theorem itself holds on 28 of them, 829 to 25,116 u); on the level-0 rows at τ₂ = 0
    with the hardware's exp2, 624 to 19,771 u against 829 to 24,265 u, the oracle 0.980–0.984 of it
    instead of 0.74–0.80.
    **The best variant: the carried sum added once after the block's reduction**, 53 to 1,045 u at
@@ -172,7 +177,7 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
 |---|---|---|
 | T0 the ablation | ready, not run: the CLI is refused `claude-fable-5-2` (window `seven_day_overage_included` at 101%, no overage, reset 3 Dec 19:00 UTC; the CLI is logged in to another account than the app's); a preflight stops it at once on that refusal (night of 29–30 Nov, tested on the recorded refusal) | `ablate.py`, `results/o0/prompts/`, `tests/test_night.py` |
 | T1 the oracle | reverse mode over the IR and the hand models; validated in the limit on 43 cases; the plan's 10⁻⁶ at u = 2⁻²⁴ missed by 16, all pure second order (slope 1.000 to 2⁻⁴⁴): the threshold is wrong, not the check; closed forms, the kernel's too (exact to 1.5·10⁻¹²); the max over trees by an interval DP | `oracle.py`, `kclosed.py`, `misses.py`, `results/o1/`, `results/o2/T5-kernel-closed.json` |
-| T2 the first order in Lean | by hand on the night of 29–30 Nov, each proof judged ok: T2.1, the softmax's first order for every tree, above and below, proved; T2.3a (the kernel without ueE in its depth hypothesis) and T2.3b (the carried-sum variant, depth hypothesis with D + 3) proved, and both tightened (64/63, 3k, the level of the running maxima) and proved; T2.2 (the attention's path-weighted centred form) stated, compiling, checked on 162 runs, not proved; T2.3c (ueE weighted by the polynomial's mass) not written; Welford's closed-form bound stated, compiling, not proved | `firstorder.py`, `firstorder_att.py`, `kfold.py`, `welfordfo.py`, `results/o2/` |
+| T2 the first order in Lean | by hand on the night of 29–30 Nov, each proof judged ok: T2.1, the softmax's first order for every tree, above and below, proved; T2.3a (the kernel without ueE in its depth hypothesis) and T2.3b (the carried-sum variant, depth hypothesis with D + 3) proved, and both tightened (64/63, 3k, the level of the running maxima) and proved; T2.2 (the attention's path-weighted centred form) stated, compiling, checked on 162 runs, not proved: its proof by hand reached the per-element invariant (proved) and leaves the last step, `final2`, open (`results/o2/FO-attention-partial.lean`); T2.3c (ueE weighted by the polynomial's mass) not written; Welford's closed-form bound stated, compiling, not proved, its route proved in part | `firstorder.py`, `firstorder_att.py`, `kfold.py`, `welfordfo.py`, `results/o2/` |
 | T3 the discovery | the oracle's data (360 rows each for the softmax, the attention and Welford; 384 for the kernel and 252 for the split-KV combine, night of 29–30 Nov), grammar version 2 (written after the softmax's form was known), the mechanical baseline with the tightest covering combination (a linear program with its dual certificate): version 2 lacks the logits' level for the kernel and the combine (34.2, 3,001; exact with their closed forms' atoms); the atoms that bring the attention to 1.000 (4 for u, 1 for ue) and Welford to 1.010 (5); the loop not run | `odisc.py`, `odisc_kc.py`, `results/o3/` |
 | T4 the sheet | 216 configurations, first order, three built rows; certified where the kernels' theorems apply: the sink row to 0.954–0.984 of the tightened bound, the carried-sum variant (proved) to 0.95–0.98 at level 0 and τ₂ = 0 (0.73–0.98 over its sink rows); the variant costs the same operations | `fa4sheet.py`, `kcheck.py`, `results/o4/`, `results/o2/T23-kernel-check.json` |
 | T5 the texts | answer 5 of the next section corrected, the falsifier stated first on Welford, the kernel theorem's limit in n; on the night of 29–30 Nov the cause of T0's block corrected here and in the diary, and every answer brought to the night's results | this file, `DIARY.md`, `NOTTE.md` |

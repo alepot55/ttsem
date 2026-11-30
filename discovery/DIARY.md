@@ -1951,13 +1951,15 @@ each finding with what was done). Its last findings, and what changed:
 
 A queue of ten steps given from outside, worked through alone overnight; the hour-by-hour log is
 `NOTTE.md`. Rules of the night: no call to the CLI (it refuses the prover's model, below), no other
-model in its place, no merge, nothing deleted in `results/`. Every proof below was written by hand in
-the session and judged by the repo's judge (`fpbound.judge`: fresh statements, the proof, Lean's
-kernel checker, axioms ⊆ {propext, Classical.choice, Quot.sound}); no prover ran.
+model in its place, no merge, nothing deleted in `results/`. Every complete proof below was written
+by hand in the session and judged by the repo's judge (`fpbound.judge`: fresh statements, the proof,
+Lean's kernel checker, axioms ⊆ {propext, Classical.choice, Quot.sound}); the partial files (T2.2,
+Welford's route) compile with their open steps `sorry` and are not judged; no prover ran.
 
 - **Why T0 never ran (corrected)**: not the repo (there is no spend cap; `spend.json` is a ledger)
-  and not a missing API balance. The CLI that runs the provers is logged in (OAuth) to an account
-  other than the desktop app's, and the API refuses `claude-fable-5-2` to it: HTTP 429,
+  and not the user's account. The CLI that runs the provers is logged in (OAuth) to another account
+  than the desktop app's (†, the session's logs), which has no usage credits for overage, and the
+  API refuses `claude-fable-5-2` to it: HTTP 429,
   `model_requires_usage_credits`, the window `seven_day_overage_included` at 101% (rejected), the
   overage rejected (`out_of_credits`), reset on 3 Dec at 19:00 UTC (the 29 Nov transcripts; one probe
   at 19:50 UTC, cost 0). Entries above that say "the credits ran out" mean this.
@@ -1970,24 +1972,31 @@ kernel checker, axioms ⊆ {propext, Classical.choice, Quot.sound}); no prover r
   lane rows of the sheet against T3's 58 (63 with T3's depth hypothesis alone), the polynomial at
   every n (`results/o2/T23-kernel-noE-*`).
 - **T2.2 and T2.3c**: the attention's path-weighted centred first order stated, compiling, checked
-  on 162 runs, not proved; the ueE weighted by the polynomial's mass not written (it needs a flag per
+  on 162 runs, not proved; later that night its proof by hand reached the per-element invariant
+  (each key with its own count of merges, `tree_inv2`; each key's weight with coefficient 1,
+  `key_final1`), the last step `final2` open (`results/o2/FO-attention-partial.lean`); the ueE weighted by the polynomial's mass not written (it needs a flag per
   position in the model).
 - **The 16 misses of the plan's 10⁻⁶ test**: all 36 tree cases have slope 1.000 from 2⁻²⁴ to 2⁻⁴⁴,
   so the gap is pure second order; the test asks a second-order coefficient ≤ 16.8 relative to the
-  first order, and stable algorithms with a small first order miss it (attention 17–45, Welford
-  20–1,198 by level) while the unstable sum of squares passes. The threshold is wrong, not the check
+  first order: the attention misses it where its second order is larger (16.8–44.9 times the first
+  order, the division's cross terms), Welford where its first order is small next to the level's
+  second order (21–1,198 by level), while the unstable sum of squares passes because its first
+  order is huge. The threshold is wrong, not the check
   (`results/o1/misses.json`).
 - **Welford's jump explained**: on one block the loop's bound is exactly 6(D + 2)/(D + 4) times the
   oracle (4.50, 4.91); at depth ≥ 1 the variance parts stay 3.7–10.5 times apart and the rest comes
   from the level: the bound charges 2d(2d + 1)(D + d + 2)·Rng·Labs, the exact first order sees the
   level only through |mean_v − mean| of blocks and subtrees (the 17,088 is a row whose two blocks
   have equal means: no level part at all). A bound in the closed form's shape is 1.000–1.244 times
-  the oracle, stated in Lean (compiles, not proved), with the route (an invariant for every centre c;
-  its two exact identities proved) (`results/o2/FO-welford-*`).
+  the oracle, stated in Lean (compiles, not proved), with the route (an invariant for every centre
+  c), proved in part later that night: the exact identities, the merge and block steps and their
+  local rounding bounds; the induction over the tree and the final step open
+  (`results/o2/FO-welford-*`).
 - **The kernel's first order in closed form**, derived from the model and equal to the oracle to
   1.5·10⁻¹² on the 216 sheet rows (`results/o2/T5-kernel-closed.json`).
 - **T3 without a model**: the kernel's and the combine's data and baselines; grammar version 2 has
-  no atom for the logits' level (LP 34.2 and 3,001), the closed forms' atoms make the fits exact.
+  no atom for the logits' level (LP 34.2 and 3,001), the closed forms' atoms make the fits exact
+  (the kernel's ueP aside: residual 9·10⁻⁷, the LP still 1.000).
   The atoms that bring the attention to 1.000 (four for u, one for ue: signed sums over subtrees)
   and Welford to 1.010 (five, at the blocks' means) (`results/o3/extra-atoms.json`).
 - **FA4**: the carried-sum variant proved (T2.3b; its depth hypothesis with D + 3: with the
@@ -1998,8 +2007,8 @@ kernel checker, axioms ⊆ {propext, Classical.choice, Quot.sound}); no prover r
   rescales' 3k for 2·blocks (the proof's slack had no other use), then the logits' level through
   the running maxima only (`lvlm`, the larger of |m·c·ln 2| for the first block's maximum and the
   row's, instead of the largest |logit|): on the sheet's 48 sink rows it certifies 624–22,091 u, of
-  which the oracle reaches 0.954–0.984 (the kernel's theorem on the same rows: 829–26,767 u,
-  0.72–0.87; on the level-0 rows at τ₂ = 0 with the hardware's exp2, 624–19,771 u and 0.980–0.984
+  which the oracle reaches 0.954–0.984 (the bound of T2.3a on the same rows: 829–26,767 u,
+  0.72–0.87, the kernel's theorem itself holding on 28 of them, 829–25,116 u; on the level-0 rows at τ₂ = 0 with the hardware's exp2, 624–19,771 u and 0.980–0.984
   against 829–24,265 u and 0.74–0.80). The variant tightened the same way, evaluated with its own
   block depth 18, certifies 56–1,081 u at level 0 with the hardware's exp2 (0.95–0.98 at τ₂ = 0;
   0.73 at τ₂ = 8 and n = 4,096). The variant's last declaration with `lvlm` needs
@@ -2013,12 +2022,12 @@ kernel checker, axioms ⊆ {propext, Classical.choice, Quot.sound}); no prover r
   `rejudge --set night`.
 - **Step 10, the hostile review**: two read-only reviewers, the log's numbers against their files and
   the night's code and statements. Corrected: T3 covered 58 rows of the sheet with all its
-  hypotheses (not 63); the comparisons with T3 now on the same rows; the variant evaluated with its own
+  hypotheses (not 63); the comparisons with T3 now on matching rows; the variant evaluated with its own
   block depth 18 (not 19); the ablation's preflight no longer takes a window paid from usage credits
   for a refusal (it would have stopped a working CLI right after credits were added), survives a
   transcript cut short, and records a run refused midway so that its cost reaches the ledger (two
   new tests); compile records added (`results/o2/compile-night.json`); Welford's second-order check,
   vacuous at 2⁻⁸ and 2⁻¹², redone from 2⁻¹² to 2⁻²⁴ where the hypotheses hold: the statement holds
   on all 16 run-unit pairs, the error exceeds a tight first order by the second order only (2.4% at
-  2⁻²⁰, 7.7 times at 2⁻¹²) and uses at most 2·10⁻⁴ of the proved rest. Confirmed: the misses, Welford's split, the kernel's closed form (to 4.4·10⁻¹⁴
-  on 105 fresh rows), the kernel check, the LP data and the Lean statements.
+  2⁻²⁰, 7.7–8.6 times at 2⁻¹²) and uses at most 2·10⁻⁴ of the proved rest. Confirmed: the misses, Welford's split, the kernel's closed form (to 4.4·10⁻¹⁴
+  on 105 fresh rows, the reviewer's check, no file, †), the kernel check, the LP data and the Lean statements.
