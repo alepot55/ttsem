@@ -128,9 +128,9 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    stated in Lean and compiling, not proved; the route (an invariant for every centre c, as for the
    softmax) is proved in part: its two exact identities, its merge and block steps and their local
    rounding bounds, the variance part's recursion, the mean's error along the whole tree
-   (`wmean_tree`: within 2(D + 1 + 8k)·u·V + 12(k + 1)·η·(1 + V) at depth k), and, as scalar lemmas
-   not yet applied to the model's summaries, the block's case of the sum of squares in closed form,
-   the merge's two local pieces and the fit of their second order into one step of the rest
+   (`wmean_tree`: within 2(D + 1 + 8k)·u·V + 12(k + 1)·η·(1 + V) at depth k), a block's summary in
+   closed form (`w_block_E`), and, as scalar lemmas not yet applied to a merge's summary, the
+   merge's two local pieces and the fit of their second order into one step of the rest
    (`w_rest_step`)
    (`results/o2/FO-welford-route.lean`, compiled, not judged: its main theorem is still `sorry`);
    open: the merge's glue (it needs `wq_local` without its hypothesis 0 ≤ qL + qR, which the

@@ -1668,21 +1668,106 @@ theorem wq_local_abs (u η qL qR Δ nLR n K δ5 δ6 δ7 δ8 δ9 δ10 δ11 δ12 e
   have g3 : η * (1 + u) = (1 + u) * η := by ring
   linarith
 
-/-! ## What remains (night of 29-30 Nov, 02:45 UTC): the merge's glue, the induction, the end
+-- The block's glue: a block's summary (fblock_a) satisfies the sum-of-squares invariant in closed
+-- form, for every centre c within the data's range: wblock_local, block_centre and wblock_step
+-- feed w_leaf_E.
+theorem w_sumsq_le (A : List ℝ) (V : ℝ) (hV : ∀ x ∈ A, |x| ≤ V) :
+    (A.map fun x => x ^ 2).sum ≤ (A.length : ℝ) * V ^ 2 := by
+  induction A with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.sum_cons, List.length_cons]
+    have h1 := hV a (by simp)
+    have h2 := ih (fun x hx => hV x (List.mem_cons_of_mem _ hx))
+    have h3 : a ^ 2 ≤ V ^ 2 := by
+      have := sq_abs a
+      have h4 := abs_nonneg a
+      nlinarith
+    push_cast
+    linarith
 
-Proved above: the exact identities (`merge_centre`, `block_centre`, `wQ_merge`), the invariant's
-two steps for every centre c (`wcentre_step`, `wblock_step`), their local rounding bounds
-(`wmu_local`, `wq_local`, `wblock_local`), the variance part's recursion (`wvar_step`), the mean's
-error along the whole tree (`wmean_tree`: 2(D + 1 + 8k)·u·V + 12(k + 1)·η·(1 + V) at depth k), the
-block's case in closed form (`w_leaf_E`: u·(K + 3 + 2k)·Q + 2(D + 1)·u·V·n·|m − c| plus
-n·(16(D + 3)²·u²·V² + 4η·(1 + V²)), K = max(D, 2)), `bdev` and `idev` at most n·R and
-depth·n·R for a centre within the data's range (`w_bdev_le`, `w_idev_le`), the merge's two local
-pieces in closed form (`w_merge_Lq`: wq_local's bound at 2u·(QL + QR) + 7u·X plus a rest A2 per
-element; `w_merge_Lmu`: wcentre_step's mean terms at (2V + 6R)·u·n·|m − c| plus a rest B2 per
-element), the rests' fit (`w_rest_step`: A2 + B2 + R2(k) ≤ R2(k + 1) for
+theorem w_Q_le (A : List ℝ) (hA : A ≠ []) (V : ℝ) (hV : ∀ x ∈ A, |x| ≤ V) :
+    (A.map fun x => (x - amean A) ^ 2).sum ≤ (A.length : ℝ) * V ^ 2 := by
+  have hn : (0:ℝ) < A.length := by exact_mod_cast List.length_pos_iff.mpr hA
+  have e := sum_sq_shift A (amean A)
+  have hm : A.sum = (A.length : ℝ) * amean A := by
+    unfold amean; field_simp
+  have h1 := w_sumsq_le A V hV
+  have h2 : 0 ≤ (A.length : ℝ) * amean A ^ 2 := by positivity
+  rw [e, hm]
+  nlinarith
+
+set_option maxHeartbeats 1000000 in
+theorem w_block_E (F : Rounding) (D : ℕ) (A : List ℝ) (st : State_a) (hA : A ≠ [])
+    (h : fblock_a F D A st) (V lo hi c Kr kr : ℝ) (hV : ∀ x ∈ A, |x| ≤ V)
+    (hlh : ∀ x ∈ A, lo ≤ x ∧ x ≤ hi) (hc : lo ≤ c ∧ c ≤ hi) (hRV : hi - lo ≤ 2 * V)
+    (hu : F.u ≤ 1 / 256) (hη1 : F.η ≤ 1 / 256) (hDu : ((D : ℝ) + 1) * F.u ≤ 1 / 16)
+    (hKD : (D : ℝ) ≤ Kr) (hk : 0 ≤ kr) :
+    st.n = (A.length : ℝ) ∧
+    |st.q + st.n * (st.mu - c) ^ 2 - (A.map fun x => (x - c) ^ 2).sum| ≤
+      F.u * (Kr + 3 + 2 * kr) * (A.map fun x => (x - amean A) ^ 2).sum
+        + 2 * ((D : ℝ) + 1) * F.u * V * ((A.length : ℝ) * |amean A - c|)
+        + (A.length : ℝ) * (16 * ((D : ℝ) + 3) ^ 2 * (F.u ^ 2 * V ^ 2) + 4 * F.η * (1 + V ^ 2)) := by
+  have hu0 := F.hu
+  have hη := F.hη
+  obtain ⟨hn, hμ, hq⟩ := wblock_local F D A st hA h
+  refine ⟨hn, ?_⟩
+  rw [hn]
+  have hstep := wblock_step A hA st.mu st.q c _ _ hq hμ
+  have hcen := block_centre A st.mu hA
+  have hnpos : (0:ℝ) < A.length := by exact_mod_cast List.length_pos_iff.mpr hA
+  obtain ⟨hm, hav⟩ := w_amean_abs A hA V hV
+  obtain ⟨hr1, hr2⟩ := w_amean_range A hA lo hi hlh
+  have hV0 : 0 ≤ V := le_trans (abs_nonneg _) hm
+  have hR0 : 0 ≤ hi - lo := by linarith [hc.1, hc.2]
+  have hmc : |amean A - c| ≤ hi - lo := by
+    rw [abs_le]; constructor <;> linarith [hc.1, hc.2]
+  have hav0 : 0 ≤ (A.map fun x => |x|).sum / A.length := by
+    apply div_nonneg _ (Nat.cast_nonneg _)
+    exact map_sum_nonneg (fun x => |x|) (fun x => abs_nonneg x) A
+  have hQ0 : 0 ≤ (A.map fun x => (x - amean A) ^ 2).sum :=
+    map_sum_nonneg (fun x => (x - amean A) ^ 2) (fun x => sq_nonneg _) A
+  have hQ := w_Q_le A hA V hV
+  have hD0 : (0:ℝ) ≤ D := Nat.cast_nonneg D
+  have hPD := w_pow_bound F.u D hu0 (by nlinarith)
+  have hPD1 : 1 ≤ (1 + F.u) ^ D := one_le_pow₀ (by linarith)
+  have hP3e : (1 + F.u) ^ D * (1 + ((1 + F.u) ^ 3 - 1)) = (1 + F.u) ^ (D + 3) := by
+    rw [pow_add]; ring
+  have hP3 := w_pow_bound F.u (D + 3) hu0 (by push_cast; nlinarith)
+  push_cast at hP3
+  rw [← hP3e] at hP3
+  have he : |st.q + (A.length : ℝ) * (st.mu - c) ^ 2 - (A.map fun x => (x - c) ^ 2).sum|
+      ≤ ((1 + F.u) ^ D * (1 + ((1 + F.u) ^ 3 - 1)) - 1)
+          * ((A.map fun x => (x - amean A) ^ 2).sum + (A.length : ℝ) * (st.mu - amean A) ^ 2)
+        + (1 + F.u) ^ D * ((A.length : ℝ) * F.η)
+        + 2 * (A.length : ℝ) * (((1 + F.u) ^ D - 1) * ((A.map fun x => |x|).sum / A.length) * (1 + F.u)
+            + F.u * |amean A| + F.η)
+          * (|amean A - c| + (((1 + F.u) ^ D - 1) * ((A.map fun x => |x|).sum / A.length) * (1 + F.u)
+            + F.u * |amean A| + F.η)) := by
+    have e2 : (A.map fun x => (x - st.mu) ^ 2).sum
+        = (A.map fun x => (x - amean A) ^ 2).sum + (A.length : ℝ) * (st.mu - amean A) ^ 2 := by
+      rw [hcen]; ring
+    rw [e2] at hstep
+    linarith
+  exact w_leaf_E F.u F.η D Kr kr (A.length : ℝ) _ (amean A) st.mu V (hi - lo) _ ((1 + F.u) ^ D)
+    _ c _ hu0 hu hη hη1 hD0 hKD hk hDu hnpos hQ0 hQ hV0 hRV hmc hm hav0 hav hPD1 hPD hP3 hμ he
+
+/-! ## What remains (night of 29-30 Nov, see `discovery/NOTTE.md`): the merge's glue, the induction, the end
+
+Proved above, on the model: the exact identities (`merge_centre`, `block_centre`, `wQ_merge`), the
+invariant's two steps for every centre c (`wcentre_step`, `wblock_step`), their local rounding
+bounds (`wmu_local`, `wq_local`, `wq_local_abs`, `wblock_local`), the variance part's recursion
+(`wvar_step`), the mean's error along the whole tree (`wmean_tree`: 2(D + 1 + 8k)·u·V
++ 12(k + 1)·η·(1 + V) at depth k), and a block's summary in closed form (`w_block_E`: for every
+centre c within the data's range, within u·(K + 3 + 2k)·Q + 2(D + 1)·u·V·n·|m − c|
++ n·(16(D + 3)²·u²V² + 4η·(1 + V²)), K ≥ D, through the scalar lemma `w_leaf_E`). Also proved:
+`bdev` and `idev` at most n·R and depth·n·R for a centre within the data's range (`w_bdev_le`,
+`w_idev_le`), n ≥ depth + 1 (`w_len_depth`), and three scalar lemmas for the merge, not yet
+applied to a merge's summary: wq_local's bound at 2u·(QL + QR) + 7u·X plus a rest A2 per element
+(`w_merge_Lq`), wcentre_step's mean terms at (2V + 6R)·u·n·|m − c| plus a rest B2 per element
+(`w_merge_Lmu`), and the rests' fit (`w_rest_step`: A2 + B2 + R2(k) ≤ R2(k + 1) for
 R2(k) = (16(D + 3)² + 1500k(D + k + 2))·u²V² + (4 + 20k + 30k²)·η·(1 + V²), given
-(k + 2)·η ≤ u), n ≥ depth + 1 (`w_len_depth`), and wq_local without its sign hypothesis
-(`wq_local_abs`).
+(k + 2)·η ≤ u).
 
 Left (not proved):
 * the merge's glue: unpack `fmerge_a` into wmu_local's and wq_local_abs's forms (wq_local's

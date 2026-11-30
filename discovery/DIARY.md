@@ -1995,9 +1995,10 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
   have equal means: no level part at all). A bound in the closed form's shape is 1.000–1.244 times
   the oracle, stated in Lean (compiles, not proved), with the route (an invariant for every centre
   c), proved in part later that night: the exact identities, the merge and block steps and their
-  local rounding bounds, the mean's error along the whole tree (`wmean_tree`), and, as scalar lemmas not
-  yet applied to the model's summaries, the block's case and the merge's two local pieces of the sum
-  of squares in closed form and their second order fitted into one step of the rest (`w_rest_step`); the route had a hole, `wq_local`'s hypothesis
+  local rounding bounds, the mean's error along the whole tree (`wmean_tree`), a block's summary in closed
+  form (`w_block_E`), and, as scalar lemmas not yet applied to a merge's summary, the merge's two
+  local pieces of the sum of squares and their second order fitted into one step of the rest
+  (`w_rest_step`); the route had a hole, `wq_local`'s hypothesis
   0 ≤ qL + qR (a computed q can be −η), mended by `wq_local_abs`; the merge's glue, the induction
   over the tree and the final step open
   (`results/o2/FO-welford-*`).
