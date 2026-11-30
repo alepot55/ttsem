@@ -67,7 +67,7 @@ Decisioni reversibili prese da me:
 
 ## Chiusura
 
-Scritta alle 04:20 UTC (05:20 a Roma): la coda è finita prima delle 7:00.
+Scritta alle 04:16 UTC (05:16 a Roma): la coda è finita prima delle 7:00; dopo non ho lavorato ad altro.
 
 | passo | stato | motivo ed evidenza |
 |---|---|---|
