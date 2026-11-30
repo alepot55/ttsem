@@ -1,6 +1,6 @@
 {
  "command": "python -m pytest -q discovery/tests --ignore=discovery/tests/test_lean.py",
- "result": "243 passed, 2 skipped in 119.88s",
- "night_tests": "discovery/tests/test_night.py: 22",
- "run_at_utc": "2026-11-30T00:23"
+ "result": "245 passed, 2 skipped in 108.35s",
+ "night_tests": "discovery/tests/test_night.py: 24",
+ "run_at_utc": "2026-11-30T01:22"
 }
