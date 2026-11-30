@@ -1567,6 +1567,69 @@ theorem tree_inv2 (F : Rounding) (D D₀ : ℕ) :
       · rw [hlen]
         exact Oo
 
+-- the weight of one key against its exact value, first order with coefficient 1 and the second
+-- order apart: |g - e^(s-M)| <= e^(s-M) (a + y + 2 (a + y)^2) + (5/4) kappa, a = u (M - s),
+-- y = (k + 1) ue, kappa = (k + 1) etae
+theorem key_final1 (u ue ηe s M g : ℝ) (k : ℕ) (hu : 0 ≤ u) (hue : 0 ≤ ue) (hue1 : ue < 1)
+    (hηe : 0 ≤ ηe) (hsM : s ≤ M) (huz : u * (M - s) ≤ 1 / 16)
+    (hy : ((k:ℝ) + 1) * ue ≤ 1 / 16) (hW : (1 + ue + ηe) ^ (k + 1) ≤ 5 / 4)
+    (hlo : Real.exp ((s - M) * (1 + u)) * (1 - ue) ^ (k + 1) - ((k : ℝ) + 1) * ηe ≤ g)
+    (hhi : g ≤ Real.exp ((s - M) * (1 - u)) * (1 + ue) ^ (k + 1)
+      + ((k : ℝ) + 1) * ηe * (1 + ue + ηe) ^ (k + 1)) :
+    |g - Real.exp (s - M)| ≤ Real.exp (s - M) * ((u * (M - s) + ((k:ℝ) + 1) * ue)
+        + 2 * (u * (M - s) + ((k:ℝ) + 1) * ue) ^ 2) + (5 / 4) * (((k:ℝ) + 1) * ηe) := by
+  have hz : 0 ≤ u * (M - s) := mul_nonneg hu (by linarith)
+  have hk : (0:ℝ) ≤ (k:ℝ) := Nat.cast_nonneg k
+  have hP : 0 < Real.exp (s - M) := Real.exp_pos _
+  have e1 : Real.exp ((s - M) * (1 - u)) = Real.exp (s - M) * Real.exp (u * (M - s)) := by
+    rw [← Real.exp_add]; congr 1; ring
+  have e2 : Real.exp ((s - M) * (1 + u)) = Real.exp (s - M) * Real.exp (-(u * (M - s))) := by
+    rw [← Real.exp_add]; congr 1; ring
+  have hEX : Real.exp (u * (M - s)) ≤ 1 + u * (M - s) + (u * (M - s)) ^ 2 := by
+    have := Real.abs_exp_sub_one_sub_id_le (x := u * (M - s))
+      (by rw [abs_of_nonneg hz]; linarith)
+    linarith [(abs_le.mp this).2]
+  have hEN : 1 - u * (M - s) ≤ Real.exp (-(u * (M - s))) := by
+    linarith [Real.add_one_le_exp (-(u * (M - s)))]
+  have hY := pow_bound ue (k + 1) hue (by push_cast; linarith)
+  have hYl := one_add_mul_le_pow (show (-2:ℝ) ≤ -ue by linarith) (k + 1)
+  push_cast at hY hYl
+  have hYl' : 1 - ((k:ℝ) + 1) * ue ≤ (1 - ue) ^ (k + 1) := by
+    have e : (1:ℝ) + -ue = 1 - ue := by ring
+    rw [e] at hYl
+    linarith
+  clear hYl
+  rw [e1] at hhi
+  rw [e2] at hlo
+  have hy0 : 0 ≤ ((k:ℝ) + 1) * ue := by positivity
+  have hκ : 0 ≤ ((k:ℝ) + 1) * ηe := by positivity
+  have hpw0 : 0 ≤ (1 + ue) ^ (k + 1) := pow_nonneg (by linarith) _
+  have hpw1 : 0 ≤ (1 - ue) ^ (k + 1) := pow_nonneg (by linarith) _
+  have hEXpos : 0 < Real.exp (u * (M - s)) := Real.exp_pos _
+  generalize Real.exp (u * (M - s)) = EX at *
+  generalize Real.exp (-(u * (M - s))) = EN at *
+  generalize (1 + ue) ^ (k + 1) = Y at *
+  generalize (1 - ue) ^ (k + 1) = Yl at *
+  generalize (1 + ue + ηe) ^ (k + 1) = Wp at *
+  generalize Real.exp (s - M) = P at *
+  generalize u * (M - s) = a at *
+  generalize ((k:ℝ) + 1) * ue = y at *
+  generalize ((k:ℝ) + 1) * ηe = κ at *
+  have hEX0 : 0 ≤ EX := hEXpos.le
+  have hXY : EX * Y ≤ 1 + (a + y) + 2 * (a + y) ^ 2 := by
+    have h1 := mul_le_mul hEX hY hpw0 (by nlinarith)
+    nlinarith [mul_nonneg hz hy0, mul_nonneg (mul_nonneg hz hz) hy0,
+      mul_nonneg (mul_nonneg hy0 hy0) hz, mul_nonneg (mul_nonneg hz hz) (mul_nonneg hy0 hy0)]
+  have hNY : 1 - (a + y) ≤ EN * Yl := by
+    have h1 := mul_le_mul hEN hYl' (by linarith) (by linarith : (0:ℝ) ≤ EN)
+    linarith [mul_nonneg hz hy0]
+  have hup := mul_le_mul_of_nonneg_left hXY hP.le
+  have hlow := mul_le_mul_of_nonneg_left hNY hP.le
+  have hWκ := mul_le_mul_of_nonneg_left hW hκ
+  have hq : 0 ≤ P * (2 * (a + y) ^ 2) := by positivity
+  rw [abs_le]
+  constructor <;> nlinarith
+
 -- The step that remains (T2.2, night of 29-30 Nov): from the per-element invariant at the root to
 -- the statement's bound: the centred decomposition of o/d (the weights' errors against (v - o),
 -- the numerator's and normalizer's path errors against v and o), the denominator's second order,
