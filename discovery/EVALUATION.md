@@ -20,7 +20,8 @@ overage without usage credits, `out_of_credits`; it resets on 3 Dec at 19:00 UTC
 UTC said the same and cost nothing, †, the session's console). The repo has no spend cap
 (`results/m6/spend.json` is a ledger). So T0 and the model's side of T3 wait; no prover ran. The
 parts that need no model were done by hand that night (the log is `NOTTE.md`): T2's proofs of the
-softmax, T2.2's statements, T2.3's theorems, T3's data and baselines for the kernel and the split-KV
+softmax, Welford's closed-form first-order bound (proved), T2.2's statements, T2.3a and T2.3b's
+theorems (T2.3c stated), T3's data and baselines for the kernel and the split-KV
 combine, and the answers below marked so. Results under `results/o0`–`results/o4`.
 
 1. **Without a table, does the proposer write G and the centred form?** Not run (the CLI is refused
@@ -115,7 +116,8 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
 5. **Welford and the kernel: closed form found and proved, and its tightness against the oracle?**
    Welford's first order is found in closed form, by a derivation (each node's adjoint is
    2(n_v/n)(mean_v − mean) for its mean and 1/n for its sum of squares, as the merge is exact and
-   associative), equal to the oracle to 7·10⁻¹⁶; not found by a loop, not proved. On the night of
+   associative), equal to the oracle to 7·10⁻¹⁶; not found by a loop, and not proved as an equality (an upper bound of
+   its shape is proved, below). On the night of
    29–30 Nov (`results/o2/FO-welford-*`): the loop's bound B₁ is exactly 6(D + 2)/(D + 4) times the
    oracle on one block (4.50 at D = 4, 4.91 at D = 7; neither has a level part there), and at depth
    ≥ 1 its variance part stays 3.7–10.5 times the oracle's while its level term
@@ -123,7 +125,7 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    through |mean_v − mean| of each block and subtree (the 17,088 is a row whose two blocks have the
    same mean, so the exact level part is 0). A bound in the closed form's shape,
    u·[(max(D, 2) + 2d + 4)·Var + (2(D + 1)·Labs·MDb + (2·Labs + 6·Rng)·MDi)/n] plus the proved
-   statement's rests (MDb, MDi the blocks' and merges' n_v·|mean_v − mean|), is 1.000–1.244 times
+   statement's rests (MDb, MDi the blocks' and merges' n_v·|mean_v − mean|), is, at first order (without its rests), 1.000–1.244 times
    the oracle on the 44 rows with a first order and at least 1 on 300 random blockings and trees;
    stated in Lean and **proved by hand on the night of 29–30 Nov, judge ok** (`results/o2/FO-welford-proof.lean`,
    `FO-welford-judge.json`: 2824 lines, axioms propext, Classical.choice, Quot.sound): an invariant for every centre c, as for the
@@ -341,7 +343,7 @@ rows (†).
 | T3 the kernel | read from the source (`results/t3/fa4-source.json`) and emulated (`fa4kernel.py`): the review's numbers measured again (607 u, 93/344/668 u at levels 50/250/400, 1,459 u for a lagging heavy key, the polynomial's 1,471 u); the kernel's model proved with its three terms; N3's fold with an open schedule and K proved; the fold and its sum under version 5's hypotheses proved; the split-KV combine of finalized LSEs proved (after a refutation: the products' η); the attention under version 5's hypotheses proved with constant 5 (version 1's 3 refuted, version 2's 4 not proved; 88 minutes, 75 turns, $23.18; the other attempt stopped on an API error after 62 minutes) | `results/t3/` |
 | T4 the loop | a grammar of moments fixed before any run (`grammar.py` version 1: 23 atoms for the softmax, 52 for the attention, 12 for the variance); a proposer given the program, the grammar, a data table and the history of its earlier candidates (and, against the plan's rule, one example of syntax with depth terms and no data atom), in a closed sandbox (its reads audited: none outside); a light attack, provers in parallel, then the full attack on what is proved and, for the softmax only, a lower face. First and second checks passed as defined (G, round 1; Yang's centred form, round 2), but neither shows discovery from the data: the functional was in the first `check` call, the table could not tell it apart, the base held it as an atom (answer 5); Welford proved for every tree, looser than M3's bound of 28 Nov; the CLI was refused the prover's model from about 12:55 UTC (the cause, corrected on the night of 29–30 Nov: the CLI's account is refused `claude-fable-5-2`, window `seven_day_overage_included` at 101%, reset 3 Dec 19:00 UTC), which stopped the softmax loop's round 2 | `results/t4/` |
 | T5 the texts | the quantity named (the log of the normalizer, logits and maximum exact); N3 renamed and its "every schedule" corrected; domain hypotheses beside the claims; bfloat16 meets `small F` only; "the low formats" removed from the additions; the telescoping attributed to Yang (Lemma 2, in its proof) and TorchLean's module doc; ELSA and Tekriwal et al. cited; `ex2.approx` stated as not covered; tightness per R with G beside | this file, `README.md`, `SPLITKV.md`, `results/t5/` |
-| T6 the replay | `replay.sh` (the Lean build and the four rejudge sets) and `TRUSTED.md` (the definitions and hypotheses a reader must trust) written; the shared lemmas not extracted | `replay.sh`, `TRUSTED.md` |
+| T6 the replay | `replay.sh` (the Lean build and the five rejudge sets: review, after, gap, plan29, night) and `TRUSTED.md` (the definitions and hypotheses a reader must trust) written; the shared lemmas not extracted | `replay.sh`, `TRUSTED.md` |
 
 New in T3, not in the review: the polynomial errs just below 0 (p(1)/2 − 1 = −8.5·10⁻⁵): a heavy
 key whose exponent is the residual of fl(m·c), negative, on a polynomial position errs by 1,321 u
@@ -386,7 +388,8 @@ the fitness is the worst of these):
 | Welford, M6's (a model's, 28 Nov) | 2,377 | 754 | 1,016 | 668 | 668 | 1,462 | 2,377 | `results/t4/welford-m6-attack.json` |
 
 The falsifier does not fire on the softmax (2.26 against B_GAP's 2.38 on the same grid) nor on the
-attention (1.93 against N6's 6.06 on the same grid). On Welford no bound was written by hand: against
+attention (1.93 against N6's 6.06 on the same grid). On Welford no bound was written by hand before the loop (the night of 29–30 Nov's closed-form bound
+was, and is proved: answer 5): against
 the bounds a model proposed on 28 Nov, the loop's is better than M6's and worse than M3's.
 
 ### Limits of the plan of 29 Nov

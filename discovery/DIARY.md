@@ -1992,7 +1992,7 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
   oracle (4.50, 4.91); at depth ≥ 1 the variance parts stay 3.7–10.5 times apart and the rest comes
   from the level: the bound charges 2d(2d + 1)(D + d + 2)·Rng·Labs, the exact first order sees the
   level only through |mean_v − mean| of blocks and subtrees (the 17,088 is a row whose two blocks
-  have equal means: no level part at all). A bound in the closed form's shape is 1.000–1.244 times
+  have equal means: no level part at all). A bound in the closed form's shape is, at first order (without its rests), 1.000–1.244 times
   the oracle, stated in Lean and proved by hand later that night, judge ok
   (`results/o2/FO-welford-proof.lean`): an invariant for every centre c, the mean's error along the
   tree (`wmean_tree`), the sum of squares in closed form on a block (`w_block_E`) and on a merge
@@ -2031,10 +2031,10 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
 - **The ablation's preflight**: one minimal call first, stop with "ABLATION STOPPED" and the window,
   the reset and what to do when the CLI refuses; the same check after each run; tested on the
   recorded event shapes, not run.
-- **Hygiene**: 22 tests for the night's parts (`tests/test_night.py`; none calls the CLI); every
+- **Hygiene**: 25 tests for the night's parts (`tests/test_night.py`; none calls the CLI); every
   table of the night regenerated from scratch by `python -m discovery.regen_night` and compared:
-  19 of 19 identical (`results/o2/regen-night.json`); the eight hand proofs added to the replay as
-  `rejudge --set night`.
+  21 of 21 identical (`results/o2/regen-night.json`); the nine hand proofs (Welford's added at 03:34)
+  in the replay as `rejudge --set night`.
 - **Step 10, the hostile review**: two read-only reviewers, the log's numbers against their files and
   the night's code and statements. Corrected: T3 covered 58 rows of the sheet with all its
   hypotheses (not 63); the comparisons with T3 now on matching rows; the variant evaluated with its own
