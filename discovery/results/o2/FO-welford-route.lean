@@ -104,6 +104,72 @@ theorem wblock_step (X : List ℝ) (hX : X ≠ []) (μ q c Lq Lμ : ℝ)
     (2 * (X.length : ℝ) * ((μ - amean X) * (μ - c)))
   nlinarith [h1, h2, hq]
 
+/-- The merge's mean against the exact merge of the computed children, `Δ = μR − μL`,
+`p = nR / n`: the four roundings of `fl(μL + fl(fl(Δ)·fl(p)))`. -/
+theorem wmu_local (u η μL Δ p δ1 δ2 δ3 δ4 e2 e3 : ℝ) (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2)
+    (hη0 : 0 ≤ η) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (h1 : |δ1| ≤ u) (h2 : |δ2| ≤ u) (h3 : |δ3| ≤ u) (h4 : |δ4| ≤ u)
+    (he2 : |e2| ≤ η) (he3 : |e3| ≤ η) :
+    |(μL + (Δ * (1 + δ1) * (p * (1 + δ2) + e2) * (1 + δ3) + e3)) * (1 + δ4) - (μL + Δ * p)| ≤
+      u * |μL + Δ * p| + (1 + u) * (|Δ| * ((1 + u) ^ 3 - 1) + |Δ| * (1 + u) ^ 2 * η + η) := by
+  obtain ⟨a1, b1⟩ := abs_le.mp h1
+  obtain ⟨a2, b2⟩ := abs_le.mp h2
+  obtain ⟨a3, b3⟩ := abs_le.mp h3
+  obtain ⟨a4, b4⟩ := abs_le.mp h4
+  have q1 : 0 ≤ 1 + δ1 := by linarith
+  have q2 : 0 ≤ 1 + δ2 := by linarith
+  have q3 : 0 ≤ 1 + δ3 := by linarith
+  have r3 : |(1 + δ1) * (1 + δ2) * (1 + δ3) - 1| ≤ (1 + u) ^ 3 - 1 := by
+    have up : (1 + δ1) * (1 + δ2) * (1 + δ3) ≤ (1 + u) ^ 3 := by
+      have := mul_le_mul (mul_le_mul (by linarith : 1 + δ1 ≤ 1 + u) (by linarith : 1 + δ2 ≤ 1 + u)
+        q2 (by linarith)) (by linarith : 1 + δ3 ≤ 1 + u) q3 (by positivity)
+      nlinarith
+    have lo : (1 - u) ^ 3 ≤ (1 + δ1) * (1 + δ2) * (1 + δ3) := by
+      have := mul_le_mul (mul_le_mul (by linarith : 1 - u ≤ 1 + δ1) (by linarith : 1 - u ≤ 1 + δ2)
+        (by linarith) q1) (by linarith : 1 - u ≤ 1 + δ3) (by linarith) (mul_nonneg q1 q2)
+      nlinarith
+    have sym : 1 - (1 - u) ^ 3 ≤ (1 + u) ^ 3 - 1 := by nlinarith [mul_nonneg hu0 hu0, mul_nonneg (mul_nonneg hu0 hu0) hu0]
+    rw [abs_le]
+    constructor <;> linarith
+  have r2 : |(1 + δ1) * (1 + δ3)| ≤ (1 + u) ^ 2 := by
+    rw [abs_of_nonneg (mul_nonneg q1 q3), sq]
+    exact mul_le_mul (by linarith) (by linarith) q3 (by linarith)
+  have h0 : 0 ≤ (1 + u) ^ 3 - 1 := by nlinarith [mul_nonneg hu0 hu0, mul_nonneg (mul_nonneg hu0 hu0) hu0]
+  have hT : |Δ * (1 + δ1) * (p * (1 + δ2) + e2) * (1 + δ3) + e3 - Δ * p| ≤
+      |Δ| * ((1 + u) ^ 3 - 1) + |Δ| * (1 + u) ^ 2 * η + η := by
+    have e : Δ * (1 + δ1) * (p * (1 + δ2) + e2) * (1 + δ3) + e3 - Δ * p =
+        Δ * p * ((1 + δ1) * (1 + δ2) * (1 + δ3) - 1) + Δ * ((1 + δ1) * (1 + δ3)) * e2 + e3 := by
+      ring
+    rw [e]
+    have t1 : |Δ * p * ((1 + δ1) * (1 + δ2) * (1 + δ3) - 1)| ≤ |Δ| * ((1 + u) ^ 3 - 1) := by
+      rw [abs_mul, abs_mul, abs_of_nonneg hp0]
+      have hDp : |Δ| * p ≤ |Δ| := mul_le_of_le_one_right (abs_nonneg _) hp1
+      calc |Δ| * p * |(1 + δ1) * (1 + δ2) * (1 + δ3) - 1| ≤ |Δ| * p * ((1 + u) ^ 3 - 1) :=
+            mul_le_mul_of_nonneg_left r3 (mul_nonneg (abs_nonneg _) hp0)
+        _ ≤ |Δ| * ((1 + u) ^ 3 - 1) := mul_le_mul_of_nonneg_right hDp h0
+    have t2 : |Δ * ((1 + δ1) * (1 + δ3)) * e2| ≤ |Δ| * (1 + u) ^ 2 * η := by
+      rw [abs_mul, abs_mul]
+      exact mul_le_mul (mul_le_mul_of_nonneg_left r2 (abs_nonneg _)) he2 (abs_nonneg _)
+        (mul_nonneg (abs_nonneg _) (by positivity))
+    have s1 := abs_add_le (Δ * p * ((1 + δ1) * (1 + δ2) * (1 + δ3) - 1) +
+      Δ * ((1 + δ1) * (1 + δ3)) * e2) e3
+    have s2 := abs_add_le (Δ * p * ((1 + δ1) * (1 + δ2) * (1 + δ3) - 1))
+      (Δ * ((1 + δ1) * (1 + δ3)) * e2)
+    linarith
+  have e : (μL + (Δ * (1 + δ1) * (p * (1 + δ2) + e2) * (1 + δ3) + e3)) * (1 + δ4)
+      - (μL + Δ * p) = (μL + Δ * p) * δ4
+        + (Δ * (1 + δ1) * (p * (1 + δ2) + e2) * (1 + δ3) + e3 - Δ * p) * (1 + δ4) := by ring
+  rw [e]
+  have k1 : |(μL + Δ * p) * δ4| ≤ u * |μL + Δ * p| := by
+    rw [abs_mul, mul_comm]; exact mul_le_mul_of_nonneg_right h4 (abs_nonneg _)
+  have k2 : |(Δ * (1 + δ1) * (p * (1 + δ2) + e2) * (1 + δ3) + e3 - Δ * p) * (1 + δ4)| ≤
+      (1 + u) * (|Δ| * ((1 + u) ^ 3 - 1) + |Δ| * (1 + u) ^ 2 * η + η) := by
+    rw [abs_mul, mul_comm]
+    exact mul_le_mul (by rw [abs_le]; constructor <;> linarith) hT (abs_nonneg _) (by linarith)
+  have := abs_add_le ((μL + Δ * p) * δ4)
+    ((Δ * (1 + δ1) * (p * (1 + δ2) + e2) * (1 + δ3) + e3 - Δ * p) * (1 + δ4))
+  linarith
+
 theorem fp_bound : ∀ (F : Discovery.Rounding) (D : ℕ) (lo hi : ℝ) (X : List (ℝ)), X ≠ [] →
     (∀ x ∈ X, lo ≤ x ∧ x ≤ hi) → small F → (X.length : ℝ) * (F.η + F.ηe) ≤ F.u → (X.length : ℝ) * F.u ≤ 1 →
     ∀ (t : Discovery.Tree (ℝ)), t.flat = X → (∀ b ∈ t.leaves, b ≠ []) →

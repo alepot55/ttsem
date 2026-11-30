@@ -1,6 +1,6 @@
 {
- "what": "python -m discovery.regen_night: every table of the night regenerated from scratch into a temporary folder, compared with the committed file (JSON values to a relative 1e-9, Lean byte for byte)",
- "run_at_utc": "2026-11-29T23:55",
+ "what": "python -m discovery.regen_night: every table of the night regenerated from scratch into a temporary folder, compared with the committed file (JSON values to a relative 1e-9, Lean byte for byte); run again after step 10's fixes",
+ "run_at_utc": "2026-11-30T00:48",
  "files": [
   {
    "file": "o1/misses.json",
