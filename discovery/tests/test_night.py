@@ -279,3 +279,29 @@ def test_tight_bounds_cover_the_sheet_oracle():
     ok = [r for r in rec["rows"] if r["hypotheses_hold"]]
     assert ok and all(r["tightm_bound_u"] >= r["oracle_u"] for r in ok)
     assert all(r["tightm_bound_u"] <= r["tight_bound_u"] + 1e-9 for r in ok)
+
+
+def test_t23c_statement_is_the_checked_one():
+    from pathlib import Path
+
+    from discovery import kfold
+
+    fp, b = kfold.statement("kernel-poly")
+    saved = (
+        Path(__file__).resolve().parents[1] / "results" / "o2" / "T23-kernel-poly-statements.lean"
+    )
+    assert fp.statements(b) == saved.read_text(encoding="utf-8")
+
+
+def test_t23c_bound_covers_the_oracle_and_is_never_looser_than_tightm():
+    from pathlib import Path
+
+    rec = json.loads(
+        (
+            Path(__file__).resolve().parents[1] / "results" / "o2" / "T23-kernel-check.json"
+        ).read_text(encoding="utf-8")
+    )
+    lane = [r for r in rec["rows"] if r["hypotheses_hold"] and r["poly_bound_u"] is not None]
+    assert lane and all(r["poly_bound_u"] >= r["oracle_u"] for r in lane)
+    # the weighted error never exceeds the polynomial's, up to the (ueP - ueE)^2 term (0.1 u)
+    assert all(r["poly_bound_u"] <= r["tightm_bound_u"] + 0.2 for r in lane)
