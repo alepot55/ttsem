@@ -1810,10 +1810,138 @@ theorem r_le_vm (B : List ((ℝ × ℝ) × ℝ × ℕ)) (M r Vm : ℝ) (hB : B �
   rw [h2, abs_mul, abs_of_pos hS, h3] at h1
   exact le_of_mul_le_mul_right h1 hS
 
+-- final2B's first piece: each key's weight error under final2B's hypotheses (key_final1 with its
+-- side conditions discharged from small, the depth hypothesis and ηe ≤ u)
+theorem elem_bound (F : Discovery.Rounding) (D d c : ℕ) (M s g : ℝ)
+    (hηu : F.ηe ≤ F.u) (hR : F.u * (M - s) ≤ 1 / 16)
+    (hdep : ((d : ℝ) + D + 1) * (F.u + F.ue + F.ul) ≤ 1 / 16) (hc : c ≤ d)
+    (hK : s ≤ M ∧ 0 ≤ g ∧
+        Real.exp ((s - M) * (1 + F.u)) * (1 - F.ue) ^ (c + 1) - ((c : ℝ) + 1) * F.ηe ≤ g ∧
+        g ≤ Real.exp ((s - M) * (1 - F.u)) * (1 + F.ue) ^ (c + 1)
+          + ((c : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (c + 1)) :
+    |g - Real.exp (s - M)| ≤ Real.exp (s - M) * ((F.u * (M - s) + ((c : ℝ) + 1) * F.ue)
+        + 2 * (F.u * (M - s) + ((c : ℝ) + 1) * F.ue) ^ 2) + (5 / 4) * (((c : ℝ) + 1) * F.ηe) := by
+  obtain ⟨hsM, -, hlo, hhi⟩ := hK
+  have hu := F.hu
+  have hue := F.hue
+  have hul := F.hul
+  have hηe := F.hηe
+  have hcd : (c : ℝ) + 1 ≤ (d : ℝ) + D + 1 := by
+    have : (c : ℝ) ≤ d := by exact_mod_cast hc
+    have : (0 : ℝ) ≤ D := Nat.cast_nonneg D
+    linarith
+  have hc0 : (0 : ℝ) ≤ (c : ℝ) + 1 := by positivity
+  have hsum : ((c : ℝ) + 1) * (F.ue + F.ηe) ≤ 1 / 16 := by
+    have h1 : ((c : ℝ) + 1) * (F.ue + F.ηe) ≤ ((d : ℝ) + D + 1) * (F.u + F.ue + F.ul) := by
+      apply mul_le_mul hcd (by linarith) (by linarith) (by positivity)
+    linarith
+  have hy : ((c : ℝ) + 1) * F.ue ≤ 1 / 16 := by nlinarith
+  have hW : (1 + F.ue + F.ηe) ^ (c + 1) ≤ 5 / 4 := by
+    have hb := pow_bound (F.ue + F.ηe) (c + 1) (by linarith) (by push_cast; linarith)
+    push_cast at hb
+    have e : (1 : ℝ) + F.ue + F.ηe = 1 + (F.ue + F.ηe) := by ring
+    rw [e]
+    have h0 : 0 ≤ ((c : ℝ) + 1) * (F.ue + F.ηe) := by positivity
+    nlinarith
+  exact key_final1 F.u F.ue F.ηe s M g c hu hue F.hue1 hηe hsM hR hy hW hlo hhi
+
+-- Cauchy-Schwarz on a list with nonnegative weights: (Σ w·x)² ≤ (Σ w)·(Σ w·x²); final2B needs it
+-- to keep one factor of n in the cross terms ((Σ p·a)² ≤ Σ p·a²)
+theorem sum_cs {α : Type*} (l : List α) (w x : α → ℝ) (hw : ∀ a ∈ l, 0 ≤ w a) :
+    ((l.map fun a => w a * x a).sum) ^ 2
+      ≤ (l.map w).sum * (l.map fun a => w a * x a ^ 2).sum := by
+  have e : ∀ t : ℝ, (l.map fun a => w a * (x a - t) ^ 2).sum
+      = (l.map w).sum * (t * t) + (-2 * (l.map fun a => w a * x a).sum) * t
+        + (l.map fun a => w a * x a ^ 2).sum := by
+    intro t
+    clear hw
+    induction l with
+    | nil => simp
+    | cons b l ih =>
+      simp only [List.map_cons, List.sum_cons, ih]
+      ring
+  have key : ∀ t : ℝ, 0 ≤ (l.map w).sum * (t * t) + (-2 * (l.map fun a => w a * x a).sum) * t
+      + (l.map fun a => w a * x a ^ 2).sum := by
+    intro t
+    rw [← e t]
+    exact sum_map_nonneg l _ (fun a ha => mul_nonneg (hw a ha) (sq_nonneg _))
+  have hd := discrim_le_zero key
+  unfold discrim at hd
+  nlinarith [hd]
+
+-- the weights against the distance to the max: e^(−z)·z ≤ 1 and e^(−z)·z² ≤ 2 for z ≥ 0
+theorem expz_bounds (z : ℝ) (hz : 0 ≤ z) :
+    Real.exp (-z) * z ≤ 1 ∧ Real.exp (-z) * z ^ 2 ≤ 2 := by
+  have h := Real.quadratic_le_exp_of_nonneg hz
+  have hE : Real.exp (-z) * Real.exp z = 1 := by rw [← Real.exp_add]; simp
+  have hp : 0 ≤ Real.exp (-z) := (Real.exp_pos _).le
+  constructor
+  · have h1 : z ≤ Real.exp z := by nlinarith [sq_nonneg z]
+    calc Real.exp (-z) * z ≤ Real.exp (-z) * Real.exp z := mul_le_mul_of_nonneg_left h1 hp
+      _ = 1 := hE
+  · have h1 : z ^ 2 ≤ 2 * Real.exp z := by nlinarith
+    calc Real.exp (-z) * z ^ 2 ≤ Real.exp (-z) * (2 * Real.exp z) := mul_le_mul_of_nonneg_left h1 hp
+      _ = 2 := by rw [mul_left_comm, hE, mul_one]
+
+-- final2B's numerator: o − r·d is the two sums' errors plus the weights' errors against v − r
+theorem num_bound (B : List ((ℝ × ℝ) × ℝ × ℕ)) (M r o d Eo Ed : ℝ)
+    (hr0 : (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * (b.1.2 - r)).sum = 0)
+    (hd : |d - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1).sum| ≤ Ed)
+    (ho : |o - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1 * b.1.2).sum| ≤ Eo) :
+    |o - r * d| ≤ Eo + |r| * Ed + (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) =>
+      |b.2.1 - Real.exp (b.1.1 - M)| * |b.1.2 - r|).sum := by
+  have e1 : ∀ L : List ((ℝ × ℝ) × ℝ × ℕ),
+      (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1 * b.1.2).sum
+        - r * (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1).sum
+        = (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1 * (b.1.2 - r)).sum := by
+    intro L
+    induction L with
+    | nil => simp
+    | cons a l ih =>
+      simp only [List.map_cons, List.sum_cons]
+      linear_combination ih
+  have e2 := centred_sum B M r hr0
+  have hc : |(B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => (b.2.1 - Real.exp (b.1.1 - M)) * (b.1.2 - r)).sum|
+      ≤ (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => |b.2.1 - Real.exp (b.1.1 - M)| * |b.1.2 - r|).sum :=
+    sum_abs_le B _ _ (fun b _ => by rw [abs_mul])
+  have e : o - r * d = (o - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1 * b.1.2).sum)
+      - r * (d - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1).sum)
+      + (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => (b.2.1 - Real.exp (b.1.1 - M)) * (b.1.2 - r)).sum := by
+    rw [← e2, ← e1 B]; ring
+  rw [e]
+  have h1 := abs_add_le ((o - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1 * b.1.2).sum)
+      - r * (d - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1).sum))
+    ((B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => (b.2.1 - Real.exp (b.1.1 - M)) * (b.1.2 - r)).sum)
+  have h2 := abs_sub (o - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1 * b.1.2).sum)
+    (r * (d - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1).sum))
+  have h3 : |r * (d - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1).sum)| ≤ |r| * Ed := by
+    rw [abs_mul]; exact mul_le_mul_of_nonneg_left hd (abs_nonneg r)
+  linarith
+
+-- final2B's denominator: d is at least Σ e^(s−M) less the weights' errors and the sum's
+theorem den_bound (B : List ((ℝ × ℝ) × ℝ × ℕ)) (M d Ed : ℝ)
+    (hd : |d - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1).sum| ≤ Ed) :
+    (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M)).sum
+      - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => |b.2.1 - Real.exp (b.1.1 - M)|).sum - Ed ≤ d ∧
+    d ≤ (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M)).sum
+      + (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => |b.2.1 - Real.exp (b.1.1 - M)|).sum + Ed := by
+  have e : ∀ L : List ((ℝ × ℝ) × ℝ × ℕ),
+      |(L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1).sum
+        - (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M)).sum|
+        ≤ (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => |b.2.1 - Real.exp (b.1.1 - M)|).sum :=
+    fun L => sum_sub_abs_le L _ _ _ (fun b _ => le_rfl)
+  have h := e B
+  obtain ⟨h1, h2⟩ := abs_le.mp h
+  obtain ⟨h3, h4⟩ := abs_le.mp hd
+  constructor <;> linarith
+
 -- What remains of T2.2 (night of 29-30 Nov): the scalar assembly, every functional already a sum
--- over B relative to the row's max M (with sX = Σ e^(s−M)). From the per-element invariant: the
--- centred decomposition of o/d − r (the weights' errors against v − r, the two sums' path errors),
--- the denominator's second order, the output's rounding.
+-- over B relative to the row's max M (with sX = Σ e^(s−M)). The pieces are proved above: num_bound
+-- (|o − r·d| ≤ Eo + |r|·Ed + Σ |g − e^(s−M)|·|v − r|), den_bound (d ≥ sX − Σ |g − e^(s−M)| − Ed),
+-- elem_bound (each weight's error with coefficient 1 at first order), pow_bound for the path errors,
+-- sum_cs and expz_bounds to keep one factor of n in the cross terms ((Σ p·a)² ≤ Σ p·a², e^(−z)·z² ≤ 2),
+-- r_le_vm. Left: summing elem_bound against |v − r| and the path errors, dividing by d ≥ sX·(1 − ε),
+-- the output's rounding, and fitting every second-order product into 64n(D+2d+2)²(u+ue)²·max|v|.
 theorem final2B (F : Discovery.Rounding) (D d : ℕ) (X : List (ℝ × ℝ))
     (B : List ((ℝ × ℝ) × ℝ × ℕ)) (st : AState) (w M r Vm : ℝ) (hB : B ≠ [])
     (hBX : B.map Prod.fst = X) (hs : small F)

@@ -1977,7 +1977,9 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
   compiling and checked against the sheet's oracle (`T23-kernel-poly-statements.lean`), not
   proved; T2.2's proof by hand later that night reached the per-element invariant
   (each key with its own count of merges, `tree_inv2`; each key's weight with coefficient 1,
-  `key_final1`), the last step `final2` open (`results/o2/FO-attention-partial.lean`).
+  `key_final1`), then the statement's functionals as sums over the keys and the pieces of the last
+  step (`num_bound`, `den_bound`, `elem_bound`, Cauchy–Schwarz on lists); left: `final2B`, the scalar
+  assembly of the second order, a statement on a list of reals (`results/o2/FO-attention-partial.lean`).
 - **The 16 misses of the plan's 10⁻⁶ test**: all 36 tree cases have slope 1.000 from 2⁻²⁴ to 2⁻⁴⁴,
   so the gap is pure second order; the test asks a second-order coefficient ≤ 16.8 relative to the
   first order: the attention misses it where its second order is larger (16.8–44.9 times the first
