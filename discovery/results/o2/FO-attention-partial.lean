@@ -1935,13 +1935,16 @@ theorem den_bound (B : List ((ℝ × ℝ) × ℝ × ℕ)) (M d Ed : ℝ)
   obtain ⟨h3, h4⟩ := abs_le.mp hd
   constructor <;> linarith
 
--- What remains of T2.2 (night of 29-30 Nov): the scalar assembly, every functional already a sum
--- over B relative to the row's max M (with sX = Σ e^(s−M)). The pieces are proved above: num_bound
--- (|o − r·d| ≤ Eo + |r|·Ed + Σ |g − e^(s−M)|·|v − r|), den_bound (d ≥ sX − Σ |g − e^(s−M)| − Ed),
--- elem_bound (each weight's error with coefficient 1 at first order), pow_bound for the path errors,
--- sum_cs and expz_bounds to keep one factor of n in the cross terms ((Σ p·a)² ≤ Σ p·a², e^(−z)·z² ≤ 2),
--- r_le_vm. Left: summing elem_bound against |v − r| and the path errors, dividing by d ≥ sX·(1 − ε),
--- the output's rounding, and fitting every second-order product into 64n(D+2d+2)²(u+ue)²·max|v|.
+-- What remains of T2.2 (night of 29-30 Nov): final2B, the assembly of the statement's bound from
+-- the per-element invariant at the root, first order and second order together. It is stated over
+-- F, st, w (hw : F.mul), B and X (hBX), with xmom and vmom as sums over X and apathw as a sum over
+-- B, all relative to the row's max M. The pieces are proved above: num_bound
+-- (|o − r·d| ≤ Eo + |r|·Ed + Σ |g − e^(s−M)|·|v − r|), den_bound (d ≥ Σ e^(s−M) − Σ |g − e^(s−M)| − Ed),
+-- elem_bound (each weight's error, coefficient 1 at first order), pow_bound for the path errors,
+-- sum_cs and expz_bounds to keep one factor of n in the cross terms ((Σ p·a)² ≤ Σ p·a²,
+-- e^(−z)·z² ≤ 2), r_le_vm. Left: sum elem_bound against |v − r| and the path errors (pow_bound),
+-- divide by d ≥ Σ e^(s−M)·(1 − ε), add the output's rounding, and fit every second-order product
+-- into 64n(D+2d+2)²(u+ue)²·max|v|.
 theorem final2B (F : Discovery.Rounding) (D d : ℕ) (X : List (ℝ × ℝ))
     (B : List ((ℝ × ℝ) × ℝ × ℕ)) (st : AState) (w M r Vm : ℝ) (hB : B ≠ [])
     (hBX : B.map Prod.fst = X) (hs : small F)

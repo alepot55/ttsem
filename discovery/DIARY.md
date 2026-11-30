@@ -1978,8 +1978,9 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
   proved; T2.2's proof by hand later that night reached the per-element invariant
   (each key with its own count of merges, `tree_inv2`; each key's weight with coefficient 1,
   `key_final1`), then the statement's functionals as sums over the keys and the pieces of the last
-  step (`num_bound`, `den_bound`, `elem_bound`, Cauchy–Schwarz on lists); left: `final2B`, the scalar
-  assembly of the second order, a statement on a list of reals (`results/o2/FO-attention-partial.lean`).
+  step (`num_bound`, `den_bound`, `elem_bound`, Cauchy–Schwarz on lists); left: `final2B`, the
+  assembly of the bound from the per-element invariant, first and second order together
+  (`results/o2/FO-attention-partial.lean`).
 - **The 16 misses of the plan's 10⁻⁶ test**: all 36 tree cases have slope 1.000 from 2⁻²⁴ to 2⁻⁴⁴,
   so the gap is pure second order; the test asks a second-order coefficient ≤ 16.8 relative to the
   first order: the attention misses it where its second order is larger (16.8–44.9 times the first
@@ -1994,9 +1995,9 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
   have equal means: no level part at all). A bound in the closed form's shape is 1.000–1.244 times
   the oracle, stated in Lean (compiles, not proved), with the route (an invariant for every centre
   c), proved in part later that night: the exact identities, the merge and block steps and their
-  local rounding bounds, the mean's error along the whole tree (`wmean_tree`), the block's case and
-  the merge's two local pieces of the sum of squares in closed form, and their second order fitted
-  into one step of the rest (`w_rest_step`); the route had a hole, `wq_local`'s hypothesis
+  local rounding bounds, the mean's error along the whole tree (`wmean_tree`), and, as scalar lemmas not
+  yet applied to the model's summaries, the block's case and the merge's two local pieces of the sum
+  of squares in closed form and their second order fitted into one step of the rest (`w_rest_step`); the route had a hole, `wq_local`'s hypothesis
   0 ≤ qL + qR (a computed q can be −η), mended by `wq_local_abs`; the merge's glue, the induction
   over the tree and the final step open
   (`results/o2/FO-welford-*`).

@@ -311,19 +311,30 @@ def test_t23c_bound_covers_the_oracle_and_exceeds_tightm_only_by_the_square_term
     assert all(r["poly_bound_u"] <= r["tightm_bound_u"] + sq + 1e-9 for r in lane)
     sink = [r for r in lane if r["family"] == "sink" and r["freq"]]
     assert sink and all(abs(r["poly_bound_u"] - r["tightm_bound_u"] - sq) < 1e-4 for r in sink)
+    # one row recomputed from the code, not read from the file
+    from discovery import kcheck
+
+    r = sink[0]
+    S = kcheck._S(r["family"], r["n"], r["level"], r["freq"])
+    assert (
+        abs(kcheck.poly_bound(S, r["tau2"], r["rescales"], r["freq"]) - r["poly_bound_u"])
+        < 1e-9 * r["poly_bound_u"]
+    )
 
 
 def test_kernel_terms_sum_to_the_bound_and_the_carried_term_is_not_the_whole_story():
     from pathlib import Path
 
-    rec = json.loads(
-        (Path(__file__).resolve().parents[1] / "results" / "o2" / "T7-kernel-terms.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    assert rec["terms_sum_to_kcheck_bound_rel_err"] < 1e-12
+    o2 = Path(__file__).resolve().parents[1] / "results" / "o2"
+    rec = json.loads((o2 / "T7-kernel-terms.json").read_text(encoding="utf-8"))
+    check = json.loads((o2 / "T23-kernel-check.json").read_text(encoding="utf-8"))
+    key = ("family", "carried", "n", "level", "tau", "freq")
+    ref = {tuple(r[k] for k in key): r["tightm_bound_u"] for r in check["rows"]}
+    assert rec["rows"]
     for r in rec["rows"]:
-        assert abs(sum(r["terms_u"].values()) - r["tightm_bound_u"]) < 1e-9 * r["tightm_bound_u"]
-    rising = rec["summary"]["rising/lane"]
-    # without the carried sum's charge the rising rows stay far above the oracle
-    assert rising["over_oracle_without_carried"][0] > 10
+        # the split, summed, is kcheck's tightm bound as kcheck.main stored it (an independent file)
+        total = sum(r["terms_u"].values())
+        assert abs(total - ref[tuple(r[k] for k in key)]) < 1e-9 * total
+    # without the carried sum's charge the rising rows stay 17 times the oracle or more
+    assert rec["summary"]["rising/lane"]["over_oracle_without_carried"][0] > 17
+    assert rec["summary"]["rising/outside"]["over_oracle_without_carried"][0] > 17

@@ -17,16 +17,16 @@
   {
    "what": "results/o2/FO-welford-route.lean (the statement; proved: merge_centre, block_centre (exact identities), wcentre_step, wblock_step (the invariant's merge and block steps for every centre c), wmu_local, wq_local, wblock_local (their local rounding bounds), wvar_step (the variance part closes along the tree), wQ_merge (the exact Q recursion), wmean_tree (the mean's error along the tree, with w_pow_bound, w_amean_append, w_abs_sum_le, w_amean_abs, w_leaf_mean, w_merge_mean), w_leaf_E (the block's case of the sum-of-squares invariant in closed form), w_amean_range, w_bdev_le, w_idev_le (bdev, idev at most n·R, depth·n·R), w_merge_Lq, w_merge_Lmu (the merge's two local pieces in closed form), w_rest_step (their rests fit one step of R2), w_len_depth (n ≥ depth + 1), wq_local_abs (wq_local without its sign hypothesis); the main theorem sorry)",
    "command": "lw.py check welford-fo (fpbound.capped_lean on the file)",
-   "result": "ok, one warning: the main theorem uses sorry",
+   "result": "ok, one warning: the main theorem uses sorry (only the closing comment changed since 02:49)",
    "seconds": 187,
-   "at_utc": "2026-11-30T02:49"
+   "at_utc": "2026-11-30T02:54"
   },
   {
    "what": "results/o2/FO-attention-partial.lean (T2.2: the per-element invariant proved (leaf_inv2, half_inv2, merge_inv2, tree_inv2 with the admass link), key_final1 (each key's weight, coefficient 1), the bookkeeping of the last step (sumB, attn_eq_aout, apathw_link, centred_sum, centred_zero) and the translation of the statement's functionals into sums over B relative to the row's max (sum_exp_shift, sum_div_shift, sum_pw, xmom_eq, vmom11_eq, apathw_eq, r_le_vm), and final2B's pieces (elem_bound, sum_cs, expz_bounds, num_bound, den_bound); final2 proved from final2B; final2B, the scalar assembly, is the one sorry)",
    "command": "lw.py check att-fo (fpbound.capped_lean on the file)",
-   "result": "ok, one warning: final2B uses sorry",
-   "seconds": 48,
-   "at_utc": "2026-11-30T01:48"
+   "result": "ok, one warning: final2B uses sorry (only a comment changed since 01:48)",
+   "seconds": 50,
+   "at_utc": "2026-11-30T02:51"
   },
   {
    "what": "results/o2/T23-kernel-poly-statements.lean (T2.3c: kfold.statement('kernel-poly'))",
@@ -84,12 +84,6 @@
    },
    {
     "file": "results/o2/FO-welford-route.lean",
-    "seconds": 153,
-    "at_utc": "2026-11-30T01:19",
-    "commit": "9a38a20 (also current at 0024a71)"
-   },
-   {
-    "file": "results/o2/FO-welford-route.lean",
     "seconds": 155,
     "at_utc": "2026-11-30T01:58",
     "commit": "9064c9d"
@@ -99,6 +93,18 @@
     "seconds": 164,
     "at_utc": "2026-11-30T02:30",
     "commit": "327cade"
+   },
+   {
+    "file": "results/o2/FO-attention-partial.lean",
+    "seconds": 48,
+    "at_utc": "2026-11-30T01:48",
+    "commit": "0024a71"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 187,
+    "at_utc": "2026-11-30T02:49",
+    "commit": "ff5157a"
    }
   ]
  }
