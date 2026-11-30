@@ -16,7 +16,7 @@
     "Classical.choice",
     "Quot.sound"
    ],
-   "seconds": 46.0,
+   "seconds": 40.4,
    "proof_lines": 354
   },
   {
@@ -35,8 +35,27 @@
     "Classical.choice",
     "Quot.sound"
    ],
-   "seconds": 97.8,
+   "seconds": 86.0,
    "proof_lines": 1676
+  },
+  {
+   "proof": "o2/FO-welford-proof.lean",
+   "statements_sha256": "74ecbb036abe18d9a975aed6f81e6da5745d260eefbd7125909ffe99b09e0a23",
+   "proof_sha256": "2a8e9aed1ab00a785b55402c82272d2f9f93d838c0525ba90e32f87bab088035",
+   "generated_statements_sha256": "74ecbb036abe18d9a975aed6f81e6da5745d260eefbd7125909ffe99b09e0a23",
+   "same_statement_bytes": true,
+   "same_statement": true,
+   "proof_module_regenerates": true,
+   "ok": true,
+   "stage": "ok",
+   "errors": [],
+   "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "seconds": 199.8,
+   "proof_lines": 2825
   },
   {
    "proof": "o2/T23-kernel-noE-proof.lean",
@@ -54,7 +73,7 @@
     "Classical.choice",
     "Quot.sound"
    ],
-   "seconds": 347.4,
+   "seconds": 285.3,
    "proof_lines": 1595
   },
   {
@@ -73,7 +92,7 @@
     "Classical.choice",
     "Quot.sound"
    ],
-   "seconds": 412.4,
+   "seconds": 319.6,
    "proof_lines": 1755
   },
   {
@@ -92,7 +111,7 @@
     "Classical.choice",
     "Quot.sound"
    ],
-   "seconds": 362.4,
+   "seconds": 279.6,
    "proof_lines": 1595
   },
   {
@@ -111,7 +130,7 @@
     "Classical.choice",
     "Quot.sound"
    ],
-   "seconds": 390.4,
+   "seconds": 313.1,
    "proof_lines": 1640
   },
   {
@@ -130,7 +149,7 @@
     "Classical.choice",
     "Quot.sound"
    ],
-   "seconds": 385.8,
+   "seconds": 321.8,
    "proof_lines": 1755
   },
   {
@@ -149,7 +168,7 @@
     "Classical.choice",
     "Quot.sound"
    ],
-   "seconds": 415.7,
+   "seconds": 384.4,
    "proof_lines": 1800
   }
  ]

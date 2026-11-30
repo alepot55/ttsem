@@ -1947,7 +1947,7 @@ each finding with what was done). Its last findings, and what changed:
   13's text the same. `firstorder.py`'s docstring names the subnormal term of the upper statement,
   which is linear in η and ηe, not second order.
 
-## 29–30 Nov 2026, 21:10–06:00 UTC: the night's work that needs no model, by hand (`NOTTE.md`)
+## 29–30 Nov 2026, 21:10–04:20 UTC: the night's work that needs no model, by hand (`NOTTE.md`)
 
 A queue of ten steps given from outside, worked through alone overnight; the hour-by-hour log is
 `NOTTE.md`. Rules of the night: no call to the CLI (it refuses the prover's model, below), no other
