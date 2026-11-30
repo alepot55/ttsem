@@ -15,11 +15,11 @@
    "seconds": 27.4
   },
   {
-   "what": "results/o2/FO-welford-route.lean (the statement; proved: merge_centre, block_centre (exact identities), wcentre_step, wblock_step (the invariant's merge and block steps for every centre c), wmu_local, wq_local, wblock_local (their local rounding bounds), wvar_step (the variance part closes along the tree), wQ_merge (the exact Q recursion), wmean_tree (the mean's error along the tree, with w_pow_bound, w_amean_append, w_abs_sum_le, w_amean_abs, w_leaf_mean, w_merge_mean), w_leaf_E (the block's case of the sum-of-squares invariant in closed form), w_amean_range, w_bdev_le, w_idev_le (bdev, idev at most n·R, depth·n·R), w_merge_Lq, w_merge_Lmu (the merge's two local pieces in closed form), w_rest_step (their rests fit one step of R2), w_len_depth (n ≥ depth + 1), wq_local_abs (wq_local without its sign hypothesis), w_block_E (a block's summary in closed form, with w_sumsq_le and w_Q_le); the main theorem sorry)",
+   "what": "results/o2/FO-welford-route.lean (the statement; proved: merge_centre, block_centre (exact identities), wcentre_step, wblock_step (the invariant's merge and block steps for every centre c), wmu_local, wq_local, wblock_local (their local rounding bounds), wvar_step (the variance part closes along the tree), wQ_merge (the exact Q recursion), wmean_tree (the mean's error along the tree, with w_pow_bound, w_amean_append, w_abs_sum_le, w_amean_abs, w_leaf_mean, w_merge_mean), w_leaf_E (the block's case of the sum-of-squares invariant in closed form), w_amean_range, w_bdev_le, w_idev_le (bdev, idev at most n·R, depth·n·R), w_merge_Lq, w_merge_Lmu (the merge's two local pieces in closed form), w_rest_step (their rests fit one step of R2), w_len_depth (n ≥ depth + 1), wq_local_abs (wq_local without its sign hypothesis), w_block_E (a block's summary in closed form, with w_sumsq_le and w_Q_le), w_merge_Lq_abs, w_rest_step_abs (the merge pieces for |qL + qR|), w_merge_E (a merge's summary in closed form), w_bdev_nonneg, w_idev_nonneg, w_tree_E (the invariant in closed form along the whole tree); the main theorem sorry)",
    "command": "lw.py check welford-fo (fpbound.capped_lean on the file)",
    "result": "ok, one warning: the main theorem uses sorry",
-   "seconds": 186,
-   "at_utc": "2026-11-30T03:03"
+   "seconds": 194,
+   "at_utc": "2026-11-30T03:19"
   },
   {
    "what": "results/o2/FO-attention-partial.lean (T2.2: the per-element invariant proved (leaf_inv2, half_inv2, merge_inv2, tree_inv2 with the admass link), key_final1 (each key's weight, coefficient 1), the bookkeeping of the last step (sumB, attn_eq_aout, apathw_link, centred_sum, centred_zero) and the translation of the statement's functionals into sums over B relative to the row's max (sum_exp_shift, sum_div_shift, sum_pw, xmom_eq, vmom11_eq, apathw_eq, r_le_vm), and final2B's pieces (elem_bound, sum_cs, expz_bounds, num_bound, den_bound); final2 proved from final2B; final2B, the scalar assembly, is the one sorry)",
@@ -111,6 +111,12 @@
     "seconds": 187,
     "at_utc": "2026-11-30T02:54",
     "commit": "f0f81e0"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 186,
+    "at_utc": "2026-11-30T03:03",
+    "commit": "da7e7f3"
    }
   ]
  }
