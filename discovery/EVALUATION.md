@@ -127,10 +127,12 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    the oracle on the 44 rows with a first order and at least 1 on 300 random blockings and trees;
    stated in Lean and compiling, not proved; the route (an invariant for every centre c, as for the
    softmax) is proved in part: its two exact identities, its merge and block steps and their local
-   rounding bounds, the variance part's recursion, and the mean's error along the whole tree
-   (`wmean_tree`: within 2(D + 1 + 8k)·u·V + 12(k + 1)·η·(1 + V) at depth k)
+   rounding bounds, the variance part's recursion, the mean's error along the whole tree
+   (`wmean_tree`: within 2(D + 1 + 8k)·u·V + 12(k + 1)·η·(1 + V) at depth k), the block's case of
+   the sum of squares in closed form and the merge's two local pieces in closed form
    (`results/o2/FO-welford-route.lean`, compiled, not judged: its main theorem is still `sorry`);
-   the induction of the sum of squares over the tree and the final step are open. The kernel's first order, the same night, in
+   the merge's closed form (its second order fitted into the rest), the induction over the tree
+   and the final step are open. The kernel's first order, the same night, in
    closed form, derived from the model and equal to the oracle to 1.5·10⁻¹² on the 216 sheet rows
    and 4.4·10⁻¹⁴ on 40 random ones (`results/o2/T5-kernel-closed.json`): the level through
    p = fl(m·c) at the running maxima, the exponents' distance to the running maximum, the
