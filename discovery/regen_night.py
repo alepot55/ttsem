@@ -69,7 +69,8 @@ def main() -> int:
     kclosed.main()
     for kind, name in (("kernel-noE", "T23-kernel-noE-statements.lean"), ("kernel-variant", "T23-kernel-variant-statements.lean"),
                        ("kernel-tight", "T7-kernel-tight-statements.lean"), ("kernel-variant-tight", "T7-kernel-variant-tight-statements.lean"),
-                       ("kernel-tightm", "T7-kernel-tightm-statements.lean"), ("kernel-variant-tightm", "T7-kernel-variant-tightm-statements.lean")):  # fmt: skip
+                       ("kernel-tightm", "T7-kernel-tightm-statements.lean"), ("kernel-variant-tightm", "T7-kernel-variant-tightm-statements.lean"),
+        ("kernel-poly", "T23-kernel-poly-statements.lean")):  # fmt: skip
         fp, b = kfold.statement(kind)
         (out["o2"] / name).write_text(fp.statements(b), encoding="utf-8")
     odisc_kc.OUT = out["o3"]

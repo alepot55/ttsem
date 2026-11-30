@@ -27,6 +27,13 @@
    "result": "ok, one warning: final2 uses sorry",
    "seconds": 51,
    "at_utc": "2026-11-30T00:33"
+  },
+  {
+   "what": "results/o2/T23-kernel-poly-statements.lean (T2.3c: kfold.statement('kernel-poly'))",
+   "command": "lw.py stmts kernel-poly (prove.run_lean on the statements module)",
+   "result": "statements: ok 22s",
+   "seconds": 22,
+   "at_utc": "2026-11-30T01:08"
   }
  ],
  "not_recorded": "21:10 in NOTTE.md, the lower statement of T2 compiled in 400 s: the console of the session only (the judge's record, 39.8 s, includes a fresh compile of the same statement)"

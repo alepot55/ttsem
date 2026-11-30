@@ -285,6 +285,66 @@ noncomputable def lvlm (c : ℝ) (Bs : List (List ℝ)) (X : List ℝ) : ℝ :=
 KERNEL_TIGHTM = KERNEL_TIGHT.replace("2 * F.u * lvl c X +", "2 * F.u * lvlm c Bs X +")
 KERNEL_V_TIGHTM = KERNEL_V_TIGHT.replace("2 * F.u * lvl c X +", "2 * F.u * lvlm c Bs X +")
 
+# T2.3c of the oracle plan (night of 29-30 Nov, after step 10): every score carries a flag, true on
+# the positions the kernel sends to the polynomial; its exp2 has error ueP there and ueE elsewhere.
+# The bound is kernel-tightm's with ueE replaced by the softmax-weighted error
+# ueE + (ueP - ueE)·pmass, pmass the mass on the flagged positions, plus (ueP - ueE)² for the
+# upper direction (log Σ p·e^(x_i) exceeds Σ p·x_i by at most (max − min)²/8, Hoeffding). Stated
+# and checked against the oracle; not proved (the proof needs per-element exponents in the
+# invariant).
+KERNEL_P_DEFS = """
+/-- One score's term with its position's exp2: error `ueP` where the flag is `true` (the
+polynomial), `ueE` elsewhere (the hardware). -/
+def ktermP (F : Discovery.Rounding) (ueE ueP c p : ℝ) (e : ℝ × Bool) (y : ℝ) : Prop :=
+  ∃ x, F.add (e.1 * c - p) x ∧ fex2 (if e.2 then ueP else ueE) F.ηe x y
+
+/-- The first block with flags. -/
+def kfirstP (F : Discovery.Rounding) (ueE ueP c : ℝ) (D : ℕ) (A : List (ℝ × Bool))
+    (st : KState) : Prop :=
+  st.m = lmax (A.map Prod.fst) ∧ st.k = 0 ∧ F.mul (st.m * c) st.p ∧
+    Discovery.fsum F D (fun e y => ktermP F ueE ueP c st.p e y) A st.l
+
+/-- One later block with flags; the carried sum is one leaf of the block's addition tree. -/
+def kstepP (F : Discovery.Rounding) (ueE ueP ueR c tau2 : ℝ) (D : ℕ) (s : KState)
+    (A : List (ℝ × Bool)) (st : KState) : Prop :=
+  ∃ mn a1 a init,
+    mn = max s.m (lmax (A.map Prod.fst)) ∧ F.add (s.m - mn) a1 ∧ F.mul (a1 * c) a ∧
+    ((st.m = mn ∧ st.k = s.k + 1 ∧ ∃ α, fex2 ueR F.ηe a α ∧ F.mul (s.l * α) init) ∨
+      (-tau2 ≤ a ∧ st.m = s.m ∧ st.k = s.k ∧ init = s.l)) ∧
+    F.mul (st.m * c) st.p ∧
+    Discovery.fsum F D (fun e y => Sum.elim (fun v => y = v) (fun e => ktermP F ueE ueP c st.p e y) e)
+      (Sum.inl init :: A.map Sum.inr) st.l
+
+/-- The kernel's loop over flagged blocks, in the order it visits them. -/
+inductive KFoldP (F : Discovery.Rounding) (ueE ueP ueR c tau2 : ℝ) (D : ℕ) :
+    List (List (ℝ × Bool)) → KState → Prop
+  | first {A : List (ℝ × Bool)} {st : KState} : kfirstP F ueE ueP c D A st →
+      KFoldP F ueE ueP ueR c tau2 D [A] st
+  | step {Bs : List (List (ℝ × Bool))} {A : List (ℝ × Bool)} {s st : KState} :
+      KFoldP F ueE ueP ueR c tau2 D Bs s → kstepP F ueE ueP ueR c tau2 D s A st →
+        KFoldP F ueE ueP ueR c tau2 D (Bs ++ [A]) st
+
+/-- The softmax mass on the flagged positions (the polynomial's). -/
+noncomputable def pmass (c : ℝ) (X : List (ℝ × Bool)) : ℝ :=
+  ((X.filter fun e => e.2).map fun e => Real.exp (e.1 * c * Real.log 2)).sum /
+    (X.map fun e => Real.exp (e.1 * c * Real.log 2)).sum
+"""
+KERNEL_P = """  ∀ (F : Discovery.Rounding) (ueE ueP ueR c tau2 : ℝ) (D : ℕ) (Bs : List (List (ℝ × Bool)))
+      (X : List (ℝ × Bool)),
+    0 < c → 0 ≤ tau2 → 0 ≤ ueE → ueE ≤ 1 / 128 → 0 ≤ ueP → ueP ≤ 1 / 128 → 0 ≤ ueR → ueR ≤ 1 / 64 →
+    Bs ≠ [] → (∀ b ∈ Bs, b ≠ []) → Bs.flatten = X → small F →
+    F.u * (tau2 + lvl c (X.map Prod.fst) + 1) ≤ 1 / 16 →
+    (X.length : ℝ) * Real.exp (2 * tau2 + 1) * (F.η + F.ηe) ≤ F.u →
+    ((Bs.length : ℝ) * (D + 2) + 2) * (F.u + ueR) ≤ 1 / 16 →
+    ∀ (st : KState), KFoldP F ueE ueP ueR c tau2 D Bs st →
+      |st.p * Real.log 2 + Real.log st.l
+          - Real.log (((nat c (X.map Prod.fst)).map Real.exp).sum)| ≤
+        (64 / 63) * (2 * F.u * gapG (nat c (X.map Prod.fst)) + 3 * F.u * (tau2 * Real.log 2)
+          + 2 * F.u * lvlm c (Bs.map fun b => b.map Prod.fst) (X.map Prod.fst) +
+          ((D : ℝ) * (Bs.length : ℝ) + 3 * (st.k : ℝ) + 2) * F.u +
+          (st.k : ℝ) * ueR + (ueE + (ueP - ueE) * pmass c X))
+        + (ueP - ueE) ^ 2 + 4 * (X.length : ℝ) * F.u ^ 2"""
+
 # --------------------------------------------------------------------------- the combine (split-KV)
 
 COMBINE_DEFS = """/-- The split-KV combine of `flash_fwd_combine.py` on the splits' finalized LSEs `Ls`
@@ -380,6 +440,10 @@ def statement(kind: str):
         defs = KERNEL_DEFS + LVLM_DEF + "\n" + KERNEL_V_DEFS + "\n" + _gapg_def()
         fp = _file("FA4KernelV", defs, KERNEL_V_TIGHTM)
         return fp, bound.parse("u", "policy")
+    if kind == "kernel-poly":
+        defs = KERNEL_DEFS + LVLM_DEF + KERNEL_P_DEFS + "\n" + _gapg_def()
+        fp = _file("FA4KernelP", defs, KERNEL_P)
+        return fp, bound.parse("u", "policy")
     if kind == "combine":
         fp = _file("FA4Combine", COMBINE_DEFS, COMBINE)
         return fp, bound.parse("u", "policy")
@@ -404,6 +468,7 @@ KINDS = (
     "kernel-variant-tight",
     "kernel-tightm",
     "kernel-variant-tightm",
+    "kernel-poly",
     "combine",
 )
 

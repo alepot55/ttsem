@@ -1972,7 +1972,10 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
   lane rows of the sheet against T3's 58 (63 with T3's depth hypothesis alone), the polynomial at
   every n (`results/o2/T23-kernel-noE-*`).
 - **T2.2 and T2.3c**: the attention's path-weighted centred first order stated, compiling, checked
-  on 162 runs, not proved; later that night its proof by hand reached the per-element invariant
+  on 162 runs, not proved; T2.3c, the kernel with the polynomial's error weighted by the mass on its
+  positions (a flag per score; plus (ueP − ueE)², since log Σ p·e^(x_i) exceeds Σ p·x_i), stated,
+  compiling and checked against the sheet's oracle (`T23-kernel-poly-statements.lean`), not
+  proved; T2.2's proof by hand later that night reached the per-element invariant
   (each key with its own count of merges, `tree_inv2`; each key's weight with coefficient 1,
   `key_final1`), the last step `final2` open (`results/o2/FO-attention-partial.lean`); the ueE weighted by the polynomial's mass not written (it needs a flag per
   position in the model).

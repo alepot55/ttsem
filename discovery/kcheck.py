@@ -8,7 +8,11 @@ of the FA4 sheet (``results/o4/fa4-sheet.json``), with no model.
   only at n = 4,096.
 * ``kernel-variant``: the carried sum added once after the block's reduction, bound with
   (D + 3·blocks + k + 1)·u in place of (D·blocks + k + 2·blocks + 1)·u, and the depth
-  hypothesis with D + 3 in place of D + 2.
+  hypothesis with D + 3 in place of D + 2 (evaluated with the variant's block depth, 18).
+* ``kernel-tight``, ``kernel-tightm`` and the variant's (step 7, proved): 64/63, 3k, and the level
+  through the running maxima (``tight_bound_u``, ``tightm_bound_u``).
+* ``kernel-poly`` (T2.3c, stated, not proved): kernel-tightm with the polynomial's error weighted
+  by the mass on its positions (``poly_bound_u``, ``pmass``).
 
 For every sheet row the input is rebuilt exactly as the sheet built it (``fa4sheet.row``, the sink
 moved to a polynomial position when the polynomial is on), the hypotheses are checked, and the
@@ -102,6 +106,28 @@ def bound(
     return B / U, hyps
 
 
+def pmass(S: np.ndarray, freq: int) -> float:
+    """The softmax mass on the polynomial's positions (none when freq is 0)."""
+    if not freq:
+        return 0.0
+    c = fa4sheet._c()
+    nat = S * c * math.log(2.0)
+    w = np.exp(nat - nat.max())
+    p = w / w.sum()
+    emu = np.asarray(fa4kernel.emulated_positions(fa4sheet.N, freq), dtype=bool)
+    mask = np.tile(emu, S.size // fa4sheet.N)
+    return float(p[mask].sum())
+
+
+def poly_bound(S: np.ndarray, tau2: float, K: int, freq: int) -> float:
+    """``kernel-poly`` (T2.3c) on a lane row, in units of u: kernel-tightm's bound with ueE replaced
+    by the weighted error HW + (POLY − HW)·pmass, plus (POLY − HW)² (ueP = HW without the polynomial)."""
+    ueP = fa4sheet.POLY if freq else fa4sheet.HW
+    uw = fa4sheet.HW + (ueP - fa4sheet.HW) * pmass(S, freq)
+    b, _ = bound(S, tau2, uw, K, False, True, True)
+    return b + (ueP - fa4sheet.HW) ** 2 / fa4sheet.U
+
+
 def main() -> int:
     sheet = json.loads(SHEET.read_text(encoding="utf-8"))
     rows = []
@@ -118,6 +144,8 @@ def main() -> int:
             "bound_u": b, "hypotheses": hyps, "hypotheses_hold": new_ok,
             "tight_bound_u": bound(S, r["tau2"], ueE, r["rescales"], variant, True)[0],
             "tightm_bound_u": bound(S, r["tau2"], ueE, r["rescales"], variant, True, True)[0],
+            "poly_bound_u": None if variant else poly_bound(S, r["tau2"], r["rescales"], r["freq"]),
+            "pmass": pmass(S, r["freq"]),
             "bound_over_oracle": b / r["oracle_u"] if r["oracle_u"] > 0 else None,
             "holds_first_order": b >= r["oracle_u"],
         })  # fmt: skip
@@ -137,6 +165,9 @@ def main() -> int:
         },
         "tight_at_least_oracle_everywhere": all(x["tight_bound_u"] >= x["oracle_u"] for x in ok_rows if x["tight_bound_u"] is not None),
         "tightm_at_least_oracle_everywhere": all(x["tightm_bound_u"] >= x["oracle_u"] for x in ok_rows),
+        "poly_at_least_oracle_everywhere": all(
+            x["poly_bound_u"] >= x["oracle_u"] for x in ok_rows if x["poly_bound_u"] is not None
+        ),
         "tightm_sink_level0": {
             x["carried"] + "/" + str(x["n"]) + f"/freq{x['freq']}/tau{x['tau']}": [round(x["oracle_u"], 1), round(x["tightm_bound_u"], 1)]
             for x in rows if x["family"] == "sink" and x["level"] == 0.0
