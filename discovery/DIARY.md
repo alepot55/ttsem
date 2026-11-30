@@ -1995,8 +1995,10 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
   the oracle, stated in Lean (compiles, not proved), with the route (an invariant for every centre
   c), proved in part later that night: the exact identities, the merge and block steps and their
   local rounding bounds, the mean's error along the whole tree (`wmean_tree`), the block's case and
-  the merge's two local pieces of the sum of squares in closed form; the merge's closed form, the
-  induction over the tree and the final step open
+  the merge's two local pieces of the sum of squares in closed form, and their second order fitted
+  into one step of the rest (`w_rest_step`); the route had a hole, `wq_local`'s hypothesis
+  0 ≤ qL + qR (a computed q can be −η), mended by `wq_local_abs`; the merge's glue, the induction
+  over the tree and the final step open
   (`results/o2/FO-welford-*`).
 - **The kernel's first order in closed form**, derived from the model and equal to the oracle to
   1.5·10⁻¹² on the 216 sheet rows (`results/o2/T5-kernel-closed.json`).

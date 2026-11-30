@@ -1291,7 +1291,384 @@ theorem w_merge_Lmu (u η V R n p mL mR μL μR c C : ℝ)
   rw [e2]
   linarith
 
-/-! ## What remains (night of 29-30 Nov, 02:40 UTC): the merge's closed form, the induction, the end
+-- A tree of depth d with nonempty blocks covers at least d + 1 elements (the end needs it: the
+-- statement's (n + d)² is then at least (2d + 1)²).
+theorem w_len_depth : ∀ t : Tree ℝ, (∀ b ∈ t.leaves, b ≠ []) → t.depth + 1 ≤ t.flat.length := by
+  intro t
+  induction t with
+  | leaf b =>
+    intro hne
+    have hb : b ≠ [] := hne b (by simp [Tree.leaves])
+    simp only [Tree.depth, Tree.flat]
+    exact List.length_pos_iff.mpr hb
+  | node l r ihl ihr =>
+    intro hne
+    have hl := ihl (fun b hb => hne b (by simp [Tree.leaves, hb]))
+    have hr := ihr (fun b hb => hne b (by simp [Tree.leaves, hb]))
+    simp only [Tree.depth, Tree.flat, List.length_append]
+    omega
+
+-- The merge's rests fit in one step of R2(k) = (16(D + 3)² + 1500k(D + k + 2))·u²V²
+-- + (4 + 20k + 30k²)·η(1 + V²): w_merge_Lq's rest A2 and w_merge_Lmu's rest B2, with the children's
+-- mean error C = 2(D + 1 + 8k)·u·V + 12(k + 1)·η·(1 + V) (wmean_tree) and their rest R2(k), are
+-- within R2(k + 1) − R2(k). Needs (k + 2)·η ≤ u (n·η ≤ u and n ≥ depth + 1).
+set_option maxHeartbeats 4000000 in
+theorem w_rest_step (u η V R Dr Kr kr C : ℝ)
+    (hu0 : 0 ≤ u) (hu : u ≤ 1 / 256) (hη : 0 ≤ η) (hηk : (kr + 2) * η ≤ u) (hV : 0 ≤ V)
+    (hR0 : 0 ≤ R) (hRV : R ≤ 2 * V) (hDr : 0 ≤ Dr) (hKr : Kr ≤ Dr + 2) (hk : 0 ≤ kr)
+    (hdep : (kr + 1 + Dr + 1) * u ≤ 1 / 16)
+    (hC : C = 2 * (Dr + 1 + 8 * kr) * u * V + 12 * (kr + 1) * η * (1 + V)) :
+    u ^ 2 * V ^ 2 * (23 + (513 / 256) * (Kr + 4 * Dr + 7 + 30 * kr))
+      + (513 / 256) * u * ((16 * (Dr + 3) ^ 2 + 1500 * kr * (Dr + kr + 2)) * (u ^ 2 * V ^ 2)
+          + (4 + 20 * kr + 30 * kr ^ 2) * (η * (1 + V ^ 2)))
+      + (71 / 10) * u * (R * C + C ^ 2) + η * ((21 / 10) * R ^ 2 + (41 / 5) * C ^ 2 + 4 / 5)
+      + (2 * R * ((7 * u * C + (61 / 10) * u ^ 2 * (R + 2 * C))
+          + ((1012 / 1000) * η * (R + 2 * C) + (1004 / 1000) * η))
+        + 2 * C * (u * (V + 3 * R) + (7 * u * C + (61 / 10) * u ^ 2 * (R + 2 * C))
+          + ((1012 / 1000) * η * (R + 2 * C) + (1004 / 1000) * η))
+        + (u * (V + 3 * R) + (7 * u * C + (61 / 10) * u ^ 2 * (R + 2 * C))
+          + ((1012 / 1000) * η * (R + 2 * C) + (1004 / 1000) * η)) ^ 2)
+      + ((16 * (Dr + 3) ^ 2 + 1500 * kr * (Dr + kr + 2)) * (u ^ 2 * V ^ 2)
+          + (4 + 20 * kr + 30 * kr ^ 2) * (η * (1 + V ^ 2)))
+    ≤ (16 * (Dr + 3) ^ 2 + 1500 * (kr + 1) * (Dr + (kr + 1) + 2)) * (u ^ 2 * V ^ 2)
+        + (4 + 20 * (kr + 1) + 30 * (kr + 1) ^ 2) * (η * (1 + V ^ 2)) := by
+  -- the small quantities
+  have hku : kr * u ≤ 1 / 16 := by
+    have : 0 ≤ Dr * u := mul_nonneg hDr hu0
+    linarith
+  have hk1u : (kr + 1) * u ≤ 1 / 16 := by
+    have : 0 ≤ Dr * u := mul_nonneg hDr hu0
+    linarith
+  have hD3u : (Dr + 3) * u ≤ 17 / 256 := by
+    have : 0 ≤ kr * u := mul_nonneg hk hu0
+    linarith
+  have hDku : (Dr + kr + 2) * u ≤ 1 / 16 := by linarith
+  have hG1 : 2 * (Dr + 1 + 8 * kr) * u ≤ 1 := by
+    have : 0 ≤ Dr * u := mul_nonneg hDr hu0
+    have : 0 ≤ kr * u := mul_nonneg hk hu0
+    linarith
+  have hG2 : 2 * (Dr + 1 + 8 * kr) * u ≤ 1 / 8 + kr / 16 := by
+    have : 0 ≤ kr * u := mul_nonneg hk hu0
+    have h1 := mul_le_mul_of_nonneg_left hu hk
+    linarith
+  have hG0 : 0 ≤ 2 * (Dr + 1 + 8 * kr) * u := by positivity
+  have hk1η : (kr + 1) * η ≤ u := by linarith
+  have hkη00 : 0 ≤ kr * η := mul_nonneg hk hη
+  have hη2 : η ≤ u / 2 := by linarith
+  have hη512 : η ≤ 1 / 512 := by linarith
+  have hVV : V ≤ (1 + V ^ 2) / 2 := by linarith [sq_nonneg (V - 1)]
+  have hV0 : 0 ≤ V ^ 2 := sq_nonneg V
+  have hZ0 : 0 ≤ η * (1 + V ^ 2) := by positivity
+  have hηV : η * V ≤ (1 / 2) * (η * (1 + V ^ 2)) := by
+    have := mul_le_mul_of_nonneg_left hVV hη
+    linarith
+  have hηV200 : 0 ≤ η * V ^ 2 := by positivity
+  have hη1V : η * (1 + V) ≤ (3 / 2) * (η * (1 + V ^ 2)) := by linarith
+  have hηVV : η * (V + V ^ 2) ≤ (3 / 2) * (η * (1 + V ^ 2)) := by linarith
+  have hη1V2 : η * (1 + V) ^ 2 ≤ 2 * (η * (1 + V ^ 2)) := by
+    have : (1 + V) ^ 2 ≤ 2 * (1 + V ^ 2) := by linarith [sq_nonneg (V - 1)]
+    have := mul_le_mul_of_nonneg_left this hη
+    linarith
+  -- C = a + b, a = G·u·V, b = H
+  set a := 2 * (Dr + 1 + 8 * kr) * u * V with ha
+  set H := 12 * (kr + 1) * η * (1 + V) with hH
+  have ha0 : 0 ≤ a := by positivity
+  have hH0 : 0 ≤ H := by positivity
+  have hC0 : 0 ≤ C := by rw [hC]; positivity
+  have huH : u * H ≤ (3 / 4) * (η * (1 + V)) := by
+    have e : u * H = 12 * ((kr + 1) * u) * (η * (1 + V)) := by rw [hH]; ring
+    rw [e]
+    have := mul_le_mul_of_nonneg_right hk1u (by positivity : (0:ℝ) ≤ η * (1 + V))
+    linarith
+  have hH12 : H ≤ 12 * u * (1 + V) := by
+    have e : H = 12 * ((kr + 1) * η) * (1 + V) := by rw [hH]; ring
+    rw [e]
+    have := mul_le_mul_of_nonneg_right hk1η (by positivity : (0:ℝ) ≤ 1 + V)
+    linarith
+  have hηH : η * H ≤ (18 / 256) * (η * (1 + V ^ 2)) := by
+    have h1 : η * H ≤ η * (12 * u * (1 + V)) := mul_le_mul_of_nonneg_left hH12 hη
+    have h2 : η * (12 * u * (1 + V)) = 12 * u * (η * (1 + V)) := by ring
+    have h3 : 12 * u * (η * (1 + V)) ≤ 12 * (1 / 256) * (η * (1 + V)) :=
+      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    linarith
+  have huVH : u * V * H ≤ (9 / 128) * (kr + 1) * (η * (1 + V ^ 2)) := by
+    have e : u * V * H = 12 * u * ((kr + 1) * (η * (V + V ^ 2))) := by rw [hH]; ring
+    rw [e]
+    have h1 : (kr + 1) * (η * (V + V ^ 2)) ≤ (kr + 1) * ((3 / 2) * (η * (1 + V ^ 2))) :=
+      mul_le_mul_of_nonneg_left hηVV (by linarith)
+    have h2 : 12 * u * ((kr + 1) * (η * (V + V ^ 2))) ≤ 12 * (1 / 256) * ((kr + 1) * (η * (V + V ^ 2))) :=
+      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    linarith
+  have hηVH : η * V * H ≤ (36 / 256) * (η * (1 + V ^ 2)) := by
+    have h1 : η * V * H ≤ η * V * (12 * u * (1 + V)) := mul_le_mul_of_nonneg_left hH12 (by positivity)
+    have e : η * V * (12 * u * (1 + V)) = 12 * u * (η * (V + V ^ 2)) := by ring
+    have h2 : 12 * u * (η * (V + V ^ 2)) ≤ 12 * (1 / 256) * (η * (V + V ^ 2)) :=
+      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    linarith
+  have hHH : H * H ≤ 12 * u * (1 + V) * H := mul_le_mul_of_nonneg_right hH12 hH0
+  have huHH : u * (H * H) ≤ (36 / 256) * (η * (1 + V ^ 2)) := by
+    have h1 : u * (H * H) ≤ u * (12 * u * (1 + V) * H) := mul_le_mul_of_nonneg_left hHH hu0
+    have e : u * (12 * u * (1 + V) * H) = 12 * u * (1 + V) * (u * H) := by ring
+    have h2 : 12 * u * (1 + V) * (u * H) ≤ 12 * u * (1 + V) * ((3 / 4) * (η * (1 + V))) :=
+      mul_le_mul_of_nonneg_left huH (by positivity)
+    have e2 : 12 * u * (1 + V) * ((3 / 4) * (η * (1 + V))) = 9 * u * (η * (1 + V) ^ 2) := by ring
+    have h3 : 9 * u * (η * (1 + V) ^ 2) ≤ 9 * (1 / 256) * (η * (1 + V) ^ 2) :=
+      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    linarith
+  have hηHH : η * (H * H) ≤ (1 / 100) * (η * (1 + V ^ 2)) := by
+    have h0 : (0:ℝ) ≤ 12 * u * (1 + V) := by positivity
+    have h1 : H * H ≤ (12 * u * (1 + V)) * (12 * u * (1 + V)) := mul_le_mul hH12 hH12 hH0 h0
+    have h2 := mul_le_mul_of_nonneg_left h1 hη
+    have e3 : η * ((12 * u * (1 + V)) * (12 * u * (1 + V))) = 144 * u ^ 2 * (η * (1 + V) ^ 2) := by ring
+    have hu2' : u ^ 2 ≤ 1 / 65536 := by
+      have := mul_le_mul hu hu hu0 (by norm_num)
+      linarith
+    have h6 : 144 * u ^ 2 * (η * (1 + V) ^ 2) ≤ 144 * (1 / 65536) * (η * (1 + V) ^ 2) :=
+      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    linarith
+  -- (G·u)² ≤ G·u ≤ 1/8 + k/16
+  have hGG : (2 * (Dr + 1 + 8 * kr) * u) ^ 2 ≤ 1 / 8 + kr / 16 := by
+    have := mul_le_mul_of_nonneg_right hG1 hG0
+    linarith
+  -- the products with C
+  have hP6 : u * V * C ≤ 2 * (Dr + 1 + 8 * kr) * (u ^ 2 * V ^ 2) + (9 / 128) * (kr + 1) * (η * (1 + V ^ 2)) := by
+    have e : u * V * C = 2 * (Dr + 1 + 8 * kr) * (u ^ 2 * V ^ 2) + u * V * H := by rw [hC, ha]; ring
+    rw [e]; linarith
+  have hP1 : u * R * C ≤ 4 * (Dr + 1 + 8 * kr) * (u ^ 2 * V ^ 2) + (9 / 64) * (kr + 1) * (η * (1 + V ^ 2)) := by
+    have h1 : u * R * C ≤ u * (2 * V) * C := by
+      have := mul_le_mul_of_nonneg_left hRV hu0
+      exact mul_le_mul_of_nonneg_right this hC0
+    linarith
+  have hCC : C ^ 2 ≤ 2 * a ^ 2 + 2 * (H * H) := by
+    rw [hC]; linarith [sq_nonneg (a - H)]
+  have hP2 : u * C ^ 2 ≤ 4 * (Dr + 1 + 8 * kr) * (u ^ 2 * V ^ 2) + (36 / 128) * (η * (1 + V ^ 2)) := by
+    have h1 : u * C ^ 2 ≤ u * (2 * a ^ 2 + 2 * (H * H)) := mul_le_mul_of_nonneg_left hCC hu0
+    have e : u * a ^ 2 = (2 * (Dr + 1 + 8 * kr) * u) * (2 * (Dr + 1 + 8 * kr) * (u ^ 2 * V ^ 2)) := by
+      rw [ha]; ring
+    have h2 : (2 * (Dr + 1 + 8 * kr) * u) * (2 * (Dr + 1 + 8 * kr) * (u ^ 2 * V ^ 2))
+        ≤ 1 * (2 * (Dr + 1 + 8 * kr) * (u ^ 2 * V ^ 2)) :=
+      mul_le_mul_of_nonneg_right hG1 (by positivity)
+    linarith
+  have hP3 : η * C ^ 2 ≤ 2 * (1 / 8 + kr / 16) * (η * V ^ 2) + (2 / 100) * (η * (1 + V ^ 2)) := by
+    have h1 : η * C ^ 2 ≤ η * (2 * a ^ 2 + 2 * (H * H)) := mul_le_mul_of_nonneg_left hCC hη
+    have e : η * a ^ 2 = (2 * (Dr + 1 + 8 * kr) * u) ^ 2 * (η * V ^ 2) := by rw [ha]; ring
+    have h2 : (2 * (Dr + 1 + 8 * kr) * u) ^ 2 * (η * V ^ 2) ≤ (1 / 8 + kr / 16) * (η * V ^ 2) :=
+      mul_le_mul_of_nonneg_right hGG (by positivity)
+    linarith
+  have hP4 : η * R * C ≤ 2 * (1 / 8 + kr / 16) * (η * V ^ 2) + (72 / 256) * (η * (1 + V ^ 2)) := by
+    have h1 : η * R * C ≤ η * (2 * V) * C := by
+      have := mul_le_mul_of_nonneg_left hRV hη
+      exact mul_le_mul_of_nonneg_right this hC0
+    have e : η * (2 * V) * C = 2 * (2 * (Dr + 1 + 8 * kr) * u) * (η * V ^ 2) + 2 * (η * V * H) := by
+      rw [hC, ha]; ring
+    have h2 : 2 * (2 * (Dr + 1 + 8 * kr) * u) * (η * V ^ 2) ≤ 2 * (1 / 8 + kr / 16) * (η * V ^ 2) :=
+      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    linarith
+  have hP5 : η * C ≤ (1 / 2) * (1 / 8 + kr / 16) * (η * (1 + V ^ 2)) + (18 / 256) * (η * (1 + V ^ 2)) := by
+    have e : η * C = (2 * (Dr + 1 + 8 * kr) * u) * (η * V) + η * H := by rw [hC, ha]; ring
+    have h1 : (2 * (Dr + 1 + 8 * kr) * u) * (η * V) ≤ (1 / 8 + kr / 16) * (η * V) :=
+      mul_le_mul_of_nonneg_right hG2 (by positivity)
+    have h2 : (1 / 8 + kr / 16) * (η * V) ≤ (1 / 8 + kr / 16) * ((1 / 2) * (η * (1 + V ^ 2))) :=
+      mul_le_mul_of_nonneg_left hηV (by positivity)
+    linarith
+  -- the square
+  have hS0 : 0 ≤ u * (V + 3 * R) + (7 * u * C + (61 / 10) * u ^ 2 * (R + 2 * C))
+      + ((1012 / 1000) * η * (R + 2 * C) + (1004 / 1000) * η) := by positivity
+  have huC : u * C ≤ u * V + (3 / 4) * (η * (1 + V)) := by
+    have e : u * C = (2 * (Dr + 1 + 8 * kr) * u) * (u * V) + u * H := by rw [hC, ha]; ring
+    have h1 : (2 * (Dr + 1 + 8 * kr) * u) * (u * V) ≤ 1 * (u * V) :=
+      mul_le_mul_of_nonneg_right hG1 (by positivity)
+    linarith
+  have hηH' : η * H ≤ (12 / 256) * (η * (1 + V)) := by
+    have h1 : η * H ≤ η * (12 * u * (1 + V)) := mul_le_mul_of_nonneg_left hH12 hη
+    have e : η * (12 * u * (1 + V)) = 12 * u * (η * (1 + V)) := by ring
+    have h3 : 12 * u * (η * (1 + V)) ≤ 12 * (1 / 256) * (η * (1 + V)) :=
+      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    linarith
+  have hηC : η * C ≤ η * V + (12 / 256) * (η * (1 + V)) := by
+    have e : η * C = (2 * (Dr + 1 + 8 * kr) * u) * (η * V) + η * H := by rw [hC, ha]; ring
+    have h1 : (2 * (Dr + 1 + 8 * kr) * u) * (η * V) ≤ 1 * (η * V) :=
+      mul_le_mul_of_nonneg_right hG1 (by positivity)
+    linarith
+  have hSb : u * (V + 3 * R) + (7 * u * C + (61 / 10) * u ^ 2 * (R + 2 * C))
+      + ((1012 / 1000) * η * (R + 2 * C) + (1004 / 1000) * η)
+      ≤ (141 / 10) * (u * V) + (21 / 2) * (η * (1 + V)) := by
+    have h1 : u * R ≤ u * (2 * V) := mul_le_mul_of_nonneg_left hRV hu0
+    have h2 : u ^ 2 * R ≤ u ^ 2 * (2 * V) := mul_le_mul_of_nonneg_left hRV (by positivity)
+    have h3 : u ^ 2 * V ≤ (1 / 256) * (u * V) := by
+      have := mul_le_mul_of_nonneg_right hu (by positivity : (0:ℝ) ≤ u * V)
+      linarith
+    have h4 : u ^ 2 * C ≤ (1 / 256) * (u * C) := by
+      have := mul_le_mul_of_nonneg_right hu (by positivity : (0:ℝ) ≤ u * C)
+      linarith
+    have h5 : η * R ≤ η * (2 * V) := mul_le_mul_of_nonneg_left hRV hη
+    have h9 : 0 ≤ η * V := by positivity
+    have h10 : 0 ≤ u * V := by positivity
+    linarith
+  have hSq : (u * (V + 3 * R) + (7 * u * C + (61 / 10) * u ^ 2 * (R + 2 * C))
+      + ((1012 / 1000) * η * (R + 2 * C) + (1004 / 1000) * η)) ^ 2
+      ≤ 398 * (u ^ 2 * V ^ 2) + (87 / 100) * (η * (1 + V ^ 2)) := by
+    have h1 := pow_le_pow_left₀ hS0 hSb 2
+    have h2 : ((141 / 10) * (u * V) + (21 / 2) * (η * (1 + V))) ^ 2
+        ≤ 2 * ((141 / 10) * (u * V)) ^ 2 + 2 * ((21 / 2) * (η * (1 + V))) ^ 2 := by
+      linarith [sq_nonneg ((141 / 10) * (u * V) - (21 / 2) * (η * (1 + V)))]
+    have h3 : (η * (1 + V)) ^ 2 ≤ (1 / 512) * (η * (1 + V) ^ 2) := by
+      have e : (η * (1 + V)) ^ 2 = η * (η * (1 + V) ^ 2) := by ring
+      rw [e]
+      exact mul_le_mul_of_nonneg_right hη512 (by positivity)
+    have h4 : 0 ≤ u ^ 2 * V ^ 2 := by positivity
+    linarith
+  -- the coefficient bounds of the children's rest
+  have hA2a : u ^ 2 * V ^ 2 * (23 + (513 / 256) * (Kr + 4 * Dr + 7 + 30 * kr))
+      ≤ u ^ 2 * V ^ 2 * (23 + (513 / 256) * (5 * Dr + 9 + 30 * kr)) :=
+    mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  have hP_a : u * (Dr + 3) ^ 2 ≤ (17 / 256) * (Dr + 3) := by
+    have := mul_le_mul_of_nonneg_left hD3u (by positivity : (0:ℝ) ≤ Dr + 3)
+    linarith
+  have hP_b : u * (kr * (Dr + kr + 2)) ≤ kr / 16 := by
+    have := mul_le_mul_of_nonneg_left hDku hk
+    linarith
+  have hQ_a : u * kr ^ 2 ≤ kr / 16 := by
+    have := mul_le_mul_of_nonneg_left hku hk
+    linarith
+  have hQ_b : u * kr ≤ kr / 256 := by
+    have := mul_le_mul_of_nonneg_left hu hk
+    linarith
+  have hU2 : 0 ≤ u ^ 2 * V ^ 2 := by positivity
+  have hB1 := mul_le_mul_of_nonneg_right hP_a hU2
+  have hB2 := mul_le_mul_of_nonneg_right hP_b hU2
+  have hB3 := mul_le_mul_of_nonneg_right hQ_a hZ0
+  have hB4 := mul_le_mul_of_nonneg_right hQ_b hZ0
+  have hB5 : u * (η * (1 + V ^ 2)) ≤ (1 / 256) * (η * (1 + V ^ 2)) :=
+    mul_le_mul_of_nonneg_right hu hZ0
+  have hRR : R ^ 2 ≤ 4 * V ^ 2 := by
+    have := mul_le_mul hRV hRV hR0 (by linarith)
+    linarith
+  have hηR2 : η * R ^ 2 ≤ 4 * (η * V ^ 2) := by
+    have := mul_le_mul_of_nonneg_left hRR hη
+    linarith
+  have hηR : η * R ≤ 2 * (η * V) := by
+    have := mul_le_mul_of_nonneg_left hRV hη
+    linarith
+  have huR2 : u ^ 2 * R ^ 2 ≤ 4 * (u ^ 2 * V ^ 2) := by
+    have := mul_le_mul_of_nonneg_left hRR (sq_nonneg u)
+    linarith
+  -- products of u with the C-products
+  have hu1 : u * (u * R * C) ≤ (1 / 256) * (u * R * C) :=
+    mul_le_mul_of_nonneg_right hu (by positivity)
+  have hu2 : u * (u * C ^ 2) ≤ (1 / 256) * (u * C ^ 2) :=
+    mul_le_mul_of_nonneg_right hu (by positivity)
+  have hηV20 : 0 ≤ η * V ^ 2 := by positivity
+  have hηV2 : η * V ^ 2 ≤ η * (1 + V ^ 2) := by linarith
+  have hkηV2 : kr * (η * V ^ 2) ≤ kr * (η * (1 + V ^ 2)) := mul_le_mul_of_nonneg_left hηV2 hk
+  have hkZ : 0 ≤ kr * (η * (1 + V ^ 2)) := by positivity
+  have hkU2 : 0 ≤ kr * (u ^ 2 * V ^ 2) := by positivity
+  have hDU2 : 0 ≤ Dr * (u ^ 2 * V ^ 2) := by positivity
+  have hkη0 : 0 ≤ kr * η := by positivity
+  have hkηV0 : 0 ≤ kr * (η * V ^ 2) := by positivity
+  linarith [hA2a, hB1, hB2, hB3, hB4, hB5, hP1, hP2, hP3, hP4, hP5, hP6, hSq, hηR2, hηR,
+    huR2, hu1, hu2, hηV, hkηV2, hkZ, hkU2, hDU2, hU2, hZ0, hηV20, hkη0, hkηV0]
+
+-- wq_local without its sign hypothesis: the model does not give 0 ≤ qL + qR (the square of an
+-- exact zero may round to e with |e| ≤ η, which `Rounding.mul` allows since 0 ≤ 0·e), so the
+-- merge's glue needs the bound with |qL + qR|.
+set_option maxHeartbeats 2000000 in
+theorem wq_local_abs (u η qL qR Δ nLR n K δ5 δ6 δ7 δ8 δ9 δ10 δ11 δ12 e7 e8 e9 e10 : ℝ)
+    (hu0 : 0 ≤ u) (hη0 : 0 ≤ η) (hn : 1 ≤ n) (hK : K = nLR / n) (hK0 : 0 ≤ K)
+    (h5 : |δ5| ≤ u) (h6 : |δ6| ≤ u) (h7 : |δ7| ≤ u) (h8 : |δ8| ≤ u) (h9 : |δ9| ≤ u)
+    (h10 : |δ10| ≤ u) (h11 : |δ11| ≤ u) (h12 : |δ12| ≤ u)
+    (he7 : |e7| ≤ η) (he8 : |e8| ≤ η) (he9 : |e9| ≤ η) (he10 : |e10| ≤ η) :
+    |((qL + qR) * (1 + δ11) + ((Δ * (1 + δ5) * (Δ * (1 + δ6)) * (1 + δ9) + e9)
+        * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8) * (1 + δ10) + e10)) * (1 + δ12)
+        - (qL + qR + Δ * Δ * K)| ≤
+      |qL + qR| * ((1 + u) ^ 2 - 1) + Δ * Δ * K * ((1 + u) ^ 7 - 1)
+        + (1 + u) ^ 6 * η * (2 * (Δ * Δ) + K + 2 * η) + (1 + u) * η := by
+  have hn0 : 0 < n := by linarith
+  have r2 : |(1 + δ11) * (1 + δ12) - 1| ≤ (1 + u) ^ 2 - 1 := w_rel_pow (w_rel0 h11) (w_rel0 h12)
+  -- the product of the seven factors of X
+  have P7 : |(1 + δ5) * (1 + δ6) * (1 + δ9) * ((1 + δ7) * (1 + δ8)) * (1 + δ10) * (1 + δ12) - 1|
+      ≤ (1 + u) ^ 7 - 1 :=
+    w_rel_pow (w_rel_pow (w_rel_pow (w_rel_pow (w_rel_pow (w_rel0 h5) (w_rel0 h6)) (w_rel0 h9))
+      (w_rel_pow (w_rel0 h7) (w_rel0 h8))) (w_rel0 h10)) (w_rel0 h12)
+  have A3 : |(1 + δ5) * (1 + δ6) * (1 + δ9)| ≤ (1 + u) ^ 3 :=
+    w_abs_of_rel (w_rel_pow (w_rel_pow (w_rel0 h5) (w_rel0 h6)) (w_rel0 h9))
+  have B2 : |(1 + δ10) * (1 + δ12)| ≤ (1 + u) ^ 2 :=
+    w_abs_of_rel (w_rel_pow (w_rel0 h10) (w_rel0 h12))
+  have c8 : |1 + δ8| ≤ 1 + u := by
+    have := w_aadd (a := 1) (b := δ8) (A := 1) (B := u) (by simp) h8
+    simpa using this
+  have c12 : |1 + δ12| ≤ 1 + u := by
+    have := w_aadd (a := 1) (b := δ12) (A := 1) (B := u) (by simp) h12
+    simpa using this
+  have K7 : |(1 + δ7) * (1 + δ8)| ≤ (1 + u) ^ 2 := w_abs_of_rel (w_rel_pow (w_rel0 h7) (w_rel0 h8))
+  have hD0 : 0 ≤ Δ * Δ := mul_self_nonneg Δ
+  -- the exact pieces
+  have eX : ((Δ * (1 + δ5) * (Δ * (1 + δ6)) * (1 + δ9) + e9)
+      * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8) * (1 + δ10) + e10) * (1 + δ12)
+      = Δ * Δ * K * ((1 + δ5) * (1 + δ6) * (1 + δ9) * ((1 + δ7) * (1 + δ8)) * (1 + δ10) * (1 + δ12))
+        + ((1 + δ10) * (1 + δ12)) * (Δ * Δ * ((1 + δ5) * (1 + δ6) * (1 + δ9)) * (e7 / n * (1 + δ8) + e8))
+        + ((1 + δ10) * (1 + δ12)) * (e9 * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8))
+        + e10 * (1 + δ12) := by
+    rw [hK]; field_simp; ring
+  have eT : ((qL + qR) * (1 + δ11) + ((Δ * (1 + δ5) * (Δ * (1 + δ6)) * (1 + δ9) + e9)
+        * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8) * (1 + δ10) + e10)) * (1 + δ12)
+        - (qL + qR + Δ * Δ * K)
+      = (qL + qR) * ((1 + δ11) * (1 + δ12) - 1)
+        + Δ * Δ * K * ((1 + δ5) * (1 + δ6) * (1 + δ9) * ((1 + δ7) * (1 + δ8)) * (1 + δ10) * (1 + δ12) - 1)
+        + ((1 + δ10) * (1 + δ12)) * (Δ * Δ * ((1 + δ5) * (1 + δ6) * (1 + δ9)) * (e7 / n * (1 + δ8) + e8))
+        + ((1 + δ10) * (1 + δ12)) * (e9 * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8))
+        + e10 * (1 + δ12) := by
+    have := eX
+    linear_combination (1 + δ12) * 0 + this
+  rw [eT]
+  -- each piece
+  have t1 : |(qL + qR) * ((1 + δ11) * (1 + δ12) - 1)| ≤ |qL + qR| * ((1 + u) ^ 2 - 1) := by
+    rw [abs_mul]; exact mul_le_mul_of_nonneg_left r2 (abs_nonneg _)
+  have t2 : |Δ * Δ * K * ((1 + δ5) * (1 + δ6) * (1 + δ9) * ((1 + δ7) * (1 + δ8)) * (1 + δ10)
+      * (1 + δ12) - 1)| ≤ Δ * Δ * K * ((1 + u) ^ 7 - 1) := by
+    rw [abs_mul, abs_of_nonneg (mul_nonneg hD0 hK0)]
+    exact mul_le_mul_of_nonneg_left P7 (mul_nonneg hD0 hK0)
+  have en : |e7 / n * (1 + δ8) + e8| ≤ 2 * η * (1 + u) := by
+    have a : |e7 / n| ≤ η := by
+      calc |e7 / n| = |e7| / n := by rw [abs_div, abs_of_pos hn0]
+        _ ≤ |e7| := div_le_self (abs_nonneg _) hn
+        _ ≤ η := he7
+    have h1 := w_aadd (w_amul a c8) he8
+    have h2 : η ≤ η * (1 + u) := le_mul_of_one_le_right hη0 (by linarith)
+    linarith
+  have t3 : |((1 + δ10) * (1 + δ12)) * (Δ * Δ * ((1 + δ5) * (1 + δ6) * (1 + δ9))
+      * (e7 / n * (1 + δ8) + e8))| ≤ (1 + u) ^ 2 * (Δ * Δ * (1 + u) ^ 3 * (2 * η * (1 + u))) := by
+    apply w_amul B2
+    apply w_amul _ en
+    rw [abs_mul, abs_of_nonneg hD0]
+    exact mul_le_mul_of_nonneg_left A3 hD0
+  have r8b : |(nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8| ≤ K * (1 + u) ^ 2 + 2 * η * (1 + u) := by
+    have e : (nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8 = K * ((1 + δ7) * (1 + δ8)) + (e7 / n * (1 + δ8) + e8) := by
+      rw [hK]; field_simp; ring
+    rw [e]
+    refine w_aadd ?_ en
+    rw [abs_mul, abs_of_nonneg hK0]
+    exact mul_le_mul_of_nonneg_left K7 hK0
+  have t4 : |((1 + δ10) * (1 + δ12)) * (e9 * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8))|
+      ≤ (1 + u) ^ 2 * (η * (K * (1 + u) ^ 2 + 2 * η * (1 + u))) :=
+    w_amul B2 (w_amul he9 r8b)
+  have t5 : |e10 * (1 + δ12)| ≤ η * (1 + u) := w_amul he10 c12
+  have s := w_aadd (w_aadd (w_aadd (w_aadd t1 t2) t3) t4) t5
+  have g1 : (1 + u) ^ 2 * (Δ * Δ * (1 + u) ^ 3 * (2 * η * (1 + u))) = (1 + u) ^ 6 * η * (2 * (Δ * Δ)) := by ring
+  have g2 : (1 + u) ^ 2 * (η * (K * (1 + u) ^ 2 + 2 * η * (1 + u)))
+      ≤ (1 + u) ^ 6 * η * (K + 2 * η) := by
+    have p1 : (1 + u) ^ 4 ≤ (1 + u) ^ 6 := pow_le_pow_right₀ (by linarith) (by norm_num)
+    have p2 : (1 + u) ^ 3 ≤ (1 + u) ^ 6 := pow_le_pow_right₀ (by linarith) (by norm_num)
+    have e : (1 + u) ^ 2 * (η * (K * (1 + u) ^ 2 + 2 * η * (1 + u)))
+        = η * K * (1 + u) ^ 4 + 2 * η * η * (1 + u) ^ 3 := by ring
+    rw [e]
+    have := mul_le_mul_of_nonneg_left p1 (mul_nonneg hη0 hK0)
+    have := mul_le_mul_of_nonneg_left p2 (mul_nonneg (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) hη0) hη0)
+    nlinarith
+  have g3 : η * (1 + u) = (1 + u) * η := by ring
+  linarith
+
+/-! ## What remains (night of 29-30 Nov, 02:45 UTC): the merge's glue, the induction, the end
 
 Proved above: the exact identities (`merge_centre`, `block_centre`, `wQ_merge`), the invariant's
 two steps for every centre c (`wcentre_step`, `wblock_step`), their local rounding bounds
@@ -1299,23 +1676,28 @@ two steps for every centre c (`wcentre_step`, `wblock_step`), their local roundi
 error along the whole tree (`wmean_tree`: 2(D + 1 + 8k)·u·V + 12(k + 1)·η·(1 + V) at depth k), the
 block's case in closed form (`w_leaf_E`: u·(K + 3 + 2k)·Q + 2(D + 1)·u·V·n·|m − c| plus
 n·(16(D + 3)²·u²·V² + 4η·(1 + V²)), K = max(D, 2)), `bdev` and `idev` at most n·R and
-depth·n·R for a centre within the data's range (`w_bdev_le`, `w_idev_le`), and the merge's two
-local pieces in closed form: wq_local's bound at 2u·(QL + QR) + 7u·X plus a rest per element
-(`w_merge_Lq`), and wcentre_step's mean terms at (2V + 6R)·u·n·|m − c| plus a rest per element
-(`w_merge_Lmu`).
+depth·n·R for a centre within the data's range (`w_bdev_le`, `w_idev_le`), the merge's two local
+pieces in closed form (`w_merge_Lq`: wq_local's bound at 2u·(QL + QR) + 7u·X plus a rest A2 per
+element; `w_merge_Lmu`: wcentre_step's mean terms at (2V + 6R)·u·n·|m − c| plus a rest B2 per
+element), the rests' fit (`w_rest_step`: A2 + B2 + R2(k) ≤ R2(k + 1) for
+R2(k) = (16(D + 3)² + 1500k(D + k + 2))·u²V² + (4 + 20k + 30k²)·η·(1 + V²), given
+(k + 2)·η ≤ u), n ≥ depth + 1 (`w_len_depth`), and wq_local without its sign hypothesis
+(`wq_local_abs`).
 
-Left, with the route as estimated by hand (not checked by Lean; per element):
-* the merge's closed form, combining wcentre_step, `w_merge_Lq`, `w_merge_Lmu` and `wvar_step`:
-  within u·[(K + 3 + 2k)·Q + 2(D + 1)·V·bdev + (2V + 6R)·idev] + n·R2(k), with
-  R2(k) = (16(D + 3)² + 1,500·k·(D + k + 2))·u²V² + (4 + 20k + 30k²)·η·(1 + V²). The u²V² part
-  of a merge's two rests is estimated at about 153D + 286 + 1,374(k − 1), far inside R2's step
-  1,500(D + 2k + 1); the η part is the tight one: about 25 at the first merge and up to about 60
-  deeper, against R2's step 60k − 10, and it holds only with the mean's error's η part small,
-  which needs (k + 2)·η ≤ u (from n·η ≤ u and n ≥ depth + 1).
-* The tree induction (bdev, idev unfold along the tree), a lemma n ≥ depth + 1, and the end: at
-  c = mean, |q − Q| within E + n·(μ − mean)², the division's rounding, and the second order within
-  the statement's rests 144(d + 1)³(D + d + 2)²·u²V² + 8(n + d)²·η·(1 + V²) (n ≥ d + 1 gives
-  8(2d + 1)², which covers 4 + 20d + 30d² plus the end's own η terms at every d).
+Left (not proved):
+* the merge's glue: unpack `fmerge_a` into wmu_local's and wq_local_abs's forms (wq_local's
+  hypothesis 0 ≤ qL + qR does not hold in the model: the square of an exact zero may round to e
+  with |e| ≤ η, which `Rounding.mul` allows since 0 ≤ 0·e, so a computed q can be slightly
+  negative); bound |qL + qR| through the children's invariant at their own means (with
+  `w_bdev_le`, `w_idev_le`), which brings an extra 2u·n·C² into `w_merge_Lq` and `w_rest_step`
+  (estimated by hand to fit their margin); then wcentre_step, `w_merge_Lq`, `w_merge_Lmu`,
+  `wvar_step`, `wQ_merge` and `w_rest_step` together: the parent within
+  u·[(K + 3 + 2(k + 1))·Q + 2(D + 1)·V·bdev + (2V + 6R)·idev] + n·R2(k + 1);
+* the tree induction (bdev, idev unfold along the tree; the centre c within the data's range);
+* the end: at c = mean, |q − Q| within E + n·(μ − mean)² (wmean_tree), the division's rounding,
+  and the second order within the statement's rests 144(d + 1)³(D + d + 2)²·u²V² and
+  8(n + d)²·η·(1 + V²) (estimated by hand to fit: n ≥ d + 1 makes the second at least
+  8(2d + 1)², above 4 + 20d + 30d² plus the end's own η terms at every d).
 -/
 
 theorem fp_bound : ∀ (F : Discovery.Rounding) (D : ℕ) (lo hi : ℝ) (X : List (ℝ)), X ≠ [] →
