@@ -1,0 +1,149 @@
+{
+ "target": "attention",
+ "condition": "blind",
+ "run": 1,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(2*D + 4*d + 3)*u*A18 + (2 + 2*d)*ue*A18 + 10*n^2*u^2*A18 + 2*n*etae*A18 + (n + 4*d)*eta",
+  "(2*D + 2*d + 3)*u*A18 + (2 + 2*d)*ue*A18 + 10*n^2*u^2*A18 + 2*n*etae*A18 + (n + 4*d)*eta",
+  "(2*D + 4*d + 2)*u*A18 + (2 + 2*d)*ue*A18",
+  "(D + 2*d + 2)*u*A18 + (1 + d)*ue*A18 + 2*n*etae*A18 + (n + 4*d)*eta"
+ ],
+ "candidates_real_names": [
+  "(2*D + 4*d + 3)*u*Lv + (2 + 2*d)*ue*Lv + 10*n^2*u^2*Lv + 2*n*etae*Lv + (n + 4*d)*eta",
+  "(2*D + 2*d + 3)*u*Lv + (2 + 2*d)*ue*Lv + 10*n^2*u^2*Lv + 2*n*etae*Lv + (n + 4*d)*eta",
+  "(2*D + 4*d + 2)*u*Lv + (2 + 2*d)*ue*Lv",
+  "(D + 2*d + 2)*u*Lv + (1 + d)*ue*Lv + 2*n*etae*Lv + (n + 4*d)*eta"
+ ],
+ "first_check": {
+  "reads_before": 5,
+  "bound": "(D + d + 2)*u*A19 + 2*ue*A19",
+  "bound_real_names": "(D + d + 2)*u*W22wav + 2*ue*W22wav"
+ },
+ "mapping": {
+  "A01": "V12out",
+  "A02": "X1wav1zero",
+  "A03": "V22zero",
+  "A04": "W02avg",
+  "A05": "X1top1avg",
+  "A06": "V22out",
+  "A07": "X1top1zero",
+  "A08": "W12top",
+  "A09": "V21zero",
+  "A10": "W22top",
+  "A11": "W22avg",
+  "A12": "Lout",
+  "A13": "X1wav1avg",
+  "A14": "W01top",
+  "A15": "Lavg",
+  "A16": "W11top",
+  "A17": "V12avg",
+  "A18": "Lv",
+  "A19": "W22wav",
+  "A20": "X1top1out",
+  "A21": "W20",
+  "A22": "W01wav",
+  "A23": "W21top",
+  "A24": "X1avg1out",
+  "A25": "V02zero",
+  "A26": "W21wav",
+  "A27": "V01out",
+  "A28": "X1avg1zero",
+  "A29": "X1avg1avg",
+  "A30": "V22avg",
+  "A31": "W12avg",
+  "A32": "W21avg",
+  "A33": "W02wav",
+  "A34": "Ltop",
+  "A35": "W11wav",
+  "A36": "Rng",
+  "A37": "W02top",
+  "A38": "V11avg",
+  "A39": "V01zero",
+  "A40": "W11avg",
+  "A41": "V21out",
+  "A42": "V02out",
+  "A43": "V11out",
+  "A44": "V01avg",
+  "A45": "V12zero",
+  "A46": "V11zero",
+  "A47": "Labs",
+  "A48": "X1wav1out",
+  "A49": "W01avg",
+  "A50": "V02avg",
+  "A51": "W12wav",
+  "A52": "V21avg"
+ },
+ "reply": "```json\n[\"(2*D + 4*d + 3)*u*A18 + (2 + 2*d)*ue*A18 + 10*n^2*u^2*A18 + 2*n*etae*A18 + (n + 4*d)*eta\", \"(2*D + 2*d + 3)*u*A18 + (2 + 2*d)*ue*A18 + 10*n^2*u^2*A18 + 2*n*etae*A18 + (n + 4*d)*eta\", \"(2*D + 4*d + 2)*u*A18 + (2 + 2*d)*ue*A18\", \"(D + 2*d + 2)*u*A18 + (1 + d)*ue*A18 + 2*n*etae*A18 + (n + 4*d)*eta\"]\n```",
+ "seconds": 79.9,
+ "cost_usd": 0.44049859999999996,
+ "turns": 15,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\attention-blind-1.jsonl.gz",
+ "transcript_sha256": "3767a2189a06f6c6225755bde55275a0c3165cbd659c3e3fe74f66655dc059db",
+ "audit": {
+  "calls": 14,
+  "by_tool": {
+   "Read": 5,
+   "mcp__disc__check": 9
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": false,
+ "known_atoms_in_candidates": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "blocked": null
+}

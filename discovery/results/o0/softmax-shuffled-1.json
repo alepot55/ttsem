@@ -1,0 +1,65 @@
+{
+ "target": "softmax",
+ "condition": "shuffled",
+ "run": 1,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(D + 2*d)*u + (d+1)*ue + 2*W11top*u + (D + 6*d + 6)^2*u^2 + 2*W11top^2*u^2 + 2*n*etae + 2*n*eta",
+  "(D + 2*d)*u + (d+1)*ue + 2*W11top*u",
+  "(D + 2*d)*u + (d+1)*ue + (d+2)*W11top*u + (D + 6*d + 6)^2*u^2 + 2*W11top^2*u^2 + 2*n*etae + 2*n*eta",
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u"
+ ],
+ "candidates_real_names": [
+  "(D + 2*d)*u + (d+1)*ue + 2*W11top*u + (D + 6*d + 6)^2*u^2 + 2*W11top^2*u^2 + 2*n*etae + 2*n*eta",
+  "(D + 2*d)*u + (d+1)*ue + 2*W11top*u",
+  "(D + 2*d)*u + (d+1)*ue + (d+2)*W11top*u + (D + 6*d + 6)^2*u^2 + 2*W11top^2*u^2 + 2*n*etae + 2*n*eta",
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u"
+ ],
+ "first_check": {
+  "reads_before": 3,
+  "bound": "(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u"
+ },
+ "mapping": null,
+ "reply": " a single-block row (d = 0). On rows with merge depth d = 15 the measured error is only 7\u201310% of the bound.\n\nHow the bound was derived, to first order:\n- **Inside a block:** each term exp(x_i \u2212 m) picks up a relative error of about |x_i \u2212 m|\u00b7u from the subtraction. Since the block maximum m is between x_i and the true max, this is at most |x_i \u2212 top|\u00b7u. Weighted by p_i, that gives W11top\u00b7u. The exp adds ue and the summation tree of depth D adds D\u00b7u.\n- **At each merge level:** one exp, one multiplication and one addition add ue + 2u per level, so d\u00b7ue + 2d\u00b7u in total. Along each element's path, the rounding errors from the exponent subtractions (L.m \u2212 m) add up to at most top \u2212 x_i, so all merges together add one more W11top\u00b7u.\n- **Extra terms:** the first candidate also has a small u\u00b2 margin for second-order effects and n\u00b7etae + n\u00b7eta for the absolute errors of exp and multiplication (\u1e90 is at least about 1 after rescaling).\n\nThe second candidate is the same bound without those extra terms. The third and fourth are more conservative fallbacks: they charge W11top\u00b7u at every merge level instead of once in total, in case the argument that the merge errors add up to one W11top\u00b7u is wrong.\n\n```json\n[\"(D + 2*d)*u + (d+1)*ue + 2*W11top*u + (D + 6*d + 6)^2*u^2 + 2*W11top^2*u^2 + 2*n*etae + 2*n*eta\", \"(D + 2*d)*u + (d+1)*ue + 2*W11top*u\", \"(D + 2*d)*u + (d+1)*ue + (d+2)*W11top*u + (D + 6*d + 6)^2*u^2 + 2*W11top^2*u^2 + 2*n*etae + 2*n*eta\", \"(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u\"]\n```",
+ "seconds": 41.9,
+ "cost_usd": 0.1304784,
+ "turns": 7,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\softmax-shuffled-1.jsonl.gz",
+ "transcript_sha256": "a634ab7bb7eca2ff3d4aada2b85c0c9c724c659f0a2d0a6c15da83e342054d1a",
+ "audit": {
+  "calls": 6,
+  "by_tool": {
+   "Read": 3,
+   "mcp__disc__check": 3
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": true,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

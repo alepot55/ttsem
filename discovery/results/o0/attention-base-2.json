@@ -1,0 +1,57 @@
+{
+ "target": "attention",
+ "condition": "base",
+ "run": 2,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "1.02*(1+d)*ue*V11out + 1.02*(1+d)*u*X1top1out + 1.02*(1+D+2*d)*u*V11zero + 1.02*(1+D+2*d)*u*Lout + 2*(1+d)*n*etae*Lv + 4*(1+d)*n*eta*Lv + 4*(1+D+2*d)^2*u^2*Lv",
+  "(1+d)*ue*V11out + (1+d)*u*X1top1out + (1+D+2*d)*u*V11zero + (1+D+2*d)*u*Lout + 2*(1+d)*n*etae*Lv + 4*(1+d)*n*eta*Lv",
+  "2*(1+d)*ue*V11out + 2*(1+d)*u*X1top1out + 2*(1+D+2*d)*u*V11zero + 2*(1+D+2*d)*u*Lout + 4*(1+d)*n*etae*Lv + 8*(1+d)*n*eta*Lv"
+ ],
+ "candidates_real_names": [
+  "1.02*(1+d)*ue*V11out + 1.02*(1+d)*u*X1top1out + 1.02*(1+D+2*d)*u*V11zero + 1.02*(1+D+2*d)*u*Lout + 2*(1+d)*n*etae*Lv + 4*(1+d)*n*eta*Lv + 4*(1+D+2*d)^2*u^2*Lv",
+  "(1+d)*ue*V11out + (1+d)*u*X1top1out + (1+D+2*d)*u*V11zero + (1+D+2*d)*u*Lout + 2*(1+d)*n*etae*Lv + 4*(1+d)*n*eta*Lv",
+  "2*(1+d)*ue*V11out + 2*(1+d)*u*X1top1out + 2*(1+D+2*d)*u*V11zero + 2*(1+D+2*d)*u*Lout + 4*(1+d)*n*etae*Lv + 8*(1+d)*n*eta*Lv"
+ ],
+ "first_check": {
+  "reads_before": 3,
+  "bound": "(1+d)*ue*V11out + (1+d)*u*X1top1out + (1+D+2*d)*u*V11zero + (1+D+2*d)*u*Lout"
+ },
+ "mapping": null,
+ "reply": "ost 0.58 of its bound on the data. The tightest rows are the \"values-t_rising\" cases, where the measured error is about 58% of the bound.\n\nHow the first-order bound is built:\n- **Shared errors cancel only partly.** Each exp and each merge factor is rounded once and used by both d and o, so most of that error cancels in o/d. The rest is at most (1+d)\u00b7ue\u00b7V11out.\n- **Rounding of s \u2212 m.** Subtracting the max adds about (1+d)\u00b7u\u00b7X1top1out. This uses the fact that each block's or subtree's max lies between s_i and top.\n- **Error in o alone.** The product exp\u00b7v, the D additions in a block and the 2 operations per merge level (multiply and add) give (1+D+2d)\u00b7u\u00b7V11zero.\n- **Error in d plus the final division.** These give (1+D+2d)\u00b7u\u00b7Lout.\n- **Absolute errors.** I added n\u00b7etae and n\u00b7eta terms to cover the tiny absolute errors (\u03b7, \u03b7e) from exp and products.\n\nThe first candidate scales the main terms by 1.02 and adds a u\u00b2 term, to absorb second-order effects that a strict proof might need. The second is the bare first-order bound. The third doubles everything, as a fallback.\n\n```json\n[\"1.02*(1+d)*ue*V11out + 1.02*(1+d)*u*X1top1out + 1.02*(1+D+2*d)*u*V11zero + 1.02*(1+D+2*d)*u*Lout + 2*(1+d)*n*etae*Lv + 4*(1+d)*n*eta*Lv + 4*(1+D+2*d)^2*u^2*Lv\", \"(1+d)*ue*V11out + (1+d)*u*X1top1out + (1+D+2*d)*u*V11zero + (1+D+2*d)*u*Lout + 2*(1+d)*n*etae*Lv + 4*(1+d)*n*eta*Lv\", \"2*(1+d)*ue*V11out + 2*(1+d)*u*X1top1out + 2*(1+D+2*d)*u*V11zero + 2*(1+D+2*d)*u*Lout + 4*(1+d)*n*etae*Lv + 8*(1+d)*n*eta*Lv\"]\n```",
+ "seconds": 86.6,
+ "cost_usd": 0.11972780000000001,
+ "turns": 6,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\attention-base-2.jsonl.gz",
+ "transcript_sha256": "ed3601f36fc4fc468074aad35bf8083ba679bfa83b3d376eca0d73c493e04eff",
+ "audit": {
+  "calls": 5,
+  "by_tool": {
+   "Read": 3,
+   "mcp__disc__check": 2
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": true,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

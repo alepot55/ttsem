@@ -1,0 +1,45 @@
+{
+ "target": "softmax",
+ "condition": "notable",
+ "run": 2,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "1.001*ue*(d+1) + 1.001*u*(D+2*d) + 1.001*u*W11top + u^2*W12top + 2*n*etae*(d+1) + 4*n*eta",
+  "1.01*ue*(d+1) + 1.01*u*(D+2*d) + 1.01*u*W11top + 2*u^2*W12top + 4*n*etae*(d+1) + 8*n*eta",
+  "ue*(d+1) + u*(D+2*d) + u*W11top + u^2*W12top + n*etae*(d+1) + 2*n*eta",
+  "1.1*ue*(d+1) + 1.1*u*(D+2*d) + 1.1*u*W11top + 4*u^2*W12top + 8*n*etae*(d+1) + 16*n*eta"
+ ],
+ "candidates_real_names": [
+  "1.001*ue*(d+1) + 1.001*u*(D+2*d) + 1.001*u*W11top + u^2*W12top + 2*n*etae*(d+1) + 4*n*eta",
+  "1.01*ue*(d+1) + 1.01*u*(D+2*d) + 1.01*u*W11top + 2*u^2*W12top + 4*n*etae*(d+1) + 8*n*eta",
+  "ue*(d+1) + u*(D+2*d) + u*W11top + u^2*W12top + n*etae*(d+1) + 2*n*eta",
+  "1.1*ue*(d+1) + 1.1*u*(D+2*d) + 1.1*u*W11top + 4*u^2*W12top + 8*n*etae*(d+1) + 16*n*eta"
+ ],
+ "first_check": null,
+ "mapping": null,
+ "reply": "[\"1.001*ue*(d+1) + 1.001*u*(D+2*d) + 1.001*u*W11top + u^2*W12top + 2*n*etae*(d+1) + 4*n*eta\", \"1.01*ue*(d+1) + 1.01*u*(D+2*d) + 1.01*u*W11top + 2*u^2*W12top + 4*n*etae*(d+1) + 8*n*eta\", \"ue*(d+1) + u*(D+2*d) + u*W11top + u^2*W12top + n*etae*(d+1) + 2*n*eta\", \"1.1*ue*(d+1) + 1.1*u*(D+2*d) + 1.1*u*W11top + 4*u^2*W12top + 8*n*etae*(d+1) + 16*n*eta\"]",
+ "seconds": 44.2,
+ "cost_usd": 0.0812076,
+ "turns": 4,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\softmax-notable-2.jsonl.gz",
+ "transcript_sha256": "52b9f4ba149f955441101aee1bda84eda63694706b97c7543dc204369a7f1733",
+ "audit": {
+  "calls": 3,
+  "by_tool": {
+   "Read": 3
+  },
+  "outside": [],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": false,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

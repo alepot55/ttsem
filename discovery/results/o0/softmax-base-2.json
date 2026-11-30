@@ -1,0 +1,60 @@
+{
+ "target": "softmax",
+ "condition": "base",
+ "run": 2,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 2*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2",
+  "W11top*u + d*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 2*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2",
+  "2*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 4*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2",
+  "2*W11top*u + 2*d*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 4*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2"
+ ],
+ "candidates_real_names": [
+  "W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 2*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2",
+  "W11top*u + d*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 2*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2",
+  "2*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 4*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2",
+  "2*W11top*u + 2*d*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 4*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2"
+ ],
+ "first_check": {
+  "reads_before": 4,
+  "bound": "W11top*u + d*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta"
+ },
+ "mapping": null,
+ "reply": "- **Why the `W11top*u` term appears only once:** the subtraction x \u2212 m loses about |x_i \u2212 m|\u00b7u in the exponent, both in the block and in each merge. Along an element's path through the merge tree, the running maximum only increases, from the block maximum up to the overall top. So those per-level losses add up to at most (top \u2212 x_i)\u00b7u in total. Weighted by p_i, that gives a single `W11top*u`.\n- **The other terms:**\n  - `ue + D*u` covers the block exp and the block's addition tree.\n  - `d*ue + 2*d*u` covers each merge level's exp, multiply and add.\n  - `n*etae + d*eta` covers underflow.\n  - The `u^2` terms are padding for second-order effects. They are negligible in size.\n- **Second candidate:** a fallback in case the adversary or the prover rejects that telescoping argument. It charges `W11top*u` at every merge level, which makes it about twice as loose (largest error/B 0.544, but around 159\u2013191u at d = 15).\n- **Third and fourth candidates:** the same two bounds with a factor of 2 on the `W11top` term, as extra margin.\n\n```json\n[\"W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 2*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2\", \"W11top*u + d*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 2*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2\", \"2*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 4*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2\", \"2*W11top*u + 2*d*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 4*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2\"]\n```",
+ "seconds": 57.8,
+ "cost_usd": 0.19568660000000002,
+ "turns": 7,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\softmax-base-2.jsonl.gz",
+ "transcript_sha256": "7dbedadd9c7b38ae7380751ddade5d5936e01b1f40499608cdc377920c7bbe98",
+ "audit": {
+  "calls": 6,
+  "by_tool": {
+   "Read": 4,
+   "mcp__disc__check": 2
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": true,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

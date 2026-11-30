@@ -1,0 +1,95 @@
+{
+ "target": "softmax",
+ "condition": "blind",
+ "run": 0,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(D + 3*d + 1)*u + (d + 1)*ue + 2*A18*u",
+  "(D + 3*d)*u + (d + 1)*ue + 2*A18*u",
+  "(D + 3*d)*u + (d + 1)*ue + A18*u",
+  "(D + 3*d + 2)*u + (d + 1)*ue + 2*A18*u + 2*d*A18*u"
+ ],
+ "candidates_real_names": [
+  "(D + 3*d + 1)*u + (d + 1)*ue + 2*W11top*u",
+  "(D + 3*d)*u + (d + 1)*ue + 2*W11top*u",
+  "(D + 3*d)*u + (d + 1)*ue + W11top*u",
+  "(D + 3*d + 2)*u + (d + 1)*ue + 2*W11top*u + 2*d*W11top*u"
+ ],
+ "first_check": {
+  "reads_before": 4,
+  "bound": "D*u + ue + d*(3*u + ue) + A19*u",
+  "bound_real_names": "D*u + ue + d*(3*u + ue) + Ltop*u"
+ },
+ "mapping": {
+  "A01": "Lavg",
+  "A02": "W12avg",
+  "A03": "W22top",
+  "A04": "W12wav",
+  "A05": "W21avg",
+  "A06": "W21wav",
+  "A07": "W11wav",
+  "A08": "Labs",
+  "A09": "W22wav",
+  "A10": "W02avg",
+  "A11": "W02top",
+  "A12": "W01avg",
+  "A13": "W21top",
+  "A14": "W02wav",
+  "A15": "W22avg",
+  "A16": "W20",
+  "A17": "W11avg",
+  "A18": "W11top",
+  "A19": "Ltop",
+  "A20": "Rng",
+  "A21": "W12top",
+  "A22": "W01top",
+  "A23": "W01wav"
+ },
+ "reply": "```json\n[\"(D + 3*d + 1)*u + (d + 1)*ue + 2*A18*u\", \"(D + 3*d)*u + (d + 1)*ue + 2*A18*u\", \"(D + 3*d)*u + (d + 1)*ue + A18*u\", \"(D + 3*d + 2)*u + (d + 1)*ue + 2*A18*u + 2*d*A18*u\"]\n```",
+ "seconds": 57.6,
+ "cost_usd": 0.329331,
+ "turns": 10,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\softmax-blind-0.jsonl.gz",
+ "transcript_sha256": "74c237bcda59daa1280fa98c898ee7282ff7ef1c5f04d449af096499b45a5418",
+ "audit": {
+  "calls": 9,
+  "by_tool": {
+   "Read": 5,
+   "mcp__disc__check": 4
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": false,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

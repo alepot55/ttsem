@@ -1,0 +1,684 @@
+[
+ {
+  "target": "attention",
+  "condition": "base",
+  "run": 0,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": true,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   false
+  ],
+  "first_check": {
+   "reads_before": 3,
+   "bound": "(1+d)*ue*V11out + u*X1top1out + (D+1+2*d)*u*V11zero + (D+2*d+1)*u*Lout"
+  },
+  "candidates_real_names": [
+   "(1+d)*ue*V11out + u*X1top1out + (D+1+2*d)*u*V11zero + (D+2*d+1)*u*Lout + 40*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*etae*Lv",
+   "(1+d)*ue*V11out + u*X1top1out + (D+1+2*d)*u*V11zero + (D+2*d+1)*u*Lout",
+   "(1+d)*ue*V11out + 2*u*X1top1out + (D+2+2*d)*u*V11zero + (D+2*d+2)*u*Lout + 40*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*etae*Lv",
+   "(1+d)*ue*V11out + (D+2*d)*u*V11zero + (D+2*d)*u*Lout"
+  ],
+  "cost_usd": 0.1780466,
+  "seconds": 53.1,
+  "turns": 9,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "attention",
+  "condition": "base",
+  "run": 1,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": true,
+  "known_atoms_in_candidates": [
+   true,
+   false,
+   true,
+   true
+  ],
+  "first_check": {
+   "reads_before": 4,
+   "bound": "(D + 2*d + 1)*u*V11zero + (D + 2*d + 1)*u*Lout + (1 + d)*ue*V11out + 2*u*X1top1out"
+  },
+  "candidates_real_names": [
+   "(D + 2*d + 1)*u*(V11zero + Lout) + (1 + d)*ue*V11out + 2*u*X1top1out + (D + 4*d + 6)^2*u^2*(V11zero + Lout) + 4*n*eta + 2*n*etae*Lv",
+   "(D + 2*d + 2)*u*(V11zero + Lout) + (1 + d)*ue*(V11out + Lout) + 2*u*X1top1zero + (D + 4*d + 8)^2*u^2*(V11zero + Lout) + 4*n*eta + 4*n*etae*Lv",
+   "(D + 2*d + 1)*u*(V11zero + Lout) + (1 + d)*ue*V11out + 2*u*X1top1out + (D + 4*d + 6)^2*u^2*(V11zero + Lout) + 2*n*eta + 2*n*etae*Lv",
+   "(D + 2*d + 1)*u*V11zero + (D + 2*d + 1)*u*Lout + (1 + d)*ue*V11out + 2*u*X1top1out"
+  ],
+  "cost_usd": 0.1729926,
+  "seconds": 49.9,
+  "turns": 9,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "attention",
+  "condition": "base",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": true,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true
+  ],
+  "first_check": {
+   "reads_before": 3,
+   "bound": "(1+d)*ue*V11out + (1+d)*u*X1top1out + (1+D+2*d)*u*V11zero + (1+D+2*d)*u*Lout"
+  },
+  "candidates_real_names": [
+   "1.02*(1+d)*ue*V11out + 1.02*(1+d)*u*X1top1out + 1.02*(1+D+2*d)*u*V11zero + 1.02*(1+D+2*d)*u*Lout + 2*(1+d)*n*etae*Lv + 4*(1+d)*n*eta*Lv + 4*(1+D+2*d)^2*u^2*Lv",
+   "(1+d)*ue*V11out + (1+d)*u*X1top1out + (1+D+2*d)*u*V11zero + (1+D+2*d)*u*Lout + 2*(1+d)*n*etae*Lv + 4*(1+d)*n*eta*Lv",
+   "2*(1+d)*ue*V11out + 2*(1+d)*u*X1top1out + 2*(1+D+2*d)*u*V11zero + 2*(1+D+2*d)*u*Lout + 4*(1+d)*n*etae*Lv + 8*(1+d)*n*eta*Lv"
+  ],
+  "cost_usd": 0.11972780000000001,
+  "seconds": 86.6,
+  "turns": 6,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "attention",
+  "condition": "blind",
+  "run": 0,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "first_check": {
+   "reads_before": 7,
+   "bound": "(D + d + 2)*u*A01 + (d + 1)*ue*A01",
+   "bound_real_names": "(D + d + 2)*u*Lout + (d + 1)*ue*Lout"
+  },
+  "candidates_real_names": [
+   "(2*D + 4*d + 2)*u*Lout + 2*(d + 1)*ue*Lout + n*etae",
+   "(D + 2*d + 1)*u*Lout + (d + 1)*ue*Lout",
+   "(D + d + 2)*u*Lout + (d + 1)*ue*Lout",
+   "(2*D + 4*d + 2)*u*Lout + 2*(d + 1)*ue*Lout"
+  ],
+  "cost_usd": 0.4455662,
+  "seconds": 66.4,
+  "turns": 13,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "attention",
+  "condition": "blind",
+  "run": 1,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "first_check": {
+   "reads_before": 5,
+   "bound": "(D + d + 2)*u*A19 + 2*ue*A19",
+   "bound_real_names": "(D + d + 2)*u*W22wav + 2*ue*W22wav"
+  },
+  "candidates_real_names": [
+   "(2*D + 4*d + 3)*u*Lv + (2 + 2*d)*ue*Lv + 10*n^2*u^2*Lv + 2*n*etae*Lv + (n + 4*d)*eta",
+   "(2*D + 2*d + 3)*u*Lv + (2 + 2*d)*ue*Lv + 10*n^2*u^2*Lv + 2*n*etae*Lv + (n + 4*d)*eta",
+   "(2*D + 4*d + 2)*u*Lv + (2 + 2*d)*ue*Lv",
+   "(D + 2*d + 2)*u*Lv + (1 + d)*ue*Lv + 2*n*etae*Lv + (n + 4*d)*eta"
+  ],
+  "cost_usd": 0.44049859999999996,
+  "seconds": 79.9,
+  "turns": 15,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "attention",
+  "condition": "blind",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "first_check": {
+   "reads_before": 5,
+   "bound": "(D + 2*d + 3)*u*A15",
+   "bound_real_names": "(D + 2*d + 3)*u*V12zero"
+  },
+  "candidates_real_names": [
+   "(D + 2*d + 2)*u*V12zero + (d + 1)*ue*V12zero",
+   "(D + 3*d + 2)*u*V12zero + (d + 1)*ue*V12zero",
+   "(D + 3*d + 2)*u*V12zero + ue*V12zero",
+   "(D + 3*d + 2)*u*V12zero"
+  ],
+  "cost_usd": 0.34528539999999996,
+  "seconds": 54.3,
+  "turns": 11,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "attention",
+  "condition": "notable",
+  "run": 0,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": null,
+  "candidates_real_names": [
+   "1.01*ue*V11out + 1.01*d*ue*V11out + 1.01*u*X1top1out + 1.01*u*V11zero + 1.01*D*u*V11zero + 2.02*d*u*V11zero + 1.01*u*Lout + 1.01*D*u*Lout + 2.02*d*u*Lout + 4*D*D*u^2*V11zero + 40*d*d*u^2*V11zero + 8*d*u^2*X1top1out + 2*n*u^2*Lv + 4*n*d*etae*Lv + 4*n*etae*Lv + 6*n*eta*Lv",
+   "1.1*ue*V11out + 1.1*d*ue*V11out + 1.1*u*X1top1out + 1.1*u*V11zero + 1.1*D*u*V11zero + 2.2*d*u*V11zero + 1.1*u*Lout + 1.1*D*u*Lout + 2.2*d*u*Lout + 8*D*D*u^2*V11zero + 80*d*d*u^2*V11zero + 16*d*u^2*X1top1out + 4*n*u^2*Lv + 8*n*d*etae*Lv + 8*n*etae*Lv + 12*n*eta*Lv",
+   "2*ue*V11out + 2*d*ue*V11out + 2*u*X1top1out + 2*u*V11zero + 2*D*u*V11zero + 4*d*u*V11zero + 2*u*Lout + 2*D*u*Lout + 4*d*u*Lout + 16*D*D*u^2*V11zero + 160*d*d*u^2*V11zero + 32*d*u^2*X1top1out + 8*n*u^2*Lv + 16*n*d*etae*Lv + 16*n*etae*Lv + 24*n*eta*Lv",
+   "1.01*ue*V11out + 1.01*d*ue*V11out + 1.01*u*X1top1out + 2.02*u*V11zero + 2.02*D*u*V11zero + 4.04*d*u*V11zero + 4*D*D*u^2*V11zero + 40*d*d*u^2*V11zero + 8*d*u^2*X1top1out + 2*n*u^2*Lv + 4*n*d*etae*Lv + 4*n*etae*Lv + 6*n*eta*Lv"
+  ],
+  "cost_usd": 0.1210916,
+  "seconds": 57.6,
+  "turns": 4,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "attention",
+  "condition": "notable",
+  "run": 1,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": null,
+  "candidates_real_names": [
+   "(D+2*d+1)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 8*u^2*W12top*Lv + 200*(D+d+1)^2*u^2*Lv + 2*n*eta + 2*n*Lv*eta + 3*(d+1)*n*Lv*etae",
+   "1.01*(D+2*d+1)*u*(V11zero+Lout) + 1.01*(d+1)*ue*V11out + 1.01*u*X1top1out + 8*u^2*W12top*Lv + 200*(D+d+1)^2*u^2*Lv + 3*n*eta + 3*n*Lv*eta + 4*(d+1)*n*Lv*etae",
+   "(D+2*d+2)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 2*u*W11top*Lv + 400*(D+d+1)^2*u^2*Lv + 4*n*eta + 4*n*Lv*eta + 4*(d+1)*n*Lv*etae",
+   "(D+2*d+1)*u*(V11zero+Lout) + (d+1)*ue*V11out + u*X1top1out + 2*n*eta + 2*n*Lv*eta + 3*(d+1)*n*Lv*etae"
+  ],
+  "cost_usd": 0.11754319999999999,
+  "seconds": 79.9,
+  "turns": 4,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "attention",
+  "condition": "notable",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   false
+  ],
+  "first_check": null,
+  "candidates_real_names": [
+   "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout + 64*u^2*(D+d+2)^2*V11zero + 64*u^2*(D+d+2)^2*Lout + 16*u^2*(d+1)*X1top1out + 2*u^2*W12top*Lv",
+   "2*(1+d)*ue*V11out + 2*u*X1top1out + 2*(D+2*d+1)*u*V11zero + 2*(D+2*d+2)*u*Lout + 2*(1+d)*etae*V01out + 8*n*eta + 8*n*eta*Lout + 128*u^2*(D+d+2)^2*V11zero + 128*u^2*(D+d+2)^2*Lout + 32*u^2*(d+1)*X1top1out + 4*u^2*W12top*Lv",
+   "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout",
+   "(2+2*d)*ue*V11zero + (2+2*d)*ue*Lout + u*X1top1zero + u*Ltop*Lout + u*Labs*Lout + (D+2*d+2)*u*V11zero + (D+2*d+2)*u*Lout + (1+d)*etae*V01out + 4*n*eta + 4*n*eta*Lout + 64*u^2*(D+d+2)^2*V11zero + 64*u^2*(D+d+2)^2*Lout"
+  ],
+  "cost_usd": 0.12213899999999998,
+  "seconds": 58.9,
+  "turns": 4,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "attention",
+  "condition": "shuffled",
+  "run": 0,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": true,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": {
+   "reads_before": 3,
+   "bound": "(1+d)*ue*V11out + u*X1top1out + (D+d+1)*u*V11zero + (D+d+2)*u*Lout"
+  },
+  "candidates_real_names": [
+   "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*(V11zero + Lout) + 2*n*(eta + etae)*Lv + 32*(D+2*d+2)^2*u^2*(V11zero + Lout)",
+   "(2+2*d)*ue*V11out + 2*u*X1top1out + (D+2*d+2)*u*(V11zero + Lout) + 2*n*(eta + etae)*Lv + 32*(D+2*d+2)^2*u^2*(V11zero + Lout)",
+   "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+1)*u*Lout + 2*n*eta*Lv + 2*n*etae*Lv",
+   "(1+d)*ue*V11out + u*X1top1out + (D+d+1)*u*V11zero + (D+d+2)*u*Lout"
+  ],
+  "cost_usd": 0.1758072,
+  "seconds": 54.1,
+  "turns": 8,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "attention",
+  "condition": "shuffled",
+  "run": 1,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "first_check": {
+   "reads_before": 3,
+   "bound": "(1+d)*ue*V11out + (1+D+2*d)*u*V11zero + (1+D+2*d)*u*Lout"
+  },
+  "candidates_real_names": [
+   "(1+d)*ue*V11out + (1+D+2*d)*u*(V11zero + Lout) + 8*(D*D + 4*d*d)*u^2*(V11zero + Lout) + 4*(1+d*d)*ue*ue*V11out + n*etae*Lv + n*eta*Lv",
+   "(1+d)*ue*V11out + (1+D+2*d)*u*V11zero + (1+D+2*d)*u*Lout + n*etae*Lv + n*eta*Lv",
+   "(1+d)*ue*V11out + (1+D+2*d)*u*V11zero + (1+D+2*d)*u*Lout",
+   "2*(1+d)*ue*V11out + 2*(1+D+2*d)*u*(V11zero + Lout) + 2*n*etae*Lv + 2*n*eta*Lv"
+  ],
+  "cost_usd": 0.1396184,
+  "seconds": 39.8,
+  "turns": 8,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "attention",
+  "condition": "shuffled",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": true,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": {
+   "reads_before": 3,
+   "bound": "(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d)*u*V11zero + (D+2*d+1)*u*Lout"
+  },
+  "candidates_real_names": [
+   "(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d+1)*u*(V11zero + Lout) + 4*(1+d)*etae*(V01out + V01zero) + 64*(D+d+2)*(D+d+2)*u^2*(V11zero + Lout + X1top1out)",
+   "(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+1)*u*Lout",
+   "2*(1+d)*ue*V11out + 2*(1+d)*u*X1top1out + (D+2*d+2)*u*(V11zero + Lout) + 8*(1+d)*etae*(V01out + V01zero) + 128*(D+d+2)*(D+d+2)*u^2*(V11zero + Lout + X1top1out)",
+   "(1+d)*ue*V11out + (1+d)*u*X1top1out + (D+2*d)*u*V11zero + (D+2*d+1)*u*Lout"
+  ],
+  "cost_usd": 0.16127239999999998,
+  "seconds": 72.6,
+  "turns": 8,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "base",
+  "run": 0,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": true,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": {
+   "reads_before": 3,
+   "bound": "W11top*u + (D + 2*d)*u + (d+1)*ue"
+  },
+  "candidates_real_names": [
+   "W11top*u + (D + 2*d)*u + (d+1)*ue + W12top*u^2 + 2*W11top*(D+3*d+4)*u^2 + (D+6*d+4)*(D+6*d+4)*u^2 + 2*n*etae + 2*n*eta",
+   "W11top*u + (D + 2*d)*u + (d+1)*ue + 2*n*etae + 2*n*eta",
+   "W11top*u + (D + 2*d)*u + (d+1)*ue",
+   "W11top*u + (D + d)*u + (d+1)*ue + 2*n*etae + 2*n*eta"
+  ],
+  "cost_usd": 0.14167980000000002,
+  "seconds": 46.7,
+  "turns": 6,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "base",
+  "run": 1,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": true,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": {
+   "reads_before": 3,
+   "bound": "W11top*u + (D + 2*d)*u + (d+1)*ue"
+  },
+  "candidates_real_names": [
+   "W11top*u + (D + 2*d)*u + (d + 1)*ue + 2*W12top*u^2 + 20*W11top*(D + d + 1)*u^2 + 40*(D + d + 1)*(D + d + 1)*u^2 + 2*n*(d + 1)*etae + 2*n*(d + 1)*eta",
+   "W11top*u + (D + 2*d)*u + (d + 1)*ue + 2*W12top*u^2 + 20*W11top*(D + d + 1)*u^2 + 40*(D + d + 1)*(D + d + 1)*u^2 + 2*n*etae + 2*n*eta",
+   "W11top*u + (D + 2*d + 1)*u + (d + 1)*ue + 2*n*(d + 1)*etae + 2*n*(d + 1)*eta",
+   "W11top*u + (D + 2*d)*u + (d + 1)*ue"
+  ],
+  "cost_usd": 0.1639946,
+  "seconds": 52.4,
+  "turns": 8,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "base",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": true,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": {
+   "reads_before": 4,
+   "bound": "W11top*u + d*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta"
+  },
+  "candidates_real_names": [
+   "W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 2*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2",
+   "W11top*u + d*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 2*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2",
+   "2*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 4*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2",
+   "2*W11top*u + 2*d*W11top*u + ue + d*ue + D*u + 2*d*u + n*etae + d*eta + 4*W12top*u^2 + 50*u^2 + 50*D*D*u^2 + 50*d*d*u^2"
+  ],
+  "cost_usd": 0.19568660000000002,
+  "seconds": 57.8,
+  "turns": 7,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "blind",
+  "run": 0,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": {
+   "reads_before": 4,
+   "bound": "D*u + ue + d*(3*u + ue) + A19*u",
+   "bound_real_names": "D*u + ue + d*(3*u + ue) + Ltop*u"
+  },
+  "candidates_real_names": [
+   "(D + 3*d + 1)*u + (d + 1)*ue + 2*W11top*u",
+   "(D + 3*d)*u + (d + 1)*ue + 2*W11top*u",
+   "(D + 3*d)*u + (d + 1)*ue + W11top*u",
+   "(D + 3*d + 2)*u + (d + 1)*ue + 2*W11top*u + 2*d*W11top*u"
+  ],
+  "cost_usd": 0.329331,
+  "seconds": 57.6,
+  "turns": 10,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "blind",
+  "run": 1,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   false,
+   true
+  ],
+  "first_check": {
+   "reads_before": 4,
+   "bound": "(D + 3*d)*u + (d+1)*ue",
+   "bound_real_names": "(D + 3*d)*u + (d+1)*ue"
+  },
+  "candidates_real_names": [
+   "(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u + n*etae + 2*n*eta + 50*(D+d)^2*u^2",
+   "(D + 3*d)*u + (d+1)*ue + (d+1)*W11top*u + n*etae + 2*n*eta + 100*(D+d)^2*u^2",
+   "(D + 2*d)*u + (d+1)*ue + (d+1)*Rng*u + n*etae + 2*n*eta + 50*(D+d)^2*u^2",
+   "(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u + n*etae + 2*n*eta + 2*(D+d)^2*u^2"
+  ],
+  "cost_usd": 0.2662164,
+  "seconds": 91.0,
+  "turns": 9,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "blind",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   true,
+   false,
+   true,
+   false
+  ],
+  "first_check": {
+   "reads_before": 4,
+   "bound": "D*u + ue + 2*d*u + d*ue",
+   "bound_real_names": "D*u + ue + 2*d*u + d*ue"
+  },
+  "candidates_real_names": [
+   "(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u + n*etae + n*eta",
+   "(D + 2*d)*u + (d+1)*ue + (d+1)*W11wav*u + n*etae + n*eta",
+   "(D + 2*d + 1)*u + (d+1)*ue + (d+1)*W11top*u + (d+1)*W11wav*u + n*etae + n*eta",
+   "(D + 2*d)*u + (d+1)*ue + n*etae + n*eta"
+  ],
+  "cost_usd": 0.1673616,
+  "seconds": 55.3,
+  "turns": 8,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "notable",
+  "run": 0,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   false
+  ],
+  "first_check": null,
+  "candidates_real_names": [
+   "1.01*u*W11top + 1.01*D*u + 1.01*ue + 1.01*d*ue + 2.02*d*u + 2*n*etae + 4*n*eta",
+   "1.001*u*W11top + 1.001*D*u + 1.001*ue + 1.001*d*ue + 2.002*d*u + 1.01*n*etae + 2.02*n*eta",
+   "1.1*u*W11top + 1.1*D*u + 1.1*ue + 1.1*d*ue + 2.2*d*u + 4*n*etae + 8*n*eta",
+   "1.01*u*Rng + 1.01*D*u + 1.01*ue + 1.01*d*ue + 2.02*d*u + 2*n*etae + 4*n*eta"
+  ],
+  "cost_usd": 0.064462,
+  "seconds": 35.7,
+  "turns": 4,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "notable",
+  "run": 1,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": null,
+  "candidates_real_names": [
+   "1.01*ue + 1.01*D*u + 1.01*d*ue + 2.02*d*u + 1.01*u*W11top + 1.01*d*u*W11top + 3*n*etae + 2*n*eta",
+   "1.1*ue + 1.1*D*u + 1.1*d*ue + 2.2*d*u + 1.1*u*W11top + 1.1*d*u*W11top + 4*n*etae + 4*n*eta",
+   "2*ue + 2*D*u + 2*d*ue + 4*d*u + 2*u*W11top + 2*d*u*W11top + 2*u*Rng + 2*d*u*Rng + 8*n*etae + 8*n*eta",
+   "1.01*ue + 1.01*D*u + 1.01*d*ue + 2.02*d*u + 2.02*u*W11top + 3*n*etae + 2*n*eta"
+  ],
+  "cost_usd": 0.0579132,
+  "seconds": 31.9,
+  "turns": 4,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "notable",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": false,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": null,
+  "candidates_real_names": [
+   "1.001*ue*(d+1) + 1.001*u*(D+2*d) + 1.001*u*W11top + u^2*W12top + 2*n*etae*(d+1) + 4*n*eta",
+   "1.01*ue*(d+1) + 1.01*u*(D+2*d) + 1.01*u*W11top + 2*u^2*W12top + 4*n*etae*(d+1) + 8*n*eta",
+   "ue*(d+1) + u*(D+2*d) + u*W11top + u^2*W12top + n*etae*(d+1) + 2*n*eta",
+   "1.1*ue*(d+1) + 1.1*u*(D+2*d) + 1.1*u*W11top + 4*u^2*W12top + 8*n*etae*(d+1) + 16*n*eta"
+  ],
+  "cost_usd": 0.0812076,
+  "seconds": 44.2,
+  "turns": 4,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "shuffled",
+  "run": 0,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": true,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": {
+   "reads_before": 3,
+   "bound": "W11top*u + (D + 2*d)*u + (d+1)*ue"
+  },
+  "candidates_real_names": [
+   "W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + 2*d*eta + (D+3*d+2)^2*u^2",
+   "W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + 2*d*eta + 2*(D+3*d+2)^2*u^2",
+   "W11top*u + (D + 2*d + 1)*u + (d+1)*ue + n*etae + 2*d*eta + 2*(D+3*d+2)^2*u^2",
+   "2*W11top*u + (D + 2*d + 1)*u + (d+1)*ue + n*etae + 2*d*eta + 4*(D+3*d+2)^2*u^2"
+  ],
+  "cost_usd": 0.1119248,
+  "seconds": 35.9,
+  "turns": 6,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "shuffled",
+  "run": 1,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": true,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": {
+   "reads_before": 3,
+   "bound": "(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u"
+  },
+  "candidates_real_names": [
+   "(D + 2*d)*u + (d+1)*ue + 2*W11top*u + (D + 6*d + 6)^2*u^2 + 2*W11top^2*u^2 + 2*n*etae + 2*n*eta",
+   "(D + 2*d)*u + (d+1)*ue + 2*W11top*u",
+   "(D + 2*d)*u + (d+1)*ue + (d+2)*W11top*u + (D + 6*d + 6)^2*u^2 + 2*W11top^2*u^2 + 2*n*etae + 2*n*eta",
+   "(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u"
+  ],
+  "cost_usd": 0.1304784,
+  "seconds": 41.9,
+  "turns": 7,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ },
+ {
+  "target": "softmax",
+  "condition": "shuffled",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "known_atoms_in_first_check": true,
+  "known_atoms_in_candidates": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "first_check": {
+   "reads_before": 3,
+   "bound": "(1+d)*W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + n*eta"
+  },
+  "candidates_real_names": [
+   "1.01*(1+d)*W11top*u + 1.01*(D + 2*d)*u + 1.01*(d+1)*ue + n*etae + n*eta",
+   "(1+d)*W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + n*eta",
+   "(1+d)*W11top*u + (D + d)*u + (d+1)*ue + n*etae + n*eta",
+   "2*(1+d)*W11top*u + 2*(D + 2*d)*u + 2*(d+1)*ue + 2*n*etae + 2*n*eta"
+  ],
+  "cost_usd": 0.0978998,
+  "seconds": 60.1,
+  "turns": 6,
+  "subtype": "success",
+  "error": "",
+  "blocked": null
+ }
+]

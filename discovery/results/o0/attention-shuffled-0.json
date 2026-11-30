@@ -1,0 +1,70 @@
+{
+ "target": "attention",
+ "condition": "shuffled",
+ "run": 0,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*(V11zero + Lout) + 2*n*(eta + etae)*Lv + 32*(D+2*d+2)^2*u^2*(V11zero + Lout)",
+  "(2+2*d)*ue*V11out + 2*u*X1top1out + (D+2*d+2)*u*(V11zero + Lout) + 2*n*(eta + etae)*Lv + 32*(D+2*d+2)^2*u^2*(V11zero + Lout)",
+  "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+1)*u*Lout + 2*n*eta*Lv + 2*n*etae*Lv",
+  "(1+d)*ue*V11out + u*X1top1out + (D+d+1)*u*V11zero + (D+d+2)*u*Lout"
+ ],
+ "candidates_real_names": [
+  "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*(V11zero + Lout) + 2*n*(eta + etae)*Lv + 32*(D+2*d+2)^2*u^2*(V11zero + Lout)",
+  "(2+2*d)*ue*V11out + 2*u*X1top1out + (D+2*d+2)*u*(V11zero + Lout) + 2*n*(eta + etae)*Lv + 32*(D+2*d+2)^2*u^2*(V11zero + Lout)",
+  "(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+1)*u*Lout + 2*n*eta*Lv + 2*n*etae*Lv",
+  "(1+d)*ue*V11out + u*X1top1out + (D+d+1)*u*V11zero + (D+d+2)*u*Lout"
+ ],
+ "first_check": {
+  "reads_before": 3,
+  "bound": "(1+d)*ue*V11out + u*X1top1out + (D+d+1)*u*V11zero + (D+d+2)*u*Lout"
+ },
+ "mapping": null,
+ "reply": "t`):** each key's exp(s \u2212 m) and each level's merge factor is rounded once and shared by d and o. So these errors only shift the normalised weights, which gives up to (1+d)\u00b7ue\u00b7V11out.\n- **Score differences (`u*X1top1out`):** the rounding error in s \u2212 m, and in L.m \u2212 m at each merge level, is magnified by exp. The maxima along a path to the root telescope to |s_i \u2212 top|, so the total is about u\u00b7X1top1out.\n- **Sums and multiplications (`u*(V11zero + Lout)`):** the block sums have depth D, and each merge level adds one multiply and one add. o also has the multiply by v. Errors in o scale with V11zero, errors in d with Lout, and the final division adds u\u00b7Lout. Together that is at most (D+2d+1)\u00b7u\u00b7(V11zero + Lout).\n- **Safety terms:** the `eta`/`etae` terms cover the small absolute errors that products and exp may add. The `u^2` term covers second-order effects, which may help the prover.\n\nThe fourth candidate uses (D+d+1) instead of (D+2d+1), so it is tighter but probably undercounts the merge roundings. It is closest to the data, but I trust it least.\n\n```json\n[\"(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*(V11zero + Lout) + 2*n*(eta + etae)*Lv + 32*(D+2*d+2)^2*u^2*(V11zero + Lout)\", \"(2+2*d)*ue*V11out + 2*u*X1top1out + (D+2*d+2)*u*(V11zero + Lout) + 2*n*(eta + etae)*Lv + 32*(D+2*d+2)^2*u^2*(V11zero + Lout)\", \"(1+d)*ue*V11out + u*X1top1out + (D+2*d+1)*u*V11zero + (D+2*d+1)*u*Lout + 2*n*eta*Lv + 2*n*etae*Lv\", \"(1+d)*ue*V11out + u*X1top1out + (D+d+1)*u*V11zero + (D+d+2)*u*Lout\"]\n```",
+ "seconds": 54.1,
+ "cost_usd": 0.1758072,
+ "turns": 8,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\attention-shuffled-0.jsonl.gz",
+ "transcript_sha256": "0a4e49bced9aef07e47e0d2990094edff96fb73b94fbaaea1cbcee44bd9c5f62",
+ "audit": {
+  "calls": 7,
+  "by_tool": {
+   "Read": 3,
+   "mcp__disc__check": 4
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": true,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

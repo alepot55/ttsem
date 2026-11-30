@@ -1,0 +1,90 @@
+{
+ "target": "softmax",
+ "condition": "blind",
+ "run": 1,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*A21*u + n*etae + 2*n*eta + 50*(D+d)^2*u^2",
+  "(D + 3*d)*u + (d+1)*ue + (d+1)*A21*u + n*etae + 2*n*eta + 100*(D+d)^2*u^2",
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*A07*u + n*etae + 2*n*eta + 50*(D+d)^2*u^2",
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*A21*u + n*etae + 2*n*eta + 2*(D+d)^2*u^2"
+ ],
+ "candidates_real_names": [
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u + n*etae + 2*n*eta + 50*(D+d)^2*u^2",
+  "(D + 3*d)*u + (d+1)*ue + (d+1)*W11top*u + n*etae + 2*n*eta + 100*(D+d)^2*u^2",
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*Rng*u + n*etae + 2*n*eta + 50*(D+d)^2*u^2",
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u + n*etae + 2*n*eta + 2*(D+d)^2*u^2"
+ ],
+ "first_check": {
+  "reads_before": 4,
+  "bound": "(D + 3*d)*u + (d+1)*ue",
+  "bound_real_names": "(D + 3*d)*u + (d+1)*ue"
+ },
+ "mapping": {
+  "A01": "W22avg",
+  "A02": "W02top",
+  "A03": "W01top",
+  "A04": "W22top",
+  "A05": "W12wav",
+  "A06": "Lavg",
+  "A07": "Rng",
+  "A08": "W22wav",
+  "A09": "W02wav",
+  "A10": "W20",
+  "A11": "W01wav",
+  "A12": "W11avg",
+  "A13": "Labs",
+  "A14": "W21wav",
+  "A15": "Ltop",
+  "A16": "W12top",
+  "A17": "W21avg",
+  "A18": "W21top",
+  "A19": "W02avg",
+  "A20": "W01avg",
+  "A21": "W11top",
+  "A22": "W12avg",
+  "A23": "W11wav"
+ },
+ "reply": "```json\n[\"(D + 2*d)*u + (d+1)*ue + (d+1)*A21*u + n*etae + 2*n*eta + 50*(D+d)^2*u^2\", \"(D + 3*d)*u + (d+1)*ue + (d+1)*A21*u + n*etae + 2*n*eta + 100*(D+d)^2*u^2\", \"(D + 2*d)*u + (d+1)*ue + (d+1)*A07*u + n*etae + 2*n*eta + 50*(D+d)^2*u^2\", \"(D + 2*d)*u + (d+1)*ue + (d+1)*A21*u + n*etae + 2*n*eta + 2*(D+d)^2*u^2\"]\n```",
+ "seconds": 91.0,
+ "cost_usd": 0.2662164,
+ "turns": 9,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\softmax-blind-1.jsonl.gz",
+ "transcript_sha256": "42d37db59441cb4cf3c0def4eb328fc4a4ca7a892dbb15fe3e1c7c6f6feb464b",
+ "audit": {
+  "calls": 8,
+  "by_tool": {
+   "Read": 5,
+   "mcp__disc__check": 3
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": false,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  false,
+  true
+ ],
+ "blocked": null
+}

@@ -1,0 +1,60 @@
+{
+ "target": "softmax",
+ "condition": "shuffled",
+ "run": 2,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "1.01*(1+d)*W11top*u + 1.01*(D + 2*d)*u + 1.01*(d+1)*ue + n*etae + n*eta",
+  "(1+d)*W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + n*eta",
+  "(1+d)*W11top*u + (D + d)*u + (d+1)*ue + n*etae + n*eta",
+  "2*(1+d)*W11top*u + 2*(D + 2*d)*u + 2*(d+1)*ue + 2*n*etae + 2*n*eta"
+ ],
+ "candidates_real_names": [
+  "1.01*(1+d)*W11top*u + 1.01*(D + 2*d)*u + 1.01*(d+1)*ue + n*etae + n*eta",
+  "(1+d)*W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + n*eta",
+  "(1+d)*W11top*u + (D + d)*u + (d+1)*ue + n*etae + n*eta",
+  "2*(1+d)*W11top*u + 2*(D + 2*d)*u + 2*(d+1)*ue + 2*n*etae + 2*n*eta"
+ ],
+ "first_check": {
+  "reads_before": 3,
+  "bound": "(1+d)*W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + n*eta"
+ },
+ "mapping": null,
+ "reply": "I checked all four candidates against table.csv and none is broken. The first one has a largest error/B of 0.544. They are derived by hand from a first-order error model of the program, not proved, so the adversary and the prover still have to test them.\n\n- **Exponent errors:** rounding `x - m` inside a block, and `L.m - m` at each merge level, distorts each term's exponent by at most |x_i \u2212 top|\u00b7u. Weighted by p_i, that comes to `W11top*u` once for the block and once more for each of the d merge levels.\n- **Additions:** a block's sum of depth D adds `D*u`.\n- **Per merge level:** one multiply, one add and one exp add `2*u + ue`. The block's own exp adds one more `ue`.\n- **Underflow:** the normalised sum is at least 1, so tiny absolute errors add at most `n*(eta + etae)`.\n\nThe first candidate has the full model with a 1.01 margin for second-order terms. The second is the model without the margin. The third has `d*u` in place of `2*d*u` per merge level; on the table it scores 0.540, but I think it may not hold in general. The fourth is the loosest, kept as a fallback.\n\n```json\n[\"1.01*(1+d)*W11top*u + 1.01*(D + 2*d)*u + 1.01*(d+1)*ue + n*etae + n*eta\", \"(1+d)*W11top*u + (D + 2*d)*u + (d+1)*ue + n*etae + n*eta\", \"(1+d)*W11top*u + (D + d)*u + (d+1)*ue + n*etae + n*eta\", \"2*(1+d)*W11top*u + 2*(D + 2*d)*u + 2*(d+1)*ue + 2*n*etae + 2*n*eta\"]\n```",
+ "seconds": 60.1,
+ "cost_usd": 0.0978998,
+ "turns": 6,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\softmax-shuffled-2.jsonl.gz",
+ "transcript_sha256": "babf88a4c15e648062547339936d03b170c05bd10ab056ed952b2a37c92a28ac",
+ "audit": {
+  "calls": 5,
+  "by_tool": {
+   "Read": 3,
+   "mcp__disc__check": 2
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": true,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

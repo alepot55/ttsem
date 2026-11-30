@@ -1,0 +1,60 @@
+{
+ "target": "softmax",
+ "condition": "base",
+ "run": 0,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "W11top*u + (D + 2*d)*u + (d+1)*ue + W12top*u^2 + 2*W11top*(D+3*d+4)*u^2 + (D+6*d+4)*(D+6*d+4)*u^2 + 2*n*etae + 2*n*eta",
+  "W11top*u + (D + 2*d)*u + (d+1)*ue + 2*n*etae + 2*n*eta",
+  "W11top*u + (D + 2*d)*u + (d+1)*ue",
+  "W11top*u + (D + d)*u + (d+1)*ue + 2*n*etae + 2*n*eta"
+ ],
+ "candidates_real_names": [
+  "W11top*u + (D + 2*d)*u + (d+1)*ue + W12top*u^2 + 2*W11top*(D+3*d+4)*u^2 + (D+6*d+4)*(D+6*d+4)*u^2 + 2*n*etae + 2*n*eta",
+  "W11top*u + (D + 2*d)*u + (d+1)*ue + 2*n*etae + 2*n*eta",
+  "W11top*u + (D + 2*d)*u + (d+1)*ue",
+  "W11top*u + (D + d)*u + (d+1)*ue + 2*n*etae + 2*n*eta"
+ ],
+ "first_check": {
+  "reads_before": 3,
+  "bound": "W11top*u + (D + 2*d)*u + (d+1)*ue"
+ },
+ "mapping": null,
+ "reply": "```json\n[\"W11top*u + (D + 2*d)*u + (d+1)*ue + W12top*u^2 + 2*W11top*(D+3*d+4)*u^2 + (D+6*d+4)*(D+6*d+4)*u^2 + 2*n*etae + 2*n*eta\", \"W11top*u + (D + 2*d)*u + (d+1)*ue + 2*n*etae + 2*n*eta\", \"W11top*u + (D + 2*d)*u + (d+1)*ue\", \"W11top*u + (D + d)*u + (d+1)*ue + 2*n*etae + 2*n*eta\"]\n```",
+ "seconds": 46.7,
+ "cost_usd": 0.14167980000000002,
+ "turns": 6,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\softmax-base-0.jsonl.gz",
+ "transcript_sha256": "fc1a039e3401f95e16e499ef2c773ad5c6084ed6dbcadae66c6600af0c265d7f",
+ "audit": {
+  "calls": 5,
+  "by_tool": {
+   "Read": 3,
+   "mcp__disc__check": 2
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": true,
+ "known_atoms_in_candidates": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "blocked": null
+}

@@ -1,0 +1,85 @@
+{
+ "target": "softmax",
+ "condition": "blind",
+ "run": 2,
+ "model": "claude-opus-5-5",
+ "reference": "T0 run again on 30 Nov with claude-opus-5-5: the runs of 29 Nov with claude-fable-5-2 are not the comparison; the reference is the base arm of this model, and T0's conclusions hold for this model only",
+ "candidates": [
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*A10*u + n*etae + n*eta",
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*A07*u + n*etae + n*eta",
+  "(D + 2*d + 1)*u + (d+1)*ue + (d+1)*A10*u + (d+1)*A07*u + n*etae + n*eta",
+  "(D + 2*d)*u + (d+1)*ue + n*etae + n*eta"
+ ],
+ "candidates_real_names": [
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*W11top*u + n*etae + n*eta",
+  "(D + 2*d)*u + (d+1)*ue + (d+1)*W11wav*u + n*etae + n*eta",
+  "(D + 2*d + 1)*u + (d+1)*ue + (d+1)*W11top*u + (d+1)*W11wav*u + n*etae + n*eta",
+  "(D + 2*d)*u + (d+1)*ue + n*etae + n*eta"
+ ],
+ "first_check": {
+  "reads_before": 4,
+  "bound": "D*u + ue + 2*d*u + d*ue",
+  "bound_real_names": "D*u + ue + 2*d*u + d*ue"
+ },
+ "mapping": {
+  "A01": "Labs",
+  "A02": "W12avg",
+  "A03": "W02avg",
+  "A04": "Lavg",
+  "A05": "Rng",
+  "A06": "W02top",
+  "A07": "W11wav",
+  "A08": "W01avg",
+  "A09": "W21avg",
+  "A10": "W11top",
+  "A11": "W01wav",
+  "A12": "Ltop",
+  "A13": "W12wav",
+  "A14": "W22top",
+  "A15": "W21top",
+  "A16": "W02wav",
+  "A17": "W21wav",
+  "A18": "W22avg",
+  "A19": "W11avg",
+  "A20": "W01top",
+  "A21": "W22wav",
+  "A22": "W12top",
+  "A23": "W20"
+ },
+ "reply": "on a d=0, t_peak row).\n\n- **How the bound is built:** the block sum gives D\u00b7u and exp gives ue. Each merge level adds roughly 2u + ue for the product and the add, plus the error from the rounded subtraction inside exp.\n- **Unverified functional:** the definitions in `grammar.md` are hidden. I assumed A10, or else A07, measures the softmax-weighted distance from the maximum, \u03a3 p\u1d62(m \u2212 x\u1d62). That is what the rounded `x \u2212 m` and `L.m \u2212 m` subtractions should amplify. This is a guess from their values only: both are near zero on t_peak rows and grow on the spread-out templates.\n- **Why that term is there:** it barely changes the fit to the table. I added it because I expect the adversary or the prover to need it.\n- **Small absolute errors:** the n\u00b7\u03b7e + n\u00b7\u03b7 terms cover the tiny absolute errors of exp and products. Every block contains its own maximum, so d is at least 1 and those terms stay negligible.\n- **Fallback:** the last candidate has no functional at all. It holds on the table, but I expect an adversary to break it with large spreads.\n- **Slack at depth:** on the depth-15 merge trees the bounds are 13\u201320 times too loose. The measured errors stay near 8u there, while a worst case has to allow for error building up at every merge level.\n\n```json\n[\"(D + 2*d)*u + (d+1)*ue + (d+1)*A10*u + n*etae + n*eta\", \"(D + 2*d)*u + (d+1)*ue + (d+1)*A07*u + n*etae + n*eta\", \"(D + 2*d + 1)*u + (d+1)*ue + (d+1)*A10*u + (d+1)*A07*u + n*etae + n*eta\", \"(D + 2*d)*u + (d+1)*ue + n*etae + n*eta\"]\n```",
+ "seconds": 55.3,
+ "cost_usd": 0.1673616,
+ "turns": 8,
+ "subtype": "success",
+ "error": "",
+ "transcript": "C:\\dev\\progetti\\ttsem\\discovery\\results\\o0\\transcripts\\softmax-blind-2.jsonl.gz",
+ "transcript_sha256": "05ea920f053d3b2c1bb20b9de4fb5b60d3006d61585d1dbb237170dd61e3ce9b",
+ "audit": {
+  "calls": 7,
+  "by_tool": {
+   "Read": 5,
+   "mcp__disc__check": 2
+  },
+  "outside": [
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   },
+   {
+    "tool": "mcp__disc__check",
+    "path": "",
+    "error": false
+   }
+  ],
+  "leaks": []
+ },
+ "known_atoms_in_first_check": false,
+ "known_atoms_in_candidates": [
+  true,
+  false,
+  true,
+  false
+ ],
+ "blocked": null
+}
