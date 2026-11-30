@@ -541,16 +541,37 @@ def prove_parallel(
     timeout: float = 10800.0,
     library_text: bool = True,
     context: str = "",
+    seed: str | None = None,
+    extra_files: dict[str, str] | None = None,
+    extra_prompt: str = "",
+    material: dict | None = None,
 ) -> dict:
     """``attempts`` agents at once on the same statement, each in its own sandbox; the first
-    proof the judge accepts stops the others. Every attempt is recorded."""
+    proof the judge accepts stops the others. Every attempt is recorded.
+
+    Starting material from the author (30 Nov): ``seed`` replaces the bare template of
+    ``FPProofs.lean`` (it must be in this statement's frame: the same text ``fp.proofs`` writes
+    around its own helpers and proof), ``extra_files`` are written beside it (name -> text),
+    ``extra_prompt`` is appended to the prompt, and ``material`` declares all of it in the
+    record (``starting_material``)."""
     import threading
 
+    if seed is not None:
+        helpers, proof = extract(seed)
+        if fp.proofs(b, helpers, proof, fpbound.STATEMENTS) != seed:
+            raise ValueError("the seed is not in the frame of this statement")
+    for name in extra_files or {}:
+        if "/" in name or "\\" in name or name in (f"{fpbound.PROOFS}.lean", f"{fpbound.STATEMENTS}.lean"):
+            raise ValueError(f"an extra file must be a new plain name in the sandbox: {name}")
     out.mkdir(parents=True, exist_ok=True)
     prompt = _prompt(fp, b, library_text, context)
+    if extra_prompt:
+        prompt += "\n\n" + extra_prompt.strip()
     (out / "prompts").mkdir(exist_ok=True)
     (out / "prompts" / f"{module}-agent.txt").write_text(prompt, encoding="utf-8")
     record: dict = {"program": module, "B": b.text, "model": model, "attempts": [], "proved": None}
+    if material is not None:
+        record["starting_material"] = material
     stop, lock = threading.Event(), threading.Lock()
 
     def save() -> None:
@@ -593,6 +614,11 @@ def prove_parallel(
             save()
 
     roots = [sandbox(fp, b, f"{module}-{i}") for i in range(attempts)]  # before any agent starts
+    for root in roots:
+        if seed is not None:
+            (root / f"{fpbound.PROOFS}.lean").write_text(seed, encoding="utf-8")
+        for name, text in (extra_files or {}).items():
+            (root / name).write_text(text, encoding="utf-8")
     threads = [threading.Thread(target=one, args=(i, roots[i])) for i in range(attempts)]
     for t in threads:
         t.start()
