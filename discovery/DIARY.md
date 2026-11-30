@@ -1977,8 +1977,7 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
   compiling and checked against the sheet's oracle (`T23-kernel-poly-statements.lean`), not
   proved; T2.2's proof by hand later that night reached the per-element invariant
   (each key with its own count of merges, `tree_inv2`; each key's weight with coefficient 1,
-  `key_final1`), the last step `final2` open (`results/o2/FO-attention-partial.lean`); the ueE weighted by the polynomial's mass not written (it needs a flag per
-  position in the model).
+  `key_final1`), the last step `final2` open (`results/o2/FO-attention-partial.lean`).
 - **The 16 misses of the plan's 10⁻⁶ test**: all 36 tree cases have slope 1.000 from 2⁻²⁴ to 2⁻⁴⁴,
   so the gap is pure second order; the test asks a second-order coefficient ≤ 16.8 relative to the
   first order: the attention misses it where its second order is larger (16.8–44.9 times the first
@@ -2016,9 +2015,14 @@ Welford's route) compile with their open steps `sorry` and are not judged; no pr
   block depth 18, certifies 56–1,081 u at level 0 with the hardware's exp2 (0.95–0.98 at τ₂ = 0;
   0.73 at τ₂ = 8 and n = 4,096). The variant's last declaration with `lvlm` needs
   12,000,000 heartbeats (4,000,000 timed out; not an error) (`results/o2/T23-kernel-*`, `T7-*`).
-  Off the sink row the theorems stay loose where the mass is not carried: 2.0–4.3 times the oracle
-  on the `equal` rows, 38–1,765 on the `rising` ones (the bound charges D·blocks·u whatever mass
-  the carried sum holds; the exact first order D·Σ_j C_j).
+  Off the sink row the theorems stay loose: 2.0–4.3 times the oracle on the `equal` rows, 38–1,765
+  on the `rising` ones. The bound charges every block at full weight, the exact first order by the
+  mass each block brings to the end: on the `rising` rows the carried sum's D·blocks·u is only
+  23–55% of the bound, the level of the first visited block 14–33%, the rescales up to 18.5%, and
+  without the carried term the bound is still 17–910 times the oracle; on the `equal` rows the
+  upper end is the polynomial's unweighted ueE (71% of the bound), which T2.3c weights (1.64–2.01)
+  (`results/o2/T7-kernel-terms.json`; the first version of this sentence blamed the carried term
+  alone, corrected after the night's fourth review).
 - **The ablation's preflight**: one minimal call first, stop with "ABLATION STOPPED" and the window,
   the reset and what to do when the CLI refuses; the same check after each run; tested on the
   recorded event shapes, not run.

@@ -1708,10 +1708,152 @@ theorem centred_zero (B : List ((ℝ × ℝ) × ℝ × ℕ)) (X : List (ℝ × �
   field_simp
   ring
 
--- The step that remains (T2.2, night of 29-30 Nov): from the per-element invariant at the root to
--- the statement's bound: the centred decomposition of o/d (the weights' errors against (v - o),
--- the numerator's and normalizer's path errors against v and o), the denominator's second order,
--- and the sums over B turned into the statement's functionals (admass through `hlink`).
+-- the statement's functionals as sums over B, relative to M (the row's max)
+theorem sum_exp_shift (L : List (ℝ × ℝ)) (M : ℝ) :
+    (L.map fun e => Real.exp e.1).sum = Real.exp M * (L.map fun e => Real.exp (e.1 - M)).sum := by
+  induction L with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.sum_cons, ih]
+    have h : Real.exp a.1 = Real.exp M * Real.exp (a.1 - M) := by
+      rw [← Real.exp_add]; congr 1; ring
+    rw [h]; ring
+
+theorem sum_div_shift (L : List (ℝ × ℝ)) (M S : ℝ) (f : ℝ × ℝ → ℝ) :
+    (L.map fun q => Real.exp q.1 / (Real.exp M * S) * f q).sum
+      = (L.map fun q => Real.exp (q.1 - M) * f q).sum / S := by
+  induction L with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.sum_cons, ih]
+    have h : Real.exp a.1 = Real.exp M * Real.exp (a.1 - M) := by
+      rw [← Real.exp_add]; congr 1; ring
+    rw [h, mul_div_mul_left _ _ (Real.exp_pos M).ne', add_div]
+    ring
+
+theorem sum_pw (X : List (ℝ × ℝ)) (M : ℝ) (f : ℝ × ℝ → ℝ) :
+    (X.map fun q => pw (X.map Prod.fst) q.1 * f q).sum
+      = (X.map fun q => Real.exp (q.1 - M) * f q).sum / (X.map fun e => Real.exp (e.1 - M)).sum := by
+  have hZ : ((X.map Prod.fst).map Real.exp).sum
+      = Real.exp M * (X.map fun e => Real.exp (e.1 - M)).sum := by
+    rw [List.map_map]; exact sum_exp_shift X M
+  unfold pw
+  rw [hZ]
+  exact sum_div_shift X M _ f
+
+theorem xmom_eq (X : List (ℝ × ℝ)) (M cv : ℝ) :
+    xmom M cv X = (X.map fun q => Real.exp (q.1 - M) * (|q.1 - M| * |q.2 - cv|)).sum
+      / (X.map fun e => Real.exp (e.1 - M)).sum := by
+  unfold xmom
+  simp only [mul_assoc]
+  exact sum_pw X M _
+
+theorem vmom11_eq (X : List (ℝ × ℝ)) (M cv : ℝ) :
+    vmom 1 1 cv X = (X.map fun q => Real.exp (q.1 - M) * |q.2 - cv|).sum
+      / (X.map fun e => Real.exp (e.1 - M)).sum := by
+  unfold vmom
+  simp only [pow_one]
+  exact sum_pw X M _
+
+theorem apathw_eq (g : ℝ × ℝ → ℝ) (t : Discovery.Tree (ℝ × ℝ)) (X : List (ℝ × ℝ))
+    (B : List ((ℝ × ℝ) × ℝ × ℕ)) (M : ℝ)
+    (hlink : (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp b.1.1 * g b.1 * (b.2.2 : ℝ)).sum
+      = admass g t 0) :
+    apathw g t X = (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * g b.1 * (b.2.2 : ℝ)).sum
+      / (X.map fun e => Real.exp (e.1 - M)).sum := by
+  rw [apathw_link g t X B hlink, sum_exp_shift X M]
+  have h : ∀ L : List ((ℝ × ℝ) × ℝ × ℕ),
+      (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp b.1.1 * g b.1 * (b.2.2 : ℝ)).sum
+        = Real.exp M * (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) =>
+            Real.exp (b.1.1 - M) * g b.1 * (b.2.2 : ℝ)).sum := by
+    intro L
+    induction L with
+    | nil => simp
+    | cons a l ih =>
+      simp only [List.map_cons, List.sum_cons, ih]
+      have e : Real.exp a.1.1 = Real.exp M * Real.exp (a.1.1 - M) := by
+        rw [← Real.exp_add]; congr 1; ring
+      rw [e]; ring
+  rw [h B, mul_div_mul_left _ _ (Real.exp_pos M).ne']
+
+-- the exact output lies within the values' range
+theorem r_le_vm (B : List ((ℝ × ℝ) × ℝ × ℕ)) (M r Vm : ℝ) (hB : B ≠ [])
+    (hr0 : (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * (b.1.2 - r)).sum = 0)
+    (hVm : ∀ b ∈ B, |b.1.2| ≤ Vm) : |r| ≤ Vm := by
+  have e : ∀ L : List ((ℝ × ℝ) × ℝ × ℕ),
+      (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * (b.1.2 - r)).sum
+        = (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * b.1.2).sum
+          - r * (L.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M)).sum := by
+    intro L
+    induction L with
+    | nil => simp
+    | cons a l ih => simp only [List.map_cons, List.sum_cons, ih]; ring
+  rw [e B] at hr0
+  have hS : 0 < (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M)).sum := by
+    obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil B hB
+    have h0 : ∀ y ∈ B.map (fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M)), 0 ≤ y := by
+      intro y hy
+      obtain ⟨e, -, rfl⟩ := List.mem_map.mp hy
+      exact (Real.exp_pos _).le
+    have := List.single_le_sum h0 (Real.exp (x.1.1 - M)) (List.mem_map.mpr ⟨x, hx, rfl⟩)
+    linarith [Real.exp_pos (x.1.1 - M)]
+  have h1 : |(B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * b.1.2).sum|
+      ≤ (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * Vm).sum :=
+    sum_abs_le B _ _ (fun b hb => by
+      rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+      exact mul_le_mul_of_nonneg_left (hVm b hb) (Real.exp_pos _).le)
+  have h3 : (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * Vm).sum
+      = Vm * (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M)).sum :=
+    sum_scale B (fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M)) Vm
+  have h2 : (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * b.1.2).sum
+      = r * (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M)).sum := by linarith
+  rw [h2, abs_mul, abs_of_pos hS, h3] at h1
+  exact le_of_mul_le_mul_right h1 hS
+
+-- What remains of T2.2 (night of 29-30 Nov): the scalar assembly, every functional already a sum
+-- over B relative to the row's max M (with sX = Σ e^(s−M)). From the per-element invariant: the
+-- centred decomposition of o/d − r (the weights' errors against v − r, the two sums' path errors),
+-- the denominator's second order, the output's rounding.
+theorem final2B (F : Discovery.Rounding) (D d : ℕ) (X : List (ℝ × ℝ))
+    (B : List ((ℝ × ℝ) × ℝ × ℕ)) (st : AState) (w M r Vm : ℝ) (hB : B ≠ [])
+    (hBX : B.map Prod.fst = X) (hs : small F)
+    (hn : (X.length : ℝ) * (F.η + F.ηe) ≤ F.u)
+    (hR : ∀ b ∈ B, F.u * (M - b.1.1) ≤ 1 / 16)
+    (hdep : ((d : ℝ) + D + 1) * (F.u + F.ue + F.ul) ≤ 1 / 16)
+    (hcnt : ∀ b ∈ B, b.2.2 ≤ d)
+    (hMmem : ∃ b ∈ B, b.1.1 = M) (hm : st.m = M)
+    (hK : ∀ b ∈ B, b.1.1 ≤ st.m ∧ 0 ≤ b.2.1 ∧
+        Real.exp ((b.1.1 - st.m) * (1 + F.u)) * (1 - F.ue) ^ (b.2.2 + 1)
+          - ((b.2.2 : ℝ) + 1) * F.ηe ≤ b.2.1 ∧
+        b.2.1 ≤ Real.exp ((b.1.1 - st.m) * (1 - F.u)) * (1 + F.ue) ^ (b.2.2 + 1)
+          + ((b.2.2 : ℝ) + 1) * F.ηe * (1 + F.ue + F.ηe) ^ (b.2.2 + 1))
+    (hd : |st.d - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1).sum| ≤
+        (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1 * ((1 + F.u) ^ (D + 2 * b.2.2) - 1)).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ d
+          * (1 + F.u) ^ (D + 2 * d))
+    (ho : |st.o - (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1 * b.1.2).sum| ≤
+        (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.2.1 * |b.1.2| * ((1 + F.u) ^ (D + 2 * b.2.2 + 1) - 1)).sum
+        + (3 * (B.length : ℝ) - 2) * F.η * (1 + F.ue + F.ηe) ^ d
+          * (1 + F.u) ^ (D + 2 * d))
+    (hw : F.mul (st.o / st.d) w)
+    (hr0 : (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * (b.1.2 - r)).sum = 0)
+    (hrV : |r| ≤ Vm) (hVm : ∀ b ∈ B, |b.1.2| ≤ Vm) :
+    |w - r| ≤ (F.u * ((X.map fun q => Real.exp (q.1 - M) * (|q.1 - M| * |q.2 - r|)).sum
+          / (X.map fun e => Real.exp (e.1 - M)).sum)
+      + F.u * (1 + (D : ℝ)) * ((X.map fun q => Real.exp (q.1 - M) * |q.2 - 0|).sum
+          / (X.map fun e => Real.exp (e.1 - M)).sum)
+      + 2 * F.u * ((B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * |b.1.2| * (b.2.2 : ℝ)).sum
+          / (X.map fun e => Real.exp (e.1 - M)).sum)
+      + F.u * |r| * (1 + (D : ℝ) + 2 * ((B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) =>
+            Real.exp (b.1.1 - M) * 1 * (b.2.2 : ℝ)).sum / (X.map fun e => Real.exp (e.1 - M)).sum))
+      + F.ue * ((X.map fun q => Real.exp (q.1 - M) * |q.2 - r|).sum
+          / (X.map fun e => Real.exp (e.1 - M)).sum)
+      + F.ue * ((B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => Real.exp (b.1.1 - M) * |b.1.2 - r| * (b.2.2 : ℝ)).sum
+          / (X.map fun e => Real.exp (e.1 - M)).sum)
+      + 64 * (X.length : ℝ) * ((D : ℝ) + 2 * (d : ℝ) + 2) ^ 2 * (F.u + F.ue) ^ 2 * Vm
+      + 8 * (X.length : ℝ) * F.η * (1 + Vm) + 8 * (X.length : ℝ) * ((d : ℝ) + 1) * F.ηe * Vm) := by
+  sorry
+
 theorem final2 (F : Discovery.Rounding) (D : ℕ) (lo hi : ℝ) (X : List (ℝ × ℝ))
     (t : Discovery.Tree (ℝ × ℝ)) (hX : X ≠ []) (hlh : ∀ e ∈ X, lo ≤ e.1 ∧ e.1 ≤ hi)
     (hs : small F) (hn : (X.length : ℝ) * (F.η + F.ηe) ≤ F.u) (hR : (hi - lo) * F.u ≤ 1 / 16)
@@ -1737,7 +1879,35 @@ theorem final2 (F : Discovery.Rounding) (D : ℕ) (lo hi : ℝ) (X : List (ℝ �
           * (1 + F.u) ^ (D + 2 * t.depth))
     (hw : F.mul (st.o / st.d) w) :
     |w - attnExact X| ≤ (F.u * xmom (lmax (X.map Prod.fst)) (aout X) X + F.u * (1 + (D : ℝ)) * vmom 1 1 0 X + 2 * F.u * apathw (fun e => |e.2|) t X + F.u * |aout X| * (1 + (D : ℝ) + 2 * apathw (fun _ => 1) t X) + F.ue * vmom 1 1 (aout X) X + F.ue * apathw (fun e => |e.2 - aout X|) t X + 64 * (X.length : ℝ) * ((D : ℝ) + 2 * (t.depth : ℝ) + 2) ^ 2 * (F.u + F.ue) ^ 2 * lmax ((X.map Prod.snd).map abs) + 8 * (X.length : ℝ) * F.η * (1 + lmax ((X.map Prod.snd).map abs)) + 8 * (X.length : ℝ) * ((t.depth : ℝ) + 1) * F.ηe * lmax ((X.map Prod.snd).map abs)) := by
-  sorry
+  have hmX : (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.1.1) = X.map Prod.fst := by
+    rw [← hBX, List.map_map]; rfl
+  have hstm : st.m = lmax (X.map Prod.fst) := by rw [hm, hmX]
+  have hXne : X.map Prod.fst ≠ [] := by simpa using hX
+  have hMX := lmax_mem hXne
+  obtain ⟨eM, heM, heMv⟩ := List.mem_map.mp hMX
+  have hmemX : ∀ b ∈ B, b.1 ∈ X := fun b hb => by
+    rw [← hBX]; exact List.mem_map_of_mem hb
+  have hR' : ∀ b ∈ B, F.u * (lmax (X.map Prod.fst) - b.1.1) ≤ 1 / 16 := by
+    intro b hb
+    have h1 := (hlh b.1 (hmemX b hb)).1
+    have h2 := (hlh eM heM).2
+    have hu := F.hu
+    have : lmax (X.map Prod.fst) - b.1.1 ≤ hi - lo := by rw [← heMv]; linarith
+    nlinarith
+  have hMmem : ∃ b ∈ B, b.1.1 = lmax (X.map Prod.fst) := by
+    have hBne : (B.map fun (b : (ℝ × ℝ) × ℝ × ℕ) => b.1.1) ≠ [] := by simpa using hB
+    obtain ⟨b, hb, hbv⟩ := List.mem_map.mp (lmax_mem hBne)
+    exact ⟨b, hb, by rw [hbv, hmX]⟩
+  have hVm : ∀ b ∈ B, |b.1.2| ≤ lmax ((X.map Prod.snd).map abs) := fun b hb =>
+    le_lmax (List.mem_map.2 ⟨b.1.2, List.mem_map.2 ⟨b.1, hmemX b hb, rfl⟩, rfl⟩)
+  have hr0 := centred_zero B X hBX hX (lmax (X.map Prod.fst))
+  have hrV := r_le_vm B (lmax (X.map Prod.fst)) (attnExact X) _ hB hr0 hVm
+  rw [← attn_eq_aout X, xmom_eq X (lmax (X.map Prod.fst)), vmom11_eq X (lmax (X.map Prod.fst)),
+    vmom11_eq X (lmax (X.map Prod.fst)), apathw_eq _ t X B (lmax (X.map Prod.fst)) (hlink _),
+    apathw_eq _ t X B (lmax (X.map Prod.fst)) (hlink _),
+    apathw_eq _ t X B (lmax (X.map Prod.fst)) (hlink _)]
+  exact final2B F D t.depth X B st w (lmax (X.map Prod.fst)) (attnExact X) _ hB hBX hs hn hR'
+    hdep hcnt hMmem hstm hK hd ho hw hr0 hrV hVm
 
 theorem fp_bound_core2 : ∀ (F : Discovery.Rounding) (D : ℕ) (lo hi : ℝ) (X : List (ℝ × ℝ)), X ≠ [] →
     (∀ e ∈ X, lo ≤ e.1 ∧ e.1 ≤ hi) →

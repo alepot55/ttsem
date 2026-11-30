@@ -293,8 +293,10 @@ def test_t23c_statement_is_the_checked_one():
     assert fp.statements(b) == saved.read_text(encoding="utf-8")
 
 
-def test_t23c_bound_covers_the_oracle_and_is_never_looser_than_tightm():
+def test_t23c_bound_covers_the_oracle_and_exceeds_tightm_only_by_the_square_term():
     from pathlib import Path
+
+    from discovery import fa4sheet
 
     rec = json.loads(
         (
@@ -303,5 +305,25 @@ def test_t23c_bound_covers_the_oracle_and_is_never_looser_than_tightm():
     )
     lane = [r for r in rec["rows"] if r["hypotheses_hold"] and r["poly_bound_u"] is not None]
     assert lane and all(r["poly_bound_u"] >= r["oracle_u"] for r in lane)
-    # the weighted error never exceeds the polynomial's, up to the (ueP - ueE)^2 term (0.1 u)
-    assert all(r["poly_bound_u"] <= r["tightm_bound_u"] + 0.2 for r in lane)
+    # the weighted error never exceeds the polynomial's: T2.3c is kernel-tightm plus at most the
+    # (ueP - ueE)^2 term, 0.128 u; on the sink rows (pmass = 1 - 1e-8) it is exactly that much more
+    sq = (fa4sheet.POLY - fa4sheet.HW) ** 2 / fa4sheet.U
+    assert all(r["poly_bound_u"] <= r["tightm_bound_u"] + sq + 1e-9 for r in lane)
+    sink = [r for r in lane if r["family"] == "sink" and r["freq"]]
+    assert sink and all(abs(r["poly_bound_u"] - r["tightm_bound_u"] - sq) < 1e-4 for r in sink)
+
+
+def test_kernel_terms_sum_to_the_bound_and_the_carried_term_is_not_the_whole_story():
+    from pathlib import Path
+
+    rec = json.loads(
+        (Path(__file__).resolve().parents[1] / "results" / "o2" / "T7-kernel-terms.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert rec["terms_sum_to_kcheck_bound_rel_err"] < 1e-12
+    for r in rec["rows"]:
+        assert abs(sum(r["terms_u"].values()) - r["tightm_bound_u"]) < 1e-9 * r["tightm_bound_u"]
+    rising = rec["summary"]["rising/lane"]
+    # without the carried sum's charge the rising rows stay far above the oracle
+    assert rising["over_oracle_without_carried"][0] > 10

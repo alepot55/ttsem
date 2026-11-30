@@ -48,7 +48,16 @@ def _cmp(a, b, path="") -> list[str]:
 
 
 def main() -> int:
-    from discovery import firstorder_att, kcheck, kclosed, kfold, misses, odisc_kc, welfordfo
+    from discovery import (
+        firstorder_att,
+        kcheck,
+        kclosed,
+        kfold,
+        kterms,
+        misses,
+        odisc_kc,
+        welfordfo,
+    )
 
     tmp = Path(tempfile.mkdtemp(prefix="regen-night-"))
     out = {"o1": tmp / "o1", "o2": tmp / "o2", "o3": tmp / "o3"}
@@ -62,6 +71,8 @@ def main() -> int:
     firstorder_att.main(["--statements", "--check"])
     kcheck.OUT = out["o2"]
     kcheck.main()
+    kterms.OUT = out["o2"]
+    kterms.main()
     welfordfo.OUT = out["o2"]
     welfordfo.main([])
     welfordfo.main(["--statements"])

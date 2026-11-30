@@ -158,13 +158,22 @@ combine, and the answers below marked so. Results under `results/o0`–`results/
    same rows the bound of T2.3a, the kernel's theorem without ueE in its depth hypothesis: 829 to
    26,767 u, 0.72–0.87; the kernel's theorem itself holds on 28 of them, 829 to 25,116 u); on the level-0 rows at τ₂ = 0
    with the hardware's exp2, 624 to 19,771 u against 829 to 24,265 u, the oracle 0.980–0.984 of it
-   instead of 0.74–0.80. Off the sink row these theorems stay loose where the mass is not carried:
+   instead of 0.74–0.80. Off the sink row these theorems stay loose:
    2.0–4.3 times the oracle on the `equal` rows (the variant's 1.75–7.3) and 38–1,765 times on the
-   `rising` rows, whose mass arrives with the last block (the variant's 19–958): the bound charges
-   the carried sum's additions, D·blocks·u, whatever mass the carried sum holds, where the exact
-   first order charges D·Σ_j C_j (answer 5's closed form). A theorem with the carried mass in place
-   of one per block is the next step for those rows; not attempted (it needs per-element exponents
-   in the kernel's invariant, as T2.2's proof needed for the attention).
+   `rising` rows, whose mass arrives with the last block visited (the variant's 19–958). The bound
+   charges every block at full weight where the exact first order weights each block by the mass
+   it brings to the end. Split into its terms (`results/o2/T7-kernel-terms.json`), on the `rising`
+   rows the carried sum's D·blocks·u is 23–55% of the bound (the variant's blocks·u, 1.5–6%), the
+   level 2u·lvlm 14–33% (the variant's 17–68%: the block visited first has its maximum
+   (blocks − 1)·8.5·ln 2 below the row's), the rescales 3k·u + k·ueR up to 18.5% (35%), the
+   polynomial's unweighted ueE up to 57% (73%); with the carried term taken out the bound is still
+   17–910 times the oracle (the variant's 18–913). On the `equal` rows the upper ends come from the
+   polynomial's unweighted ueE (71% of the bound, the variant's 97%, at n = 4,096), which T2.3c
+   weights by the mass on its positions: 1.64–2.01 times the oracle on the lane's `equal` rows. The
+   next step for the `rising` rows is a theorem that weights the carried sum, the level, the
+   rescales and ueE by each block's final mass (the carried mass alone would leave them 17–913
+   times the oracle); not attempted (it needs per-element exponents in the kernel's invariant, as
+   T2.2's proof needed for the attention).
    **The best variant: the carried sum added once after the block's reduction**, 53 to 1,045 u at
    level 0 with the hardware's exp2, 11.5 to 18.6 times less; with the kernel's default polynomial
    (frequency 16) 1,516 to 2,508 u against 2,074 to 20,922 u, 1.4 to 8.3 times less. Its cost: the

@@ -22,11 +22,11 @@
    "at_utc": "2026-11-30T01:19"
   },
   {
-   "what": "results/o2/FO-attention-partial.lean (T2.2: the per-element invariant proved (leaf_inv2, half_inv2, merge_inv2, tree_inv2 with the admass link), key_final1 (each key's weight, coefficient 1), and the bookkeeping of the last step (sumB, attn_eq_aout, apathw_link, centred_sum, centred_zero); the last step final2 sorry; fp_bound from them)",
+   "what": "results/o2/FO-attention-partial.lean (T2.2: the per-element invariant proved (leaf_inv2, half_inv2, merge_inv2, tree_inv2 with the admass link), key_final1 (each key's weight, coefficient 1), the bookkeeping of the last step (sumB, attn_eq_aout, apathw_link, centred_sum, centred_zero) and the translation of the statement's functionals into sums over B relative to the row's max (sum_exp_shift, sum_div_shift, sum_pw, xmom_eq, vmom11_eq, apathw_eq, r_le_vm); final2 proved from final2B; final2B, the scalar assembly, is the one sorry)",
    "command": "lw.py check att-fo (fpbound.capped_lean on the file)",
-   "result": "ok, one warning: final2 uses sorry",
-   "seconds": 46,
-   "at_utc": "2026-11-30T01:14"
+   "result": "ok, one warning: final2B uses sorry",
+   "seconds": 47,
+   "at_utc": "2026-11-30T01:37"
   },
   {
    "what": "results/o2/T23-kernel-poly-statements.lean (T2.3c: kfold.statement('kernel-poly'))",
@@ -36,5 +36,46 @@
    "at_utc": "2026-11-30T01:08"
   }
  ],
- "not_recorded": "21:10 in NOTTE.md, the lower statement of T2 compiled in 400 s: the console of the session only (the judge's record, 39.8 s, includes a fresh compile of the same statement)"
+ "not_recorded": "21:10 in NOTTE.md, the lower statement of T2 compiled in 400 s: the console of the session only (the judge's record, 39.8 s, includes a fresh compile of the same statement)",
+ "history": {
+  "what": "earlier records of the rows above, each overwritten by a later compile of the same file (from git: the commit that wrote it)",
+  "records": [
+   {
+    "file": "results/o2/FO-attention-partial.lean",
+    "seconds": 51,
+    "at_utc": "2026-11-30T00:33",
+    "commit": "7282519"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 25,
+    "at_utc": "2026-11-30T00:45",
+    "commit": "263f9b4"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 27,
+    "at_utc": "2026-11-30T00:48",
+    "commit": "5e31353"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 143,
+    "at_utc": "2026-11-30T01:03",
+    "commit": "c498772"
+   },
+   {
+    "file": "results/o2/FO-attention-partial.lean",
+    "seconds": 46,
+    "at_utc": "2026-11-30T01:14",
+    "commit": "56b47bd"
+   },
+   {
+    "file": "results/o2/FO-welford-route.lean",
+    "seconds": 153,
+    "at_utc": "2026-11-30T01:19",
+    "commit": "9a38a20"
+   }
+  ]
+ }
 }
