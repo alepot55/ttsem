@@ -170,6 +170,294 @@ theorem wmu_local (u η μL Δ p δ1 δ2 δ3 δ4 e2 e3 : ℝ) (hu0 : 0 ≤ u) (h
     ((Δ * (1 + δ1) * (p * (1 + δ2) + e2) * (1 + δ3) + e3 - Δ * p) * (1 + δ4))
   linarith
 
+theorem w_amul {a b A B : ℝ} (ha : |a| ≤ A) (hb : |b| ≤ B) : |a * b| ≤ A * B := by
+  rw [abs_mul]
+  exact mul_le_mul ha hb (abs_nonneg _) (le_trans (abs_nonneg _) ha)
+
+theorem w_aadd {a b A B : ℝ} (ha : |a| ≤ A) (hb : |b| ≤ B) : |a + b| ≤ A + B :=
+  le_trans (abs_add_le a b) (add_le_add ha hb)
+
+theorem w_rel0 {δ u : ℝ} (hδ : |δ| ≤ u) : |(1 + δ) - 1| ≤ (1 + u) ^ 1 - 1 := by
+  simpa using hδ
+
+theorem w_rel_mul {x y a b : ℝ} (hx : |x - 1| ≤ a) (hy : |y - 1| ≤ b) :
+    |x * y - 1| ≤ (1 + a) * (1 + b) - 1 := by
+  have hy' : |y| ≤ 1 + b := by
+    have := w_aadd (a := 1) (b := y - 1) (A := 1) (B := b) (by simp) hy
+    simpa using this
+  have h : x * y - 1 = (x - 1) * y + (y - 1) := by ring
+  rw [h]
+  have := w_aadd (w_amul hx hy') hy
+  linarith
+
+theorem w_rel_pow {x y u : ℝ} {i j : ℕ} (hx : |x - 1| ≤ (1 + u) ^ i - 1)
+    (hy : |y - 1| ≤ (1 + u) ^ j - 1) : |x * y - 1| ≤ (1 + u) ^ (i + j) - 1 :=
+  (w_rel_mul hx hy).trans (le_of_eq (by ring))
+
+theorem w_abs_of_rel {x b : ℝ} (hx : |x - 1| ≤ b - 1) : |x| ≤ b := by
+  have := w_aadd (a := 1) (b := x - 1) (A := 1) (B := b - 1) (by simp) hx
+  simpa using this
+
+-- The merge's sum of squares against the exact merge of the computed children, Δ = μR − μL,
+-- K = nL·nR/n: the eight roundings of fl(fl(qL + qR) + fl(fl(fl(Δ)·fl(Δ))·fl(fl(nL·nR)/n))),
+-- the products with absolute errors.
+set_option maxHeartbeats 2000000 in
+theorem wq_local (u η qL qR Δ nLR n K δ5 δ6 δ7 δ8 δ9 δ10 δ11 δ12 e7 e8 e9 e10 : ℝ)
+    (hu0 : 0 ≤ u) (hη0 : 0 ≤ η) (hq : 0 ≤ qL + qR) (hn : 1 ≤ n) (hK : K = nLR / n) (hK0 : 0 ≤ K)
+    (h5 : |δ5| ≤ u) (h6 : |δ6| ≤ u) (h7 : |δ7| ≤ u) (h8 : |δ8| ≤ u) (h9 : |δ9| ≤ u)
+    (h10 : |δ10| ≤ u) (h11 : |δ11| ≤ u) (h12 : |δ12| ≤ u)
+    (he7 : |e7| ≤ η) (he8 : |e8| ≤ η) (he9 : |e9| ≤ η) (he10 : |e10| ≤ η) :
+    |((qL + qR) * (1 + δ11) + ((Δ * (1 + δ5) * (Δ * (1 + δ6)) * (1 + δ9) + e9)
+        * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8) * (1 + δ10) + e10)) * (1 + δ12)
+        - (qL + qR + Δ * Δ * K)| ≤
+      (qL + qR) * ((1 + u) ^ 2 - 1) + Δ * Δ * K * ((1 + u) ^ 7 - 1)
+        + (1 + u) ^ 6 * η * (2 * (Δ * Δ) + K + 2 * η) + (1 + u) * η := by
+  have hn0 : 0 < n := by linarith
+  have r2 : |(1 + δ11) * (1 + δ12) - 1| ≤ (1 + u) ^ 2 - 1 := w_rel_pow (w_rel0 h11) (w_rel0 h12)
+  -- the product of the seven factors of X
+  have P7 : |(1 + δ5) * (1 + δ6) * (1 + δ9) * ((1 + δ7) * (1 + δ8)) * (1 + δ10) * (1 + δ12) - 1|
+      ≤ (1 + u) ^ 7 - 1 :=
+    w_rel_pow (w_rel_pow (w_rel_pow (w_rel_pow (w_rel_pow (w_rel0 h5) (w_rel0 h6)) (w_rel0 h9))
+      (w_rel_pow (w_rel0 h7) (w_rel0 h8))) (w_rel0 h10)) (w_rel0 h12)
+  have A3 : |(1 + δ5) * (1 + δ6) * (1 + δ9)| ≤ (1 + u) ^ 3 :=
+    w_abs_of_rel (w_rel_pow (w_rel_pow (w_rel0 h5) (w_rel0 h6)) (w_rel0 h9))
+  have B2 : |(1 + δ10) * (1 + δ12)| ≤ (1 + u) ^ 2 :=
+    w_abs_of_rel (w_rel_pow (w_rel0 h10) (w_rel0 h12))
+  have c8 : |1 + δ8| ≤ 1 + u := by
+    have := w_aadd (a := 1) (b := δ8) (A := 1) (B := u) (by simp) h8
+    simpa using this
+  have c12 : |1 + δ12| ≤ 1 + u := by
+    have := w_aadd (a := 1) (b := δ12) (A := 1) (B := u) (by simp) h12
+    simpa using this
+  have K7 : |(1 + δ7) * (1 + δ8)| ≤ (1 + u) ^ 2 := w_abs_of_rel (w_rel_pow (w_rel0 h7) (w_rel0 h8))
+  have hD0 : 0 ≤ Δ * Δ := mul_self_nonneg Δ
+  -- the exact pieces
+  have eX : ((Δ * (1 + δ5) * (Δ * (1 + δ6)) * (1 + δ9) + e9)
+      * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8) * (1 + δ10) + e10) * (1 + δ12)
+      = Δ * Δ * K * ((1 + δ5) * (1 + δ6) * (1 + δ9) * ((1 + δ7) * (1 + δ8)) * (1 + δ10) * (1 + δ12))
+        + ((1 + δ10) * (1 + δ12)) * (Δ * Δ * ((1 + δ5) * (1 + δ6) * (1 + δ9)) * (e7 / n * (1 + δ8) + e8))
+        + ((1 + δ10) * (1 + δ12)) * (e9 * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8))
+        + e10 * (1 + δ12) := by
+    rw [hK]; field_simp; ring
+  have eT : ((qL + qR) * (1 + δ11) + ((Δ * (1 + δ5) * (Δ * (1 + δ6)) * (1 + δ9) + e9)
+        * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8) * (1 + δ10) + e10)) * (1 + δ12)
+        - (qL + qR + Δ * Δ * K)
+      = (qL + qR) * ((1 + δ11) * (1 + δ12) - 1)
+        + Δ * Δ * K * ((1 + δ5) * (1 + δ6) * (1 + δ9) * ((1 + δ7) * (1 + δ8)) * (1 + δ10) * (1 + δ12) - 1)
+        + ((1 + δ10) * (1 + δ12)) * (Δ * Δ * ((1 + δ5) * (1 + δ6) * (1 + δ9)) * (e7 / n * (1 + δ8) + e8))
+        + ((1 + δ10) * (1 + δ12)) * (e9 * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8))
+        + e10 * (1 + δ12) := by
+    have := eX
+    linear_combination (1 + δ12) * 0 + this
+  rw [eT]
+  -- each piece
+  have t1 : |(qL + qR) * ((1 + δ11) * (1 + δ12) - 1)| ≤ (qL + qR) * ((1 + u) ^ 2 - 1) := by
+    rw [abs_mul, abs_of_nonneg hq]; exact mul_le_mul_of_nonneg_left r2 hq
+  have t2 : |Δ * Δ * K * ((1 + δ5) * (1 + δ6) * (1 + δ9) * ((1 + δ7) * (1 + δ8)) * (1 + δ10)
+      * (1 + δ12) - 1)| ≤ Δ * Δ * K * ((1 + u) ^ 7 - 1) := by
+    rw [abs_mul, abs_of_nonneg (mul_nonneg hD0 hK0)]
+    exact mul_le_mul_of_nonneg_left P7 (mul_nonneg hD0 hK0)
+  have en : |e7 / n * (1 + δ8) + e8| ≤ 2 * η * (1 + u) := by
+    have a : |e7 / n| ≤ η := by
+      calc |e7 / n| = |e7| / n := by rw [abs_div, abs_of_pos hn0]
+        _ ≤ |e7| := div_le_self (abs_nonneg _) hn
+        _ ≤ η := he7
+    have h1 := w_aadd (w_amul a c8) he8
+    have h2 : η ≤ η * (1 + u) := le_mul_of_one_le_right hη0 (by linarith)
+    linarith
+  have t3 : |((1 + δ10) * (1 + δ12)) * (Δ * Δ * ((1 + δ5) * (1 + δ6) * (1 + δ9))
+      * (e7 / n * (1 + δ8) + e8))| ≤ (1 + u) ^ 2 * (Δ * Δ * (1 + u) ^ 3 * (2 * η * (1 + u))) := by
+    apply w_amul B2
+    apply w_amul _ en
+    rw [abs_mul, abs_of_nonneg hD0]
+    exact mul_le_mul_of_nonneg_left A3 hD0
+  have r8b : |(nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8| ≤ K * (1 + u) ^ 2 + 2 * η * (1 + u) := by
+    have e : (nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8 = K * ((1 + δ7) * (1 + δ8)) + (e7 / n * (1 + δ8) + e8) := by
+      rw [hK]; field_simp; ring
+    rw [e]
+    refine w_aadd ?_ en
+    rw [abs_mul, abs_of_nonneg hK0]
+    exact mul_le_mul_of_nonneg_left K7 hK0
+  have t4 : |((1 + δ10) * (1 + δ12)) * (e9 * ((nLR * (1 + δ7) + e7) / n * (1 + δ8) + e8))|
+      ≤ (1 + u) ^ 2 * (η * (K * (1 + u) ^ 2 + 2 * η * (1 + u))) :=
+    w_amul B2 (w_amul he9 r8b)
+  have t5 : |e10 * (1 + δ12)| ≤ η * (1 + u) := w_amul he10 c12
+  have s := w_aadd (w_aadd (w_aadd (w_aadd t1 t2) t3) t4) t5
+  have g1 : (1 + u) ^ 2 * (Δ * Δ * (1 + u) ^ 3 * (2 * η * (1 + u))) = (1 + u) ^ 6 * η * (2 * (Δ * Δ)) := by ring
+  have g2 : (1 + u) ^ 2 * (η * (K * (1 + u) ^ 2 + 2 * η * (1 + u)))
+      ≤ (1 + u) ^ 6 * η * (K + 2 * η) := by
+    have p1 : (1 + u) ^ 4 ≤ (1 + u) ^ 6 := pow_le_pow_right₀ (by linarith) (by norm_num)
+    have p2 : (1 + u) ^ 3 ≤ (1 + u) ^ 6 := pow_le_pow_right₀ (by linarith) (by norm_num)
+    have e : (1 + u) ^ 2 * (η * (K * (1 + u) ^ 2 + 2 * η * (1 + u)))
+        = η * K * (1 + u) ^ 4 + 2 * η * η * (1 + u) ^ 3 := by ring
+    rw [e]
+    have := mul_le_mul_of_nonneg_left p1 (mul_nonneg hη0 hK0)
+    have := mul_le_mul_of_nonneg_left p2 (mul_nonneg (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) hη0) hη0)
+    nlinarith
+  have g3 : η * (1 + u) = (1 + u) * η := by ring
+  linarith
+theorem w_aone {δ u : ℝ} (hδ : |δ| ≤ u) : |1 + δ| ≤ 1 + u :=
+  w_aadd (by simp) hδ
+
+theorem abs_sum_le (f : ℝ → ℝ) : ∀ A : List ℝ, |(A.map f).sum| ≤ (A.map fun x => |f x|).sum
+  | [] => by simp
+  | a :: A => by
+    have ih := abs_sum_le f A
+    simp only [List.map_cons, List.sum_cons]
+    exact w_aadd le_rfl ih
+
+theorem map_sum_nonneg (f : ℝ → ℝ) (hf : ∀ x, 0 ≤ f x) : ∀ A : List ℝ, 0 ≤ (A.map f).sum
+  | [] => by simp
+  | a :: A => by
+    have ih := map_sum_nonneg f hf A
+    have := hf a
+    simp only [List.map_cons, List.sum_cons]
+    linarith
+
+theorem node_arith {a c Sl Sr Cl Cr El Er δ u : ℝ} (ha : |a - Sl| ≤ El) (hc : |c - Sr| ≤ Er)
+    (hSl : |Sl| ≤ Cl) (hSr : |Sr| ≤ Cr) (hδ : |δ| ≤ u) :
+    |(a + c) * (1 + δ) - (Sl + Sr)| ≤ (El + Er) * (1 + u) + u * (Cl + Cr) := by
+  have e : (a + c) * (1 + δ) - (Sl + Sr)
+      = ((a - Sl) + (c - Sr)) * (1 + δ) + δ * (Sl + Sr) := by ring
+  rw [e]
+  exact w_aadd (w_amul (w_aadd ha hc) (w_aone hδ)) (w_amul hδ (w_aadd hSl hSr))
+
+theorem feval_err (F : Rounding) (term : ℝ → ℝ → Prop) (c : ℝ → ℝ) (θ η' : ℝ) (hθ : 0 ≤ θ)
+    (hη' : 0 ≤ η') (hterm : ∀ x y, term x y → |y - c x| ≤ θ * |c x| + η') :
+    ∀ (t : Tree ℝ) (w : ℝ),
+      Tree.FEval (fun b y => ∃ x, b = [x] ∧ term x y) (fun a c y => F.add (a + c) y) t w →
+      |w - (t.flat.map c).sum| ≤
+        ((1 + F.u) ^ t.depth * (1 + θ) - 1) * (t.flat.map fun x => |c x|).sum
+        + (1 + F.u) ^ t.depth * (t.flat.length * η')
+  | .leaf b, w, h => by
+    cases h with
+    | leaf hb =>
+      obtain ⟨x, rfl, hx⟩ := hb
+      have h0 := hterm x w hx
+      simp only [Tree.flat, Tree.depth, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+        pow_zero, List.length_cons, List.length_nil]
+      norm_num
+      linarith
+  | .node l r, w, h => by
+    cases h with
+    | node ha hc hw =>
+      obtain ⟨δ, hδ, rfl⟩ := hw
+      have h1 := feval_err F term c θ η' hθ hη' hterm l _ ha
+      have h2 := feval_err F term c θ η' hθ hη' hterm r _ hc
+      have hu := F.hu
+      have hCl := map_sum_nonneg (fun x => |c x|) (fun x => abs_nonneg _) l.flat
+      have hCr := map_sum_nonneg (fun x => |c x|) (fun x => abs_nonneg _) r.flat
+      have hSl := abs_sum_le c l.flat
+      have hSr := abs_sum_le c r.flat
+      have hgl : (1 + F.u) ^ l.depth ≤ (1 + F.u) ^ max l.depth r.depth :=
+        pow_le_pow_right₀ (by linarith) (le_max_left _ _)
+      have hgr : (1 + F.u) ^ r.depth ≤ (1 + F.u) ^ max l.depth r.depth :=
+        pow_le_pow_right₀ (by linarith) (le_max_right _ _)
+      have hnl : (0:ℝ) ≤ (l.flat.length : ℝ) * η' := by positivity
+      have hnr : (0:ℝ) ≤ (r.flat.length : ℝ) * η' := by positivity
+      simp only [Tree.flat, Tree.depth, List.map_append, List.sum_append, List.length_append,
+        Nat.cast_add, pow_succ]
+      refine le_trans (node_arith h1 h2 hSl hSr hδ) ?_
+      rw [show ((l.flat.length : ℝ) + r.flat.length) * η'
+        = l.flat.length * η' + r.flat.length * η' from add_mul _ _ _]
+      generalize (1 + F.u) ^ max l.depth r.depth = g at *
+      generalize (1 + F.u) ^ l.depth = gl at *
+      generalize (1 + F.u) ^ r.depth = gr at *
+      generalize (List.map (fun x => |c x|) l.flat).sum = Cl at *
+      generalize (List.map (fun x => |c x|) r.flat).sum = Cr at *
+      generalize ((l.flat.length : ℝ) * η') = Nl at *
+      generalize ((r.flat.length : ℝ) * η') = Nr at *
+      have e1 : (gl * (1 + θ) - 1) * Cl ≤ (g * (1 + θ) - 1) * Cl :=
+        mul_le_mul_of_nonneg_right (by nlinarith) hCl
+      have e2 : (gr * (1 + θ) - 1) * Cr ≤ (g * (1 + θ) - 1) * Cr :=
+        mul_le_mul_of_nonneg_right (by nlinarith) hCr
+      have e3 : gl * Nl ≤ g * Nl := mul_le_mul_of_nonneg_right hgl hnl
+      have e4 : gr * Nr ≤ g * Nr := mul_le_mul_of_nonneg_right hgr hnr
+      have e5 := mul_le_mul_of_nonneg_right (add_le_add (add_le_add e1 e3) (add_le_add e2 e4))
+        (by linarith : (0:ℝ) ≤ 1 + F.u)
+      nlinarith
+
+theorem fsum_err (F : Rounding) (D : ℕ) (term : ℝ → ℝ → Prop) (c : ℝ → ℝ) (θ η' : ℝ)
+    (hθ : 0 ≤ θ) (hη' : 0 ≤ η') (hterm : ∀ x y, term x y → |y - c x| ≤ θ * |c x| + η')
+    (A : List ℝ) (w : ℝ) (h : fsum F D term A w) :
+    |w - (A.map c).sum| ≤
+      ((1 + F.u) ^ D * (1 + θ) - 1) * (A.map fun x => |c x|).sum
+      + (1 + F.u) ^ D * (A.length * η') := by
+  obtain ⟨t, rfl, -, hd, hev⟩ := h
+  have h1 := feval_err F term c θ η' hθ hη' hterm t w hev
+  have hu := F.hu
+  have hC := map_sum_nonneg (fun x => |c x|) (fun x => abs_nonneg _) t.flat
+  have hg : (1 + F.u) ^ t.depth ≤ (1 + F.u) ^ D := pow_le_pow_right₀ (by linarith) hd
+  have hn : (0:ℝ) ≤ (t.flat.length : ℝ) * η' := by positivity
+  refine h1.trans ?_
+  have e1 : ((1 + F.u) ^ t.depth * (1 + θ) - 1) * (t.flat.map fun x => |c x|).sum
+      ≤ ((1 + F.u) ^ D * (1 + θ) - 1) * (t.flat.map fun x => |c x|).sum :=
+    mul_le_mul_of_nonneg_right (by nlinarith) hC
+  have e3 := mul_le_mul_of_nonneg_right hg hn
+  linarith
+
+
+-- The block's local bounds: its mean within the sum's D levels and the division, its sum of
+-- squares (centred at the computed mean) within the three roundings of each square and D levels.
+set_option maxHeartbeats 1000000 in
+theorem wblock_local (F : Rounding) (D : ℕ) (A : List ℝ) (st : State_a) (hA : A ≠ [])
+    (h : fblock_a F D A st) :
+    st.n = A.length ∧
+    |st.mu - amean A| ≤ ((1 + F.u) ^ D - 1) * ((A.map fun x => |x|).sum / A.length) * (1 + F.u)
+        + F.u * |amean A| + F.η ∧
+    |st.q - (A.map fun x => (x - st.mu) ^ 2).sum| ≤
+      ((1 + F.u) ^ D * (1 + ((1 + F.u) ^ 3 - 1)) - 1) * (A.map fun x => (x - st.mu) ^ 2).sum
+        + (1 + F.u) ^ D * (A.length * F.η) := by
+  obtain ⟨v_n, v_mu, v_q, r1, r2, r3, r4, hr1, hvn, hs2, hm3, hvmu, hs4, hvq, rfl⟩ := h
+  have hu := F.hu
+  have hη := F.hη
+  have hn : (0:ℝ) < A.length := by exact_mod_cast List.length_pos_iff.mpr hA
+  subst hr1 hvn hvmu hvq
+  refine ⟨rfl, ?_, ?_⟩
+  · -- the mean
+    have hs := fsum_err F D (fun x y => y = x) (fun x => x) 0 0 le_rfl le_rfl
+      (fun x y hy => by rw [hy]; simp) A r2 hs2
+    simp only [mul_zero, add_zero, mul_one, List.map_id'] at hs
+    obtain ⟨δ, e, hδ, he, rfl, -⟩ := hm3
+    have hD1 : 0 ≤ (1 + F.u) ^ D - 1 := by
+      have := one_le_pow₀ (by linarith : (1:ℝ) ≤ 1 + F.u) (n := D); linarith
+    have hSabs : 0 ≤ (A.map fun x => |x|).sum := map_sum_nonneg (fun x => |x|) (fun x => abs_nonneg _) A
+    have k1 : |r2 / A.length - A.sum / A.length| ≤ ((1 + F.u) ^ D - 1) * ((A.map fun x => |x|).sum / A.length) := by
+      rw [← sub_div, abs_div, abs_of_pos hn, div_le_iff₀ hn]
+      have e : ((1 + F.u) ^ D - 1) * ((A.map fun x => |x|).sum / A.length) * A.length
+          = ((1 + F.u) ^ D - 1) * (A.map fun x => |x|).sum := by field_simp
+      rw [e]; exact hs
+    unfold amean
+    have e2 : r2 / A.length * (1 + δ) + e - A.sum / A.length
+        = (r2 / A.length - A.sum / A.length) * (1 + δ) + (A.sum / A.length) * δ + e := by ring
+    rw [e2]
+    have t1 : |(r2 / A.length - A.sum / A.length) * (1 + δ)| ≤
+        ((1 + F.u) ^ D - 1) * ((A.map fun x => |x|).sum / A.length) * (1 + F.u) :=
+      w_amul k1 (by have := w_aadd (a := 1) (b := δ) (A := 1) (B := F.u) (by simp) hδ; simpa using this)
+    have t2 : |(A.sum / A.length) * δ| ≤ F.u * |A.sum / A.length| := by
+      rw [abs_mul, mul_comm]; exact mul_le_mul_of_nonneg_right hδ (abs_nonneg _)
+    have := w_aadd (w_aadd t1 t2) he
+    linarith
+  · -- the sum of squares
+    have hterm : ∀ x y, (∃ q1 q2 q3, F.add (x - v_mu) q1 ∧ F.add (x - v_mu) q2 ∧ F.mul (q1 * q2) q3 ∧ y = q3) →
+        |y - (x - v_mu) ^ 2| ≤ ((1 + F.u) ^ 3 - 1) * |(x - v_mu) ^ 2| + F.η := by
+      rintro x y ⟨q1, q2, q3, ⟨δ1, h1, rfl⟩, ⟨δ2, h2, rfl⟩, ⟨δ3, e3, h3, he3, rfl, -⟩, rfl⟩
+      have P : |(1 + δ1) * (1 + δ2) * (1 + δ3) - 1| ≤ (1 + F.u) ^ 3 - 1 :=
+        w_rel_pow (w_rel_pow (w_rel0 h1) (w_rel0 h2)) (w_rel0 h3)
+      have e : (x - v_mu) * (1 + δ1) * ((x - v_mu) * (1 + δ2)) * (1 + δ3) + e3 - (x - v_mu) ^ 2
+          = (x - v_mu) ^ 2 * ((1 + δ1) * (1 + δ2) * (1 + δ3) - 1) + e3 := by ring
+      rw [e]
+      have := w_aadd (w_amul (le_of_eq (abs_of_nonneg (sq_nonneg (x - v_mu)))) P) he3
+      rw [abs_of_nonneg (sq_nonneg (x - v_mu))]
+      linarith
+    have hθ : 0 ≤ (1 + F.u) ^ 3 - 1 := by
+      have := one_le_pow₀ (by linarith : (1:ℝ) ≤ 1 + F.u) (n := 3); linarith
+    have hs := fsum_err F D _ (fun x => (x - v_mu) ^ 2) ((1 + F.u) ^ 3 - 1) F.η hθ hη hterm A v_q hs4
+    have e : (A.map fun x => |(x - v_mu) ^ 2|) = (A.map fun x => (x - v_mu) ^ 2) := by
+      apply List.map_congr_left; intro x _; exact abs_of_nonneg (sq_nonneg _)
+    rw [e] at hs
+    exact hs
+
 theorem fp_bound : ∀ (F : Discovery.Rounding) (D : ℕ) (lo hi : ℝ) (X : List (ℝ)), X ≠ [] →
     (∀ x ∈ X, lo ≤ x ∧ x ≤ hi) → small F → (X.length : ℝ) * (F.η + F.ηe) ≤ F.u → (X.length : ℝ) * F.u ≤ 1 →
     ∀ (t : Discovery.Tree (ℝ)), t.flat = X → (∀ b ∈ t.leaves, b ≠ []) →
