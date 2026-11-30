@@ -173,13 +173,15 @@ def plan29_entries() -> list[tuple[str, object]]:
 
 def night_entries() -> list[tuple[str, object]]:
     """The proofs written by hand on the night of 29-30 Nov (``NOTTE.md``, ``results/o2``): T2's
-    two faces of the softmax and the kernel's theorems, each with its statement's generator."""
-    from discovery import firstorder, kfold
+    two faces of the softmax, Welford's closed-form first order and the kernel's theorems, each
+    with its statement's generator."""
+    from discovery import firstorder, kfold, welfordfo
 
     out: list[tuple[str, object]] = [
         (f"o2/FO-softmax-{side}-proof.lean", lambda s=side: firstorder.statement(s))
         for side in ("lower", "upper")
     ]
+    out.append(("o2/FO-welford-proof.lean", welfordfo.statement))
     files = sorted(RESULTS.glob("o2/T23-kernel-*-proof.lean"))
     files += sorted(RESULTS.glob("o2/T7-kernel-*-proof.lean"))
     for f in files:
