@@ -8,8 +8,9 @@ at the sizes in their own prompts, and 5 of those also write past the end of the
 are right, which is likely why the GPU check passed: the stray accesses land in memory the process
 owns, so nothing faults, and they never reach the compared output.
 
-This page has the commands that reproduce the nine from the public set. Nothing of the set is in
-this repository (its licence is `other`): `extract.py` downloads it. The nine were reported to the
+This page has the commands that reproduce the nine from the public set. No row of the set is in
+this repository (its licence is `other`): `extract.py` downloads it, and the output below is cut
+after each line number. The nine were reported to the
 set's publisher by email on 15 November 2026.
 
 ## The nine
@@ -28,8 +29,10 @@ set's publisher by email on 15 November 2026.
 
 For the first row: `x` is 1398 x 859 and `BLOCK_K = 64`, so the last program covers columns 832 to
 895. The load mask bounds rows only, so at row 1397, column 895 it reads offset 1,200,918 of a
-tensor of 1,200,882 elements. The judge reports the first fault of each answer; the later lines of
-the table come from reading the code.
+tensor of 1,200,882 elements. The judge reports the first fault of each answer (the line printed
+for it below); the other lines of the table come from reading the code. Line 15 of
+f4a5e223a779af19 and line 16 of f791a0b9e6b01e41 are in a branch that runs only when the size is a
+multiple of the block, so at the prompts' sizes they are missing bounds that do not fault.
 
 ## Reproduce
 
@@ -50,21 +53,21 @@ ttsem 0.2.1, Triton 3.8.0 and torch 2.14.0+cpu the loop prints, in 2 min 23 s on
 on 6 Dec 2026:
 
 ```console
-unsafe: out-of-bounds read in kernel `_sum_columns` (`X`), answer.py:14: x = tl.load(X + (m0 + offs_m)[:, None] * K + offs_k[None, :],  [real sizes]
-unsafe: out-of-bounds read in kernel `_sum_columns_kernel` (`X`), answer.py:16: x = tl.load(pointers + start * N, mask=mask, other=0.0)  [real sizes]
-unsafe: out-of-bounds read in kernel `_sum_columns_kernel` (`x_ptr`), answer.py:16: v = tl.load(ptrs, mask=mask, other=0.0)  [real sizes]
-unsafe: out-of-bounds read in kernel `_sum_columns_kernel` (`X`), answer.py:14: x = tl.load(X + offs, mask=mask, other=0.0)  [real sizes]
-unsafe: out-of-bounds read in kernel `matmul_kernel` (`A`), answer.py:26: a = tl.load(a_ptrs)  [real sizes]
-unsafe: out-of-bounds read in kernel `_col_sum_partials` (`X`), answer.py:17: x = tl.load(X + rows[:, None] * N + cols[None, :], mask=mask, other=0.0)  [real sizes]
-unsafe: out-of-bounds read in kernel `_sum2a_kernel` (`out_ptr`), answer.py:20: tl.atomic_add(out_ptr + offs_n, tl.sum(vals, axis=0), sem='relaxed')  [real sizes]
-unsafe: out-of-bounds read in kernel `_mean_rows_kernel` (`x_ptr`), answer.py:19: vals = tl.load(ptrs, mask=mask, other=0.0)  [real sizes]
-unsafe: out-of-bounds read in kernel `matmul_kernel` (`bias`), answer.py:19: acc += tl.load(bias + offs_n)[None, :]  [real sizes]
+unsafe: out-of-bounds read in kernel `_sum_columns` (`X`), answer.py:14: ...  [real sizes]
+unsafe: out-of-bounds read in kernel `_sum_columns_kernel` (`X`), answer.py:16: ...  [real sizes]
+unsafe: out-of-bounds read in kernel `_sum_columns_kernel` (`x_ptr`), answer.py:16: ...  [real sizes]
+unsafe: out-of-bounds read in kernel `_sum_columns_kernel` (`X`), answer.py:14: ...  [real sizes]
+unsafe: out-of-bounds read in kernel `matmul_kernel` (`A`), answer.py:26: ...  [real sizes]
+unsafe: out-of-bounds read in kernel `_col_sum_partials` (`X`), answer.py:17: ...  [real sizes]
+unsafe: out-of-bounds read in kernel `_sum2a_kernel` (`out_ptr`), answer.py:20: ...  [real sizes]
+unsafe: out-of-bounds read in kernel `_mean_rows_kernel` (`x_ptr`), answer.py:19: ...  [real sizes]
+unsafe: out-of-bounds read in kernel `matmul_kernel` (`bias`), answer.py:19: ...  [real sizes]
 ```
 
 The folders are listed in name order, so the lines follow the ids sorted, not the table. With the
-missing bounds added, all nine are verified at the judge's smaller sizes; at the prompts' sizes
-seven are verified and the two that use `atomic_add` are not judged, because the judge skips the
-race check for a launch that large.
+missing bounds added, all nine are verified at the judge's default sizes (smaller than the
+prompt's for seven of them); at the prompts' sizes seven are verified and the two that use
+`atomic_add` are not judged, because the judge skips the race check for a launch that large.
 
 ## The judge's own defect, found in the same run
 

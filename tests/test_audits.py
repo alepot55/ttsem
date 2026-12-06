@@ -1,10 +1,11 @@
-"""The scripts that rerun the two benchmark audits (`audits/`), on miniature copies of the data.
+"""The scripts that rerun the three audits (`audits/`), on miniature copies of the data.
 
 `audits/` is not part of the package: the scripts are loaded from their files. Each one is checked
 on a dataset made here in the benchmark's own layout (a TritonBench checkout with one G and one T
 task, a KernelBench-v3 release with three rows, a makora parquet read through a stand-in for
-`pyarrow`), and on judge records written by hand. The GPU control of TritonBench runs here on CPU
-tensors, through the same sandbox, so it skips where torch, Triton or `bwrap` are missing.
+`pyarrow`, a GFT `train.jsonl` of two rows), and on judge records written by hand. The GPU control
+of TritonBench runs here on CPU tensors, through the same sandbox, so it skips where torch, Triton
+or `bwrap` are missing.
 """
 
 from __future__ import annotations
