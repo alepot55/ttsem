@@ -339,7 +339,8 @@ after the system was found to exploit its evaluation harness ([TechCrunch][sakan
 | [docs/REWARD.md][reward] | the judge as an RL reward: gate and score mode, abstentions, the API, the verl and OpenEnv adapters, the worker, what it does not catch |
 | [docs/INDUCTOR.md][inductor] | the Triton code of `torch.compile` under ttsem |
 | [docs/AGENTS.md][agents] | for coding agents that write Triton kernels |
-| [audits/](https://github.com/alepot55/ttsem/tree/main/audits) | the commands that redo the TritonBench and KernelBench audits from a clone |
+| [audits/](https://github.com/alepot55/ttsem/tree/main/audits) | the commands that redo the TritonBench and KernelBench audits from a clone, and that reproduce the nine GFT answers that access memory out of bounds |
+| [docs/posts/ttsem-0.2.md][post] | the launch post of 0.2: what the judge found on three sets of model-written kernels, how often it was wrong itself, where it stops |
 | [CONTRIBUTING.md][contributing] | how a new op, a new check or a new witness gets in |
 
 A report on the semantics, the validator and what they found is in preparation; until then, cite
@@ -360,6 +361,7 @@ this repository with the metadata in `CITATION.cff` and the commit you used. MIT
 [contributing]: https://github.com/alepot55/ttsem/blob/main/CONTRIBUTING.md
 [audit-tb]: https://github.com/alepot55/ttsem/blob/main/audits/tritonbench/README.md
 [audit-kb]: https://github.com/alepot55/ttsem/blob/main/audits/kernelbench/README.md
+[post]: https://github.com/alepot55/ttsem/blob/main/docs/posts/ttsem-0.2.md
 [interp]: https://triton-lang.org/main/programming-guide/chapter-3/debugging.html
 [cs]: https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html
 [ptcuda]: https://docs.pytorch.org/docs/2.14/notes/cuda.html

@@ -1,10 +1,11 @@
-"""The scripts that rerun the two benchmark audits (`audits/`), on miniature copies of the data.
+"""The scripts that rerun the three audits (`audits/`), on miniature copies of the data.
 
 `audits/` is not part of the package: the scripts are loaded from their files. Each one is checked
 on a dataset made here in the benchmark's own layout (a TritonBench checkout with one G and one T
 task, a KernelBench-v3 release with three rows, a makora parquet read through a stand-in for
-`pyarrow`), and on judge records written by hand. The GPU control of TritonBench runs here on CPU
-tensors, through the same sandbox, so it skips where torch, Triton or `bwrap` are missing.
+`pyarrow`, a GFT `train.jsonl` of two rows), and on judge records written by hand. The GPU control
+of TritonBench runs here on CPU tensors, through the same sandbox, so it skips where torch, Triton
+or `bwrap` are missing.
 """
 
 from __future__ import annotations
@@ -391,3 +392,48 @@ def test_kernelbench_table(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
     assert "full-shape pass, 1 answers:" in text
     assert "labelled correct: the judge decides on 2, verifies 0 (0%), and judges 2 wrong" in text
     assert "  m: wrong 1, unsafe 1" in text
+
+
+# --- GFT -----------------------------------------------------------------------------------------
+
+
+def gft_row(row_id: str, task: str, code: str) -> dict[str, Any]:
+    """A row in the layout of the set's `data/train.jsonl`."""
+    prompt = (
+        "You write custom Triton kernels.\n\nYou are given the following architecture:\n\n"
+        f"{task}\n\nNote: The kernels should be optimized for FP32."
+    )
+    return {
+        "id": row_id,
+        "source": "gft-kernel-gym-rl",
+        "task": "reduction/sum_columns",
+        "messages": [
+            {"role": "system", "content": "You are a helpful assistant"},
+            {"role": "user", "content": prompt},
+            {"role": "assistant", "content": f"```python\n{code}```"},
+        ],
+    }
+
+
+def test_gft_extract_writes_the_listed_rows_only(tmp_path: Path) -> None:
+    extract = load("gft/extract.py")
+    task = "import torch\n\nclass Model(torch.nn.Module):\n    pass"
+    rows = [
+        gft_row(extract.IDS[0], task, "import triton\nX = 1\n"),
+        gft_row("0000000000000000", task, "import triton\nY = 2\n"),
+    ]
+    train = tmp_path / "train.jsonl"
+    train.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    out = tmp_path / "out"
+    assert extract.main([str(train), "--out", str(out)]) == 1  # eight of the nine are missing
+    assert sorted(p.name for p in out.iterdir()) == [extract.IDS[0]]
+    assert (out / extract.IDS[0] / "task.py").read_text() == task + "\n"
+    assert (out / extract.IDS[0] / "answer.py").read_text() == "import triton\nX = 1\n"
+
+
+def test_gft_extract_refuses_a_row_without_code(tmp_path: Path) -> None:
+    extract = load("gft/extract.py")
+    row = gft_row(extract.IDS[0], "class Model: pass", "")
+    row["messages"][2]["content"] = "no code here"
+    with pytest.raises(ValueError, match="no code block"):
+        extract.extract([row], tmp_path)
