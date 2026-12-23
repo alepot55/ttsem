@@ -45,6 +45,39 @@ def test_a_load_without_its_mask_is_an_out_of_bounds_read() -> None:
     assert "tt.load" in report.fault.op
 
 
+def test_an_index_that_leaves_its_tensor_and_lands_in_another_is_out_of_bounds(
+    tmp_path: Path,
+) -> None:
+    program = tmp_path / "far.py"
+    program.write_text(
+        "import torch, triton, triton.language as tl\n"
+        "@triton.jit\n"
+        "def far(x, y, o, off, B: tl.constexpr):\n"
+        "    i = tl.arange(0, B)\n"
+        "    tl.store(o + i, tl.load(x + i + off) + tl.load(y + i))\n"
+        "x, y, o = (torch.ones(64, device='cuda') * v for v in (1, 2, 3))\n"
+        "far[(1,)](x, y, o, (y.data_ptr() - x.data_ptr()) // 4, 64)\n"
+    )
+    report = sanitize.run_script(program)
+    assert report.verdict == "oob_read", report
+    assert report.fault is not None and "x + i + off" in report.fault.source_text
+
+
+def test_two_arguments_that_share_a_storage_still_do(tmp_path: Path) -> None:
+    program = tmp_path / "views.py"
+    program.write_text(
+        "import torch, triton, triton.language as tl\n"
+        "@triton.jit\n"
+        "def shift(a, b, B: tl.constexpr):\n"
+        "    i = tl.arange(0, B)\n"
+        "    tl.store(b + i, tl.load(a + i) + tl.load(b + i - 64))\n"
+        "x = torch.arange(128.0, device='cuda')\n"
+        "shift[(1,)](x[:64], x[64:], 64)\n"
+        "assert x[64:].tolist() == [2.0 * i for i in range(64)]\n"
+    )
+    assert sanitize.run_script(program).verdict == "ok"
+
+
 def test_a_size_that_fills_its_blocks_hides_the_bug_from_any_test() -> None:
     """n = 1024 is what a quick test uses: nothing is out of bounds, the kernel 'works'."""
     report = sanitize.run_program(AGENTS / "add_no_store_mask.py", argv=["--n", "1024"])

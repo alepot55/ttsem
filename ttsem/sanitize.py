@@ -797,7 +797,7 @@ def session(
         recorded = harness.record_launch(
             self, args, kwargs, grid, lambda *a, **k: None, source, launch
         )
-        record = recorded.record
+        record = harness.spread(recorded.record)
         _check_shared(state, record)  # a kernel the GPU could not launch is not a launch
         state.launches += 1
         # the kernel's own source file, whose line numbers match the `loc` even when the IR came

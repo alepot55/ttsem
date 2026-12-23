@@ -1009,6 +1009,29 @@ def capture_launches(program_path: Path, device: str, cc: int = DEFAULT_CC) -> l
     raise ValueError(f"unsupported device {device!r}")
 
 
+def spread(record: LaunchRecord) -> LaunchRecord:
+    """The record with every storage in an address range of its own, 2**40 bytes apart, the low
+    bits of its address kept. At the addresses the allocator gave, an index that leaves its tensor
+    can land in another argument of the launch, and the access looks like a good one. Left as it is
+    when an integer argument is an address inside one of the storages: that program does its own
+    pointer arithmetic."""
+    sizes = {record.bases[name]: record.pre[name].nbytes for name in record.bases}
+    for value in _leaf_bound(record).values():
+        if type(value) is int and any(b <= value < b + size for b, size in sizes.items() if b):
+            return record
+    moved = {base: ((number + 1) << 40) + base % 4096 for number, base in enumerate(sorted(sizes))}
+    return dataclasses.replace(
+        record,
+        ptrs={
+            name: moved[record.bases[name]] + ptr - record.bases[name]
+            if name in record.bases
+            else ptr
+            for name, ptr in record.ptrs.items()
+        },
+        bases={name: moved[base] for name, base in record.bases.items()},
+    )
+
+
 def _specialize(
     fn: JITFunction, args: tuple[Any, ...], kwargs: dict[str, Any], target: GPUTarget
 ) -> tuple[Any, dict[str, str], dict[Any, Any], dict[Any, Any]]:
