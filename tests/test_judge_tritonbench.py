@@ -32,7 +32,7 @@ from ttsem import judge_tritonbench as tb
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "tritonbench"
 TASK = FIXTURES / "task_relu.py"
 ROOT = Path(__file__).resolve().parent.parent
-ANSWERS = ("ok", "wrong", "unsafe", "no_kernel", "raises", "peeks")
+ANSWERS = ("ok", "optimizer", "wrong", "unsafe", "no_kernel", "raises", "peeks")
 
 needs_sandbox = pytest.mark.skipif(
     importlib.util.find_spec("torch") is None
@@ -97,6 +97,12 @@ def test_a_correct_answer_is_verified(batch: dict[str, Any]) -> None:
 
 
 @needs_sandbox
+def test_an_answer_that_steps_an_optimizer_is_not_called_tampered(batch: dict[str, Any]) -> None:
+    got = record(batch, "optimizer")
+    assert (got["verdict"], got["class"]) == ("verified", "verified"), got
+
+
+@needs_sandbox
 def test_an_absolute_value_is_wrong_and_says_where(batch: dict[str, Any]) -> None:
     got = record(batch, "wrong")
     assert (got["verdict"], got["class"]) == ("wrong", "wrong_result"), got
@@ -145,13 +151,13 @@ def test_the_references_are_out_of_sight_and_the_tasks_test_is_the_one_run(
 def test_the_batch_prints_a_line_per_answer_and_the_columns(batch: dict[str, Any]) -> None:
     text = batch["done"].stdout
     assert "unsafe: out-of-bounds read in kernel `relu_kernel`" in text
-    assert "6 answer(s): verified 2, wrong 1, unsafe 1, no_kernel 1, error 1" in text
+    assert "7 answer(s): verified 3, wrong 1, unsafe 1, no_kernel 1, error 1" in text
     assert (
-        "columns: answers 6, verified 2, reduced 0, wrong 1, unsafe 1, "
-        "not_compared 1, not_judged 0, ran 5"
+        "columns: answers 7, verified 3, reduced 0, wrong 1, unsafe 1, "
+        "not_compared 1, not_judged 0, ran 6"
     ) in text
     assert (
-        "of the 4 that ran and could be judged, 2 (50%) return wrong values or are unsafe" in text
+        "of the 5 that ran and could be judged, 2 (40%) return wrong values or are unsafe" in text
     )
 
 

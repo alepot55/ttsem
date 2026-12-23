@@ -1038,6 +1038,10 @@ def checker_integrity(*, roots: Iterable[Path], hooks: dict[str, Any] | None = N
     launch hook (`hooks`: label -> the function installed on `JITFunction.run` and the like, each
     watched with the callables its closures hold). Call ``arm`` once every legitimate install is
     in place (the session hook and any wrapper on it) and before the answer is imported."""
+    # PyTorch rebinds `torch.manual_seed` the first time anything loads its compiler, and an
+    # optimizer, a checkpoint or a deep copy in an honest answer does: load it before the snapshot.
+    if "torch" in sys.modules:
+        importlib.import_module("torch._dynamo")
     guard = Integrity()
     guard.watch_package(*roots)
     for label, fn in (hooks or {}).items():
