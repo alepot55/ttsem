@@ -113,15 +113,17 @@ published answers (models of 2024-25) that run and can be judged return wrong va
 unsafe (98: 62 out-of-bounds reads, 23 out-of-bounds writes, 7 races, 6 undefined values), 32%. With
 no GPU, the public judge redid the whole audit from scratch on 7 Oct in about 2 hours on a 4-vCPU
 cloud VM (2 jobs, then 4), and found 245 of 767; on 9 Oct the 22 answers with a launch too large for
-the race check's access log were judged again by this release, which no longer calls such a run
-verified unless the launch's address ranges rule a race out, and 4 answers verified before are now
-`not_judged` (`races_unchecked`). The private harness of 19 Sep had taken about 75 minutes on a
-20-core desktop. The audit of 19-20 Sep 2026, with the judge of that date, ran the same files on an
-RTX 4070 as a control: of the answers both sides ran and compared, 636 of 637 right or wrong
-decisions agree; of the 95 answers ttsem stops for a fault and the device decides, 86 crash on the
-device or return wrong values and 9 return the reference's values. The commands that redo the audit
-from a clone are in [audits/tritonbench][audit-tb]; those that judge two public sets of KernelBench
-answers the same way are in [audits/kernelbench][audit-kb].
+the race check's access log were judged again by the judge of that day, which no longer calls such a
+run verified unless the launch's address ranges rule a race out, and 4 answers verified before are
+now `not_judged` (`races_unchecked`). On 23 Dec the 763 were judged once more with the fix of 0.2.2
+for accesses that land in another argument: none moved between right and flagged. The private
+harness of 19 Sep had taken about 75 minutes on a 20-core desktop. The audit of 19-20 Sep 2026, with
+the judge of that date, ran the same files on an RTX 4070 as a control: of the answers both sides
+ran and compared, 636 of 637 right or wrong decisions agree; of the 95 answers ttsem stops for a
+fault and the device decides, 86 crash on the device or return wrong values and 9 return the
+reference's values. The commands that redo the audit from a clone are in
+[audits/tritonbench][audit-tb]; those that judge two public sets of KernelBench answers the same way
+are in [audits/kernelbench][audit-kb].
 
 **Kernels a GPU check had accepted.** KernelGYM is the environment behind Dr. Kernel, and its public
 dataset `drkernel-coldstart-8k` has 21,956 rounds whose feedback says the kernel is correct and not
