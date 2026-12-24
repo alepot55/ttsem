@@ -5,26 +5,28 @@ access memory out of bounds at the sizes of their own prompts.
 
 Reads the set at revision 913db363 (the version of 28 Oct 2026) from the Hugging Face Hub, or a
 local copy of its `data/train.jsonl`, and writes `DIR/<id>/task.py` (the architecture of the
-prompt) and `DIR/<id>/answer.py` (the code of the answer). Standard library only. The answers are
-model-written: run them only through `python -m ttsem judge`, which runs each one in a sandbox.
+prompt) and `DIR/<id>/answer.py` (the code of the answer). The set is gated: the download needs an
+account that has been given access, and its token in the environment variable HF_TOKEN. Standard
+library only. The answers are model-written: run them only through `python -m ttsem judge`, which
+runs each one in a sandbox.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 REVISION = "913db363bbc8c243295f90b0a244482fad4f8267"
-URL = (
-    "https://huggingface.co/datasets/g-factor-technologies/GFT-Triton-Kernels-SFT-H100-Verified"
-    f"/resolve/{REVISION}/data/train.jsonl"
-)
+PAGE = "https://huggingface.co/datasets/g-factor-technologies/GFT-Triton-Kernels-SFT-H100-Verified"
+URL = f"{PAGE}/resolve/{REVISION}/data/train.jsonl"
 IDS = (
     "1859e3cb250f4163",
     "316599bdea47f096",
@@ -46,8 +48,20 @@ def read_rows(source: Path | None) -> list[dict[str, Any]]:
     if source is not None:
         text = source.read_text(encoding="utf-8")
     else:
-        with urllib.request.urlopen(URL, timeout=300) as response:
-            text = response.read().decode("utf-8")
+        request = urllib.request.Request(URL)
+        if token := os.environ.get("HF_TOKEN", "").strip():
+            # unredirected: the Hub answers with a redirect to its storage, which must not see it
+            request.add_unredirected_header("Authorization", f"Bearer {token}")
+        try:
+            with urllib.request.urlopen(request, timeout=300) as response:
+                text = response.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if e.code not in (401, 403):
+                raise
+            raise SystemExit(
+                f"the set is gated (HTTP {e.code}): ask for access on {PAGE}, then set HF_TOKEN to "
+                "a read token of that account, or pass a local copy of data/train.jsonl"
+            ) from None
     return [json.loads(line) for line in text.splitlines() if line.strip()]
 
 
