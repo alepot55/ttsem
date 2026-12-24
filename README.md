@@ -123,6 +123,15 @@ device or return wrong values and 9 return the reference's values. The commands 
 from a clone are in [audits/tritonbench][audit-tb]; those that judge two public sets of KernelBench
 answers the same way are in [audits/kernelbench][audit-kb].
 
+**Kernels a GPU check had accepted.** KernelGYM is the environment behind Dr. Kernel, and its public
+dataset `drkernel-coldstart-8k` has 21,956 rounds whose feedback says the kernel is correct and not
+a decoy. On 600 of them drawn at random, apart from 400 used to tune it, the judge decided 593 and
+rejected 11; a second look confirmed 10 (1.7%, 95% interval 0.9% to 3.1%) and found the eleventh to
+be the judge's own mistake. Of the 10, 8 launch their Triton kernels only after `.eval()`, while
+KernelGYM's correctness check runs in training mode, and 2 are memory defects. The labels may be
+older than KernelGYM's current check, so this is not a rate for that check. The method is in [the
+launch post of 0.2][post]; the identifiers of the rounds are not in this repository.
+
 **torch.compile.** On torch 2.14, over five families of generated in-place programs (3,292), an RTX
 4070 gets 856 wrong, 855 of them only at a large shape. Inductor emitted each program's Triton for
 the GPU at small or medium shapes (on the same RTX 4070), and ttsem, judging that code with no GPU,
