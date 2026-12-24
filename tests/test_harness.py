@@ -971,3 +971,34 @@ def test_scan_inexact_notices_the_e2m1_packing_fragment() -> None:
     scan = harness.scan_inexact(module)
     assert scan.packs == {"e2m1x2"}
     assert "e2m1x2" not in scan.elems
+
+
+def test_an_integer_is_an_address_up_to_the_end_of_its_storage() -> None:
+    storages = {"a": (4096, 64), "b": (4160, 64), "empty": (0, 0)}
+    assert harness._address_in(4100, storages) == ("a", 4)
+    assert harness._address_in(4160, storages) == ("b", 0)  # not the end of the one before it
+    assert harness._address_in(4224, storages) == ("b", 64)
+    for value in (0, 4095, 4225, True, 4100.0, "4100", None):
+        assert harness._address_in(value, storages) is None
+
+
+def test_a_launch_given_the_end_of_a_storage_keeps_its_addresses() -> None:
+    """Moved to a range of its own, the storage would leave behind the end the program passes."""
+    data = np.zeros(16, dtype=np.int32)
+    record = harness.LaunchRecord(
+        launch_id=0,
+        fn=None,
+        fn_name="k",
+        fn_file="",
+        grid=(1,),
+        args=(),
+        kwargs={},
+        bound={"end": 4096 + data.nbytes},
+        pre={"p": data},
+        post={"p": data},
+        ptrs={"p": 4096},
+        bases={"p": 4096},
+    )
+    assert harness.spread(record) is record
+    record.bound["end"] += 1
+    assert harness.spread(record).ptrs != record.ptrs

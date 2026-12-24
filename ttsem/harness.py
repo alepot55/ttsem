@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
 import ctypes
 import dataclasses
 import importlib.util
@@ -44,6 +45,7 @@ import sys
 import tempfile
 import threading
 import uuid
+from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -799,14 +801,27 @@ def _run_program(program_path: Path, device: str, extra_argv: tuple[str, ...] = 
         sys.modules.pop(module_name, None)
 
 
-def _run_to_end(program_path: Path, device: str) -> None:
-    """``_run_program``, for a caller that wants the launches: a ``main()`` that ends in
-    ``sys.exit(0)`` has ended, one that ends in another status has failed."""
+@contextlib.contextmanager
+def _noted(failures: list[Exception]) -> Iterator[None]:
+    """Keep the exception of a launch, which the program may catch."""
+    try:
+        yield
+    except Exception as e:
+        failures.append(e)
+        raise
+
+
+def _run_to_end(program_path: Path, device: str, failures: list[Exception]) -> None:
+    """``_run_program``, for a caller that wants every launch: a ``main()`` that ends in
+    ``sys.exit(0)`` has ended, one that ends in another status has failed, and so has one that
+    caught the exception of a launch (:func:`_noted`), which is then missing from the others."""
     try:
         _run_program(program_path, device)
     except SystemExit as stop:
         if stop.code not in (None, 0):
             raise RuntimeError(f"{program_path} ended with sys.exit({stop.code!r})") from stop
+    if failures:
+        raise RuntimeError(f"a launch failed and the program went on: {failures[0]!r}")
 
 
 @dataclasses.dataclass
@@ -871,6 +886,18 @@ def _capture_interpreted(program_path: Path) -> list[_InterpretedLaunch]:
     ]
 
 
+def _address_in(value: Any, storages: dict[Any, tuple[int, int]]) -> tuple[Any, int] | None:
+    """The storage, of ``(base, bytes)``, that an integer is an address of, and the offset in it.
+    The address one past the last byte counts, as the end of a loop over the storage does."""
+    if type(value) is not int:
+        return None
+    for last in (0, 1):  # the end of a storage can be the first byte of another
+        for name, (base, size) in storages.items():
+            if base and base <= value < base + size + last:
+                return name, value - base
+    return None
+
+
 class Diverged(RuntimeError):
     """A program that launched something else when it was run again."""
 
@@ -881,17 +908,13 @@ def _scalars(
     """The plain values among a launch's arguments, by leaf name, in a form two processes can
     compare: an integer that is an address inside one of the launch's storages (``(base, bytes)``)
     becomes the name of the first tensor there and the offset, since the allocator moves them."""
+    storages = dict(sorted(storages.items()))
     out: dict[str, tuple[str, Any]] = {}
     for name, value in bound.items():
         for leaf, v in _flat_args(name, value):
-            if v is not None and not isinstance(v, (bool, int, float, str, np.generic)):
-                continue
-            inside = (
-                [(t, v - b) for t, (b, n) in sorted(storages.items()) if b and b <= v < b + n]
-                if type(v) is int
-                else []
-            )
-            out[leaf] = ("address", inside[0]) if inside else (type(v).__name__, repr(v))
+            if v is None or isinstance(v, (bool, int, float, str, np.generic)):
+                address = _address_in(v, storages)
+                out[leaf] = ("address", address) if address else (type(v).__name__, repr(v))
     return out
 
 
@@ -915,7 +938,7 @@ def replay(
             f"{where} is `{seen.fn_name}` in the interpreted pass and `{fn.fn.__name__}` in the "
             "compile pass"
         )
-    bound = _bind_names(fn.arg_names, args, kwargs)
+    bound = _bind_names(fn.arg_names, args, kwargs, _param_defaults(fn))
     leaves = [(leaf, v) for name, value in bound.items() for leaf, v in _flat_args(name, value)]
     tensors = {leaf: v for leaf, v in leaves if _is_tensor_like(v)}
     tensors.update({leaf: v.base for leaf, v in leaves if _is_descriptor(v)})
@@ -935,9 +958,9 @@ def replay(
             + ", ".join(names)
         )
     for leaf, (base, size) in now.items():
-        if size:
-            source = np.ascontiguousarray(seen.post[leaf])
-            ctypes.memmove(base, source.ctypes.data, size)
+        output = seen.post[leaf].tobytes()
+        if size and ctypes.string_at(base, size) != output:  # an input can be read-only memory
+            ctypes.memmove(base, output, size)
 
 
 def _capture_compilable(
@@ -949,17 +972,19 @@ def _capture_compilable(
     back instead (:func:`replay`)."""
     _install_fake_driver(cc)
     calls: list[tuple[JITFunction, tuple[Any, ...], dict[str, Any]]] = []
+    failures: list[Exception] = []
     orig_run = JITFunction.run
 
     def run(self: JITFunction, *args: Any, grid: Any, warmup: bool, **kwargs: Any) -> Any:
         if not warmup:
-            replay(launches, len(calls), self, args, kwargs)
+            with _noted(failures):
+                replay(launches, len(calls), self, args, kwargs)
             calls.append((self, args, dict(kwargs)))
         return None
 
     JITFunction.run = run
     try:
-        _run_to_end(program_path, "cpu")
+        _run_to_end(program_path, "cpu", failures)
     finally:
         JITFunction.run = orig_run
     return calls
@@ -1067,18 +1092,20 @@ def record_launch(
 
 def _capture_cuda(program_path: Path) -> list[LaunchRecord]:
     records: list[LaunchRecord] = []
+    failures: list[Exception] = []
     orig_run = JITFunction.run
 
     def run(self: JITFunction, *args: Any, grid: Any, warmup: bool, **kwargs: Any) -> Any:
         if warmup:
             return orig_run(self, *args, grid=grid, warmup=warmup, **kwargs)
-        rec = record_launch(self, args, kwargs, grid, orig_run, str(program_path), len(records))
+        with _noted(failures):
+            rec = record_launch(self, args, kwargs, grid, orig_run, str(program_path), len(records))
         records.append(rec.record)
         return rec.result
 
     JITFunction.run = run
     try:
-        _run_to_end(program_path, "cuda")
+        _run_to_end(program_path, "cuda", failures)
     finally:
         JITFunction.run = orig_run
     return records
@@ -1104,13 +1131,12 @@ def spread(record: LaunchRecord) -> LaunchRecord:
     """The record with every storage in an address range of its own, 2**40 bytes apart, the low
     bits of its address kept. At the addresses the allocator gave, an index that leaves its tensor
     can land in another argument of the launch, and the access looks like a good one. Left as it is
-    when an integer argument is an address inside one of the storages: that program does its own
-    pointer arithmetic."""
-    sizes = {record.bases[name]: record.pre[name].nbytes for name in record.bases}
-    for value in _leaf_bound(record).values():
-        if type(value) is int and any(b <= value < b + size for b, size in sizes.items() if b):
-            return record
-    moved = {base: ((number + 1) << 40) + base % 4096 for number, base in enumerate(sorted(sizes))}
+    when an integer argument is an address in one of the storages, or its end: that program does its
+    own pointer arithmetic."""
+    storages = {base: (base, record.pre[name].nbytes) for name, base in record.bases.items()}
+    if any(_address_in(value, storages) for value in _leaf_bound(record).values()):
+        return record
+    moved = {base: ((n + 1) << 40) + base % 4096 for n, base in enumerate(sorted(storages))}
     return dataclasses.replace(
         record,
         ptrs={

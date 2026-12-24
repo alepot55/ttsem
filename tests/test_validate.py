@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from ttsem import validate
@@ -217,6 +218,8 @@ def test_the_json_names_the_pass_the_summary_leads_with(
     monkeypatch.setattr(sys, "argv", ["validate", "p.py", "--json", str(out)])
     assert validate.main() == 1
     assert json.loads(out.read_text())["launches"][0]["changed_by"] == "Before P0: p0"
+    monkeypatch.setattr(sys, "argv", ["validate", "p.py", "--json", str(tmp_path)])
+    assert validate.main() == 2  # a directory: no report, and no verdict either
 
 
 def test_the_command_reports_the_undefined_division_of_the_pipeliner(
@@ -371,6 +374,56 @@ def main():
     assert ok == (0, [{"match"}])
     (tmp_path / "out.json").unlink()
     assert _validate_program(body.replace("STATUS", "3"), monkeypatch, tmp_path) == (2, [])
+
+
+def test_a_launch_that_fails_and_is_caught_by_the_program_is_not_left_out(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The interpreter has no inline assembly. The launch had no record, the compile pass met it
+    and raised, the program caught that too, and what was left agreed."""
+    body = """
+@triton.jit
+def asm(p, out, B: tl.constexpr):
+    o = tl.arange(0, B)
+    x = tl.inline_asm_elementwise(
+        "add.s32 $0, $1, 7;", "=r,r", [tl.load(p + o)], dtype=tl.int32, is_pure=True, pack=1
+    )
+    tl.store(out + o, x)
+
+
+def main():
+    p = torch.arange(64, dtype=torch.int32)
+    try:
+        asm[(1,)](p, torch.zeros_like(p), B=64)
+    except Exception:
+        pass
+    shift[(1,)](p, torch.zeros_like(p), C=1, B=64)
+"""
+    assert _validate_program(body, monkeypatch, tmp_path) == (2, [])
+    assert "a launch failed and the program went on" in capsys.readouterr().out
+
+
+def test_a_read_only_input_the_end_of_a_storage_and_a_default(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """What a launch can be given besides tensors to write and numbers: writing an input back
+    crashed on read-only memory, the end of a storage moved with it, a default was left out."""
+    np.arange(64, dtype=np.int32).tofile(tmp_path / "input.bin")
+    body = """
+import numpy as np
+
+
+@triton.jit
+def add(p, end, out, B: tl.constexpr, n=3):
+    o = tl.arange(0, B)
+    tl.store(out + o, tl.load(p + o) + n + (end != 0))
+
+
+def main():
+    p = torch.from_numpy(np.memmap("INPUT", dtype=np.int32, mode="r"))
+    add[(1,)](p, p.data_ptr() + 4 * p.numel(), torch.zeros_like(p), B=64)
+""".replace("INPUT", str(tmp_path / "input.bin"))
+    assert _validate_program(body, monkeypatch, tmp_path) == (0, [{"match"}])
 
 
 def test_the_stages_are_those_of_the_options_the_launch_is_compiled_with(tmp_path: Path) -> None:

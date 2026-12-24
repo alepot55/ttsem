@@ -48,7 +48,9 @@ def _install(target: GPUTarget) -> None:
     JITFunction.run = run
 
 
-def _install_one(launch: int, device: str, cc: int, launches: list[Any] | None) -> None:
+def _install_one(
+    launch: int, device: str, cc: int, launches: list[Any] | None, failures: list[Exception]
+) -> None:
     """Dump the compile of launch number ``launch`` and of no other, counted as
     :func:`harness.capture_launches` counts them."""
     orig_run = JITFunction.run
@@ -59,7 +61,8 @@ def _install_one(launch: int, device: str, cc: int, launches: list[Any] | None) 
         nonlocal seen
         if not warmup:
             if launches is not None:  # first: it raises when this is not the launch to compile
-                harness.replay(launches, seen, self, args, kwargs)
+                with harness._noted(failures):
+                    harness.replay(launches, seen, self, args, kwargs)
             if seen == launch:
                 dump = {"MLIR_ENABLE_DUMP": "1", "TRITON_ALWAYS_COMPILE": "1"}
                 os.environ.update(dump)
@@ -68,7 +71,8 @@ def _install_one(launch: int, device: str, cc: int, launches: list[Any] | None) 
                     del os.environ[key]
             seen += 1
         if device == "cuda":
-            return orig_run(self, *args, grid=grid, warmup=warmup, **kwargs)
+            with harness._noted(failures):
+                return orig_run(self, *args, grid=grid, warmup=warmup, **kwargs)
         return None
 
     JITFunction.run = run
@@ -97,12 +101,13 @@ def main() -> int:
             print(f"ttsem: {exc}", file=sys.stderr)
     if args.device == "cpu":
         harness._install_fake_driver(args.cc)
+    failures: list[Exception] = []
     if args.launch is not None:
         launches = pickle.loads(args.replay.read_bytes()) if args.replay is not None else None
-        _install_one(args.launch, args.device, args.cc, launches)
+        _install_one(args.launch, args.device, args.cc, launches, failures)
     elif args.device == "cpu":
         _install(harness.target_for("cpu", args.cc))
-    harness._run_to_end(args.program, args.device)
+    harness._run_to_end(args.program, args.device, failures)
     return 0
 
 

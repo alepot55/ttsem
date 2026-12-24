@@ -31,16 +31,18 @@ from ttsem import harness
 
 def _capture(program_path: Path) -> list[dict[str, Any]]:
     launches: list[dict[str, Any]] = []
+    failures: list[Exception] = []
     orig_run = InterpretedFunction.run
 
     def run(self: InterpretedFunction, *args: Any, grid: Any, warmup: bool, **kwargs: Any) -> Any:
         if warmup:
             return orig_run(self, *args, grid=grid, warmup=warmup, **kwargs)
-        bound = harness._bind_names(self.arg_names, args, kwargs)
-        if callable(grid):  # Triton calls it with every parameter, the defaults included
-            params = inspect.signature(self.fn).parameters.values()
-            defaults = {p.name: p.default for p in params if p.default is not p.empty}
-            grid = grid({**defaults, **bound})
+        params = inspect.signature(self.fn).parameters.values()
+        defaults = {p.name: p.default for p in params if p.default is not p.empty}
+        bound = harness._bind_names(self.arg_names, args, kwargs, defaults)
+        if callable(grid):
+            with harness._noted(failures):
+                grid = grid(bound)
         # the same leaves `harness.record_launch` keeps: tensors, tuple members, and the base
         # tensor behind a host descriptor, each as its whole storage (a descriptor over a slice
         # addresses memory outside the slice)
@@ -51,7 +53,8 @@ def _capture(program_path: Path) -> list[dict[str, Any]]:
         pre = {name: arr for name, (_, arr) in copies.items()}
         bases = {name: base for name, (base, _) in copies.items()}
         ptrs = {name: int(v.data_ptr()) for name, v in tensors.items()}
-        result = orig_run(self, *args, grid=grid, warmup=warmup, **kwargs)
+        with harness._noted(failures):
+            result = orig_run(self, *args, grid=grid, warmup=warmup, **kwargs)
         post = {name: harness.storage_copy(v)[1] for name, v in tensors.items()}
         launches.append(
             {
@@ -71,7 +74,7 @@ def _capture(program_path: Path) -> list[dict[str, Any]]:
 
     InterpretedFunction.run = run
     try:
-        harness._run_to_end(program_path, "cpu")
+        harness._run_to_end(program_path, "cpu", failures)
     finally:
         InterpretedFunction.run = orig_run
     return launches

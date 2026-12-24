@@ -557,10 +557,13 @@ def main() -> int:
             }
         )
     if args.json is not None:
-        args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(
-            json.dumps({"program": args.program.name, "launches": launches}, indent=1)
-        )
+        report_text = json.dumps({"program": args.program.name, "launches": launches}, indent=1)
+        try:
+            args.json.parent.mkdir(parents=True, exist_ok=True)
+            args.json.write_text(report_text)
+        except OSError as e:
+            print(f"the reports were not written: {e}")
+            return 2
     return 1 if 1 in codes else max(codes)
 
 
