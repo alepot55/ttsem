@@ -8,10 +8,15 @@ at the sizes in their own prompts, and 5 of those also write past the end of the
 are right, which is likely why the GPU check passed: the stray accesses land in memory the process
 owns, so nothing faults, and they never reach the compared output.
 
-This page has the commands that reproduce the nine from the public set. No row of the set is in
-this repository (its licence is `other`): `extract.py` downloads it, and the output below is cut
+This page has the commands that reproduce the nine from the set. No row of it is in this
+repository (its licence is `other`): `extract.py` downloads it, and the output below is cut
 after each line number. The nine were reported to the
 set's publisher by email on 15 November 2026.
+
+**The set is gated now** (seen on 24 December 2026; its last change is of 9 December): Hugging Face
+asks for a login and a short form, and says that access is then automatic. The numbers here are of
+the version of 28 October, downloaded when it was open. Whether that revision is still served to an
+account with access has not been tried.
 
 ## The nine
 
@@ -42,6 +47,7 @@ its own sandbox. Python 3.10 to 3.13. From a clone of this repository:
 ```console
 $ pip install --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple \
       'ttsem[triton]'
+$ export HF_TOKEN=hf_...                     # a read token of an account with access to the set
 $ python audits/gft/extract.py --out gft     # or: extract.py path/to/train.jsonl --out gft
 $ cd gft && for d in */; do python -m ttsem judge --scale none "$d"task.py "$d"answer.py; done
 ```

@@ -17,6 +17,9 @@ import socket
 import subprocess
 import sys
 import types
+import urllib.error
+import urllib.request
+from email.message import Message
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -437,3 +440,21 @@ def test_gft_extract_refuses_a_row_without_code(tmp_path: Path) -> None:
     row["messages"][2]["content"] = "no code here"
     with pytest.raises(ValueError, match="no code block"):
         extract.extract([row], tmp_path)
+
+
+def test_gft_extract_says_what_a_gated_download_needs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    extract = load("gft/extract.py")
+    seen = []
+
+    def refuse(request: urllib.request.Request, timeout: float) -> None:
+        seen.append((request.headers, request.unredirected_hdrs))
+        raise urllib.error.HTTPError(request.full_url, 401, "Unauthorized", Message(), None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
+    monkeypatch.setenv("HF_TOKEN", "hf_x\r\n")  # as a file written elsewhere leaves it
+    with pytest.raises(SystemExit, match="ask for access"):
+        extract.read_rows(None)
+    # a header that a redirect would not carry to another host
+    assert seen == [({}, {"Authorization": "Bearer hf_x"})]

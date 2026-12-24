@@ -29,8 +29,9 @@ repository: not its data, not its answers, not a list of the answers flagged.
   The published numbers were made with Triton 3.8.0, torch 2.14.0+cpu, numpy 2.5.3, a memory cap
   of 6 GB per run (`TTSEM_MEM_GB`, the default) and 300 s per run: the whole audit with the judge
   of `e9b2025` on 7 Oct 2026, then, on 9 Oct, the 22 answers with a launch too large for the race
-  check's access log again with this release's judge, which moved 4 of them from verified to not
-  compared (`races_unchecked`).
+  check's access log again with the judge of that day, which moved 4 of them from verified to not
+  compared (`races_unchecked`). On 23 Dec the 763 compared answers were judged again with the fix
+  of 0.2.2 for accesses that land in another argument, and none moved between right and flagged.
 - About 160 MB for the benchmark and 5 GB for the output (Triton caches and the arrays the tests keep).
 - The benchmark, at the commit the numbers were made on (Apache-2.0):
 

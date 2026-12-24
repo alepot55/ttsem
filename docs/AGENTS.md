@@ -5,7 +5,7 @@ run it, and it reports faults that a GPU run does not.
 
 ```
 pip install --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple \
-    'ttsem[triton] @ git+https://github.com/alepot55/ttsem'   # 'ttsem[triton]' once it is on PyPI
+    'ttsem[triton]'
 python -m ttsem.sanitize pytest tests/ -q        # a test suite, as it is written for a GPU
 python -m ttsem.sanitize script.py               # any script that launches kernels
 ```

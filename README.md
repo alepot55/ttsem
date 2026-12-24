@@ -33,7 +33,7 @@ FAILED tests/fixtures/agents/suite_no_mask.py::test_add[1000] - KernelFault: ...
 this way on a CPU runner:
 
 ```yaml
-- uses: alepot55/ttsem@v0.2.1
+- uses: alepot55/ttsem@v0.2.2
   with:
     install: pip install -e .        # your project
     args: tests/kernels -q           # pytest arguments
@@ -82,6 +82,7 @@ check.
 | compute-sanitizer memcheck | yes | reported; an overflow into the next allocation only with `--padding`, and PyTorch's docs ask to turn its caching allocator off for memory checkers (`PYTORCH_NO_CUDA_MEMORY_CACHING=1`) | | | [NVIDIA][cs], [PyTorch][ptcuda] |
 | compute-sanitizer racecheck | yes | | shared memory only, not global memory | | [NVIDIA][cs] |
 | compute-sanitizer initcheck | yes | | | reported, in device global memory by default | [NVIDIA][cs] |
+| GSan, Triton's own race sanitizer, experimental, in the wheel since 3.8.0: `python -m triton.tools.gsan script.py` | yes | not checked | reported in global memory, between program instances and between GPUs, by an assertion on the device with file and line; it follows the acquire and release order of atomics. It can miss a race, its README says, because it keeps a random sample of the reads of each location | not checked | [README][gsan], [source][gsan-src]; tried here on a T4 with a write race, an access out of bounds and a read of `torch.empty`: the race stops, the other two pass |
 | Triton-Sanitizer (ASPLOS '26), part of TileLens | not for its basic workflows, which its README runs through Triton's interpreter | reported: each load and store, pointer and mask, checked symbolically with the Z3 solver | its README names a `tile-race` command without saying what it reports | | [README][tilelens], [source][tsan-src]; [paper][tsan-paper] |
 | Triton-San | no: the kernel is lowered to CPU code through triton-shared | AddressSanitizer | ThreadSanitizer, one OpenMP thread per program instance | named among its targets | [LLVM Dev Meeting 2025][tritonsan] |
 | GPU output compared with a reference | yes | seen only when values change or the run crashes: in the control below, 86 of the 95 answers ttsem stops for a fault of any kind (out of bounds, race, undefined value) | seen only when the values of that run change | seen only when values change | measured here |
@@ -91,6 +92,10 @@ validator the module every pass receives, down to the LLVM conversion, so the ru
 kernel can also name the pass that broke it. Triton's interpreter simulates the kernel's Python
 with numpy instead of compiling it, and Triton-San lowers it through triton-shared, a different
 pipeline that the program has to select in its code.
+
+With a GPU at hand, run GSan too: it checks the kernel as it runs on the device, and it follows the
+acquire and release order of atomics, which ttsem does not model. ttsem needs no GPU and also
+reports out-of-bounds accesses.
 
 ## Evidence
 
@@ -108,15 +113,26 @@ published answers (models of 2024-25) that run and can be judged return wrong va
 unsafe (98: 62 out-of-bounds reads, 23 out-of-bounds writes, 7 races, 6 undefined values), 32%. With
 no GPU, the public judge redid the whole audit from scratch on 7 Oct in about 2 hours on a 4-vCPU
 cloud VM (2 jobs, then 4), and found 245 of 767; on 9 Oct the 22 answers with a launch too large for
-the race check's access log were judged again by this release, which no longer calls such a run
-verified unless the launch's address ranges rule a race out, and 4 answers verified before are now
-`not_judged` (`races_unchecked`). The private harness of 19 Sep had taken about 75 minutes on a
-20-core desktop. The audit of 19-20 Sep 2026, with the judge of that date, ran the same files on an
-RTX 4070 as a control: of the answers both sides ran and compared, 636 of 637 right or wrong
-decisions agree; of the 95 answers ttsem stops for a fault and the device decides, 86 crash on the
-device or return wrong values and 9 return the reference's values. The commands that redo the audit
-from a clone are in [audits/tritonbench][audit-tb]; those that judge two public sets of KernelBench
-answers the same way are in [audits/kernelbench][audit-kb].
+the race check's access log were judged again by the judge of that day, which no longer calls such a
+run verified unless the launch's address ranges rule a race out, and 4 answers verified before are
+now `not_judged` (`races_unchecked`). On 23 Dec the 763 were judged once more with the fix of 0.2.2
+for accesses that land in another argument: none moved between right and flagged. The private
+harness of 19 Sep had taken about 75 minutes on a 20-core desktop. The audit of 19-20 Sep 2026, with
+the judge of that date, ran the same files on an RTX 4070 as a control: of the answers both sides
+ran and compared, 636 of 637 right or wrong decisions agree; of the 95 answers ttsem stops for a
+fault and the device decides, 86 crash on the device or return wrong values and 9 return the
+reference's values. The commands that redo the audit from a clone are in
+[audits/tritonbench][audit-tb]; those that judge two public sets of KernelBench answers the same way
+are in [audits/kernelbench][audit-kb].
+
+**Kernels a GPU check had accepted.** KernelGYM is the environment behind Dr. Kernel, and its public
+dataset `drkernel-coldstart-8k` has 21,956 rounds whose feedback says the kernel is correct and not
+a decoy. On 600 of them drawn at random, apart from 400 used to tune it, the judge decided 593 and
+rejected 11; a second look confirmed 10 (1.7%, 95% interval 0.9% to 3.1%) and found the eleventh to
+be the judge's own mistake. Of the 10, 8 launch their Triton kernels only after `.eval()`, while
+KernelGYM's correctness check runs in training mode, and 2 are memory defects. The labels may be
+older than KernelGYM's current check, so this is not a rate for that check. The method is in [the
+launch post of 0.2][post]; the identifiers of the rounds are not in this repository.
 
 **torch.compile.** On torch 2.14, over five families of generated in-place programs (3,292), an RTX
 4070 gets 856 wrong, 855 of them only at a large shape. Inductor emitted each program's Triton for
@@ -147,18 +163,17 @@ the 31. The harness of that experiment is not in this repository.
 
 ## Upstream bugs from this project
 
-State on 8 October 2026; [LEDGER.md][ledger] has every row with its dates and, for the reported
-ones, a link to the report that holds its reproducer. The copy of this page on PyPI keeps the
-states of its release date. **PyTorch**, since 20 Sep: 18 defects reported (17 issues, one
-reported with its fix); 7 fixed on `main`, 6 of them by 5 PRs of ours and one by another
-contributor; 3 more fixes of ours are open PRs, one of them approved. **Triton**: 4 bug-fix PRs of
-ours merged, 7 merged in all (the other 3 are a documentation change and two optimizations). "ours"
-marks a PR by the author.
+State on 24 December 2026; [LEDGER.md][ledger] has every row with its dates and, for the reported
+ones, a link to the report that holds its reproducer. The copy of this page on PyPI keeps the states
+of its release date. **PyTorch**, since 20 Sep: 24 defects reported (23 issues, one reported with
+its fix); 9 fixed on `main`, 7 of them by 6 PRs of ours and two by other contributors; 4 more fixes
+of ours are open PRs. **Triton**: 4 bug-fix PRs of ours merged, 7 merged in all (the other 3 are a
+documentation change and two optimizations). "ours" marks a PR by the author.
 
 | bug | first found by | state |
 |---|---|---|
 | PyTorch [#197829](https://github.com/pytorch/pytorch/issues/197829): `x[1:] = x[:-1].clone()` drops the clone, silent wrong values | race detector, in the Triton Inductor emits, at a shape where the GPU is right | **fixed** 22 Sep, [#198010](https://github.com/pytorch/pytorch/pull/198010) (ours) |
-| PyTorch [#198031](https://github.com/pytorch/pytorch/issues/198031): `y = x.clone(); op(y, x)` becomes `op(x, x)` | race detector, in the emitted code | open |
+| PyTorch [#198031](https://github.com/pytorch/pytorch/issues/198031): `y = x.clone(); op(y, x)` becomes `op(x, x)` | race detector, in the emitted code | **fixed**, closed 9 Nov, most likely by [#198132](https://github.com/pytorch/pytorch/pull/198132), not by us |
 | PyTorch [#198033](https://github.com/pytorch/pytorch/issues/198033): `torch._foreach_add_([x], [x.flip(0)])` reads `x` while writing it | race detector, in the emitted code | **fixed** 1 Oct, [#198549](https://github.com/pytorch/pytorch/pull/198549) (ours) |
 | PyTorch, reported with its fix: `x.copy_((x.transpose(0, 1) + 1.0).reshape(x.shape))` reads `x` elsewhere in the copy that writes it, wrong values | program generator, device against eager | open, fix [#198242](https://github.com/pytorch/pytorch/pull/198242) (ours) |
 | PyTorch [#198270](https://github.com/pytorch/pytorch/issues/198270): `x.index_put_(...)`, then `x.add_(x.flip(0))`, wrong values | program generator, device against eager | **fixed** 29 Sep, [#198325](https://github.com/pytorch/pytorch/pull/198325) (ours) |
@@ -170,34 +185,41 @@ marks a PR by the author.
 | PyTorch [#198539](https://github.com/pytorch/pytorch/issues/198539): with `freezing`, `x.copy_(self.conv(x))` leaves the input `x` unchanged | program generator, fourth tier | closed as expected under `freezing` |
 | PyTorch [#198545](https://github.com/pytorch/pytorch/issues/198545): on CUDA, `iinfo.min // b` with `b < 0` has the wrong sign | program generator, fourth tier | **fixed** 8 Oct, [#198598](https://github.com/pytorch/pytorch/pull/198598) (ours) |
 | PyTorch [#198553](https://github.com/pytorch/pytorch/issues/198553): on CUDA, a fused mask whose modular index has a negative base gives wrong values | program generator, fourth tier | open |
-| PyTorch [#198555](https://github.com/pytorch/pytorch/issues/198555): the generated C++ negates integers with signed overflow; on `iinfo.min` an argmax goes wrong and a SIGFPE kills the process | program generator, fourth tier | open, fix [#198601](https://github.com/pytorch/pytorch/pull/198601) (ours), approved 3 Oct |
+| PyTorch [#198555](https://github.com/pytorch/pytorch/issues/198555): the generated C++ negates integers with signed overflow; on `iinfo.min` an argmax goes wrong and a SIGFPE kills the process | program generator, fourth tier | **fixed** 22 Dec, [#198601](https://github.com/pytorch/pytorch/pull/198601) (ours) |
 | PyTorch [#198606](https://github.com/pytorch/pytorch/issues/198606): on AVX2 the vectorized int64 multiply overflows as signed, so `(x * x) % 72` gives 9 instead of 65 | program generator, fourth tier | open |
 | PyTorch [#198609](https://github.com/pytorch/pytorch/issues/198609): AOTAutograd returns a mutated input at the wrong output slot (`w.mul_(2); x.add_(1); return x` leaves `w` equal to `x`) | program generator, fourth tier | **fixed** 29 Sep, [#198622](https://github.com/pytorch/pytorch/pull/198622) (ours) |
 | PyTorch [#198613](https://github.com/pytorch/pytorch/issues/198613): a vectorized bool from an int64 comparison, loaded under a mask, does not compile in C++ | program generator, fourth tier | **fixed** 4 Oct, [#199560](https://github.com/pytorch/pytorch/pull/199560), not by us |
 | PyTorch [#198624](https://github.com/pytorch/pytorch/issues/198624): AOTAutograd, `y = x.detach(); y.add_(x); return y` loses its `grad_fn` | program generator, fourth tier | open |
+| PyTorch [#210648](https://github.com/pytorch/pytorch/issues/210648): an in-place update that reads its target through `view(dtype)` or `view_as_complex`, wrong values | review of our own fix, then a program generator | open, fix [#210895](https://github.com/pytorch/pytorch/pull/210895) (ours) |
+| PyTorch [#210721](https://github.com/pytorch/pytorch/issues/210721): a custom op that mutates `x` runs before an earlier read of `x`, wrong values | program generator, fifth tier | open, fix [#210836](https://github.com/pytorch/pytorch/pull/210836), not by us |
+| PyTorch [#210782](https://github.com/pytorch/pytorch/issues/210782): `x.index_put_((idx,), v)` with `idx` a slice of `randperm` and `v` reading `x`, wrong values | a probe of the `randperm` check of `index_put_` | open, fix [#210812](https://github.com/pytorch/pytorch/pull/210812), not by us |
+| PyTorch [#210883](https://github.com/pytorch/pytorch/issues/210883): on CUDA, `_foreach_zero_` and `_foreach_lerp_` leave the version counter as it was, so eager autograd returns a wrong gradient instead of raising | program generator, fifth tier | open |
+| PyTorch [#210906](https://github.com/pytorch/pytorch/issues/210906): `scatter_` with repeated indices, then a read of the same elements, wrong values | probes around the bugs above | open |
+| PyTorch [#210927](https://github.com/pytorch/pytorch/issues/210927): a folded constant loses that it is 0-d: `torch.tensor(300).expand(4) + torch.ones(4, dtype=torch.uint8)` gives 45, not 301 | a probe with 0-d constants | open, fix [#210957](https://github.com/pytorch/pytorch/pull/210957) (ours) |
 | Triton [#11519](https://github.com/triton-lang/triton/issues/11519), [#11612](https://github.com/triton-lang/triton/issues/11612): `fuse-nested-loops` miscompile (the demo above) and crash | by hand, then the validator; program fuzzer | **fixed** by [#11521](https://github.com/triton-lang/triton/pull/11521) and [#11617](https://github.com/triton-lang/triton/pull/11617), not by us |
 | Triton [#11601](https://github.com/triton-lang/triton/issues/11601): the same pass with `flatten=True` reads memory the source never reads | a static witness, then the validator's read set | open, fix [#11692](https://github.com/triton-lang/triton/pull/11692) (ours) |
 | Triton [#11614](https://github.com/triton-lang/triton/issues/11614): an unpredicated reduce store, a 3.8.0 regression | LLVM continuation | **fixed** 2 Oct, [#12045](https://github.com/triton-lang/triton/pull/12045), not by us |
-| Triton [#11730](https://github.com/triton-lang/triton/issues/11730), [#11733](https://github.com/triton-lang/triton/issues/11733): 3.8.0 on sm_120, a missing exit barrier and a wrong mxfp4 `dot_scaled` | the release's test suite under the validator | open, backports [#11731](https://github.com/triton-lang/triton/pull/11731), [#11734](https://github.com/triton-lang/triton/pull/11734) (ours) |
+| Triton [#11730](https://github.com/triton-lang/triton/issues/11730), [#11733](https://github.com/triton-lang/triton/issues/11733): 3.8.0 on sm_120, a missing exit barrier and a wrong mxfp4 `dot_scaled` | the release's test suite under the validator | **fixed** in 3.9.0, not by us; our backports to 3.8.x were not merged, and we closed them on 24 Dec |
 | Triton [#11751](https://github.com/triton-lang/triton/pull/11751), [#11752](https://github.com/triton-lang/triton/pull/11752), [#11738](https://github.com/triton-lang/triton/pull/11738), [#11862](https://github.com/triton-lang/triton/pull/11862): interpreter tf32 rounding, an IR round trip, a test writing past its buffer, the TMA scatter path taken on sm_12x | modelling the descriptor in the semantics; the validator; the memory model; Triton's kernel tests under the validator | **merged** (ours) |
-| LLVM [#221532](https://github.com/llvm/llvm-project/pull/221532), [#222127](https://github.com/llvm/llvm-project/pull/222127): MLIR GPU to NVVM, an all-reduce stored from every lane, a missing lowering | LLVM continuation; program fuzzer | open (ours) |
+| LLVM [#221532](https://github.com/llvm/llvm-project/pull/221532), [#222127](https://github.com/llvm/llvm-project/pull/222127): MLIR GPU to NVVM, an all-reduce stored from every lane, a missing lowering | LLVM continuation; program fuzzer | not fixed: our two PRs were not merged, and we closed them on 24 Dec |
 
 The race detectors, the validator, the minimiser and the memory model are in this package. The
-PyTorch program generator (whose fourth tier adds aliased inputs, integers, freezing and autograd),
-the OpInfo layout sweep, the program fuzzer, the static witness and the LLVM continuation are
-companion tools that are not; [LEDGER.md][ledger] describes each.
+PyTorch program generator (whose fourth tier adds aliased inputs, integers, freezing and autograd,
+and the fifth custom ops, `set_`, checkpointing and tensor subclasses), the OpInfo layout sweep, the
+program fuzzer, the static witness and the LLVM continuation are companion tools that are not;
+[LEDGER.md][ledger] describes each.
 
 ## Questions a skeptic asks
 
-- How many of the listed bugs did ttsem find itself? Going by the "found by" column of the 53
+- How many of the listed bugs did ttsem find itself? Going by the "found by" column of the 59
   upstream rows of [LEDGER.md][ledger], 6: pytorch#197829, #198031 and #198033 (the race detector),
   triton#11752 (the validator), #11738 (the memory model) and #11751 (found while modelling the
   semantics). 7 more surfaced while Triton's own suites ran under the validator, but fail without it
-  too: triton#11730, the two defects of #11733, #11746, #11747, #11831 and #11859. The other 40 were
-  found by hand or by the companion tools. In 5 of those a tool of this package also took part: the
-  validator named the pass of #11407 and #11519, the level-2 gather check reproduced the boundary of
-  #11600, and the minimiser produced the witnesses of #11601 (with the validator's read set) and
-  #11612.
+  too: triton#11730, the two defects of #11733, #11746, #11747, #11831 and #11859. The other 46 were
+  found by hand, by probes written for one check, or by the companion tools. In 5 of those a tool of
+  this package also took part: the validator named the pass of #11407 and #11519, the level-2 gather
+  check reproduced the boundary of #11600, and the minimiser produced the witnesses of #11601 (with
+  the validator's read set) and #11612.
 - Does it raise false alarms on correct code? On KernelBook's Triton code generated by Inductor,
   16,858 rows ran and raised 4 reports, all true: three races, all the same Inductor miscompile, and
   one undefined value, an `index_put` with duplicate indices (20-21 Sep, at the code's own block
@@ -368,6 +390,8 @@ this repository with the metadata in `CITATION.cff` and the commit you used. MIT
 [tsan-paper]: https://doi.org/10.1145/3779212.3790241
 [tilelens]: https://github.com/Deep-Learning-Profiling-Tools/tilelens
 [tsan-src]: https://github.com/Deep-Learning-Profiling-Tools/tilelens/blob/main/tilelens/clients/sanitizer/sanitizer.py
+[gsan]: https://github.com/triton-lang/triton/blob/v3.8.0/python/triton/experimental/gsan/README.md
+[gsan-src]: https://github.com/triton-lang/triton/blob/v3.8.0/python/triton/experimental/gsan/src/GSanLibrary.cu
 [tritonsan]: https://llvm.org/devmtg/2025-10/slides/technical_talks/lu.pdf
 [kb]: https://github.com/ScalingIntelligence/KernelBench
 [tb]: https://github.com/thunlp/TritonBench

@@ -8,7 +8,9 @@ and, without a GPU, the fake driver; those are exercised against the checked-in
 from __future__ import annotations
 
 import importlib.util
+import pickle
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -971,3 +973,69 @@ def test_scan_inexact_notices_the_e2m1_packing_fragment() -> None:
     scan = harness.scan_inexact(module)
     assert scan.packs == {"e2m1x2"}
     assert "e2m1x2" not in scan.elems
+
+
+def test_an_integer_is_an_address_up_to_the_end_of_its_storage() -> None:
+    storages = {"a": (4096, 64), "b": (4160, 64), "empty": (0, 0)}
+    assert harness._address_in(4100, storages) == ("a", 4)
+    assert harness._address_in(4160, storages) == ("b", 0)  # not the end of the one before it
+    assert harness._address_in(4224, storages) == ("b", 64)
+    for value in (0, 4095, 4225, True, 4100.0, "4100", None):
+        assert harness._address_in(value, storages) is None
+
+
+def test_a_launch_given_the_end_of_a_storage_keeps_its_addresses() -> None:
+    """Moved to a range of its own, the storage would leave behind the end the program passes."""
+    data = np.zeros(16, dtype=np.int32)
+    record = harness.LaunchRecord(
+        launch_id=0,
+        fn=None,
+        fn_name="k",
+        fn_file="",
+        grid=(1,),
+        args=(),
+        kwargs={},
+        bound={"end": 4096 + data.nbytes},
+        pre={"p": data},
+        post={"p": data},
+        ptrs={"p": 4096},
+        bases={"p": 4096},
+    )
+    assert harness.spread(record) is record
+    record.bound["end"] += 1
+    assert harness.spread(record).ptrs != record.ptrs
+
+
+def test_the_same_launch_has_the_same_kernel_arguments_and_options() -> None:
+    """On a GPU too, where `triton.autotune` does not make the same launches in every run."""
+    torch = pytest.importorskip("torch")
+
+    def kernel() -> None: ...
+
+    fn = SimpleNamespace(fn=kernel, __name__="kernel", arg_names=["p", "dims", "f"], params=[])
+    p = torch.zeros(4)
+    args, kwargs = (p, (2, None)), {"f": kernel, "num_warps": 4}
+    record = harness.LaunchRecord(
+        launch_id=1,
+        fn=fn,  # type: ignore[arg-type]
+        fn_name="kernel",
+        fn_file="",
+        grid=(1,),
+        args=args,
+        kwargs=kwargs,
+        bound={"p": p, "dims": (2, None), "f": kernel},
+        pre={"p": p.numpy()},
+        post={"p": p.numpy()},
+        ptrs={"p": p.data_ptr()},
+        bases={"p": p.data_ptr()},
+    )
+    before, seen = pickle.loads(pickle.dumps(record.seen()))
+    assert before is None
+    assert harness._same_launch(seen, 1, fn, args, kwargs) == {"p": (p.data_ptr(), 16)}  # type: ignore[arg-type]
+    for other_args, other_kwargs, what in [
+        (args, {**kwargs, "num_warps": 8}, "num_warps"),
+        ((p, (3, None)), kwargs, "dims.0"),
+        ((torch.zeros(5), (2, None)), kwargs, "other tensors"),
+    ]:
+        with pytest.raises(harness.Diverged, match=what):
+            harness._same_launch(seen, 1, fn, other_args, other_kwargs)  # type: ignore[arg-type]

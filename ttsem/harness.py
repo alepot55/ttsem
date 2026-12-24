@@ -32,6 +32,8 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
+import ctypes
 import dataclasses
 import importlib.util
 import json
@@ -43,6 +45,7 @@ import sys
 import tempfile
 import threading
 import uuid
+from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -76,12 +79,12 @@ except ImportError:  # pragma: no cover - the triton-free path is a whole CI job
 def _require_triton() -> None:
     """Raise where a Triton install is the actual missing piece, not ten frames later."""
     if not TRITON_AVAILABLE:
-        from ttsem._install import GIT_NOTE, PIP_TRITON
+        from ttsem._install import PIP_TRITON
 
         raise RuntimeError(
             "this needs a Triton install: recording or compiling a launch goes through the "
-            f"wheel. Install the extra with `{PIP_TRITON}` ({GIT_NOTE}). Running an already "
-            "recorded module through the semantics needs numpy only."
+            f"wheel. Install the extra with `{PIP_TRITON}`. Running an already recorded module "
+            "through the semantics needs numpy only."
         )
 
 
@@ -136,6 +139,27 @@ class LaunchRecord:
     ptrs: dict[str, int]  # tensor arguments, device address at launch time
     bases: dict[str, int] = dataclasses.field(default_factory=dict)  # storage base per tensor
     elems: dict[str, str] = dataclasses.field(default_factory=dict)  # torch dtype per tensor
+    # cpu path: the interpreter's launches, all of the program, which `replay` writes back
+    program: list[_InterpretedLaunch] | None = dataclasses.field(default=None, repr=False)
+
+    def seen(self) -> list[_InterpretedLaunch | None]:
+        """What the pass that dumps this launch needs to know: every launch on ``cpu``, where it
+        replays them, and this one alone on ``cuda``, where they are real."""
+        if self.program is not None:
+            return [dataclasses.replace(launch, pre={}) for launch in self.program]
+        outline = _outline(self.fn.arg_names, self.bound, self.kwargs)
+        leaves = [leaf for name, v in outline["bound"].items() for leaf in _flat_args(name, v)]
+        launch = _InterpretedLaunch(
+            fn_name=self.fn.fn.__name__,
+            grid=self.grid,
+            bound={k: v for k, v in leaves if not _is_descriptor(v) and not _is_tensor_like(v)},
+            pre={},
+            post=self.post,
+            ptrs=self.ptrs,
+            bases=self.bases,
+            options=outline["options"],
+        )
+        return [None] * self.launch_id + [launch]
 
 
 @dataclasses.dataclass
@@ -554,6 +578,12 @@ def storage_copy(tensor: Any) -> tuple[int, np.ndarray]:
     """The whole storage behind a tensor, as a host array, with the device address of its
     first byte. A view (a slice, a padded allocation seen through a descriptor) addresses
     memory outside its own elements, so the memory model must hold the storage, not the view."""
+    flat = _flat_storage(tensor)
+    return int(flat.data_ptr()), _to_numpy(flat)
+
+
+def _flat_storage(tensor: Any) -> Any:
+    """A one-dimensional tensor over the whole storage behind ``tensor``, of its dtype."""
     import torch
 
     tensor = _unwrap(tensor)
@@ -561,7 +591,7 @@ def storage_copy(tensor: Any) -> tuple[int, np.ndarray]:
     where = torch._C.TensorBase.device.__get__(tensor)  # type: ignore[attr-defined]
     flat = torch.empty(0, dtype=tensor.dtype, device=where)
     flat.set_(tensor.untyped_storage())
-    return int(flat.data_ptr()), _to_numpy(flat)
+    return flat
 
 
 def _unwrap(value: Any) -> Any:
@@ -790,6 +820,56 @@ def _run_program(program_path: Path, device: str, extra_argv: tuple[str, ...] = 
         sys.modules.pop(module_name, None)
 
 
+@contextlib.contextmanager
+def _noted(failures: list[Exception]) -> Iterator[None]:
+    """Keep the exception of a launch, which the program may catch."""
+    try:
+        yield
+    except Exception as e:
+        failures.append(e)
+        raise
+
+
+@contextlib.contextmanager
+def _tuners_noted(failures: list[Exception]) -> Iterator[None]:
+    """:func:`_noted` for ``triton.autotune`` and ``triton.heuristics``: one that fails may not have
+    launched anything yet, and one that ends well has dealt with the configurations that failed."""
+    from triton.runtime.autotuner import Autotuner, Heuristics
+
+    def noted(orig_run: Any) -> Any:
+        def run(self: Any, *args: Any, **kwargs: Any) -> Any:
+            before = len(failures)
+            with _noted(failures):
+                result = orig_run(self, *args, **kwargs)
+            del failures[before:]
+            return result
+
+        return run
+
+    originals = [(cls, cls.run) for cls in (Autotuner, Heuristics)]
+    for cls, orig_run in originals:
+        cls.run = noted(orig_run)
+    try:
+        yield
+    finally:
+        for cls, orig_run in originals:
+            cls.run = orig_run
+
+
+def _run_to_end(program_path: Path, device: str, failures: list[Exception]) -> None:
+    """``_run_program``, for a caller that wants every launch: a ``main()`` that ends in
+    ``sys.exit(0)`` has ended, one that ends in another status has failed, and so has one that
+    caught the exception of a launch (:func:`_noted`), which is then missing from the others."""
+    try:
+        with _tuners_noted(failures):
+            _run_program(program_path, device)
+    except SystemExit as stop:
+        if stop.code not in (None, 0):
+            raise RuntimeError(f"{program_path} ended with sys.exit({stop.code!r})") from stop
+    if failures:
+        raise RuntimeError(f"a launch failed and the program went on: {failures[0]!r}")
+
+
 @dataclasses.dataclass
 class _InterpretedLaunch:
     """One launch as genuine ``TRITON_INTERPRET=1`` semantics see it (no compile involved)."""
@@ -802,6 +882,7 @@ class _InterpretedLaunch:
     ptrs: dict[str, int]
     elems: dict[str, str] = dataclasses.field(default_factory=dict)
     bases: dict[str, int] = dataclasses.field(default_factory=dict)
+    options: dict[str, Any] = dataclasses.field(default_factory=dict)  # num_warps, debug, ...
 
 
 _INTERP_RUNNER = "ttsem._interp_runner"
@@ -847,29 +928,148 @@ def _capture_interpreted(program_path: Path) -> list[_InterpretedLaunch]:
             ptrs=item["ptrs"],
             elems=item.get("elems", {}),
             bases=item.get("bases", {}),
+            options=item.get("options", {}),
         )
         for item in raw
     ]
 
 
+def _address_in(value: Any, storages: dict[Any, tuple[int, int]]) -> tuple[Any, int] | None:
+    """The storage, of ``(base, bytes)``, that an integer is an address of, and the offset in it.
+    The address one past the last byte counts, as the end of a loop over the storage does."""
+    if type(value) is not int:
+        return None
+    for last in (0, 1):  # the end of a storage can be the first byte of another
+        for name, (base, size) in storages.items():
+            if base and base <= value < base + size + last:
+                return name, value - base
+    return None
+
+
+def _plain(value: Any) -> Any:
+    """A launch argument as another process can read it: a tuple of any class is a tuple, and what
+    has no value in the compiled kernel (a function, a dtype, an object of the program) is None."""
+    if _is_descriptor(value) or _is_tensor_like(value) or isinstance(value, np.generic):
+        return value
+    if isinstance(value, (tuple, list)):
+        return tuple(_plain(item) for item in value)
+    for kind in (bool, int, float, str):
+        if isinstance(value, kind):
+            return kind(value)
+    return None
+
+
+def _outline(
+    arg_names: list[str], bound: dict[str, Any], kwargs: dict[str, Any]
+) -> dict[str, dict[str, Any]]:
+    """The part of a launch that is neither a tensor nor a grid, for :func:`_same_launch`: the
+    other arguments and the options (``num_warps``) that came with them."""
+    return {
+        "bound": {k: _plain(v) for k, v in bound.items() if not _is_tensor_like(v)},
+        "options": {k: _plain(v) for k, v in kwargs.items() if k not in arg_names},
+    }
+
+
+class Diverged(RuntimeError):
+    """A program that launched something else when it was run again."""
+
+
+def _scalars(
+    bound: dict[str, Any], storages: dict[str, tuple[int, int]]
+) -> dict[str, tuple[str, Any]]:
+    """The plain values among a launch's arguments, by leaf name, in a form two processes can
+    compare: an integer that is an address inside one of the launch's storages (``(base, bytes)``)
+    becomes the name of the first tensor there and the offset, since the allocator moves them."""
+    storages = dict(sorted(storages.items()))
+    out: dict[str, tuple[str, Any]] = {}
+    for name, value in bound.items():
+        for leaf, v in _flat_args(name, value):
+            if isinstance(v, (bool, int, float, str, np.generic)):
+                address = _address_in(v, storages)
+                out[leaf] = ("address", address) if address else (type(v).__name__, repr(v))
+    return out
+
+
+def _same_launch(
+    seen: _InterpretedLaunch,
+    index: int,
+    fn: JITFunction,
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+) -> dict[str, tuple[int, int]]:
+    """The storages, as ``(base, bytes)`` by leaf name, of launch number ``index`` of a program that
+    runs again. Raises :class:`Diverged` when it is not the launch ``seen`` was: its stages would be
+    judged against a reference that is not theirs."""
+    where = f"launch {index}"
+    if fn.fn.__name__ != seen.fn_name:
+        raise Diverged(
+            f"{where} is `{seen.fn_name}` in the reference pass and `{fn.fn.__name__}` in the "
+            "compile pass"
+        )
+    bound = _bind_names(fn.arg_names, args, kwargs, _param_defaults(fn))
+    leaves = [(leaf, v) for name, value in bound.items() for leaf, v in _flat_args(name, value)]
+    tensors = {leaf: v for leaf, v in leaves if _is_tensor_like(v)}
+    tensors.update({leaf: v.base for leaf, v in leaves if _is_descriptor(v)})
+    flats = {leaf: _flat_storage(v) for leaf, v in tensors.items()}
+    now = {leaf: (int(flat.data_ptr()), flat.nbytes) for leaf, flat in flats.items()}
+    then = {leaf: (seen.bases[leaf], arr.nbytes) for leaf, arr in seen.post.items()}
+    if {leaf: size for leaf, (_, size) in now.items()} != {
+        leaf: size for leaf, (_, size) in then.items()
+    }:
+        raise Diverged(f"{where} (`{seen.fn_name}`) has other tensors in the compile pass")
+    outline = _outline(fn.arg_names, bound, kwargs)
+    before = _scalars({**seen.options, **seen.bound}, then)
+    after = _scalars({**outline["options"], **outline["bound"]}, now)
+    if before != after:
+        names = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
+        raise Diverged(
+            f"{where} (`{seen.fn_name}`) has other arguments in the compile pass: "
+            + ", ".join(names)
+        )
+    return now
+
+
+def replay(
+    launches: list[_InterpretedLaunch],
+    index: int,
+    fn: JITFunction,
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+) -> None:
+    """Give launch number ``index`` of a pass that only compiles the outputs the interpreter
+    computed for it, so that a program that reads a result to choose its next launch takes the
+    same path as in the reference, or raise :class:`Diverged` (:func:`_same_launch`)."""
+    if index >= len(launches):
+        raise Diverged(f"launch {index} (`{fn.fn.__name__}`) was not made in the reference pass")
+    seen = launches[index]
+    for leaf, (base, size) in _same_launch(seen, index, fn, args, kwargs).items():
+        output = seen.post[leaf].tobytes()
+        if size and ctypes.string_at(base, size) != output:  # an input can be read-only memory
+            ctypes.memmove(base, output, size)
+
+
 def _capture_compilable(
-    program_path: Path, cc: int
+    program_path: Path, cc: int, launches: list[_InterpretedLaunch]
 ) -> list[tuple[JITFunction, tuple[Any, ...], dict[str, Any]]]:
     """Run ``program_path`` a second time, undecorated, purely to get a real ``JITFunction``
     (with a genuine ``.signature``/``.params``) per launch: ``.run`` is replaced so nothing
-    ever tries to actually launch on the (absent) GPU."""
+    ever tries to actually launch on the (absent) GPU, and the outputs of ``launches`` are written
+    back instead (:func:`replay`)."""
     _install_fake_driver(cc)
     calls: list[tuple[JITFunction, tuple[Any, ...], dict[str, Any]]] = []
+    failures: list[Exception] = []
     orig_run = JITFunction.run
 
     def run(self: JITFunction, *args: Any, grid: Any, warmup: bool, **kwargs: Any) -> Any:
         if not warmup:
+            with _noted(failures):
+                replay(launches, len(calls), self, args, kwargs)
             calls.append((self, args, dict(kwargs)))
         return None
 
     JITFunction.run = run
     try:
-        _run_program(program_path, "cpu")
+        _run_to_end(program_path, "cpu", failures)
     finally:
         JITFunction.run = orig_run
     return calls
@@ -877,7 +1077,7 @@ def _capture_compilable(
 
 def _capture_cpu(program_path: Path, cc: int) -> list[LaunchRecord]:
     launches = _capture_interpreted(program_path)
-    calls = _capture_compilable(program_path, cc)
+    calls = _capture_compilable(program_path, cc, launches)
     if len(launches) != len(calls):
         raise RuntimeError(
             f"launch count mismatch between the interpreted ({len(launches)}) and the "
@@ -900,6 +1100,7 @@ def _capture_cpu(program_path: Path, cc: int) -> list[LaunchRecord]:
                 ptrs=launch.ptrs,
                 bases=launch.bases,
                 elems=launch.elems,
+                program=launches,
             )
         )
     return records
@@ -976,18 +1177,20 @@ def record_launch(
 
 def _capture_cuda(program_path: Path) -> list[LaunchRecord]:
     records: list[LaunchRecord] = []
+    failures: list[Exception] = []
     orig_run = JITFunction.run
 
     def run(self: JITFunction, *args: Any, grid: Any, warmup: bool, **kwargs: Any) -> Any:
         if warmup:
             return orig_run(self, *args, grid=grid, warmup=warmup, **kwargs)
-        rec = record_launch(self, args, kwargs, grid, orig_run, str(program_path), len(records))
+        with _noted(failures):
+            rec = record_launch(self, args, kwargs, grid, orig_run, str(program_path), len(records))
         records.append(rec.record)
         return rec.result
 
     JITFunction.run = run
     try:
-        _run_program(program_path, "cuda")
+        _run_to_end(program_path, "cuda", failures)
     finally:
         JITFunction.run = orig_run
     return records
@@ -1013,13 +1216,12 @@ def spread(record: LaunchRecord) -> LaunchRecord:
     """The record with every storage in an address range of its own, 2**40 bytes apart, the low
     bits of its address kept. At the addresses the allocator gave, an index that leaves its tensor
     can land in another argument of the launch, and the access looks like a good one. Left as it is
-    when an integer argument is an address inside one of the storages: that program does its own
-    pointer arithmetic."""
-    sizes = {record.bases[name]: record.pre[name].nbytes for name in record.bases}
-    for value in _leaf_bound(record).values():
-        if type(value) is int and any(b <= value < b + size for b, size in sizes.items() if b):
-            return record
-    moved = {base: ((number + 1) << 40) + base % 4096 for number, base in enumerate(sorted(sizes))}
+    when an integer argument is an address in one of the storages, or its end: that program does its
+    own pointer arithmetic."""
+    storages = {base: (base, record.pre[name].nbytes) for name, base in record.bases.items()}
+    if any(_address_in(value, storages) for value in _leaf_bound(record).values()):
+        return record
+    moved = {base: ((n + 1) << 40) + base % 4096 for n, base in enumerate(sorted(storages))}
     return dataclasses.replace(
         record,
         ptrs={

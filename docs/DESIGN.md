@@ -144,7 +144,17 @@ oracle plugin.
 `MLIR_ENABLE_DUMP=1` prints the IR before every pass. `split_dump(text)` yields
 `(pass_name, ir_text)`; each is converted to generic form and run by `Interp` on the same
 inputs; the report names the first pass after which the output differs from the device (or
-from the previous pass), and which ops were unsupported at each stage.
+from the previous pass), and which ops were unsupported at each stage. The report also names the
+first pass whose output is undefined (`poison`) where its input was not. The command exits 0 only
+when every stage before the LLVM dialect agrees, 1 when one differs or a pass makes the result
+undefined, 2 when neither was found but some stage was not decided (`poison` from the first stage,
+`error`, `unsupported`, or a compile that stopped), or the program itself failed. Without a GPU the
+program runs once under Triton's interpreter, for the reference, and again to compile, where nothing
+is launched: `harness.replay` writes the interpreter's outputs back after each launch, so that a
+program that reads a result to choose its next launch makes the same ones, and stops with an error
+when it does not. Where the interpreter is itself wrong, as in a cast from `f32` to `bf16`
+(`docs/SEMANTICS.md`), every stage differs from it, the first one too, and no pass is named. A pass that only adds reads (`extra_reads`,
+as in triton#11601) is named and leaves the exit code as it is: the results agree.
 
 ## Rules
 

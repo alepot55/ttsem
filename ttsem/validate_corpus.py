@@ -39,11 +39,14 @@ def _one(program: Path, results: Path, device: str, triton_opt: str | None, cc: 
     ]
     if triton_opt:
         cmd += ["--triton-opt", triton_opt]
+    out.unlink(missing_ok=True)  # what is read below is this run's report
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
     except subprocess.TimeoutExpired:
         return {"program": program.name, "error": "timeout"}
-    if r.returncode != 0 or not out.exists():
+    # A nonzero exit is a verdict (a stage differs, or was not decided) and comes with a report,
+    # whose stages the summary counts. The run that failed is the one that wrote none.
+    if not out.exists():
         return {"program": program.name, "error": (r.stderr or r.stdout).strip()[-500:]}
     return json.loads(out.read_text())
 
