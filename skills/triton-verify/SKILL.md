@@ -16,10 +16,8 @@ Install once (Linux; Triton 3.8.0 and the CPU build of torch come with it):
 
 ```
 pip install --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple \
-    'ttsem[triton] @ git+https://github.com/alepot55/ttsem'
+    'ttsem[triton]'
 ```
-
-Once ttsem is on PyPI, `'ttsem[triton]'` replaces the git requirement.
 
 What you get that a GPU run does not give you:
 
