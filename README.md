@@ -82,6 +82,7 @@ check.
 | compute-sanitizer memcheck | yes | reported; an overflow into the next allocation only with `--padding`, and PyTorch's docs ask to turn its caching allocator off for memory checkers (`PYTORCH_NO_CUDA_MEMORY_CACHING=1`) | | | [NVIDIA][cs], [PyTorch][ptcuda] |
 | compute-sanitizer racecheck | yes | | shared memory only, not global memory | | [NVIDIA][cs] |
 | compute-sanitizer initcheck | yes | | | reported, in device global memory by default | [NVIDIA][cs] |
+| GSan, Triton's own race sanitizer, experimental, in the wheel since 3.8.0: `python -m triton.tools.gsan script.py` | yes | not checked | reported in global memory, between program instances and between GPUs, by an assertion on the device with file and line; it follows the acquire and release order of atomics. It can miss a race, its README says, because it keeps a random sample of the reads of each location | not checked | [README][gsan], [source][gsan-src]; tried here on a T4 with a write race, an access out of bounds and a read of `torch.empty`: the race stops, the other two pass |
 | Triton-Sanitizer (ASPLOS '26), part of TileLens | not for its basic workflows, which its README runs through Triton's interpreter | reported: each load and store, pointer and mask, checked symbolically with the Z3 solver | its README names a `tile-race` command without saying what it reports | | [README][tilelens], [source][tsan-src]; [paper][tsan-paper] |
 | Triton-San | no: the kernel is lowered to CPU code through triton-shared | AddressSanitizer | ThreadSanitizer, one OpenMP thread per program instance | named among its targets | [LLVM Dev Meeting 2025][tritonsan] |
 | GPU output compared with a reference | yes | seen only when values change or the run crashes: in the control below, 86 of the 95 answers ttsem stops for a fault of any kind (out of bounds, race, undefined value) | seen only when the values of that run change | seen only when values change | measured here |
@@ -91,6 +92,10 @@ validator the module every pass receives, down to the LLVM conversion, so the ru
 kernel can also name the pass that broke it. Triton's interpreter simulates the kernel's Python
 with numpy instead of compiling it, and Triton-San lowers it through triton-shared, a different
 pipeline that the program has to select in its code.
+
+With a GPU at hand, run GSan too: it checks the kernel as it runs on the device, and it follows the
+acquire and release order of atomics, which ttsem does not model. ttsem needs no GPU and also
+reports out-of-bounds accesses.
 
 ## Evidence
 
@@ -368,6 +373,8 @@ this repository with the metadata in `CITATION.cff` and the commit you used. MIT
 [tsan-paper]: https://doi.org/10.1145/3779212.3790241
 [tilelens]: https://github.com/Deep-Learning-Profiling-Tools/tilelens
 [tsan-src]: https://github.com/Deep-Learning-Profiling-Tools/tilelens/blob/main/tilelens/clients/sanitizer/sanitizer.py
+[gsan]: https://github.com/triton-lang/triton/blob/v3.8.0/python/triton/experimental/gsan/README.md
+[gsan-src]: https://github.com/triton-lang/triton/blob/v3.8.0/python/triton/experimental/gsan/src/GSanLibrary.cu
 [tritonsan]: https://llvm.org/devmtg/2025-10/slides/technical_talks/lu.pdf
 [kb]: https://github.com/ScalingIntelligence/KernelBench
 [tb]: https://github.com/thunlp/TritonBench
