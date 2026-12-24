@@ -14,7 +14,9 @@ actually launch the compiled kernel; see ``_compile_runner.py``, run as a subpro
 
 The command exits 0 when every stage before the LLVM dialect agrees with the reference; 1 when a
 stage differs from it, or a pass makes a defined result undefined; 2 when neither was found but some
-stage was not decided (``poison``, ``error``, ``unsupported``), or no launch was captured.
+stage was not decided (``poison``, ``error``, ``unsupported``), or no launch was captured. A pass
+that only adds reads (``extra_reads``: bytes of the launch's own tensors that the source does not
+load) is named in the summary and does not change the exit code, since the results still agree.
 """
 
 from __future__ import annotations
@@ -82,6 +84,9 @@ class Report:
     kernel: str = ""  # the tt.func the launch ran; joins with static tables
     changed_by: str | None = None  # the pass whose output first disagrees with the reference
     undefined_by: str | None = None  # the pass whose output is the first with an undefined result
+    reads_by: str | None = (
+        None  # the pass whose output is the first to read what the source does not
+    )
 
 
 def _parse_header(line: str) -> tuple[str, str, str | None] | None:
@@ -346,6 +351,7 @@ def report_of(results: list[PassResult], name: str = "", kernel: str = "") -> Re
     """The report over a stage list, every name in it computed from the verdicts."""
     first_bad = next((r.pass_name for r in results if r.verdict == "mismatch"), None)
     changed, undefined = changed_by_index(results), undefined_by_index(results)
+    reads = reads_by_index(results)
     return Report(
         name,
         results,
@@ -354,6 +360,7 @@ def report_of(results: list[PassResult], name: str = "", kernel: str = "") -> Re
         kernel,
         results[changed].pass_name if changed is not None else None,
         results[undefined].pass_name if undefined is not None else None,
+        results[reads].pass_name if reads is not None else None,
     )
 
 
@@ -383,6 +390,18 @@ def undefined_by_index(results: list[PassResult]) -> int | None:
         if r.verdict == "poison":
             return last
         if r.verdict in _DECIDED:
+            last = i
+    return None
+
+
+def reads_by_index(results: list[PassResult]) -> int | None:
+    """The index of the last stage that ran before the first one with ``extra_reads``, or ``None``:
+    the first stage that ran is the baseline of those reads, so there is one."""
+    last = None
+    for i, r in enumerate(results):
+        if r.extra_reads:
+            return last
+        if r.verdict in (*_DECIDED, "poison"):
             last = i
     return None
 
@@ -433,7 +452,8 @@ def summary_lines(report: Report) -> list[str]:
     ``culprit`` when the reference is a device that agrees with the IR only after it. The stage
     named next (``first_bad_pass``) is the first dump that differs from the reference: the input
     of some pass, not the pass to blame. "Every stage agrees" is said only when each of them ran
-    and agreed; the ones that were not decided are counted on the last line."""
+    and agreed; the ones that were not decided are counted on the last line. A pass that adds reads
+    is named also when every result agrees: on other inputs the address may not be there."""
     open_stages = undecided(report.passes)
     meaning = report.changed_by if report.changed_by is not None else report.culprit
     if meaning is not None:
@@ -450,6 +470,11 @@ def summary_lines(report: Report) -> list[str]:
         lines = ["no verdict: no stage was decided"]
     if report.undefined_by is not None:
         lines.append(f"first pass that makes the result undefined: {report.undefined_by}")
+    if report.reads_by is not None:
+        extra = next(r.extra_reads for r in report.passes if r.extra_reads)
+        lines.append(
+            f"first pass that reads memory the source does not: {report.reads_by} ({extra} bytes)"
+        )
     lines.append(f"first stage whose input differs: {report.first_bad_pass or 'none'}")
     if report.culprit is not None:
         lines.append(f"culprit: {report.culprit} (the device agrees with the IR only after it)")
@@ -499,6 +524,7 @@ def main() -> int:
                 "first_bad_pass": report.first_bad_pass,
                 "culprit": report.culprit,
                 "undefined_by": report.undefined_by,
+                "reads_by": report.reads_by,
                 "kernel": report.kernel,
             }
         )

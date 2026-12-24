@@ -177,6 +177,30 @@ def test_the_command_reports_the_undefined_division_of_the_pipeliner(
     assert "first pass that makes the result undefined: Before TritonGPUPipeline" in out
 
 
+def test_a_pass_that_only_adds_reads_is_named() -> None:
+    report = _report("match", "match", "match", "llvm")
+    report.passes[2].extra_reads = 4
+    report = validate.report_of(report.passes)
+    assert report.reads_by == "Before P1: p1"
+    assert (
+        "first pass that reads memory the source does not: Before P1: p1 (4 bytes)"
+        in validate.summary_lines(report)
+    )
+    assert validate.exit_code(report) == 0
+
+
+def test_the_command_names_the_pass_that_hoists_a_load(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """triton#11601 end to end: the outputs agree at every stage, so only the reads tell."""
+    pytest.importorskip("triton")
+    program = Path(__file__).resolve().parents[1] / "examples" / "e11601_repro.py"
+    monkeypatch.setattr(sys, "argv", ["validate", str(program)])
+    assert validate.main() == 0
+    out = capsys.readouterr().out
+    assert "the source does not: Before TritonGPUFuseNestedLoops" in out
+
+
 LAUNCHES = """
 import torch
 import triton

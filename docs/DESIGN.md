@@ -148,7 +148,8 @@ from the previous pass), and which ops were unsupported at each stage. The repor
 first pass whose output is undefined (`poison`) where its input was not. The command exits 0 only
 when every stage before the LLVM dialect agrees, 1 when one differs or a pass makes the result
 undefined, 2 when neither was found but some stage was not decided (`poison` from the first stage,
-`error`, `unsupported`, or a compile that stopped).
+`error`, `unsupported`, or a compile that stopped). A pass that only adds reads (`extra_reads`,
+as in triton#11601) is named and leaves the exit code as it is: the results agree.
 
 ## Rules
 
