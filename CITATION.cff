@@ -6,7 +6,7 @@ authors:
   - family-names: Potenza
     given-names: Alessandro
 version: 0.2.2
-# date-released is set when 0.2.2 is tagged and published
+date-released: 2026-12-24
 license: MIT
 repository-code: "https://github.com/alepot55/ttsem"
 url: "https://github.com/alepot55/ttsem"
