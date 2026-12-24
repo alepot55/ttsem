@@ -83,6 +83,19 @@ def test_a_recording_with_an_undecided_stage_does_not_say_that_every_stage_agree
     assert demo.verdict_line([]) == "no verdict: no stage was decided"
 
 
+def test_every_launch_of_a_recording_has_its_own_last_line(tmp_path: Path) -> None:
+    """One line for the whole recording gave the verdict of its last launch only."""
+    recording = json.loads(demo.DEFAULT_RECORDING.read_text())
+    broken = recording["launches"][0]
+    right = {**broken, "passes": [{"pass_name": "Before A: a", "verdict": "match", "n_diff": 0}]}
+    path = tmp_path / "two.json"
+    path.write_text(json.dumps({"program": "p.py", "launches": [broken, right]}))
+    code, lines = _run(["--recording", str(path)])
+    assert code == 0
+    assert CULPRIT_LINE in lines
+    assert lines[-1].startswith("no pass changes the meaning")
+
+
 def test_a_pass_with_no_public_bug_number_is_named_without_a_citation() -> None:
     stages = [
         demo.Stage("Before A: a", "match", 0),

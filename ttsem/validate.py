@@ -14,9 +14,9 @@ actually launch the compiled kernel; see ``_compile_runner.py``, run as a subpro
 
 The command exits 0 when every stage before the LLVM dialect agrees with the reference; 1 when a
 stage differs from it, or a pass makes a defined result undefined; 2 when neither was found but some
-stage was not decided (``poison``, ``error``, ``unsupported``), or no launch was captured. A pass
-that only adds reads (``extra_reads``: bytes of the launch's own tensors that the source does not
-load) is named in the summary and does not change the exit code, since the results still agree.
+stage was not decided (``poison``, ``error``, ``unsupported``), or the program or a compile failed.
+A pass that only adds reads (``extra_reads``: bytes of the launch's own tensors that the source does
+not load) is named in the summary and does not change the exit code: the results still agree.
 """
 
 from __future__ import annotations
@@ -26,10 +26,12 @@ import collections
 import dataclasses
 import json
 import os
+import pickle
 import re
 import subprocess
 import sys
 import tempfile
+import traceback
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
@@ -211,11 +213,14 @@ def capture_dump(
     device: str,
     cc: int = harness.DEFAULT_CC,
     timeout: float = 300.0,
-    launch: int | None = None,
+    launch: harness.LaunchRecord | int | None = None,
 ) -> str:
     """Run ``program_path`` with ``MLIR_ENABLE_DUMP=1`` in a subprocess; return its stderr: the
-    dump of every launch's compile, one after the other, or with ``launch`` (a record's
-    ``launch_id``) of that launch alone.
+    dump of every launch's compile, one after the other, or with ``launch`` of that launch alone.
+
+    Pass the record, not its number: on ``cpu`` nothing is executed in the subprocess, and it is
+    the record that carries the outputs a program may read to choose its next launch. A compile
+    that failed, or a process that did, leaves a line that starts with ``_COMPILE_FAILED``.
 
     The subprocess switches the wheel's printer to the generic form first, so the dump parses
     without a ``triton-opt`` round trip on any machine."""
@@ -227,10 +232,20 @@ def capture_dump(
         env["TRITON_CACHE_DIR"] = tmp
         cmd = [sys.executable, "-m", _COMPILE_RUNNER, str(program_path), "--cc", str(cc)]
         cmd += ["--device", device, "--generic"]
-        if launch is not None:
+        if isinstance(launch, int):
             cmd += ["--launch", str(launch)]
+        elif launch is not None:
+            cmd += ["--launch", str(launch.launch_id)]
+            if device == "cpu" and launch.program is not None:
+                replay = Path(tmp) / "launches.pkl"
+                outputs = [dataclasses.replace(seen, pre={}) for seen in launch.program]
+                replay.write_bytes(pickle.dumps(outputs))
+                cmd += ["--replay", str(replay)]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
-    return result.stderr
+    if result.returncode == 0:
+        return result.stderr
+    last = next((ln for ln in reversed(result.stderr.splitlines()) if ln.strip()), "")
+    return f"{result.stderr}\n{_COMPILE_FAILED}exit status {result.returncode}: {last.strip()}\n"
 
 
 def _all_ops_unsupported(module: Any) -> bool:
@@ -271,15 +286,16 @@ def validate(
 ) -> Report:
     """Run every pass dump of ``record``'s launch through :func:`harness.run_launch`.
 
-    A dump that ends before the LLVM dialect is a compile that did not finish: the passes that
-    never ran are one ``error`` entry, so that the stages before them do not stand for the whole
-    pipeline."""
-    dump_text = capture_dump(program_path, device, cc, launch=record.launch_id)
+    A compile that failed, wherever it did, or a dump that ends before the LLVM dialect, adds one
+    ``error`` entry for the passes that never ran, so that the stages before them do not stand for
+    the whole pipeline."""
+    dump_text = capture_dump(program_path, device, cc, launch=record)
     report = validate_stages(record, split_dump(dump_text), triton_opt, program_path.name)
-    if report.passes and _is_past_lowering(report.passes[-1]):
-        return report
     why = next((ln for ln in dump_text.splitlines() if ln.startswith(_COMPILE_FAILED)), "")
-    message = "the compile stopped before the LLVM dialect"
+    lowered = bool(report.passes) and _is_past_lowering(report.passes[-1])
+    if lowered and not why:
+        return report
+    message = f"the compile stopped {'after' if lowered else 'before'} the LLVM dialect"
     if why:
         message += f": {why.removeprefix(_COMPILE_FAILED)[:300]}"
     unfinished = PassResult("the rest of the pipeline", "error", -1, [], message)
@@ -498,7 +514,13 @@ def main() -> int:
     ap.add_argument("--json", type=Path, default=None, help="write the reports here")
     args = ap.parse_args()
 
-    records = harness.capture_launches(args.program, args.device, args.cc)
+    try:
+        records = harness.capture_launches(args.program, args.device, args.cc)
+    except Exception as e:  # 1 is a verdict on a pass, and there is none here
+        traceback.print_exc()
+        why = (str(e).strip() or repr(e)).splitlines()[-1]
+        print(f"no verdict: the launches were not captured: {why[:300]}")
+        return 2
     if not records:
         print("no launches captured")
         return 2
@@ -506,9 +528,14 @@ def main() -> int:
     codes: list[int] = []
     launches: list[dict[str, Any]] = []
     for record in records:
-        report = validate(
-            args.program, record, device=args.device, triton_opt=args.triton_opt, cc=args.cc
-        )
+        try:
+            report = validate(
+                args.program, record, device=args.device, triton_opt=args.triton_opt, cc=args.cc
+            )
+        except Exception as e:
+            traceback.print_exc()
+            failed = PassResult("the launch", "error", -1, [], f"not validated: {e!r}"[:400])
+            report = report_of([failed], args.program.name, record.fn_name)
         print(f"=== launch {record.launch_id} ({record.fn_name}) ===")
         for r in report.passes:
             extra = f" extra_reads={r.extra_reads}" if r.extra_reads else ""
@@ -522,6 +549,7 @@ def main() -> int:
                 "fn_name": record.fn_name,
                 "passes": [dataclasses.asdict(r) for r in report.passes],
                 "first_bad_pass": report.first_bad_pass,
+                "changed_by": report.changed_by,
                 "culprit": report.culprit,
                 "undefined_by": report.undefined_by,
                 "reads_by": report.reads_by,

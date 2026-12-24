@@ -148,7 +148,11 @@ from the previous pass), and which ops were unsupported at each stage. The repor
 first pass whose output is undefined (`poison`) where its input was not. The command exits 0 only
 when every stage before the LLVM dialect agrees, 1 when one differs or a pass makes the result
 undefined, 2 when neither was found but some stage was not decided (`poison` from the first stage,
-`error`, `unsupported`, or a compile that stopped). A pass that only adds reads (`extra_reads`,
+`error`, `unsupported`, or a compile that stopped), or the program itself failed. Without a GPU the
+program runs once under Triton's interpreter, for the reference, and again to compile, where nothing
+is launched: `harness.replay` writes the interpreter's outputs back after each launch, so that a
+program that reads a result to choose its next launch makes the same ones, and stops with an error
+when it does not. A pass that only adds reads (`extra_reads`,
 as in triton#11601) is named and leaves the exit code as it is: the results agree.
 
 ## Rules

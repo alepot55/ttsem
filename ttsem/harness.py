@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import ctypes
 import dataclasses
 import importlib.util
 import json
@@ -136,6 +137,8 @@ class LaunchRecord:
     ptrs: dict[str, int]  # tensor arguments, device address at launch time
     bases: dict[str, int] = dataclasses.field(default_factory=dict)  # storage base per tensor
     elems: dict[str, str] = dataclasses.field(default_factory=dict)  # torch dtype per tensor
+    # cpu path: the interpreter's launches, all of the program, which `replay` writes back
+    program: list[_InterpretedLaunch] | None = dataclasses.field(default=None, repr=False)
 
 
 @dataclasses.dataclass
@@ -554,6 +557,12 @@ def storage_copy(tensor: Any) -> tuple[int, np.ndarray]:
     """The whole storage behind a tensor, as a host array, with the device address of its
     first byte. A view (a slice, a padded allocation seen through a descriptor) addresses
     memory outside its own elements, so the memory model must hold the storage, not the view."""
+    flat = _flat_storage(tensor)
+    return int(flat.data_ptr()), _to_numpy(flat)
+
+
+def _flat_storage(tensor: Any) -> Any:
+    """A one-dimensional tensor over the whole storage behind ``tensor``, of its dtype."""
     import torch
 
     tensor = _unwrap(tensor)
@@ -561,7 +570,7 @@ def storage_copy(tensor: Any) -> tuple[int, np.ndarray]:
     where = torch._C.TensorBase.device.__get__(tensor)  # type: ignore[attr-defined]
     flat = torch.empty(0, dtype=tensor.dtype, device=where)
     flat.set_(tensor.untyped_storage())
-    return int(flat.data_ptr()), _to_numpy(flat)
+    return flat
 
 
 def _unwrap(value: Any) -> Any:
@@ -790,6 +799,16 @@ def _run_program(program_path: Path, device: str, extra_argv: tuple[str, ...] = 
         sys.modules.pop(module_name, None)
 
 
+def _run_to_end(program_path: Path, device: str) -> None:
+    """``_run_program``, for a caller that wants the launches: a ``main()`` that ends in
+    ``sys.exit(0)`` has ended, one that ends in another status has failed."""
+    try:
+        _run_program(program_path, device)
+    except SystemExit as stop:
+        if stop.code not in (None, 0):
+            raise RuntimeError(f"{program_path} ended with sys.exit({stop.code!r})") from stop
+
+
 @dataclasses.dataclass
 class _InterpretedLaunch:
     """One launch as genuine ``TRITON_INTERPRET=1`` semantics see it (no compile involved)."""
@@ -852,24 +871,95 @@ def _capture_interpreted(program_path: Path) -> list[_InterpretedLaunch]:
     ]
 
 
+class Diverged(RuntimeError):
+    """A program that launched something else when it was run again."""
+
+
+def _scalars(
+    bound: dict[str, Any], storages: dict[str, tuple[int, int]]
+) -> dict[str, tuple[str, Any]]:
+    """The plain values among a launch's arguments, by leaf name, in a form two processes can
+    compare: an integer that is an address inside one of the launch's storages (``(base, bytes)``)
+    becomes the name of the first tensor there and the offset, since the allocator moves them."""
+    out: dict[str, tuple[str, Any]] = {}
+    for name, value in bound.items():
+        for leaf, v in _flat_args(name, value):
+            if v is not None and not isinstance(v, (bool, int, float, str, np.generic)):
+                continue
+            inside = (
+                [(t, v - b) for t, (b, n) in sorted(storages.items()) if b and b <= v < b + n]
+                if type(v) is int
+                else []
+            )
+            out[leaf] = ("address", inside[0]) if inside else (type(v).__name__, repr(v))
+    return out
+
+
+def replay(
+    launches: list[_InterpretedLaunch],
+    index: int,
+    fn: JITFunction,
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+) -> None:
+    """Give launch number ``index`` of a pass that only compiles the outputs the interpreter
+    computed for it, so that a program that reads a result to choose its next launch takes the
+    same path as in the reference. Raises :class:`Diverged` when the launch is another one: its
+    stages would be judged against a reference that is not theirs."""
+    where = f"launch {index}"
+    if index >= len(launches):
+        raise Diverged(f"{where} (`{fn.fn.__name__}`) was not made in the interpreted pass")
+    seen = launches[index]
+    if fn.fn.__name__ != seen.fn_name:
+        raise Diverged(
+            f"{where} is `{seen.fn_name}` in the interpreted pass and `{fn.fn.__name__}` in the "
+            "compile pass"
+        )
+    bound = _bind_names(fn.arg_names, args, kwargs)
+    leaves = [(leaf, v) for name, value in bound.items() for leaf, v in _flat_args(name, value)]
+    tensors = {leaf: v for leaf, v in leaves if _is_tensor_like(v)}
+    tensors.update({leaf: v.base for leaf, v in leaves if _is_descriptor(v)})
+    flats = {leaf: _flat_storage(v) for leaf, v in tensors.items()}
+    now = {leaf: (int(flat.data_ptr()), flat.nbytes) for leaf, flat in flats.items()}
+    then = {leaf: (seen.bases[leaf], arr.nbytes) for leaf, arr in seen.post.items()}
+    if {leaf: size for leaf, (_, size) in now.items()} != {
+        leaf: size for leaf, (_, size) in then.items()
+    }:
+        raise Diverged(f"{where} (`{seen.fn_name}`) has other tensors in the compile pass")
+    before = _scalars(seen.bound, then)
+    after = _scalars({k: v for k, v in bound.items() if not _is_tensor_like(v)}, now)
+    if before != after:
+        names = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
+        raise Diverged(
+            f"{where} (`{seen.fn_name}`) has other arguments in the compile pass: "
+            + ", ".join(names)
+        )
+    for leaf, (base, size) in now.items():
+        if size:
+            source = np.ascontiguousarray(seen.post[leaf])
+            ctypes.memmove(base, source.ctypes.data, size)
+
+
 def _capture_compilable(
-    program_path: Path, cc: int
+    program_path: Path, cc: int, launches: list[_InterpretedLaunch]
 ) -> list[tuple[JITFunction, tuple[Any, ...], dict[str, Any]]]:
     """Run ``program_path`` a second time, undecorated, purely to get a real ``JITFunction``
     (with a genuine ``.signature``/``.params``) per launch: ``.run`` is replaced so nothing
-    ever tries to actually launch on the (absent) GPU."""
+    ever tries to actually launch on the (absent) GPU, and the outputs of ``launches`` are written
+    back instead (:func:`replay`)."""
     _install_fake_driver(cc)
     calls: list[tuple[JITFunction, tuple[Any, ...], dict[str, Any]]] = []
     orig_run = JITFunction.run
 
     def run(self: JITFunction, *args: Any, grid: Any, warmup: bool, **kwargs: Any) -> Any:
         if not warmup:
+            replay(launches, len(calls), self, args, kwargs)
             calls.append((self, args, dict(kwargs)))
         return None
 
     JITFunction.run = run
     try:
-        _run_program(program_path, "cpu")
+        _run_to_end(program_path, "cpu")
     finally:
         JITFunction.run = orig_run
     return calls
@@ -877,7 +967,7 @@ def _capture_compilable(
 
 def _capture_cpu(program_path: Path, cc: int) -> list[LaunchRecord]:
     launches = _capture_interpreted(program_path)
-    calls = _capture_compilable(program_path, cc)
+    calls = _capture_compilable(program_path, cc, launches)
     if len(launches) != len(calls):
         raise RuntimeError(
             f"launch count mismatch between the interpreted ({len(launches)}) and the "
@@ -900,6 +990,7 @@ def _capture_cpu(program_path: Path, cc: int) -> list[LaunchRecord]:
                 ptrs=launch.ptrs,
                 bases=launch.bases,
                 elems=launch.elems,
+                program=launches,
             )
         )
     return records
@@ -987,7 +1078,7 @@ def _capture_cuda(program_path: Path) -> list[LaunchRecord]:
 
     JITFunction.run = run
     try:
-        _run_program(program_path, "cuda")
+        _run_to_end(program_path, "cuda")
     finally:
         JITFunction.run = orig_run
     return records

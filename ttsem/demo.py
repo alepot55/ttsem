@@ -234,7 +234,6 @@ def run_recorded(path: Path, out: Any) -> int:
         "  Run `python -m ttsem demo --live` to redo the whole thing locally.\n",
         file=out,
     )
-    stages: list[Stage] = []
     for launch in launches:
         stages = stages_of(launch)
         print(
@@ -244,8 +243,7 @@ def run_recorded(path: Path, out: Any) -> int:
         )
         for group in group_stages(stages):
             print(format_group(group), file=out)
-        print("", file=out)
-    print(verdict_line(stages), file=out)
+        print(f"\n{verdict_line(stages)}", file=out)
     return 0
 
 
@@ -286,15 +284,13 @@ def run_live(program: Path, out: Any) -> int:
         print(f"{program.name} made no kernel launch", file=out)
         return 1
 
-    stages: list[Stage] = []
     for record in records:
         report = validate(program, record, device="cpu")
         stages = list(_report_stages(report))
         print(f"  launch {record.launch_id} ({record.fn_name}), {len(stages)} stages", file=out)
         for group in group_stages(stages):
             print(format_group(group), file=out)
-        print("", file=out)
-    print(verdict_line(stages), file=out)
+        print(f"\n{verdict_line(stages)}", file=out)
     return 0
 
 

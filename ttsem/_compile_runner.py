@@ -7,7 +7,8 @@ running this -- and never executed: there is no GPU here to launch a real kernel
 
 With ``--launch N`` only the N-th launch is dumped, so that a program of several launches gives
 the stages of the one that is validated. On ``--device cuda`` the launches are real, and the N-th is
-compiled once more, with the dump on, before it runs.
+compiled once more, with the dump on, before it runs. On ``--device cpu``, ``--replay FILE`` holds
+the interpreter's launches, whose outputs are written back so that the program makes the same ones.
 
 Not meant to be imported: run as ``python -m ttsem._compile_runner PROGRAM.py --cc CC``.
 """
@@ -16,10 +17,12 @@ from __future__ import annotations
 
 import argparse
 import os
+import pickle
 import sys
 from pathlib import Path
 from typing import Any
 
+from triton import knobs
 from triton.backends.compiler import GPUTarget
 from triton.runtime.jit import JITFunction
 
@@ -27,8 +30,11 @@ from ttsem import harness
 
 
 def _compile(fn: JITFunction, args: tuple[Any, ...], kwargs: Any, target: GPUTarget) -> None:
+    options = dict(kwargs)  # with the two options `JITFunction.run` adds to those of the launch
+    options["debug"] = kwargs.get("debug", fn.debug) or knobs.runtime.debug
+    options["instrumentation_mode"] = knobs.compilation.instrumentation_mode
     try:
-        harness._compile_asm(fn, args, kwargs, target)
+        harness._compile_asm(fn, args, options, target)
     except Exception as e:  # the dump on stderr is what matters, not this return value
         print(f"[_compile_runner] compile failed: {e!r}", file=sys.stderr)
 
@@ -42,7 +48,7 @@ def _install(target: GPUTarget) -> None:
     JITFunction.run = run
 
 
-def _install_one(launch: int, device: str, cc: int) -> None:
+def _install_one(launch: int, device: str, cc: int, launches: list[Any] | None) -> None:
     """Dump the compile of launch number ``launch`` and of no other, counted as
     :func:`harness.capture_launches` counts them."""
     orig_run = JITFunction.run
@@ -52,6 +58,8 @@ def _install_one(launch: int, device: str, cc: int) -> None:
     def run(self: JITFunction, *args: Any, grid: Any, warmup: bool, **kwargs: Any) -> Any:
         nonlocal seen
         if not warmup:
+            if launches is not None:  # first: it raises when this is not the launch to compile
+                harness.replay(launches, seen, self, args, kwargs)
             if seen == launch:
                 dump = {"MLIR_ENABLE_DUMP": "1", "TRITON_ALWAYS_COMPILE": "1"}
                 os.environ.update(dump)
@@ -72,6 +80,7 @@ def main() -> int:
     ap.add_argument("--cc", type=int, default=harness.DEFAULT_CC)
     ap.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     ap.add_argument("--launch", type=int, default=None, help="dump this launch only, from 0")
+    ap.add_argument("--replay", type=Path, default=None, help="the interpreter's launches")
     ap.add_argument(
         "--generic",
         action="store_true",
@@ -89,10 +98,11 @@ def main() -> int:
     if args.device == "cpu":
         harness._install_fake_driver(args.cc)
     if args.launch is not None:
-        _install_one(args.launch, args.device, args.cc)
+        launches = pickle.loads(args.replay.read_bytes()) if args.replay is not None else None
+        _install_one(args.launch, args.device, args.cc, launches)
     elif args.device == "cpu":
         _install(harness.target_for("cpu", args.cc))
-    harness._run_program(args.program, args.device)
+    harness._run_to_end(args.program, args.device)
     return 0
 
 

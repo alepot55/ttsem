@@ -135,6 +135,18 @@ def test_a_compile_that_stops_early_is_not_a_pipeline_that_agrees(
     assert validate.exit_code(report) == 2
 
 
+def test_a_compile_that_fails_past_the_llvm_dialect_is_not_a_pass(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dump = STAGE + "[_compile_runner] compile failed: PTXASError('fatal')\n"
+    monkeypatch.setattr(validate, "capture_dump", lambda *_, **__: dump)
+    monkeypatch.setattr(validate, "validate_stages", lambda *_: _report("match", "llvm"))
+    report = validate.validate(Path("p.py"), SimpleNamespace(fn_name="k", launch_id=0))  # type: ignore[arg-type]
+    assert report.passes[-1].message.startswith("the compile stopped after the LLVM dialect")
+    assert "PTXASError('fatal')" in report.passes[-1].message
+    assert validate.exit_code(report) == 2
+
+
 @pytest.mark.parametrize(
     ("launches", "code"),
     [
@@ -161,6 +173,50 @@ def test_the_exit_code_of_the_command_is_that_of_its_worst_launch(
     if launches:
         written = [launch["undefined_by"] for launch in json.loads(out.read_text())["launches"]]
         assert written == [r.undefined_by for r in reports]
+
+
+def test_a_failure_of_the_validator_is_not_a_verdict_on_a_pass(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    """Python exits 1 on a traceback, and 1 is what a stage that differs gives."""
+    records = [SimpleNamespace(launch_id=i, fn_name="k") for i in range(2)]
+
+    def judge(_: Path, record: SimpleNamespace, **__: object) -> validate.Report:
+        if record.launch_id == 0:
+            raise TimeoutError("too long")
+        return _report("match", "llvm")
+
+    monkeypatch.setattr(validate.harness, "capture_launches", lambda *_: records)
+    monkeypatch.setattr(validate, "validate", judge)
+    out = tmp_path / "out.json"
+    monkeypatch.setattr(sys, "argv", ["validate", "p.py", "--json", str(out)])
+    assert validate.main() == 2
+    first, second = json.loads(out.read_text())["launches"]
+    assert first["passes"][0]["verdict"] == "error"
+    assert "too long" in first["passes"][0]["message"]
+    assert second["passes"][0]["verdict"] == "match"
+
+    def refuse(*_: object) -> None:
+        raise RuntimeError("the reference failed:\nTraceback\nValueError: no such file")
+
+    monkeypatch.setattr(validate.harness, "capture_launches", refuse)
+    capsys.readouterr()
+    assert validate.main() == 2
+    assert capsys.readouterr().out == (
+        "no verdict: the launches were not captured: ValueError: no such file\n"
+    )
+
+
+def test_the_json_names_the_pass_the_summary_leads_with(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    record = SimpleNamespace(launch_id=0, fn_name="k")
+    monkeypatch.setattr(validate.harness, "capture_launches", lambda *_: [record])
+    monkeypatch.setattr(validate, "validate", lambda *_, **__: _report("match", "mismatch"))
+    out = tmp_path / "out.json"
+    monkeypatch.setattr(sys, "argv", ["validate", "p.py", "--json", str(out)])
+    assert validate.main() == 1
+    assert json.loads(out.read_text())["launches"][0]["changed_by"] == "Before P0: p0"
 
 
 def test_the_command_reports_the_undefined_division_of_the_pipeliner(
@@ -201,7 +257,7 @@ def test_the_command_names_the_pass_that_hoists_a_load(
     assert "the source does not: Before TritonGPUFuseNestedLoops" in out
 
 
-LAUNCHES = """
+KERNELS = """
 import torch
 import triton
 import triton.language as tl
@@ -217,8 +273,9 @@ def shift(p, out, C: tl.constexpr, B: tl.constexpr):
 def divide(p, out, n, B: tl.constexpr):
     o = tl.arange(0, B)
     tl.store(out + o, tl.load(p + o) // n)
+"""
 
-
+LAUNCHES = """
 def main():
     p = torch.arange(64, dtype=torch.int32)
     out = torch.zeros(64, dtype=torch.int32)
@@ -240,9 +297,101 @@ def test_every_launch_is_validated_on_its_own_stages(
     own reference, and the third stopped at its arguments."""
     pytest.importorskip("triton")
     program, out = tmp_path / "p.py", tmp_path / "out.json"
-    program.write_text(LAUNCHES.replace("DIVISOR", str(divisor)))
+    program.write_text(KERNELS + LAUNCHES.replace("DIVISOR", str(divisor)))
     monkeypatch.setattr(sys, "argv", ["validate", str(program), "--json", str(out)])
     assert validate.main() == code
     launches = json.loads(out.read_text())["launches"]
     verdicts = [{row["verdict"] for row in launch["passes"][:-1]} for launch in launches]
     assert verdicts == [{"match"}, {"match"}, {last}]
+
+
+def _validate_program(
+    body: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> tuple[int, list[set[str]]]:
+    """The exit code on `KERNELS` followed by `body`, and the verdicts of each launch."""
+    pytest.importorskip("triton")
+    program, out = tmp_path / "p.py", tmp_path / "out.json"
+    program.write_text(KERNELS + body)
+    monkeypatch.setattr(sys, "argv", ["validate", str(program), "--json", str(out)])
+    code = validate.main()
+    launches = json.loads(out.read_text())["launches"] if out.exists() else []
+    return code, [{row["verdict"] for row in launch["passes"][:-1]} for launch in launches]
+
+
+READS_A_RESULT = """
+def main():
+    p = torch.arange(64, dtype=torch.int32)
+    out = torch.zeros(64, dtype=torch.int32)
+    shift[(1,)](p, out, C=1, B=64)
+    if out[0] == 1:  # what the launch wrote
+        divide[(1,)](p, out, DIVISOR, B=64)
+    else:
+        shift[(1,)](p, out, C=2, B=64)
+"""
+
+
+@pytest.mark.parametrize(
+    ("divisor", "last", "code"), [("int(out[2])", "match", 0), ("int(out[0]) - 1", "poison", 2)]
+)
+def test_a_program_that_reads_a_result_is_validated_on_the_launches_it_makes(
+    divisor: str, last: str, code: int, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Nothing is launched while the stages are captured without a GPU, so the program saw zeros
+    and took the other branch: the stages of `shift` were judged in place of those of `divide`."""
+    body = READS_A_RESULT.replace("DIVISOR", divisor)
+    assert _validate_program(body, monkeypatch, tmp_path) == (code, [{"match"}, {last}])
+
+
+def test_a_program_that_launches_something_else_the_second_time_has_no_verdict(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    body = """
+import os
+
+def main():
+    p = torch.arange(64, dtype=torch.int32)
+    divide[(1,)](p, torch.zeros_like(p), os.getpid(), B=64)
+"""
+    assert _validate_program(body, monkeypatch, tmp_path) == (2, [])
+    assert "launch 0 (`divide`) has other arguments in the compile pass: n" in (
+        capsys.readouterr().out
+    )
+
+
+def test_a_grid_that_is_a_function_and_a_main_that_exits(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    body = """
+def main():
+    p = torch.arange(64, dtype=torch.int32)
+    shift[lambda meta: (p.numel() // meta["B"],)](p, torch.zeros_like(p), C=1, B=64)
+    raise SystemExit(STATUS)
+"""
+    ok = _validate_program(body.replace("STATUS", "0"), monkeypatch, tmp_path)
+    assert ok == (0, [{"match"}])
+    (tmp_path / "out.json").unlink()
+    assert _validate_program(body.replace("STATUS", "3"), monkeypatch, tmp_path) == (2, [])
+
+
+def test_the_stages_are_those_of_the_options_the_launch_is_compiled_with(tmp_path: Path) -> None:
+    """`debug=True` is an attribute of the kernel, added when it is launched: without it the
+    device asserts were missing from the stages."""
+    pytest.importorskip("triton")
+    program = tmp_path / "p.py"
+    program.write_text("""
+import torch
+import triton
+import triton.language as tl
+
+
+@triton.jit(debug=True)
+def checked(p, B: tl.constexpr):
+    o = tl.arange(0, B)
+    tl.device_assert(tl.load(p + o) >= 0, "negative")
+
+
+def main():
+    checked[(1,)](torch.arange(64, dtype=torch.int32), B=64)
+""")
+    stages = validate.split_dump(validate.capture_dump(program, "cpu", launch=0))
+    assert "tt.assert" in stages[0][1]
