@@ -62,7 +62,7 @@ def _capture(program_path: Path) -> list[dict[str, Any]]:
                 "grid": tuple(grid) if isinstance(grid, (tuple, list)) else (grid,),
                 # Only the non-tensor parameters: tensors are carried as pre/post/ptrs instead,
                 # and torch tensors would make this dict unnecessarily heavy to pickle.
-                "bound": {k: v for k, v in bound.items() if not harness._is_tensor_like(v)},
+                **harness._outline(self.arg_names, bound, kwargs),
                 "pre": pre,
                 "post": post,
                 "elems": {name: str(harness._unwrap(v).dtype) for name, v in tensors.items()},

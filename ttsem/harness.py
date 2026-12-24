@@ -142,6 +142,25 @@ class LaunchRecord:
     # cpu path: the interpreter's launches, all of the program, which `replay` writes back
     program: list[_InterpretedLaunch] | None = dataclasses.field(default=None, repr=False)
 
+    def seen(self) -> list[_InterpretedLaunch | None]:
+        """What the pass that dumps this launch needs to know: every launch on ``cpu``, where it
+        replays them, and this one alone on ``cuda``, where they are real."""
+        if self.program is not None:
+            return [dataclasses.replace(launch, pre={}) for launch in self.program]
+        outline = _outline(self.fn.arg_names, self.bound, self.kwargs)
+        leaves = [leaf for name, v in outline["bound"].items() for leaf in _flat_args(name, v)]
+        launch = _InterpretedLaunch(
+            fn_name=self.fn.fn.__name__,
+            grid=self.grid,
+            bound={k: v for k, v in leaves if not _is_descriptor(v) and not _is_tensor_like(v)},
+            pre={},
+            post=self.post,
+            ptrs=self.ptrs,
+            bases=self.bases,
+            options=outline["options"],
+        )
+        return [None] * self.launch_id + [launch]
+
 
 @dataclasses.dataclass
 class Comparison:
@@ -811,12 +830,39 @@ def _noted(failures: list[Exception]) -> Iterator[None]:
         raise
 
 
+@contextlib.contextmanager
+def _tuners_noted(failures: list[Exception]) -> Iterator[None]:
+    """:func:`_noted` for ``triton.autotune`` and ``triton.heuristics``: one that fails may not have
+    launched anything yet, and one that ends well has dealt with the configurations that failed."""
+    from triton.runtime.autotuner import Autotuner, Heuristics
+
+    def noted(orig_run: Any) -> Any:
+        def run(self: Any, *args: Any, **kwargs: Any) -> Any:
+            before = len(failures)
+            with _noted(failures):
+                result = orig_run(self, *args, **kwargs)
+            del failures[before:]
+            return result
+
+        return run
+
+    originals = [(cls, cls.run) for cls in (Autotuner, Heuristics)]
+    for cls, orig_run in originals:
+        cls.run = noted(orig_run)
+    try:
+        yield
+    finally:
+        for cls, orig_run in originals:
+            cls.run = orig_run
+
+
 def _run_to_end(program_path: Path, device: str, failures: list[Exception]) -> None:
     """``_run_program``, for a caller that wants every launch: a ``main()`` that ends in
     ``sys.exit(0)`` has ended, one that ends in another status has failed, and so has one that
     caught the exception of a launch (:func:`_noted`), which is then missing from the others."""
     try:
-        _run_program(program_path, device)
+        with _tuners_noted(failures):
+            _run_program(program_path, device)
     except SystemExit as stop:
         if stop.code not in (None, 0):
             raise RuntimeError(f"{program_path} ended with sys.exit({stop.code!r})") from stop
@@ -836,6 +882,7 @@ class _InterpretedLaunch:
     ptrs: dict[str, int]
     elems: dict[str, str] = dataclasses.field(default_factory=dict)
     bases: dict[str, int] = dataclasses.field(default_factory=dict)
+    options: dict[str, Any] = dataclasses.field(default_factory=dict)  # num_warps, debug, ...
 
 
 _INTERP_RUNNER = "ttsem._interp_runner"
@@ -881,6 +928,7 @@ def _capture_interpreted(program_path: Path) -> list[_InterpretedLaunch]:
             ptrs=item["ptrs"],
             elems=item.get("elems", {}),
             bases=item.get("bases", {}),
+            options=item.get("options", {}),
         )
         for item in raw
     ]
@@ -898,6 +946,30 @@ def _address_in(value: Any, storages: dict[Any, tuple[int, int]]) -> tuple[Any, 
     return None
 
 
+def _plain(value: Any) -> Any:
+    """A launch argument as another process can read it: a tuple of any class is a tuple, and what
+    has no value in the compiled kernel (a function, a dtype, an object of the program) is None."""
+    if _is_descriptor(value) or _is_tensor_like(value) or isinstance(value, np.generic):
+        return value
+    if isinstance(value, (tuple, list)):
+        return tuple(_plain(item) for item in value)
+    for kind in (bool, int, float, str):
+        if isinstance(value, kind):
+            return kind(value)
+    return None
+
+
+def _outline(
+    arg_names: list[str], bound: dict[str, Any], kwargs: dict[str, Any]
+) -> dict[str, dict[str, Any]]:
+    """The part of a launch that is neither a tensor nor a grid, for :func:`_same_launch`: the
+    other arguments and the options (``num_warps``) that came with them."""
+    return {
+        "bound": {k: _plain(v) for k, v in bound.items() if not _is_tensor_like(v)},
+        "options": {k: _plain(v) for k, v in kwargs.items() if k not in arg_names},
+    }
+
+
 class Diverged(RuntimeError):
     """A program that launched something else when it was run again."""
 
@@ -912,30 +984,26 @@ def _scalars(
     out: dict[str, tuple[str, Any]] = {}
     for name, value in bound.items():
         for leaf, v in _flat_args(name, value):
-            if v is None or isinstance(v, (bool, int, float, str, np.generic)):
+            if isinstance(v, (bool, int, float, str, np.generic)):
                 address = _address_in(v, storages)
                 out[leaf] = ("address", address) if address else (type(v).__name__, repr(v))
     return out
 
 
-def replay(
-    launches: list[_InterpretedLaunch],
+def _same_launch(
+    seen: _InterpretedLaunch,
     index: int,
     fn: JITFunction,
     args: tuple[Any, ...],
     kwargs: dict[str, Any],
-) -> None:
-    """Give launch number ``index`` of a pass that only compiles the outputs the interpreter
-    computed for it, so that a program that reads a result to choose its next launch takes the
-    same path as in the reference. Raises :class:`Diverged` when the launch is another one: its
-    stages would be judged against a reference that is not theirs."""
+) -> dict[str, tuple[int, int]]:
+    """The storages, as ``(base, bytes)`` by leaf name, of launch number ``index`` of a program that
+    runs again. Raises :class:`Diverged` when it is not the launch ``seen`` was: its stages would be
+    judged against a reference that is not theirs."""
     where = f"launch {index}"
-    if index >= len(launches):
-        raise Diverged(f"{where} (`{fn.fn.__name__}`) was not made in the interpreted pass")
-    seen = launches[index]
     if fn.fn.__name__ != seen.fn_name:
         raise Diverged(
-            f"{where} is `{seen.fn_name}` in the interpreted pass and `{fn.fn.__name__}` in the "
+            f"{where} is `{seen.fn_name}` in the reference pass and `{fn.fn.__name__}` in the "
             "compile pass"
         )
     bound = _bind_names(fn.arg_names, args, kwargs, _param_defaults(fn))
@@ -949,15 +1017,32 @@ def replay(
         leaf: size for leaf, (_, size) in then.items()
     }:
         raise Diverged(f"{where} (`{seen.fn_name}`) has other tensors in the compile pass")
-    before = _scalars(seen.bound, then)
-    after = _scalars({k: v for k, v in bound.items() if not _is_tensor_like(v)}, now)
+    outline = _outline(fn.arg_names, bound, kwargs)
+    before = _scalars({**seen.options, **seen.bound}, then)
+    after = _scalars({**outline["options"], **outline["bound"]}, now)
     if before != after:
         names = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
         raise Diverged(
             f"{where} (`{seen.fn_name}`) has other arguments in the compile pass: "
             + ", ".join(names)
         )
-    for leaf, (base, size) in now.items():
+    return now
+
+
+def replay(
+    launches: list[_InterpretedLaunch],
+    index: int,
+    fn: JITFunction,
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+) -> None:
+    """Give launch number ``index`` of a pass that only compiles the outputs the interpreter
+    computed for it, so that a program that reads a result to choose its next launch takes the
+    same path as in the reference, or raise :class:`Diverged` (:func:`_same_launch`)."""
+    if index >= len(launches):
+        raise Diverged(f"launch {index} (`{fn.fn.__name__}`) was not made in the reference pass")
+    seen = launches[index]
+    for leaf, (base, size) in _same_launch(seen, index, fn, args, kwargs).items():
         output = seen.post[leaf].tobytes()
         if size and ctypes.string_at(base, size) != output:  # an input can be read-only memory
             ctypes.memmove(base, output, size)

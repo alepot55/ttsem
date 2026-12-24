@@ -218,9 +218,10 @@ def capture_dump(
     """Run ``program_path`` with ``MLIR_ENABLE_DUMP=1`` in a subprocess; return its stderr: the
     dump of every launch's compile, one after the other, or with ``launch`` of that launch alone.
 
-    Pass the record, not its number: on ``cpu`` nothing is executed in the subprocess, and it is
-    the record that carries the outputs a program may read to choose its next launch. A compile
-    that failed, or a process that did, leaves a line that starts with ``_COMPILE_FAILED``.
+    Pass the record, not its number: the subprocess checks that it met the same launch, and on
+    ``cpu``, where it executes nothing, the record carries the outputs a program may read to choose
+    its next one. A compile or a process that failed leaves a line that starts with
+    ``_COMPILE_FAILED``.
 
     The subprocess switches the wheel's printer to the generic form first, so the dump parses
     without a ``triton-opt`` round trip on any machine."""
@@ -236,11 +237,9 @@ def capture_dump(
             cmd += ["--launch", str(launch)]
         elif launch is not None:
             cmd += ["--launch", str(launch.launch_id)]
-            if device == "cpu" and launch.program is not None:
-                replay = Path(tmp) / "launches.pkl"
-                outputs = [dataclasses.replace(seen, pre={}) for seen in launch.program]
-                replay.write_bytes(pickle.dumps(outputs))
-                cmd += ["--replay", str(replay)]
+            replay = Path(tmp) / "launches.pkl"
+            replay.write_bytes(pickle.dumps(launch.seen()))
+            cmd += ["--replay", str(replay)]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
     if result.returncode == 0:
         return result.stderr

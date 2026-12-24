@@ -7,8 +7,9 @@ running this -- and never executed: there is no GPU here to launch a real kernel
 
 With ``--launch N`` only the N-th launch is dumped, so that a program of several launches gives
 the stages of the one that is validated. On ``--device cuda`` the launches are real, and the N-th is
-compiled once more, with the dump on, before it runs. On ``--device cpu``, ``--replay FILE`` holds
-the interpreter's launches, whose outputs are written back so that the program makes the same ones.
+compiled once more, with the dump on, after it ran. ``--replay FILE`` holds the launches of the pass
+that made the reference (``LaunchRecord.seen``): the N-th must be the same one here, and on
+``--device cpu`` their outputs are written back, so that the program makes the same launches.
 
 Not meant to be imported: run as ``python -m ttsem._compile_runner PROGRAM.py --cc CC``.
 """
@@ -55,25 +56,29 @@ def _install_one(
     :func:`harness.capture_launches` counts them."""
     orig_run = JITFunction.run
     os.environ.pop("MLIR_ENABLE_DUMP", None)
+    real = device == "cuda"
     seen = 0
 
     def run(self: JITFunction, *args: Any, grid: Any, warmup: bool, **kwargs: Any) -> Any:
         nonlocal seen
-        if not warmup:
-            if launches is not None:  # first: it raises when this is not the launch to compile
-                with harness._noted(failures):
-                    harness.replay(launches, seen, self, args, kwargs)
-            if seen == launch:
-                dump = {"MLIR_ENABLE_DUMP": "1", "TRITON_ALWAYS_COMPILE": "1"}
-                os.environ.update(dump)
-                _compile(self, args, kwargs, harness.target_for(device, cc))
-                for key in dump:
-                    del os.environ[key]
-            seen += 1
-        if device == "cuda":
-            with harness._noted(failures):
-                return orig_run(self, *args, grid=grid, warmup=warmup, **kwargs)
-        return None
+        if warmup:
+            return orig_run(self, *args, grid=grid, warmup=True, **kwargs) if real else None
+        result = None
+        with harness._noted(failures):
+            if real:
+                result = orig_run(self, *args, grid=grid, warmup=False, **kwargs)
+                if launches is not None and seen == launch:
+                    harness._same_launch(launches[seen], seen, self, args, kwargs)
+            elif launches is not None:
+                harness.replay(launches, seen, self, args, kwargs)
+        if seen == launch:
+            dump = {"MLIR_ENABLE_DUMP": "1", "TRITON_ALWAYS_COMPILE": "1"}
+            os.environ.update(dump)
+            _compile(self, args, kwargs, harness.target_for(device, cc))
+            for key in dump:
+                del os.environ[key]
+        seen += 1
+        return result
 
     JITFunction.run = run
 

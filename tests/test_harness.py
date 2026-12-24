@@ -8,7 +8,9 @@ and, without a GPU, the fake driver; those are exercised against the checked-in
 from __future__ import annotations
 
 import importlib.util
+import pickle
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -1002,3 +1004,38 @@ def test_a_launch_given_the_end_of_a_storage_keeps_its_addresses() -> None:
     assert harness.spread(record) is record
     record.bound["end"] += 1
     assert harness.spread(record).ptrs != record.ptrs
+
+
+def test_the_same_launch_has_the_same_kernel_arguments_and_options() -> None:
+    """On a GPU too, where `triton.autotune` does not make the same launches in every run."""
+    torch = pytest.importorskip("torch")
+
+    def kernel() -> None: ...
+
+    fn = SimpleNamespace(fn=kernel, __name__="kernel", arg_names=["p", "dims", "f"], params=[])
+    p = torch.zeros(4)
+    args, kwargs = (p, (2, None)), {"f": kernel, "num_warps": 4}
+    record = harness.LaunchRecord(
+        launch_id=1,
+        fn=fn,  # type: ignore[arg-type]
+        fn_name="kernel",
+        fn_file="",
+        grid=(1,),
+        args=args,
+        kwargs=kwargs,
+        bound={"p": p, "dims": (2, None), "f": kernel},
+        pre={"p": p.numpy()},
+        post={"p": p.numpy()},
+        ptrs={"p": p.data_ptr()},
+        bases={"p": p.data_ptr()},
+    )
+    before, seen = pickle.loads(pickle.dumps(record.seen()))
+    assert before is None
+    assert harness._same_launch(seen, 1, fn, args, kwargs) == {"p": (p.data_ptr(), 16)}  # type: ignore[arg-type]
+    for other_args, other_kwargs, what in [
+        (args, {**kwargs, "num_warps": 8}, "num_warps"),
+        ((p, (3, None)), kwargs, "dims.0"),
+        ((torch.zeros(5), (2, None)), kwargs, "other tensors"),
+    ]:
+        with pytest.raises(harness.Diverged, match=what):
+            harness._same_launch(seen, 1, fn, other_args, other_kwargs)  # type: ignore[arg-type]

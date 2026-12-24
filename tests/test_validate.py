@@ -426,6 +426,57 @@ def main():
     assert _validate_program(body, monkeypatch, tmp_path) == (0, [{"match"}])
 
 
+def test_a_tuner_that_fails_before_it_launches_is_not_left_out(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`triton.autotune` asks for a GPU to time its launches: with none, it makes none."""
+    body = """
+tuned = triton.autotune(configs=[triton.Config({"C": 1}), triton.Config({"C": 2})], key=[])(shift)
+
+
+def main():
+    p = torch.arange(64, dtype=torch.int32)
+    try:
+        tuned[(1,)](p, torch.zeros_like(p), B=64)
+    except Exception:
+        pass
+    shift[(1,)](p, torch.zeros_like(p), C=1, B=64)
+"""
+    assert _validate_program(body, monkeypatch, tmp_path) == (2, [])
+    assert "a launch failed and the program went on" in capsys.readouterr().out
+
+
+def test_arguments_that_only_the_program_can_name(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A function and a class of the program do not survive the trip to the other process."""
+    body = """
+from typing import NamedTuple
+
+
+class Shape(NamedTuple):
+    m: int
+    n: int
+
+
+@triton.jit
+def twice(x):
+    return x * 2
+
+
+@triton.jit
+def apply(p, out, shape, B: tl.constexpr, F: tl.constexpr = twice):
+    o = tl.arange(0, B)
+    tl.store(out + o, F(tl.load(p + o)) + shape.n)
+
+
+def main():
+    p = torch.arange(64, dtype=torch.int32)
+    apply[(1,)](p, torch.zeros_like(p), Shape(8, 5), B=64)
+"""
+    assert _validate_program(body, monkeypatch, tmp_path) == (0, [{"match"}])
+
+
 def test_the_stages_are_those_of_the_options_the_launch_is_compiled_with(tmp_path: Path) -> None:
     """`debug=True` is an attribute of the kernel, added when it is launched: without it the
     device asserts were missing from the stages."""
