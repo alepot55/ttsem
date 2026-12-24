@@ -33,7 +33,7 @@ FAILED tests/fixtures/agents/suite_no_mask.py::test_add[1000] - KernelFault: ...
 this way on a CPU runner:
 
 ```yaml
-- uses: alepot55/ttsem@v0.2.1
+- uses: alepot55/ttsem@v0.2.2
   with:
     install: pip install -e .        # your project
     args: tests/kernels -q           # pytest arguments
