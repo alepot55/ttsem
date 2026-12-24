@@ -144,7 +144,11 @@ oracle plugin.
 `MLIR_ENABLE_DUMP=1` prints the IR before every pass. `split_dump(text)` yields
 `(pass_name, ir_text)`; each is converted to generic form and run by `Interp` on the same
 inputs; the report names the first pass after which the output differs from the device (or
-from the previous pass), and which ops were unsupported at each stage.
+from the previous pass), and which ops were unsupported at each stage. The report also names the
+first pass whose output is undefined (`poison`) where its input was not. The command exits 0 only
+when every stage before the LLVM dialect agrees, 1 when one differs or a pass makes the result
+undefined, 2 when neither was found but some stage was not decided (`poison` from the first stage,
+`error`, `unsupported`, or a compile that stopped).
 
 ## Rules
 

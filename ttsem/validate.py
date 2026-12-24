@@ -11,11 +11,16 @@ Capturing the dump needs a real compile to happen, and on a machine without a GP
 still needs the fake driver (:func:`ttsem.harness._install_fake_driver`) and must never try to
 actually launch the compiled kernel; see ``_compile_runner.py``, run as a subprocess so
 ``MLIR_ENABLE_DUMP``'s stderr stream is captured in isolation.
+
+The command exits 0 when every stage before the LLVM dialect agrees with the reference; 1 when a
+stage differs from it, or a pass makes a defined result undefined; 2 when neither was found but some
+stage was not decided (``poison``, ``error``, ``unsupported``), or no launch was captured.
 """
 
 from __future__ import annotations
 
 import argparse
+import collections
 import dataclasses
 import json
 import os
@@ -37,6 +42,13 @@ except ImportError:
     ops = None  # type: ignore[assignment]
 
 _COMPILE_RUNNER = "ttsem._compile_runner"
+_COMPILE_FAILED = "[_compile_runner] compile failed: "
+
+_AGREES = ("match", "approx")
+_DECIDED = (*_AGREES, "mismatch")
+# What `validate_stages` puts in `unsupported` for the entry that closes a stage list at the LLVM
+# dialect: the end of the tile semantics, not a stage it failed to decide.
+_PAST_LOWERING = (["<llvm dialect>"], ["<all ops>"])
 
 _HEADER_PREFIX = "// -----// IR Dump "
 _HEADER_SUFFIX = "//----- //"
@@ -48,7 +60,7 @@ class PassResult:
     """The verdict of running one pass's dump through :func:`harness.run_launch`."""
 
     pass_name: str
-    verdict: str  # "match" | "mismatch" | "unsupported" | "error"
+    verdict: str  # "match" | "approx" | "mismatch" | "poison" | "unsupported" | "error"
     n_diff: int
     unsupported: list[str]
     message: str = ""
@@ -69,6 +81,7 @@ class Report:
     culprit: str | None = None  # the pass after which the IR agrees with a wrong device
     kernel: str = ""  # the tt.func the launch ran; joins with static tables
     changed_by: str | None = None  # the pass whose output first disagrees with the reference
+    undefined_by: str | None = None  # the pass whose output is the first with an undefined result
 
 
 def _parse_header(line: str) -> tuple[str, str, str | None] | None:
@@ -193,8 +206,11 @@ def capture_dump(
     device: str,
     cc: int = harness.DEFAULT_CC,
     timeout: float = 300.0,
+    launch: int | None = None,
 ) -> str:
-    """Run ``program_path`` with ``MLIR_ENABLE_DUMP=1`` in a subprocess; return its stderr.
+    """Run ``program_path`` with ``MLIR_ENABLE_DUMP=1`` in a subprocess; return its stderr: the
+    dump of every launch's compile, one after the other, or with ``launch`` (a record's
+    ``launch_id``) of that launch alone.
 
     The subprocess switches the wheel's printer to the generic form first, so the dump parses
     without a ``triton-opt`` round trip on any machine."""
@@ -206,6 +222,8 @@ def capture_dump(
         env["TRITON_CACHE_DIR"] = tmp
         cmd = [sys.executable, "-m", _COMPILE_RUNNER, str(program_path), "--cc", str(cc)]
         cmd += ["--device", device, "--generic"]
+        if launch is not None:
+            cmd += ["--launch", str(launch)]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
     return result.stderr
 
@@ -246,12 +264,21 @@ def validate(
     triton_opt: str | None = None,
     cc: int = harness.DEFAULT_CC,
 ) -> Report:
-    """Run every pass dump of ``record``'s launch through :func:`harness.run_launch`."""
-    dump_text = capture_dump(program_path, device, cc)
-    modules = split_dump(dump_text)
-    if not modules:
-        return Report(program_path.name, [], None)
-    return validate_stages(record, modules, triton_opt, program_path.name)
+    """Run every pass dump of ``record``'s launch through :func:`harness.run_launch`.
+
+    A dump that ends before the LLVM dialect is a compile that did not finish: the passes that
+    never ran are one ``error`` entry, so that the stages before them do not stand for the whole
+    pipeline."""
+    dump_text = capture_dump(program_path, device, cc, launch=record.launch_id)
+    report = validate_stages(record, split_dump(dump_text), triton_opt, program_path.name)
+    if report.passes and _is_past_lowering(report.passes[-1]):
+        return report
+    why = next((ln for ln in dump_text.splitlines() if ln.startswith(_COMPILE_FAILED)), "")
+    message = "the compile stopped before the LLVM dialect"
+    if why:
+        message += f": {why.removeprefix(_COMPILE_FAILED)[:300]}"
+    unfinished = PassResult("the rest of the pipeline", "error", -1, [], message)
+    return report_of([*report.passes, unfinished], program_path.name, record.fn_name)
 
 
 def validate_stages(
@@ -312,10 +339,22 @@ def validate_stages(
             )
         )
 
+    return report_of(results, name, record.fn_name)
+
+
+def report_of(results: list[PassResult], name: str = "", kernel: str = "") -> Report:
+    """The report over a stage list, every name in it computed from the verdicts."""
     first_bad = next((r.pass_name for r in results if r.verdict == "mismatch"), None)
-    idx = changed_by_index(results)
-    changed_by = results[idx].pass_name if idx is not None else None
-    return Report(name, results, first_bad, culprit_of(results), record.fn_name, changed_by)
+    changed, undefined = changed_by_index(results), undefined_by_index(results)
+    return Report(
+        name,
+        results,
+        first_bad,
+        culprit_of(results),
+        kernel,
+        results[changed].pass_name if changed is not None else None,
+        results[undefined].pass_name if undefined is not None else None,
+    )
 
 
 def changed_by_index(results: list[PassResult]) -> int | None:
@@ -328,12 +367,23 @@ def changed_by_index(results: list[PassResult]) -> int | None:
     (the interpreter on the cpu path); :func:`culprit_of` is the reading when the reference is a
     device that agrees with the end of the pipeline.
     """
-    decided = [
-        (i, r) for i, r in enumerate(results) if r.verdict in ("match", "approx", "mismatch")
-    ]
+    decided = [(i, r) for i, r in enumerate(results) if r.verdict in _DECIDED]
     for (i, r), (_, nxt) in zip(decided, decided[1:], strict=False):
         if r.verdict != "mismatch" and nxt.verdict == "mismatch":
             return i
+    return None
+
+
+def undefined_by_index(results: list[PassResult]) -> int | None:
+    """The index of the last stage whose result is defined before the first ``poison`` one, or
+    ``None``: that pass received a program with a result and returned one without. ``None`` too
+    when the first stage that ran is ``poison`` already, since then no pass is to blame."""
+    last = None
+    for i, r in enumerate(results):
+        if r.verdict == "poison":
+            return last
+        if r.verdict in _DECIDED:
+            last = i
     return None
 
 
@@ -345,7 +395,7 @@ def culprit_of(results: list[PassResult]) -> str | None:
     means and not what P's input meant: P changed the program. Stages that were not decided
     (unsupported, error, poison) are skipped when looking for the first agreeing one.
     """
-    decided = [r for r in results if r.verdict in ("match", "approx", "mismatch")]
+    decided = [r for r in results if r.verdict in _DECIDED]
     for i, r in enumerate(decided):
         if r.verdict != "mismatch":
             continue
@@ -355,23 +405,62 @@ def culprit_of(results: list[PassResult]) -> str | None:
     return None
 
 
+def _is_past_lowering(result: PassResult) -> bool:
+    return result.verdict == "unsupported" and result.unsupported in _PAST_LOWERING
+
+
+def undecided(results: list[PassResult]) -> list[PassResult]:
+    """The stages that say neither that they agree with the reference nor that they differ. The
+    entry for the LLVM dialect is not one of them: it is past what is validated."""
+    return [r for r in results if r.verdict not in _DECIDED and not _is_past_lowering(r)]
+
+
+def exit_code(report: Report) -> int:
+    """0 only when every stage before the LLVM dialect agrees with the reference; 1 when a stage
+    differs or a pass makes the result undefined; 2 when neither, and some stage (or every one)
+    was not decided."""
+    if report.first_bad_pass is not None or report.undefined_by is not None:
+        return 1
+    if undecided(report.passes) or not any(r.verdict in _AGREES for r in report.passes):
+        return 2
+    return 0
+
+
 def summary_lines(report: Report) -> list[str]:
     """The lines under a launch's stages, the pass first, in the words of the demo.
 
     The pass is ``changed_by`` (its output is the first to disagree with the reference), or the
     ``culprit`` when the reference is a device that agrees with the IR only after it. The stage
     named next (``first_bad_pass``) is the first dump that differs from the reference: the input
-    of some pass, not the pass to blame."""
+    of some pass, not the pass to blame. "Every stage agrees" is said only when each of them ran
+    and agreed; the ones that were not decided are counted on the last line."""
+    open_stages = undecided(report.passes)
     meaning = report.changed_by if report.changed_by is not None else report.culprit
     if meaning is not None:
         lines = [f"first pass that changes the meaning: {meaning}"]
-    elif report.first_bad_pass is None:
-        lines = ["no pass changes the meaning: every stage agrees with the reference"]
-    else:
+    elif report.first_bad_pass is not None:
         lines = ["no pass is named: every stage that was decided differs, the first one too"]
+    elif report.undefined_by is not None:
+        lines = []
+    elif exit_code(report) == 0:
+        lines = ["no pass changes the meaning: every stage agrees with the reference"]
+    elif any(r.verdict in _AGREES for r in report.passes):
+        lines = ["no verdict: some stages were not decided, the others agree with the reference"]
+    else:
+        lines = ["no verdict: no stage was decided"]
+    if report.undefined_by is not None:
+        lines.append(f"first pass that makes the result undefined: {report.undefined_by}")
     lines.append(f"first stage whose input differs: {report.first_bad_pass or 'none'}")
     if report.culprit is not None:
         lines.append(f"culprit: {report.culprit} (the device agrees with the IR only after it)")
+    if open_stages:
+        total = sum(not _is_past_lowering(r) for r in report.passes)
+        kinds = collections.Counter(r.verdict for r in open_stages)
+        counts = ", ".join(f"{n} {verdict}" for verdict, n in kinds.items())
+        lines.append(
+            f"not decided: {len(open_stages)} of {total} stages ({counts}), "
+            f"the first is {open_stages[0].pass_name}"
+        )
     return lines
 
 
@@ -387,9 +476,9 @@ def main() -> int:
     records = harness.capture_launches(args.program, args.device, args.cc)
     if not records:
         print("no launches captured")
-        return 1
+        return 2
 
-    exit_code = 0
+    codes: list[int] = []
     launches: list[dict[str, Any]] = []
     for record in records:
         report = validate(
@@ -401,8 +490,7 @@ def main() -> int:
             print(f"  {r.verdict:<12} n_diff={r.n_diff:<4} {r.pass_name}  {r.message}{extra}")
         for line in summary_lines(report):
             print(f"  {line}")
-        if report.first_bad_pass is not None:
-            exit_code = 1
+        codes.append(exit_code(report))
         launches.append(
             {
                 "launch_id": record.launch_id,
@@ -410,6 +498,7 @@ def main() -> int:
                 "passes": [dataclasses.asdict(r) for r in report.passes],
                 "first_bad_pass": report.first_bad_pass,
                 "culprit": report.culprit,
+                "undefined_by": report.undefined_by,
                 "kernel": report.kernel,
             }
         )
@@ -418,7 +507,7 @@ def main() -> int:
         args.json.write_text(
             json.dumps({"program": args.program.name, "launches": launches}, indent=1)
         )
-    return exit_code
+    return 1 if 1 in codes else max(codes)
 
 
 if __name__ == "__main__":

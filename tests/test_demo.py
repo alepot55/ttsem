@@ -73,7 +73,14 @@ def test_short_name_keeps_the_pipeline_name_and_drops_the_options() -> None:
 def test_a_recording_whose_stages_all_agree_names_no_pass() -> None:
     stages = [demo.Stage("Before A: a", "match", 0), demo.Stage("Before B: b", "match", 0)]
     assert demo.culprit(stages) is None
-    assert demo.verdict_line(None).startswith("no pass changes the meaning")
+    assert demo.verdict_line(stages).startswith("no pass changes the meaning")
+
+
+def test_a_recording_with_an_undecided_stage_does_not_say_that_every_stage_agrees() -> None:
+    stages = [demo.Stage("Before A: a", "match", 0), demo.Stage("Before B: b", "error", -1)]
+    assert demo.culprit(stages) is None
+    assert demo.verdict_line(stages).startswith("no verdict")
+    assert demo.verdict_line([]) == "no verdict: no stage was decided"
 
 
 def test_a_pass_with_no_public_bug_number_is_named_without_a_citation() -> None:
@@ -81,7 +88,7 @@ def test_a_pass_with_no_public_bug_number_is_named_without_a_citation() -> None:
         demo.Stage("Before A: a", "match", 0),
         demo.Stage("Before B: some-other-pass", "mismatch", 7),
     ]
-    assert demo.verdict_line(demo.culprit(stages)) == "first pass that changes the meaning: a"
+    assert demo.verdict_line(stages) == "first pass that changes the meaning: a"
 
 
 def test_a_missing_recording_is_an_error_and_not_a_traceback() -> None:

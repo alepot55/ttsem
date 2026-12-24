@@ -483,7 +483,9 @@ def main() -> int:
         print("no launches recorded", file=sys.stderr)
         return 2
     record = records[args.launch]
-    stages = validate.split_dump(validate.capture_dump(args.program, args.device, args.cc))
+    stages = validate.split_dump(
+        validate.capture_dump(args.program, args.device, args.cc, launch=record.launch_id)
+    )
     if args.stage:
         idx = next((i for i, (n, _) in enumerate(stages) if args.stage in n), None)
         if idx is None:

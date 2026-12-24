@@ -124,6 +124,9 @@ can see how often the method misled us.
 | `ttng.async_tma_reduce` / `tt.descriptor_reduce` were not modelled | `test_tensor_descriptor_reduce`, 384 launches | fixed for add, min, max, and, or, xor |
 | A narrow float scalar argument (`val: tl.bfloat16 = 42.0`) was bound as the integer 42 | `test_float_annotation` | fixed; scalars travel as bit patterns like every value of their type |
 | The TMA unit writes the whole 16-byte granule of the last element inside the inner extent (triton#11583); the semantics clip per element and called every such buffer a mismatch | `test_tensor_descriptor_store3d`, 34 launches | fixed; `approx` with a note naming the issue, and only when no other byte differs |
+| The validator printed "no pass changes the meaning: every stage agrees with the reference" and exited 0 whenever no stage was a mismatch, whatever the others were: on `examples/e2_repro.py` 30 of 59 stages are `poison`, and a kernel that does not compile has no stage at all | reading the output of 0.2.1 on the reproducer of triton#11407 | fixed; the summary counts the undecided stages, names the pass that makes a result undefined, and the exit code is 1 or 2 |
+| The validator judged every launch of a program on the stages of the first: a wrong second launch could pass, and a right one with other constants or arguments was called a mismatch or stopped at its arguments | a program of two kernels, while testing the fix above | fixed; each launch is dumped on its own |
+| `validate_corpus` read a report only from a run that exited 0, so a program with a mismatch was counted among the errors and its stages left out | the same fix | fixed; the counts of `docs/RESULTS.md` hold, since all 299 programs of each family are in them |
 
 A negative result belongs here too. Comparing compilers on the same source, over more than 100,000
 generated programs across nvcc 12.9 and 13, clang CUDA, Numba/libNVVM and the MLIR pipeline, with a

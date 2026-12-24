@@ -28,9 +28,11 @@ After a pip install, the `ttsem` command is the same as `python -m ttsem`.
       With --tritonbench, a TritonBench answer against its task's reference, by value.
 
   python -m ttsem.validate PROGRAM.py [--device cpu|cuda] [--json OUT]
-      Compile PROGRAM.py's first launch with the dump on and run every pass's input
+      Compile each launch of PROGRAM.py with the dump on and run every pass's input
       through the semantics. Names the first pass whose output the semantics reads
-      differently from the device. Needs Triton.
+      differently from the device. Exits 0 only if every stage before the LLVM dialect
+      agrees; 1 if one differs or a pass makes the result undefined; 2 if some stage
+      was not decided. Needs Triton.
 
   python -m ttsem.minimize PROGRAM.py [--stage PASS] [--out small.mlir]
       Shrink that module to the smallest one on which the pass still changes the meaning.

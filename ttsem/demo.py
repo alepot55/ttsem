@@ -44,7 +44,10 @@ import sys
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from ttsem.validate import PassResult
 
 _ROOT = Path(__file__).resolve().parent.parent
 # A clone has them in examples/; an installed wheel carries the two the demo needs in _examples/.
@@ -110,7 +113,7 @@ def group_stages(stages: Iterable[Stage]) -> list[Group]:
     for (verdict, n_diff), run in itertools.groupby(stages, key=lambda s: (s.verdict, s.n_diff)):
         members = list(run)
         note = ""
-        if verdict == "unsupported":
+        if verdict in ("unsupported", "poison", "error"):
             note = ", ".join(members[0].unsupported) or members[0].message
         groups.append(
             Group(
@@ -170,6 +173,12 @@ def stages_of(launch: dict[str, Any]) -> list[Stage]:
     ]
 
 
+def _results(stages: list[Stage]) -> list[PassResult]:
+    from ttsem.validate import PassResult
+
+    return [PassResult(s.pass_name, s.verdict, s.n_diff, list(s.unsupported)) for s in stages]
+
+
 def culprit(stages: list[Stage]) -> str | None:
     """The pass the verdicts point at, from the library's own two readings of a stage list.
 
@@ -179,9 +188,9 @@ def culprit(stages: list[Stage]) -> str | None:
     up to some pass and disagrees after it. A recording made against a GPU gives the first, the
     ``--live`` run on this machine gives the second, and on this bug they name the same pass.
     """
-    from ttsem.validate import PassResult, changed_by_index, culprit_of
+    from ttsem.validate import changed_by_index, culprit_of
 
-    results = [PassResult(s.pass_name, s.verdict, s.n_diff, list(s.unsupported)) for s in stages]
+    results = _results(stages)
     found = culprit_of(results)
     if found is None:
         index = changed_by_index(results)
@@ -189,10 +198,14 @@ def culprit(stages: list[Stage]) -> str | None:
     return None if found is None else short_name(found)
 
 
-def verdict_line(name: str | None) -> str:
-    """The demo's last line: the pass, and what is publicly known about it."""
+def verdict_line(stages: list[Stage]) -> str:
+    """The demo's last line: the pass, and what is publicly known about it, or what the validator
+    says of a stage list that names none."""
+    from ttsem.validate import report_of, summary_lines
+
+    name = culprit(stages)
     if name is None:
-        return "no pass changes the meaning: every stage agrees with the reference"
+        return summary_lines(report_of(_results(stages)))[0]
     citation = CITATIONS.get(name)
     suffix = f" ({citation})" if citation else ""
     return f"first pass that changes the meaning: {name}{suffix}"
@@ -221,7 +234,7 @@ def run_recorded(path: Path, out: Any) -> int:
         "  Run `python -m ttsem demo --live` to redo the whole thing locally.\n",
         file=out,
     )
-    named: str | None = None
+    stages: list[Stage] = []
     for launch in launches:
         stages = stages_of(launch)
         print(
@@ -231,9 +244,8 @@ def run_recorded(path: Path, out: Any) -> int:
         )
         for group in group_stages(stages):
             print(format_group(group), file=out)
-        named = culprit(stages)
         print("", file=out)
-    print(verdict_line(named), file=out)
+    print(verdict_line(stages), file=out)
     return 0
 
 
@@ -274,19 +286,15 @@ def run_live(program: Path, out: Any) -> int:
         print(f"{program.name} made no kernel launch", file=out)
         return 1
 
-    named: str | None = None
+    stages: list[Stage] = []
     for record in records:
         report = validate(program, record, device="cpu")
         stages = list(_report_stages(report))
-        if not stages:
-            print(f"  launch {record.launch_id}: no stage was dumped", file=out)
-            continue
         print(f"  launch {record.launch_id} ({record.fn_name}), {len(stages)} stages", file=out)
         for group in group_stages(stages):
             print(format_group(group), file=out)
-        named = culprit(stages)
         print("", file=out)
-    print(verdict_line(named), file=out)
+    print(verdict_line(stages), file=out)
     return 0
 
 
