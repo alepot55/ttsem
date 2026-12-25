@@ -7,11 +7,9 @@ name = "ttsem"
 dynamic = ["version"]
 description = "Run Triton kernel tests without a GPU: out-of-bounds accesses and races at the kernel's line"
 readme = "README.md"
-# 3.12 is the floor because the package needs it, not by habit. On 3.10 every interpreter error
-# fails (BaseException.add_note is 3.11). On 3.11 the CPU suite passes but for one test of the
-# TritonBench judge: before PEP 701 the tokenizer reads an f-string as a single string, so a call
-# such as `torch.rand` inside an f-string's braces goes unseen. On 3.12 and 3.13 the CPU suite
-# passes in full; CI runs the tests that need Triton and torch on 3.12.
+# 3.10 is the floor: `ttsem/_compat.py` stands in for what 3.10 lacks (BaseException.add_note,
+# `python -P`). CI runs the CPU tests on 3.10 to 3.13, and those that need Triton and torch on 3.10
+# and 3.12.
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -57,6 +55,7 @@ ttsem = "ttsem.__main__:main"
 Homepage = "https://github.com/alepot55/ttsem"
 Source = "https://github.com/alepot55/ttsem"
 Issues = "https://github.com/alepot55/ttsem/issues"
+Changelog = "https://github.com/alepot55/ttsem/blob/main/CHANGELOG.md"
 
 # one version, the package's own: `ttsem.__version__`, which `python -m ttsem` prints
 [tool.hatch.version]
@@ -83,6 +82,7 @@ include = [
     "audits",
     "docs",
     "README.md",
+    "CHANGELOG.md",
     "CITATION.cff",
     "CONTRIBUTING.md",
     "LEDGER.md",

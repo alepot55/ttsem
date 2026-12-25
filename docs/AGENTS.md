@@ -34,10 +34,10 @@ KernelFault: kernel `add_kernel`, launch 1: `kernel.py:15: tl.store(out_ptr + of
 every program id and for sizes that are not a multiple of the block.
 ```
 
-The count of elements past the end is a lower bound. The semantics map the addresses of the
-tensors of one launch into one space and fault on what lies outside all of them, so an access that
-runs past one tensor into the next is not a fault, and how many elements fault depends on where the
-allocator put the tensors. Mask the access, and the count stops mattering.
+Each tensor's storage has an address range of its own, so an index far enough outside one tensor to
+land in another argument is a fault too. Two cases are not caught: two arguments that are views of
+one storage share its range, and a launch that receives an address as an integer argument keeps the
+allocator's addresses.
 
 What to test once it runs: sizes that are **not** a multiple of the block (a test on n = 1024
 cannot see a missing mask; n = 1000 can), n = 0 and n = 1, non-contiguous inputs, and more than
@@ -49,5 +49,5 @@ access, and a launch where the ranges of two program instances meet is reported 
 races; a block that covers a whole small tensor leaves one program instance and nothing to race; a
 launch that uses an op the semantics does not model stops with `unsupported` rather than a guess;
 timing and performance are out of scope; the semantics is calibrated against real devices on
-Triton's own test suite (see `docs/RESULTS.md`), not proved. The README's "Limits" section has the
-rest.
+Triton's own test suite (see `docs/RESULTS.md`), not proved. [EVIDENCE.md](EVIDENCE.md#limits)
+has the rest.

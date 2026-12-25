@@ -48,10 +48,10 @@ with sanitize.session():  # every Triton launch runs under ttsem; a fault raises
 On the code torch 2.14 emits for `x[1:] = x[:-1].clone()` on CPU tensors (with
 `cpu_backend = "triton"`), this stops with the same `KernelFault` as the demo, at line 25 of the
 kernel. Code emitted for CUDA tensors goes through the same names (`inductor_names` answers
-`_empty_strided_cuda` and the kernel's switch to the GPU driver). The README's numbers on
-`torch.compile` were measured with this recipe, on code Inductor emitted on an RTX 4070 (and, for
-the two random seeds, on code it emitted for CPU tensors), with a companion harness and the
-semantics of that time.
+`_empty_strided_cuda` and the kernel's switch to the GPU driver). The numbers on `torch.compile` in
+[EVIDENCE.md](EVIDENCE.md#evidence) were measured with this recipe, on code Inductor emitted on an
+RTX 4070 (and, for the two random seeds, on code it emitted for CPU tensors), with a companion
+harness and the semantics of that time.
 
 Producing `output_code.py` is the part that needs care on a machine with no GPU: Inductor compiles
 the Triton it emits, and with no active Triton driver that compile fails (`0 active drivers`). A
@@ -108,6 +108,6 @@ left alone. The judge passes the variable into its sandbox.
 
 ## What is not here
 
-The numbers on `torch.compile` in the README's "Evidence" come from generators of PyTorch
+The numbers on `torch.compile` in [EVIDENCE.md](EVIDENCE.md#evidence) come from generators of PyTorch
 programs that are not in this repository; the bugs they found upstream are in
 [LEDGER.md](https://github.com/alepot55/ttsem/blob/main/LEDGER.md).

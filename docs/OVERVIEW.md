@@ -89,6 +89,19 @@ touches their bytes in between. Across groups (`warp_specialize` partitions, the
 ordering goes through mbarrier phases and vector clocks. Membar answers the same question
 statically; this answers it on one execution.
 
+## Reading the demo
+
+`python -m ttsem demo` replays a recorded launch of triton#11519, one line per group of stages.
+A stage is the module its pass receives: stage 23 is what `tritongpu-fuse-nested-loops` receives and
+stage 24 is what it returns. The device ran the miscompiled kernel, so it disagrees with every stage
+before the faulty pass. In this recording stage 24, the module `canonicalize` receives, is
+unsupported, so the recording alone cannot tell `tritongpu-fuse-nested-loops` from the
+`canonicalize` after it (the demo names the first of the two); only the live run separates them.
+`python -m ttsem demo --live` compiles the same program with the Triton 3.8.0 wheel, which still has
+the bug, and runs every stage here against Triton's interpreter on the source: stages 1-20 match,
+21-59 mismatch, and it names the same pass (12.9 s and 13.3 s on the machine of
+["Limits"](EVIDENCE.md#limits), two runs on 9 Oct 2026).
+
 ## Limits
 
 - **Inline PTX.** `tt.elementwise_inline_asm` is a deliberate rejection at the tile level, so it
