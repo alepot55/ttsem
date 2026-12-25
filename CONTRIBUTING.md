@@ -10,12 +10,12 @@
 3. **Every op gets a test** in `tests/`, a two-line module in generic MLIR form that the parser and
    the interpreter run end to end. Prefer the smallest module that pins the choice you made.
 4. **If the answer is not obvious from the docs**, it is a semantic choice: add one line to
-   `SEMANTICS.md` saying what was picked and why, with the tie-breakers in order (the device, then
+   `docs/SEMANTICS.md` saying what was picked and why, with the tie-breakers in order (the device, then
    the shipped interpreter, then LLVM's equivalent scalar op).
 5. **Never guess**: an op you do not model raises `Unsupported(name)`, which is counted, rather
    than a value that happens to look right.
 6. **Device deviations stay mismatches.** When the device disagrees and the IR does not determine
-   the answer, add it to "Device deviations" in `SEMANTICS.md` with the launch that shows it, and
+   the answer, add it to "Device deviations" in `docs/SEMANTICS.md` with the launch that shows it, and
    leave it a `mismatch`. The semantics is not changed to agree with the hardware.
 7. **Reporting a mismatch**: open an issue with the IR dump (`MLIR_ENABLE_DUMP=1`, or the module
    the stage received), the input buffers or the seed that generates them, the Triton commit or
@@ -23,3 +23,5 @@
    and an unreproducible mismatch cannot be triaged.
 8. **A smaller witness is a better one**: `python -m ttsem.minimize <program>` reduces a module
    while the pass still changes its meaning, with no GPU involved.
+9. **Say what changed** in `CHANGELOG.md`, under "Unreleased", when a user of the package would
+   notice it.

@@ -1,13 +1,14 @@
 # TritonBench, judged by value
 
 Every answer [TritonBench](https://github.com/thunlp/TritonBench) publishes for the models of its
-paper (`LLM_generated/`: 7,752 answers, models of 2024-25) is run as the benchmark runs it and judged
-by value with the public judge, `python -m ttsem judge --tritonbench`, on a CPU. TritonBench's own
-check compares the stdout of the answer's file with the reference's, and 342 of its 350 tests print
-nothing, so for those it asks only that the file runs. Here the answer file and the reference file each run in their own
-`bwrap` sandbox, every Triton launch is executed by ttsem, and what the two tests keep is compared by
-value. The README's counts of wrong and unsafe answers come from these commands; its agreement
-with the device comes from the control at the end of this page. Nothing of the benchmark is in this
+paper (`LLM_generated/`: 7,752 answers, models of 2024-25) is run as the benchmark runs it and
+judged by value with the public judge, `python -m ttsem judge --tritonbench`, on a CPU.
+TritonBench's own check compares the stdout of the answer's file with the reference's, and 342 of
+its 350 tests print nothing, so for those it asks only that the file runs. Here the answer file and
+the reference file each run in their own `bwrap` sandbox, every Triton launch is executed by ttsem,
+and what the two tests keep is compared by value. The counts of wrong and unsafe answers in
+[docs/EVIDENCE.md](../../docs/EVIDENCE.md#evidence) come from these commands; the agreement with the
+device comes from the control at the end of this page. Nothing of the benchmark is in this
 repository: not its data, not its answers, not a list of the answers flagged.
 
 ## What you need

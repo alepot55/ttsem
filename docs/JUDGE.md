@@ -167,5 +167,5 @@ into the checker. What each verdict holds against is therefore worth stating pla
 ## What the judge has been run on
 
 The commands that redo the TritonBench audit and the two KernelBench-style audits from a clone are
-in [audits/](https://github.com/alepot55/ttsem/tree/main/audits); the README's "Evidence" section
+in [audits/](https://github.com/alepot55/ttsem/tree/main/audits); [EVIDENCE.md](EVIDENCE.md#evidence)
 has the TritonBench numbers and the agreement with an RTX 4070 control.
