@@ -2,7 +2,7 @@
 
 What changed for a user of the package, newest first. The dates are the uploads to PyPI.
 
-## Unreleased
+## 0.2.3 (1 January 2027)
 
 - **Out of bounds: a tensor that is a view is bounded by the view.** An access that left a slice or a
   padded tensor and stayed in the buffer behind it passed as a good one. A program that reaches past

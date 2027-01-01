@@ -5,7 +5,7 @@ title: "ttsem: an executable semantics of Triton's TTIR and TTGIR, with a per-pa
 authors:
   - family-names: Potenza
     given-names: Alessandro
-version: 0.2.2
+version: 0.2.3
 date-released: 2026-12-24
 license: MIT
 repository-code: "https://github.com/alepot55/ttsem"

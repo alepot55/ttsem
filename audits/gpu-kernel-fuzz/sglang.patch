@@ -1,0 +1,40 @@
+--- a/projects/sglang/targets.py
++++ b/projects/sglang/targets.py
+@@ -88,33 +88,10 @@
+     return fail
+ 
+ 
+-# Host-copied (paged) expert weights: Triton helpers the MoE kernel calls
+-# only when b_host_ptr is set, and a host-side kwargs builder.
+-_host_copy = _load(
+-    "moe/fused_moe_triton_host_copy.py",
+-    "matmul_with_host_expert",
+-    "paged_expert_kernel_kwargs",
+-    "spread_missing_expert_blocks",
+-)
+-_moe = _load(
+-    "moe/fused_moe_triton_kernels.py",
+-    "invoke_fused_moe_kernel",
+-    "moe_sum_reduce_triton",
+-    is_arch_support_pdl=returns(False),
+-    is_batch_invariant_mode_enabled=returns(False),
+-    get_moe_padding_size=returns(0),
+-    silu_approx_f32=_numerics.silu_approx_f32,
+-    ue8m0_to_fp32=_fp8_utils.ue8m0_to_fp32,
+-    per_token_quant_int8=_int8.per_token_quant_int8,
+-    per_token_group_quant_int8=_int8.per_token_group_quant_int8,
+-    sglang_per_token_group_quant_int8=_int8.per_token_group_quant_int8,
+-    per_token_group_quant_fp8=_fp8._per_token_group_quant_8bit_raw,
+-    sglang_per_token_group_quant_fp8=_fp8._per_token_group_quant_8bit_raw,
+-    scaled_fp8_quant=_unsupported("scaled_fp8_quant"),
+-    matmul_with_host_expert=_host_copy.matmul_with_host_expert,
+-    paged_expert_kernel_kwargs=_host_copy.paged_expert_kernel_kwargs,
+-    spread_missing_expert_blocks=_host_copy.spread_missing_expert_blocks,
+-)
++# the MoE kernels need a file that this commit of SGLang does not have
++class _moe:
++    invoke_fused_moe_kernel = moe_sum_reduce_triton = staticmethod(_unsupported("moe"))
++
+ 
+ TOKENS = Dim(min=1, max=256, hints=(1, 16, 63, 64, 65, 128, 256))
+ HEADS_KV = Dim(min=1, max=8, hints=(1, 2, 4, 8))
