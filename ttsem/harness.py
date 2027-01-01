@@ -139,6 +139,8 @@ class LaunchRecord:
     ptrs: dict[str, int]  # tensor arguments, device address at launch time
     bases: dict[str, int] = dataclasses.field(default_factory=dict)  # storage base per tensor
     elems: dict[str, str] = dataclasses.field(default_factory=dict)  # torch dtype per tensor
+    # the bytes of its storage a tensor spans, as [first, end), where there are any (`_view_spans`)
+    views: dict[str, tuple[int, int]] = dataclasses.field(default_factory=dict)
     # cpu path: the interpreter's launches, all of the program, which `replay` writes back
     program: list[_InterpretedLaunch] | None = dataclasses.field(default=None, repr=False)
 
@@ -596,14 +598,52 @@ def _flat_storage(tensor: Any) -> Any:
 
 def _unwrap(value: Any) -> Any:
     """The torch tensor behind a `triton.reinterpret` wrapper (whose `dtype` is a Triton
-    dtype): the storage and its bytes are the wrapper's base tensor's."""
+    dtype) or behind a library's stand-in for a tensor that keeps the real one in `_base`
+    (FlagGems' `StridedBuffer`): the storage and its bytes are the base tensor's."""
     import torch
 
     # `triton.reinterpret(t, torch_dtype)` gives a wrapper whose `dtype` *is* a torch dtype
     # (test_typeconvert_downcast_clamping), so the test is on the class, not the dtype.
-    while hasattr(value, "base") and not isinstance(value, torch.Tensor):
-        value = value.base
+    while not isinstance(value, torch.Tensor):
+        inner = getattr(value, "base", None)
+        inner = getattr(value, "_base", None) if inner is None else inner
+        if inner is None:
+            break
+        value = inner
     return value
+
+
+def _view_span(value: Any, base: int) -> tuple[int, int] | None:
+    """The bytes a tensor spans, first to last element, as offsets ``[first, end)`` from the
+    address ``base`` of its storage. A stand-in with strides of its own (`_unwrap`) spans what
+    they say, a negative one included; a `triton.reinterpret` wrapper what its base tensor does.
+    None for a stand-in that does not say enough, and for a tensor with a stride of 0: its shape
+    does not say what the kernel may reach (FlagGems' `gather` passes its input with the gathered
+    dimension's stride set to 0, and the kernel adds the index times the real one)."""
+    if not callable(getattr(value, "stride", None)):
+        value = _unwrap(value)
+    if not callable(getattr(value, "stride", None)) or not hasattr(value, "element_size"):
+        return None
+    shape, strides = [int(n) for n in value.shape], [int(s) for s in value.stride()]
+    if 0 in strides or len(shape) != len(strides):
+        return None
+    start, item = int(value.data_ptr()) - base, int(value.element_size())
+    steps = [(n - 1) * s for n, s in zip(shape, strides, strict=True)]
+    if 0 in shape:
+        return start, start
+    first = start + item * sum(step for step in steps if step < 0)
+    return first, start + item * (1 + sum(step for step in steps if step > 0))
+
+
+def _view_spans(
+    tensors: dict[str, Any], bases: dict[str, int], described: set[str]
+) -> dict[str, tuple[int, int]]:
+    """`_view_span` by name, without the storages that hold a tensor with no span, or one a host
+    descriptor (the names ``described``) is over: its shape and strides are the program's, and may
+    reach past the tensor it was given."""
+    spans = {name: _view_span(value, bases[name]) for name, value in tensors.items()}
+    free = {bases[name] for name, span in spans.items() if span is None or name in described}
+    return {name: s for name, s in spans.items() if s is not None and bases[name] not in free}
 
 
 def _is_descriptor(value: object) -> bool:
@@ -1155,6 +1195,7 @@ def record_launch(
     ptrs = {name: int(v.data_ptr()) for name, v in tensors.items()}
     bases = {name: base for name, (base, _) in copies.items()}
     elems = {name: str(_unwrap(v).dtype) for name, v in tensors.items()}
+    views = _view_spans(tensors, bases, {leaf for leaf, v in leaves if _is_descriptor(v)})
     result = orig_run(fn, *args, grid=grid, warmup=False, **kwargs)
     post = {name: storage_copy(v)[1] for name, v in tensors.items()}
     record = LaunchRecord(
@@ -1171,6 +1212,7 @@ def record_launch(
         ptrs=ptrs,
         bases=bases,
         elems=elems,
+        views=views,
     )
     return Recorded(record, result)
 
@@ -1215,12 +1257,12 @@ def capture_launches(program_path: Path, device: str, cc: int = DEFAULT_CC) -> l
 def spread(record: LaunchRecord) -> LaunchRecord:
     """The record with every storage in an address range of its own, 2**40 bytes apart, the low
     bits of its address kept. At the addresses the allocator gave, an index that leaves its tensor
-    can land in another argument of the launch, and the access looks like a good one. Left as it is
-    when an integer argument is an address in one of the storages, or its end: that program does its
-    own pointer arithmetic."""
+    can land in another argument of the launch, and the access looks like a good one. Left as it is,
+    and without its ``views``, when an integer argument is an address in one of the storages, or its
+    end: that program does its own pointer arithmetic."""
     storages = {base: (base, record.pre[name].nbytes) for name, base in record.bases.items()}
     if any(_address_in(value, storages) for value in _leaf_bound(record).values()):
-        return record
+        return dataclasses.replace(record, views={})
     moved = {base: ((n + 1) << 40) + base % 4096 for n, base in enumerate(sorted(storages))}
     return dataclasses.replace(
         record,
@@ -1603,11 +1645,13 @@ def execute(
     trace_reads: bool = False,
     raise_faults: bool = False,
     trace_access: bool = False,
+    within_views: bool = False,
 ) -> Execution:
     """Run ``ir_text`` (generic-form IR) on ``record``'s pre-launch state. The memory the run
     leaves behind is in the result, or ``failure`` says why it did not run to the end.
     With ``raise_faults`` a memory fault or a poison leaves as the exception it is, notes and
-    all, for a caller that reports it to the author of the kernel (`sanitize.py`)."""
+    all, for a caller that reports it to the author of the kernel (`sanitize.py`). With
+    ``within_views`` an access must stay inside a tensor argument and not only inside a storage."""
     if not SEMANTICS_AVAILABLE:
         return Execution(Comparison("error", -1, [], [], "mlir/memory/interp not available yet"))
     try:
@@ -1644,6 +1688,13 @@ def execute(
                 # the programs whose stores are idempotent survived it).
                 memory.register(base, np.array(record.pre[name], copy=True))
                 registered.add(base)
+    if within_views:
+        spans: dict[int, list[tuple[int, int]]] = {}
+        for name, span in record.views.items():
+            if name in runtime_names:
+                spans.setdefault(record.bases[name], []).append(span)
+        for base, parts in spans.items():
+            memory.confine(base, parts)
 
     arg_values = _arg_values(record, runtime_names, block, emulated=False)
     if len(arg_values) != len(block.args) and any(

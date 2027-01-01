@@ -5,13 +5,14 @@ launch. Every access goes through an `int64` address, so pointer arithmetic done
 what decides which bytes are touched; nothing in the semantics knows about tensor identity.
 
 A masked-off lane never touches memory, on any of load, store or atomic. An out-of-range
-address whose lane is live raises `MemoryFault`.
+address whose lane is live raises `MemoryFault`. `Memory.confine` narrows a buffer to the views
+of it that a launch was given.
 """
 
 from __future__ import annotations
 
 from array import array
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 import numpy as np
@@ -84,7 +85,8 @@ class AccessSpans:
 
 
 class MemoryFault(Exception):
-    """An access outside every registered buffer. `addrs` are all the unmapped addresses of the
+    """An access outside every registered buffer, or outside the parts of one that
+    `Memory.confine` left open. `addrs` are all the unmapped addresses of the
     access and `kind` says whether it was a read or a write, for a caller that wants to tell
     the author of the kernel which buffer was overrun and by how much (`sanitize.py`)."""
 
@@ -132,6 +134,7 @@ class Memory:
         self._arrays: list[np.ndarray] = []
         self._views: list[np.ndarray] = []
         self._sizes: list[int] = []
+        self._open: dict[int, np.ndarray] = {}  # buffer index -> its parts, when confined
         self._sorted = np.zeros(0, dtype=np.int64)
         self._order = np.zeros(0, dtype=np.int64)
         self.trace_reads = False  # when set, every load's byte addresses are recorded
@@ -187,6 +190,21 @@ class Memory:
         self._order = order
         self._sorted = np.array(self._bases, dtype=np.int64)[order]
 
+    def confine(self, base: int, parts: Iterable[tuple[int, int]]) -> None:
+        """Leave only ``parts`` of the buffer at ``base`` open to accesses, as byte offsets
+        ``[first, end)``: the views of one storage that a launch was given."""
+        merged: list[list[int]] = []
+        for first, end in sorted(parts):
+            if first == end:
+                continue
+            if merged and first <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], end)
+            else:
+                merged.append([first, end])
+        index = self._bases.index(int(base))
+        if merged != [[0, self._sizes[index]]]:
+            self._open[index] = np.array(merged, dtype=np.int64).reshape(-1, 2)
+
     def read_bytes(self) -> np.ndarray:
         """The distinct byte addresses loaded so far (empty unless `trace_reads`)."""
         if not self._reads:
@@ -208,6 +226,16 @@ class Memory:
         sizes = np.array(self._sizes, dtype=np.int64)[idx]
         off = addrs - np.array(self._bases, dtype=np.int64)[idx]
         bad |= (off < 0) | (off + itemsize > sizes)
+        if self._open and idx.size:
+            one = idx.min() == idx.max()  # one buffer: the usual access, no grouping
+            for b in (int(idx[0]),) if one else self._open:
+                parts = self._open.get(b)
+                if parts is None:
+                    continue
+                sel = slice(None) if one else idx == b
+                at = off[sel][:, None]
+                inside = (at >= parts[:, 0]) & (at + itemsize <= parts[:, 1])
+                bad[sel] |= ~inside.any(axis=1)
         if bad.any():
             raise MemoryFault(int(addrs[bad][0]), np.asarray(addrs[bad], dtype=np.int64), itemsize)
         return idx, off

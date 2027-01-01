@@ -73,6 +73,8 @@ def plain(value: Any, arrays: list[np.ndarray]) -> Any:
         return {"dict": [[exact_str(k), plain(v, arrays)] for k, v in value.items()]}
     if isinstance(value, (list, tuple)):
         return {"list": [plain(v, arrays) for v in value]}
+    if isinstance(value, sanitize._Warm):  # a launch's own return: a kernel, nothing computed
+        return None
     if value is None or isinstance(value, bool):
         return value
     if isinstance(value, int):

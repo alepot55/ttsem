@@ -4,7 +4,15 @@ What changed for a user of the package, newest first. The dates are the uploads 
 
 ## Unreleased
 
-Documentation only: a shorter README, with the evidence and the comparison in pages of their own
+- **Out of bounds: a tensor that is a view is bounded by the view.** An access that left a slice or a
+  padded tensor and stayed in the buffer behind it passed as a good one. A program that reaches past
+  a view on purpose (`x.as_strided` beyond `x`) is now a fault.
+- Tensors wrapped by a library with the real one in `_base`, as FlagGems' `StridedBuffer` does, can be
+  passed to a kernel; the run stopped with a `TypeError`.
+- A launch returns an object that can be launched again, as Triton's compiled kernel can. It returned
+  None, and a library that keeps the kernel of its first call stopped at the second.
+
+Documentation: a shorter README, with the evidence and the comparison in pages of their own
 ([docs/EVIDENCE.md](docs/EVIDENCE.md), [docs/COMPARISON.md](docs/COMPARISON.md)), and this file.
 
 ## 0.2.2 (24 December 2026)

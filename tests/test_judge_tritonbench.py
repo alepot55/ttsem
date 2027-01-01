@@ -504,3 +504,15 @@ def test_a_numpy_scalar_is_kept_as_a_value() -> None:
     kept = runner.plain({"a": np.float64(0.5), "b": np.int32(3), "c": np.longdouble(1)}, arrays)
     assert kept == {"dict": [["a", 0.5], ["b", 3], ["c", {"array": 0}]]}
     assert runner.plain(object(), arrays) == {"object": "object"}
+
+
+def test_what_a_launch_returns_is_no_result() -> None:
+    """An in-place operator that ends with `return kernel[grid](...)` computed what one that
+    returns None did."""
+    pytest.importorskip("torch")
+    pytest.importorskip("triton")
+    from ttsem import _tritonbench_runner as runner
+    from ttsem import sanitize
+
+    arrays: list[np.ndarray] = []
+    assert runner.plain({"ret": sanitize._Warm(None, {})}, arrays) == {"dict": [["ret", None]]}  # type: ignore[arg-type]
