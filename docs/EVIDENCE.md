@@ -23,7 +23,8 @@ cloud VM (2 jobs, then 4), and found 245 of 767; on 9 Oct the 22 answers with a 
 the race check's access log were judged again by the judge of that day, which no longer calls such a
 run verified unless the launch's address ranges rule a race out, and 4 answers verified before are
 now `not_judged` (`races_unchecked`). On 23 Dec the 763 were judged once more with the fix of 0.2.2
-for accesses that land in another argument: none moved between right and flagged. The private
+for accesses that land in another argument: none moved between right and flagged. On 1 Jan 2027 the
+1,002 answers that run were judged again with 0.2.3: no verdict changed. The private
 harness of 19 Sep had taken about 75 minutes on a 20-core desktop. The audit of 19-20 Sep 2026, with
 the judge of that date, ran the same files on an RTX 4070 as a control: of the answers both sides
 ran and compared, 636 of 637 right or wrong decisions agree; of the 95 answers ttsem stops for a
