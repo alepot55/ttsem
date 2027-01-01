@@ -8,6 +8,7 @@ check.
 |---|---|---|---|---|---|
 | ttsem | no | fails at the kernel's line, counted against the tensor's real size | fails at the kernel's line; past 4,000,000 element accesses in one launch, checked by the address range of each access, and a launch where two instances' ranges meet, or that leaves more than 2,000,000 ranges, is counted as not checked | `torch.empty` and its kin are filled with NaN (integers with a pattern), so the read shows in the values | measured here |
 | `TRITON_INTERPRET=1` | no | not reported: on a copy of `suite_no_mask.py` with CPU tensors, the n = 1000 case corrupts the heap and the process dies of an abort (40 runs of 40 on 9 Oct, each after the n = 1024 case had passed); no run names the cause | not reported as a race: it runs the program instances one after the other | not reported: on a copy of `accumulate_into_empty.py` with CPU tensors, the read returns what the CPU allocator left there (wrong values in 3 runs of 3) | measured here; [Triton docs][interp] |
+| gpu-kernel-fuzz, a fuzzer with targets for the kernels of several libraries | no: it runs on Triton's interpreter | reported, with the kernel's line | reported | | [README][gkf]; [both tools on the same cases](../audits/gpu-kernel-fuzz/README.md) |
 | compute-sanitizer memcheck | yes | reported; an overflow into the next allocation only with `--padding`, and PyTorch's docs ask to turn its caching allocator off for memory checkers (`PYTORCH_NO_CUDA_MEMORY_CACHING=1`) | | | [NVIDIA][cs], [PyTorch][ptcuda] |
 | compute-sanitizer racecheck | yes | | shared memory only, not global memory | | [NVIDIA][cs] |
 | compute-sanitizer initcheck | yes | | | reported, in device global memory by default | [NVIDIA][cs] |
@@ -28,6 +29,7 @@ reports out-of-bounds accesses.
 
 [interp]: https://triton-lang.org/main/programming-guide/chapter-3/debugging.html
 [cs]: https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html
+[gkf]: https://github.com/amirlivneh/gpu-kernel-fuzz
 [ptcuda]: https://docs.pytorch.org/docs/2.14/notes/cuda.html
 [tsan-paper]: https://doi.org/10.1145/3779212.3790241
 [tilelens]: https://github.com/Deep-Learning-Profiling-Tools/tilelens

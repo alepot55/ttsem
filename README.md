@@ -37,7 +37,7 @@ FAILED tests/fixtures/agents/suite_no_mask.py::test_add[1000] - KernelFault: ...
 this way on a CPU runner:
 
 ```yaml
-- uses: alepot55/ttsem@v0.2.2
+- uses: alepot55/ttsem@v0.2.3
   with:
     install: pip install -e .        # your project
     args: tests/kernels -q           # pytest arguments
@@ -155,7 +155,7 @@ release or in a training run. The API and what it does not catch are in [docs/RE
 
 ## Status
 
-0.2.2 is the current release, and [CHANGELOG.md][changelog] says what changed in each. ttsem is in
+0.2.3 is the current release, and [CHANGELOG.md][changelog] says what changed in each. ttsem is in
 maintenance: bug reports are welcome in the [issues](https://github.com/alepot55/ttsem/issues), and
 no new feature is scheduled.
 
@@ -180,7 +180,7 @@ under dynamic shapes corrupted the heap through it: the cause was a bug in stock
 | [docs/SEMANTICS.md][semantics], [docs/DESIGN.md][design] | what each op means, the float policy, the device deviations; the interfaces |
 | [docs/RESULTS.md][results] | the dated record of the corpora and the counts |
 | [LEDGER.md][ledger] | every upstream defect, and the defects of our own tools |
-| [audits/](https://github.com/alepot55/ttsem/tree/main/audits) | the commands that redo the TritonBench, KernelBench and GFT audits from a clone |
+| [audits/](https://github.com/alepot55/ttsem/tree/main/audits) | the commands that redo the TritonBench, KernelBench and GFT audits from a clone, and the run on the reports of gpu-kernel-fuzz |
 | [docs/posts/ttsem-0.2.md][post] | the launch post of 0.2 |
 | [CONTRIBUTING.md][contributing] | how a new op, a new check or a new witness gets in |
 
