@@ -509,6 +509,8 @@ def test_a_numpy_scalar_is_kept_as_a_value() -> None:
 def test_what_a_launch_returns_is_no_result() -> None:
     """An in-place operator that ends with `return kernel[grid](...)` computed what one that
     returns None did."""
+    pytest.importorskip("torch")
+    pytest.importorskip("triton")
     from ttsem import _tritonbench_runner as runner
     from ttsem import sanitize
 
