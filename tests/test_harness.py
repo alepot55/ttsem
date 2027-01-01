@@ -1000,10 +1000,13 @@ def test_a_launch_given_the_end_of_a_storage_keeps_its_addresses() -> None:
         post={"p": data},
         ptrs={"p": 4096},
         bases={"p": 4096},
+        views={"p": (0, 32)},
     )
-    assert harness.spread(record) is record
+    kept = harness.spread(record)
+    assert (kept.ptrs, kept.bases, kept.views) == (record.ptrs, record.bases, {})
     record.bound["end"] += 1
-    assert harness.spread(record).ptrs != record.ptrs
+    moved = harness.spread(record)
+    assert moved.ptrs != record.ptrs and moved.views == record.views
 
 
 def test_the_same_launch_has_the_same_kernel_arguments_and_options() -> None:

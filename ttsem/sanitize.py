@@ -161,14 +161,19 @@ def _with_source(fault: Fault, ir_text: str = "", kernel_file: str = "") -> Faul
 
 
 def _locate(record: harness.LaunchRecord, fault: MemoryFault) -> tuple[str | None, int, int]:
-    """(nearest buffer, elements past its end, elements before its start) of a memory fault."""
+    """(nearest tensor, elements past its end, elements before its start) of a memory fault."""
     addrs = np.asarray(fault.addrs, dtype=np.int64)
     best: tuple[int, str, int, int] | None = None
-    for name, base in record.bases.items():
+    for name, storage in record.bases.items():
         arr = record.pre[name]
-        size = int(arr.size * arr.itemsize)
+        first, end = record.views.get(name, (0, arr.nbytes))
+        # a stand-in's strides can reach past its storage; what is there is not its own
+        first, end = max(first, 0), min(end, arr.nbytes)
+        base, size = storage + first, end - first
         item = int(arr.itemsize)
-        past = addrs[addrs >= base + size]
+        # an access that starts inside and ends outside is past the end, by its last byte
+        last = addrs + fault.itemsize - 1
+        past = last[(addrs >= base) & (last >= base + size)]
         before = addrs[addrs < base]
         gap = int(
             min(
@@ -189,6 +194,20 @@ def _locate(record: harness.LaunchRecord, fault: MemoryFault) -> tuple[str | Non
     if best is None:
         return None, 0, 0
     return best[1], best[2], best[3]
+
+
+def _inside_storage(record: harness.LaunchRecord, buffer: str | None, fault: MemoryFault) -> bool:
+    """Whether every address of a fault is in the storage behind ``buffer``: the access left the
+    view the launch was given, not the allocation."""
+    if buffer is None:
+        return False
+    base, size = record.bases[buffer], record.pre[buffer].nbytes
+    addrs = np.asarray(fault.addrs, dtype=np.int64)
+    return bool(((addrs >= base) & (addrs + fault.itemsize <= base + size)).all())
+
+
+# `Fault.detail` of an access that leaves its tensor and stays in the storage behind it
+_IN_STORAGE = "inside the larger buffer the tensor is a view of"
 
 
 # TorchInductor's helpers for the decoupled lookback of a split scan, by name in their module
@@ -381,9 +400,15 @@ def message(fault: Fault) -> str:
             if fault.elements_past_end
             else f"{fault.elements_before_start} element(s) before the start"
         )
+        hidden = (
+            f"The access stays {_IN_STORAGE}, so a GPU run does not stop on it: it touches "
+            "elements the kernel was not given."
+            if fault.detail == _IN_STORAGE
+            else "A GPU run usually hides this (allocations are rounded up)."
+        )
         return (
             f"{where}: `{op}` {verb} {side} of the tensor passed as `{fault.buffer}`. "
-            "A GPU run usually hides this (allocations are rounded up). Check the mask of this "
+            f"{hidden} Check the mask of this "
             "access against the tensor's real size, for every program id and for sizes that are "
             "not a multiple of the block."
         )
@@ -663,9 +688,12 @@ def _no_benchmarks() -> Any:
 
 
 class _Warm:
-    """What `kernel.warmup(...)` returns here. The official softmax tutorial, and the answers that
-    copy it, compile a kernel ahead of the launch to read its register count and shared-memory
-    use, size the launch grid from them, and launch through `kernel[grid](every argument)`.
+    """What `kernel.warmup(...)` and a launch return here, where Triton returns the compiled
+    kernel. A library may keep that one and launch it again by itself (FlagGems' `libentry` does
+    from the second call with the same shapes). The official softmax tutorial, and the answers
+    that copy it, compile a kernel ahead of the launch to read its register count and
+    shared-memory use, size the launch grid from them, and launch through `kernel[grid](every
+    argument)`.
     There is no binary to read those from without a GPU toolchain: the numbers below are
     placeholders of a plausible size. They change how many program instances share the rows,
     never what a correct kernel computes; the launch itself is judged like any other."""
@@ -685,7 +713,7 @@ class _Warm:
         return None
 
     def __getitem__(self, grid: Any) -> Any:
-        def launch(*args: Any) -> Any:
+        def launch(*args: Any, stream: Any = None) -> Any:
             return self._fn.run(*args, grid=grid, warmup=False, **self._options)
 
         return launch
@@ -828,7 +856,7 @@ def session(
             if collecting:
                 gc.enable()
         _write_back(record, judged)
-        return None
+        return _Warm(self, kwargs)
 
     def _judged(
         record: Any,
@@ -844,11 +872,14 @@ def session(
         if on_check is not None:
             on_check()  # compiled; the program's objects ran what they could, the semantics not yet
         try:
-            execution = harness.execute(record, ir_text, raise_faults=True, trace_access=many)
+            execution = harness.execute(
+                record, ir_text, raise_faults=True, trace_access=many, within_views=True
+            )
         except MemoryFault as exc:
             buffer, past, before = _locate(record, exc)
             kind = "oob_write" if exc.kind == "write" else "oob_read"
-            fault = Fault(kind, launch, record.fn_name, _op_of(exc), buffer, past, before, str(exc))
+            why = _IN_STORAGE if _inside_storage(record, buffer, exc) else str(exc)
+            fault = Fault(kind, launch, record.fn_name, _op_of(exc), buffer, past, before, why)
             raise KernelFault(_with_source(fault, ir_text, kernel_file)) from None
         except values.Poison as exc:
             raise KernelFault(

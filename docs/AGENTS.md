@@ -35,9 +35,12 @@ every program id and for sizes that are not a multiple of the block.
 ```
 
 Each tensor's storage has an address range of its own, so an index far enough outside one tensor to
-land in another argument is a fault too. Two cases are not caught: two arguments that are views of
-one storage share its range, and a launch that receives an address as an integer argument keeps the
-allocator's addresses.
+land in another argument is a fault too. A tensor that is a view (a slice, a padded allocation) is
+bounded by the view, from its first element to its last, and not by the buffer behind it. Not
+caught: an access to the gaps between the elements of a strided view; one that leaves a view and
+lands in another view of the same storage given to the same launch; one that leaves the tensor a
+`TensorDescriptor` is over, or an expanded one (a stride of 0), and stays in its storage. A launch that receives an address as an integer
+argument keeps the allocator's addresses and the storages as bounds.
 
 What to test once it runs: sizes that are **not** a multiple of the block (a test on n = 1024
 cannot see a missing mask; n = 1000 can), n = 0 and n = 1, non-contiguous inputs, and more than

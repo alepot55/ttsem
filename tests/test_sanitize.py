@@ -63,6 +63,125 @@ def test_an_index_that_leaves_its_tensor_and_lands_in_another_is_out_of_bounds(
     assert report.fault is not None and "x + i + off" in report.fault.source_text
 
 
+_COPY = (
+    "import torch, triton, triton.language as tl\n"
+    "@triton.jit\n"
+    "def copy(x, o, n, step, B: tl.constexpr):\n"
+    "    i = tl.arange(0, B)\n"
+    "    tl.store(o + i, tl.load(x + i * step, mask=i < n, other=0.0), mask=i < n)\n"
+    "buf = torch.ones(128, device='cuda')\n"
+    "out = torch.zeros(128, device='cuda')\n"
+)
+
+
+@pytest.mark.parametrize(
+    ("launch", "verdict", "buffer", "past", "before"),
+    [
+        ("copy[(1,)](buf[32:64], out, 32, 1, 64)", "ok", None, None, None),
+        ("copy[(1,)](buf[32:64], out, 40, 1, 64)", "oob_read", "x", 8, 0),
+        ("copy[(1,)](buf[32:64], out, 8, -1, 64)", "oob_read", "x", 0, 7),
+        ("copy[(1,)](buf, out[:16], 20, 1, 64)", "oob_write", "o", 4, 0),
+        # a strided view: the last element is the 7th row's, the padding after it is not ours
+        ("copy[(1,)](buf.view(8, 16)[:, :4], out, 116, 1, 128)", "ok", None, None, None),
+        ("copy[(1,)](buf.view(8, 16)[:, :4], out, 117, 1, 128)", "oob_read", "x", 1, 0),
+        # a stride of 0: the shape does not say what the kernel may reach, the storage bounds it
+        ("copy[(1,)](buf[:1].expand(32), out, 32, 1, 64)", "ok", None, None, None),
+        # past the buffer itself: the allocation is left too
+        ("copy[(1,)](buf[120:], out, 9, 1, 64)", "oob_read", "x", 1, 0),
+    ],
+)
+def test_a_view_is_bounded_by_the_view_and_not_by_the_buffer_behind_it(
+    tmp_path: Path, launch: str, verdict: str, buffer: str | None, past: int, before: int
+) -> None:
+    program = tmp_path / "view.py"
+    program.write_text(_COPY + launch + "\n")
+    report = sanitize.run_script(program)
+    assert report.verdict == verdict, report
+    if verdict != "ok":
+        fault = report.fault
+        assert fault is not None
+        assert (fault.buffer, fault.elements_past_end, fault.elements_before_start) == (
+            buffer,
+            past,
+            before,
+        )
+        assert ("larger buffer" in report.message_for_agent) == ("120:" not in launch)
+
+
+def test_a_wrapper_with_a_negative_stride_is_read_and_written_through_its_base(
+    tmp_path: Path,
+) -> None:
+    """What FlagGems' `StridedBuffer` is: the tensor in `_base`, a pointer and strides of its
+    own, to flip a tensor without a copy."""
+    wrapper = (
+        "class Strided:\n"
+        "    def __init__(self, base, shape, strides, offset):\n"
+        "        self._base, self.shape, self._strides = base, shape, strides\n"
+        "        self.dtype, self.device = base.dtype, base.device\n"
+        "        self._ptr = base.data_ptr() + offset * base.element_size()\n"
+        "    def stride(self): return self._strides\n"
+        "    def element_size(self): return self.dtype.itemsize\n"
+        "    def data_ptr(self): return self._ptr\n"
+        "src = torch.arange(128.0, device='cuda')\n"
+        "flip = Strided(src, (32,), (-1,), 63)\n"
+        "dest = Strided(out, (32,), (1,), 8)\n"
+    )
+    program = tmp_path / "strided.py"
+    good = (
+        "copy[(1,)](flip, dest, 32, -1, 64)\n"
+        "assert out[8:40].tolist() == list(range(63, 31, -1)), out\n"
+        "assert out[:8].sum() == 0 and out[40:].sum() == 0\n"
+    )
+    program.write_text(_COPY + wrapper + good)
+    report = sanitize.run_script(program)
+    assert report.verdict == "ok", report
+    program.write_text(_COPY + wrapper + "copy[(1,)](flip, dest, 33, -1, 64)\n")
+    report = sanitize.run_script(program)
+    assert report.verdict == "oob_read", report
+    assert report.fault is not None and report.fault.elements_before_start == 1
+
+    # strides that lead out of the storage: still a fault of that tensor, not of its neighbour
+    launch = "copy[(1,)](Strided(src, (32,), (-1,), 10), dest, 32, -1, 64)\n"
+    program.write_text(_COPY + wrapper + launch)
+    report = sanitize.run_script(program)
+    assert report.fault is not None and report.verdict == "oob_read", report
+    assert (report.fault.buffer, report.fault.elements_before_start) == ("x", 21)
+
+
+def test_an_access_that_straddles_the_end_of_its_tensor_is_past_the_end_of_it(
+    tmp_path: Path,
+) -> None:
+    program = tmp_path / "straddle.py"
+    program.write_text(
+        "import torch, triton, triton.language as tl\n"
+        "@triton.jit\n"
+        "def wide(x, o, B: tl.constexpr):\n"
+        "    i = tl.arange(0, B)\n"
+        "    tl.store(o + i, tl.load(x.to(tl.pointer_type(tl.int64)) + i))\n"
+        "x = torch.ones(32, dtype=torch.int32, device='cuda')\n"
+        "o = torch.zeros(16, dtype=torch.int64, device='cuda')\n"
+        "wide[(1,)](x, o, 16)\n"
+        "wide[(1,)](x[:31], o, 16)\n"
+    )
+    report = sanitize.run_script(program)
+    assert (report.verdict, report.launches) == ("oob_read", 2), report
+    assert report.fault is not None
+    assert (report.fault.buffer, report.fault.elements_past_end) == ("x", 1)
+
+
+def test_what_a_launch_returns_can_be_launched_again(tmp_path: Path) -> None:
+    """A library that keeps the compiled kernel of its first call launches it by itself."""
+    program = tmp_path / "again.py"
+    program.write_text(
+        _COPY + "kernel = copy.run(buf, out, 32, 1, 64, grid=(1,), warmup=False)\n"
+        "kernel[(1, 1, 1)](buf, out, 64, 1, 64)\n"
+        "assert out.sum() == 64, out\n"
+        "kernel[(1, 1, 1)](buf[:32], out, 64, 1, 64)\n"
+    )
+    report = sanitize.run_script(program)
+    assert (report.verdict, report.launches) == ("oob_read", 3), report
+
+
 def test_two_arguments_that_share_a_storage_still_do(tmp_path: Path) -> None:
     program = tmp_path / "views.py"
     program.write_text(
