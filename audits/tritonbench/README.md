@@ -33,6 +33,7 @@ repository: not its data, not its answers, not a list of the answers flagged.
   check's access log again with the judge of that day, which moved 4 of them from verified to not
   compared (`races_unchecked`). On 23 Dec the 763 compared answers were judged again with the fix
   of 0.2.2 for accesses that land in another argument, and none moved between right and flagged.
+  On 1 Jan 2027 the 1,002 answers that run were judged again with 0.2.3, and no verdict changed.
 - About 160 MB for the benchmark and 5 GB for the output (Triton caches and the arrays the tests keep).
 - The benchmark, at the commit the numbers were made on (Apache-2.0):
 
